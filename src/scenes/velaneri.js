@@ -5,6 +5,7 @@ import { PALETTE as C, PEOPLE, VIEW } from '../config.js';
 import * as R from '../renderer.js';
 import * as P from '../props.js';
 import * as L from '../countryside.js';
+import * as FX from '../effects.js';
 import { newPerson, drawPerson } from '../characters.js';
 import { makeStage, visible } from '../stage.js';
 import { inSeason } from '../config.js';
@@ -361,6 +362,7 @@ function drawAmbient(state, t, heroes = []) {
     }
   }
   now.stage.drawGrass(t); now.stage.drawTrees(t, heroes);
+  if (visible(NEEM.x + 1, NEEM.y + 2, 90, 60)) FX.leaves(NEEM.x - 2, NEEM.y - 1, NEEM.x + 4, NEEM.y + 5, 4.2, 9, t); // the neem lets go of a few
   for (const [x, y, draw] of ANIMALS) if (visible(x, y, 80)) draw(x, y, t);
   if (now.era === 'now') for (const p of farAway) if (visible(p.x, p.y)) { p.reach = p.stoop ? .7 + Math.sin(t * 1.4 + p.x) * .3 : 0; p.crouch = p.stoop * (.7 + Math.sin(t * 1.4 + p.x) * .3); drawPerson(p, t); }
   const wind = .6 + .4 * Math.sin(t * .5);
@@ -421,6 +423,20 @@ export function drawActors(S, t, calm) {
   if (S.tapOn) drawSpout(t);
   if (S.can) drawCan(S.can[0], S.can[1], S.can[2]);
   if (S.boat.seen) { const b = S.boat, still = calm ? 0 : Math.sin(t * 3); P.paperBoat(b.x, b.y, -.17 + still * .025 - (b.mode === 'sink' ? b.t * .25 : 0), b.yaw + (b.mode === 'reed' ? still * .12 : 0), still * .1); }
+}
+// rings where the leak lands, round the boat, and drips when the tap is shut. Then the evening, once it has come
+export const wet = (x, y) => { const c = channelAt(x, y); return !!c && c.path !== 'dry' && Math.abs(c.d) < .5; };
+export function over(S, t) {
+  const b = S.boat, on = wet;
+  if (S.tapOn) FX.rings(10.02, 6.2, -.18, t, .5, { on: (x, y) => x < 10.1 && Math.abs(y - CH.y) < .5, reach: .5, life: 1.1 }); else FX.drip(10.13, 6.2, .55, -.36, t, 2.8, { on: () => false });
+  if (b.seen && b.mode !== 'choke') FX.rings(b.x, b.y, -.18, t, b.trip ? .4 : .8, { on, reach: b.mode === 'sink' ? .35 : .6 });
+  FX.splash(CH.fork, 5.3, -.16, S.t - (S.burst ?? 99), .8, { on });
+  if (S.dusk > .5) FX.bats(-3, -4, t, 6);
+}
+export function light(S, t) {
+  const d = S.dusk; if (!d) return;
+  const mul = [1 - .3 * d, 1 - .46 * d, 1 - .28 * d], at = (x, y, z, r, m) => { const p = R.project(x, y, z); return { x: p.sx, y: p.sy, r: r * d, mul: m }; };
+  R.grade(mul, [at(6, -4.6, .8, 44 * FX.flicker(t), [1.12, .9, .66]), at(-10.2, 6.4, 1, 40 * FX.flicker(t, 4), [1.08, .84, .6]), at(-9, -4.2, 1, 26, [.98, .78, .6])]);
 }
 export function drawCan(x, y, z) { // a steel water can with a lid and a wire handle
   R.drum(x, y, .21, z, z + .5, C.steel); R.drum(x, y, .13, z + .5, z + .6, C.steel);

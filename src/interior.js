@@ -60,10 +60,6 @@ export function oilLamp(x, y) { // a tall brass lamp that stands on the floor
   sphere(x, y, 1.12, .2, C.brass, 'gloss'); drum(x, y, .25, 1.13, 1.2, C.brass); sphere(x, y, 1.38, .08, C.brass, 'gloss'); sphere(x, y, 1.28, .05, C.brass, 'solid');
   castShadow(x, y, .1, .32); castShadow(x, y, 1, .2);
 }
-export function flame(x, y, z, t, k = 0) {
-  const f = Math.sin(t * 9 + k * 2) * .02 + Math.sin(t * 23 + k) * .012;
-  sphere(x, y, z + .05, .075, [255, 150, 48], 'solid'); sphere(x + f, y, z + .13, .06, [255, 214, 96], 'solid'); plot(x + f * 2, y, z + .22, rgb(255, 246, 200));
-}
 export function mat(x0, y0, x1, y1, a = [178, 72, 60], b = [232, 200, 140]) { // a flat-woven cotton rug
   top(x0, y0, x1, y1, .02, (x, y) => { const e = Math.min(x - x0, x1 - x), s = Math.floor((x - x0) * 4); if (Math.min(y - y0, y1 - y) < .06) return Math.floor(x * 12) % 2 ? shade(b, 3) : null; return shade(e < .5 && s % 2 ? b : e < .28 ? C.doorBlue : a, 2 + (noise(x * 9, y * 9) > .6 ? 1 : 0)); });
 }

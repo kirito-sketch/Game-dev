@@ -4,12 +4,22 @@ import { TIMING, MOVE, PEOPLE } from './config.js';
 import * as R from './renderer.js';
 import * as velaneri from './scenes/velaneri.js';
 import * as house from './scenes/house.js';
+import * as field from './scenes/field.js';
+import * as fork from './scenes/fork.js';
+import * as valley from './scenes/valley.js';
+import * as FX from './effects.js';
 import { makeStory as velaneriStory } from './scenes/velaneri-story.js';
 import { makeStory as houseStory } from './scenes/house-story.js';
+import { makeStory as fieldStory } from './scenes/field-story.js';
+import { makeStory as forkStory } from './scenes/fork-story.js';
+import { makeStory as valleyStory } from './scenes/valley-story.js';
 import { makeBus, makeBirds, updateBirds } from './scenes/arrival.js';
 import { heroAt, visible } from './stage.js';
 import * as title from './title.js';
 import { makeFilm, lend, prepare, release } from './film/film.js';
+import { OPENING } from './film/opening.js';
+import { FOLKLORE } from './film/folklore.js';
+import { lantern } from './props.js';
 import { newPerson, drawPerson, stride, turnTo } from './characters.js';
 import { makeWorld } from './movement.js';
 import { makeInput } from './input.js';
@@ -26,10 +36,14 @@ import { PLACES, NEW_JOURNEY } from './data/interface.js';
 
 /* ---------- the scenes of the game ----------
    place: layout, colliders, people and drawing. story: what happens there and what is saved.
-   beside: scenes a step away, made ready in spare time. Adding a scene means adding a line here. */
+   beside: scenes a step away, made ready in spare time, unless the story says otherwise with ahead().
+   Adding a scene means adding a line here. */
 const SCENES = {
   velaneri: { place: velaneri, story: velaneriStory, beside: ['house'] },
   house: { place: house, story: houseStory, beside: ['velaneri'] },
+  field: { place: field, story: fieldStory, beside: ['fork'] },
+  fork: { place: fork, story: forkStory, beside: ['valley'] },
+  valley: { place: valley, story: valleyStory, beside: [] },
 };
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), testing = query.has('test');
@@ -53,6 +67,7 @@ const context = () => ({
   player, people, persist, go: travel, onEnd: () => { openDialog(ui.end); },
   learn(id) { if (!journey.clues.includes(id)) { journey.clues.push(id); showJournalButton(journey.journal, true); cue('clue', id); persist(); } },
   tell(id, patch) { journey.scenes[id] = { ...(journey.scenes[id] || {}), ...patch }; persist(); },
+  watch: watchStory, chapter: chapterCard,
   giveJournal() { journey.journal = true; showJournalButton(true, true); persist(); },
 });
 let justIn = false; // he has only now come through a door, so it does not offer itself again until he steps away
@@ -61,7 +76,7 @@ function enter(id, entry) {
   scene = id; const def = SCENES[id], at = def.place.ENTRIES[entry] || null;
   open(id).stage.enter();
   player = newPerson(PEOPLE.vinay, at ? at.x : 0, at ? at.y : 0, at ? at.yaw : Math.PI / 4);
-  people = def.place.people(); world = makeWorld(def.place); birds = id === 'velaneri' ? makeBirds() : []; bus = null;
+  people = def.place.people(); FX.clearPuffs(); world = makeWorld(def.place); birds = id === 'velaneri' ? makeBirds() : []; bus = null;
   tap = marker = near = null; time = 0; ambientClock = 1; idle = 0; turned = -9; vx = vy = 0;
   story = def.story(context());
   if (journey.scenes[id]) story.restore(journey.scenes[id]);
@@ -103,8 +118,18 @@ function showTitle() {
 }
 function startFilm(again) {
   replaying = again; mode = 'film'; frameUp(); ui.title.hidden = true; hideHud(true); document.body.dataset.mode = 'film'; paused = false; veil = 0;
-  hush(); setPrompt(null); setObjective(); lend(open('velaneri'));
-  film = makeFilm(() => { subtitle(null); release(); if (replaying) showTitle(); else begin(); });
+  hush(); setPrompt(null); setObjective(); lend('dry', open('velaneri'));
+  film = makeFilm(OPENING, () => { subtitle(null); release(); if (replaying) showTitle(); else begin(); });
+  $('skip').hidden = false; canvas.focus({ preventScroll: true });
+}
+// Amma's story, told in the middle of play. When it ends he is where he was, and the scene goes on
+function watchStory(then) {
+  persist(); mode = 'film'; frameUp(); hideHud(true); document.body.dataset.mode = 'film'; hush(); setPrompt(null); tap = marker = near = null; vx = vy = 0; control = false;
+  lend('home', open('house'));
+  film = makeFilm(FOLKLORE, () => {
+    subtitle(null); release(); film = null; mode = 'play'; frameUp(); document.body.dataset.mode = 'play'; $('skip').hidden = true; hideHud(false); veil = 1;
+    open(scene).stage.enter(); camera.snap(player); ambientClock = 1; control = true; then();
+  });
   $('skip').hidden = false; canvas.focus({ preventScroll: true });
 }
 // the bus pulls in while the chapter card is still on the screen
@@ -191,12 +216,15 @@ function updatePlayer(dt) {
   moved = vx || vy ? world.move(player, vx * dt, vy * dt) : 0;
   // at an open end of the world he says why he is not going further
   const end = (wx || wy) && moved < .4 * Math.hypot(vx, vy) * dt && place().turnBack(player.x, player.y);
-  if (end && time - turned > 9 && !speaker() && !story.busy()) { turned = time; say(LINES.turnBack[end], null, { auto: true }); }
+  if (end && time - turned > 9 && !speaker() && !story.busy()) { turned = time; say((story.turnBack || LINES.turnBack)[end], null, { auto: true }); }
   if (tap) { tap.stuck = moved < .2 * dt ? tap.stuck + dt : 0; if (tap.stuck > .4) tap = null; }
   const going = moved > .25 * dt; runs = running && going;
   if (going) { player.face = null; turnTo(player, Math.atan2(vy, vx), dt * MOVE.turn); }
   else if (player.face != null) turnTo(player, player.face, dt * MOVE.turn);
-  if (stride(player, moved, dt, going, runs)) cue('footstep', { running, surface: scene === 'house' ? 'stone' : player.y > .4 && player.y < 4 ? 'road' : 'earth' });
+  if (stride(player, moved, dt, going, runs)) {
+    const surface = place().underfoot ? place().underfoot(player.x, player.y) : player.y > .4 && player.y < 4 ? 'road' : 'earth';
+    cue('footstep', { running, surface }); if (runs && surface !== 'stone') FX.puff(player.x, player.y, player.yaw, 1, place().DUST);
+  }
   if (going || wx || wy) idle = 0;
 }
 function pose(p, dt) {
@@ -212,7 +240,7 @@ function update(dt) {
   if (bus) { bus.update(dt); if (bus.gone) bus = null; }
   world.extra.length = 0;
   if (bus && bus.solid) world.extra.push(bus.solid);
-  for (const [id, p] of everyone()) if (id !== 'teaSeller' && !p.path) world.extra.push({ x: p.x, y: p.y, r: .22 });
+  for (const [id, p] of everyone()) if (id !== 'teaSeller' && !p.path && !(p.z > .5)) world.extra.push({ x: p.x, y: p.y, r: .22 });
   updatePlayer(dt); story.update(dt); tickDialogue(dt); chapterCard.tick(dt);
   camera.update(dt, player, story.focus(), talking() ? ui.box.offsetHeight / unit : 0);
   const said = speaker();
@@ -222,7 +250,7 @@ function update(dt) {
     pose(p, dt);
   }
   // the woman by the queue stoops now and then to straighten a pot; the tea seller stirs
-  if (people.potWoman && !calm.matches) { people.potWoman.stoop = Math.sin(time * .55) > .45 ? .75 : 0; people.teaSeller.reach = Math.sin(time * .8) > .2 ? .8 : 0; }
+  if (scene === 'velaneri' && !calm.matches) { people.potWoman.stoop = Math.sin(time * .55) > .45 ? .75 : 0; people.teaSeller.reach = Math.sin(time * .8) > .2 ? .8 : 0; }
   player.talk += ((said === SPEAKERS.vinay ? .6 : 0) - player.talk) * Math.min(1, dt * 8);
   pose(player, dt);
   updateBirds(birds, dt, player, bus);
@@ -255,8 +283,11 @@ function draw(dt) {
     if (bus) velaneri.drawBus(bus);
   });
   if (!bus || bus.phase !== 'arrive') R.asActor(control || shift ? 2 : 1, () => drawPerson(player, t));
+  if (S.lantern) R.asActor(1, () => { S.flame = lantern(...player.hands[0], true); });
   R.endActors();
-  if (place().light) place().light(S, t, calm.matches);
+  if (place().over) place().over(S, t, player);
+  FX.drawPuffs(calm.matches ? 0 : dt);
+  if (place().light) place().light(S, t, player);
   if (marker) { // a small ring where the tap landed
     const p = R.project(marker.x, marker.y, 0), r = 6 - marker.t * 7;
     for (let a = 0; a < 6.283; a += .2) R.dot(p.sx + Math.cos(a) * r, p.sy + Math.sin(a) * r * .5, CREAM);
@@ -339,11 +370,14 @@ function bakeAhead(ms) {
     const c = camera.centre();
     if (open(scene).stage.bakeMore(c.x, c.y, ms)) return true;
     if (bus || moved) return true; // the next place can wait until he stands still
-    return SCENES[scene].beside.some(id => { const e = Object.values(SCENES[id].place.ENTRIES).pop(), p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
+    const ahead = story.ahead ? story.ahead() : null;
+    if (ahead === 'story') { lend('home', open('house')); return prepare(FOLKLORE, 0, ms); }
+    return (ahead || SCENES[scene].beside).some(id => { const e = Object.values(SCENES[id].place.ENTRIES).pop(), p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
   }
-  const p = R.project(4.35, 3.95, 0), stop = () => { lend(open('velaneri')); return opened.velaneri.stage.bakeMore(p.sx, p.sy, ms); };
-  if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lend(open('velaneri')); return prepare(0, ms); }
-  return prepare(film.now, ms) || stop();
+  const p = R.project(4.35, 3.95, 0), stop = () => { lend('dry', open('velaneri')); return opened.velaneri.stage.bakeMore(p.sx, p.sy, ms); };
+  if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lend('dry', open('velaneri')); return prepare(OPENING, 0, ms); }
+  if (film.reel === FOLKLORE) return prepare(FOLKLORE, film.now, ms);
+  return prepare(OPENING, film.now, ms) || stop();
 }
 function frame(now) {
   requestAnimationFrame(frame);

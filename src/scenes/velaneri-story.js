@@ -11,11 +11,11 @@ import { clamp, lerp, ease } from '../renderer.js';
 const REED = { x: 3.85, y: CH.y }, TAP = [VALVE.x - .95, VALVE.y - .05], passing = { auto: true };
 const DEV_IN = [[17.2, 1.9], [10.7, .7], [8.5, -1.75]], DEV_OUT = [[10.7, .7], [24, 1.8]], INDOORS = [[6.4, -3.7], [6, -4.7]];
 
-export function makeStory({ player, people, persist, learn, go: travel, onEnd }) {
+export function makeStory({ player, people, persist, learn, go: travel, tell }) {
   const S = {
     step: 'boat', board: 'basin', choke: true, brushed: false, met: {},
     // drawn state
-    angle: 0, chokeLeft: 1, valve: 0, tapOn: true, t: 0, idle: 0,
+    angle: 0, chokeLeft: 1, valve: 0, tapOn: true, t: 0, idle: 0, dusk: 0, burst: null,
     view: { water: { main: { from: 0, to: LEN.main, flow: 1 }, basin: { from: 0, to: LEN.basin, flow: 1 }, culvert: { from: 9, to: 9, flow: 0 } }, capSouth: 0, capNorth: 0, trail: 0, brushed: 0 }, can: null,
     boat: { x: REED.x, y: REED.y, yaw: Math.PI, spin: 0, seen: true, mode: 'reed', t: 0 },
   };
@@ -48,6 +48,7 @@ export function makeStory({ player, people, persist, learn, go: travel, onEnd })
       S.view.brushed = S.brushed ? 1 : 0;
       if (S.step === 'amma') devAtHouse();
       if (S.step === 'house' || S.step === 'well' || S.step === 'done') { people.amma.away = true; S.can = [9.35, -4.4, .45]; }
+      if (S.step === 'done') S.dusk = 1;
     }
     setObjective(...objective());
   }
@@ -130,7 +131,7 @@ export function makeStory({ player, people, persist, learn, go: travel, onEnd })
         cue('boat-return');
         w.culvert = { from: LEN.culvert, to: LEN.culvert, flow: -1.6, damp: true }; w.main = { from: LEN.main, to: LEN.main, flow: -1.4, damp: true };
         job(.7, u => { w.culvert.from = LEN.culvert * (1 - u); }, () => job(2.4, u => { w.main.from = lerp(LEN.main, 3.9, u); }));
-        Object.assign(S.boat, { x: CH.fork, y: 4.3, seen: true });
+        Object.assign(S.boat, { x: CH.fork, y: 4.3, seen: true }); S.burst = S.t + .35;
         sail('return', [[CH.fork, 5.5], [3.1, CH.y], [5.65, CH.y]], 3.4, () => { S.boat.mode = 'spin'; });
         kav.face = Math.PI * .8; player.face = Math.atan2(CH.y - player.y, 3.6 - player.x);
       }],
@@ -198,13 +199,13 @@ export function makeStory({ player, people, persist, learn, go: travel, onEnd })
   function lookInWell() {
     seen('well');
     if (S.step !== 'well' && S.step !== 'done') return say(after() ? T.wellAfter : T.well);
-    player.job = 'crouch'; job(1.1, () => {}, () => { player.job = null; say(T.wellNow, () => { if (S.step !== 'done') go('done'); cue('end'); onEnd(); }); });
+    player.job = 'crouch'; job(1.1, () => {}, () => { player.job = null; if (S.step === 'done') return say(T.wellAgain); cue('water', .3); say(T.wellNow, () => { learn('listen'); tell('house', { step: 'lamp' }); go('done'); }); });
   }
   const available = t => !t.when || t.when();
 
   /* ---------- time ---------- */
   function update(dt) {
-    S.t += dt; S.idle += dt;
+    S.t += dt; S.idle += dt; if (S.step === 'done') S.dusk = calm.matches ? 1 : Math.min(1, S.dusk + dt / 14); // the evening comes on while he walks back
     for (let k = jobs.length - 1; k >= 0; k--) {
       const j = jobs[k]; j.t = Math.min(1, j.t + dt / j.secs); j.tick(ease(j.t));
       if (j.t === 1) { jobs.splice(k, 1); if (j.then) j.then(); }
@@ -252,7 +253,7 @@ export function makeStory({ player, people, persist, learn, go: travel, onEnd })
     return null;
   };
   return { S, things, focus, available, update, busy, restore, snapshot, objective,
-    hint: () => S.step === 'boat' ? (!S.met.kavya ? 'kavya' : !S.met.boat && S.board === 'basin' && S.choke ? 'boat' : !S.choke ? 'board' : S.board === 'culvert' ? 'choke' : 'board') : { slab: 'slab', amma: 'amma', house: 'door', well: 'well' }[S.step],
+    hint: () => S.step === 'boat' ? (!S.met.kavya ? 'kavya' : !S.met.boat && S.board === 'basin' && S.choke ? 'boat' : !S.choke ? 'board' : S.board === 'culvert' ? 'choke' : 'board') : { slab: 'slab', amma: 'amma', house: 'door', well: 'well', done: 'door' }[S.step],
     mark: (k, v) => { S[k] = v; }, // another scene changes something here
   };
 }

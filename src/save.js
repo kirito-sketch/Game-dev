@@ -15,7 +15,11 @@ function carryOver(s) {
 }
 export function load() {
   const s = read(KEY);
-  if (s && s.v === 2 && s.scenes && typeof s.scenes === 'object') return { ...blank(), ...s, clues: Array.isArray(s.clues) ? s.clues : [], learned: s.learned || {} };
+  if (s && s.v === 2 && s.scenes && typeof s.scenes === 'object') {
+    // journeys that stopped at the well, when the story went no further, go on from there: it is evening, and Amma is waiting
+    const { velaneri, house } = s.scenes; if (velaneri && velaneri.step === 'done' && house && house.step === 'well') s.scenes.house = { ...house, step: 'lamp' };
+    return { ...blank(), ...s, clues: Array.isArray(s.clues) ? s.clues : [], learned: s.learned || {} };
+  }
   const first = read(FIRST);
   return first && typeof first.step === 'string' ? carryOver(first) : null;
 }

@@ -75,7 +75,11 @@ export function drawPerson(p, time) {
   if (t.bag || t.curls) { // a soft mop of curls: wide, uneven and lifted off the forehead
     hair(-.1, 0, .12, .23); hair(-.08, .19, .13, .11); hair(-.08, -.19, .15, .11); hair(-.04, .1, .29, .11); hair(-.08, -.09, .31, .12); hair(-.26, .08, .16, .12); hair(-.24, -.12, .05, .12); hair(.06, .1, .22, .07);
   } else hair(-.07, 0, .09, .22);
-  if (gown && !t.short) { // a bun
+  if (t.crown) { for (let a = 0; a < 6.2; a += .7) ball([head[0] - .03 + Math.cos(a) * .19, Math.sin(a) * .19, head[2] + .22], .06, t.crown); ball([head[0] + .16, 0, head[2] + .33], .06, t.crown); }
+  if (t.knot) hair(-.06, 0, .33, .1);
+  if (t.loose) { // long wet hair, down the back
+    bone([head[0] - .2, 0, head[2] + .02], [head[0] - .3 - p.move * .06, swing * .06, head[2] - .95], .16, .07, t.hair);
+  } else if (gown && !t.short) { // a bun
     hair(-.3, 0, .02, .13);
   } else if (t.scarf) { // a long plait that lags the turn of the body
     bone([head[0] - .22, 0, head[2]], [head[0] - .34 - p.move * .08, swing * .08, head[2] - .75], .1, .06, t.hair);

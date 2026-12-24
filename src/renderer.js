@@ -324,18 +324,32 @@ export function endActors() {
 }
 /* ---------- light and transitions, laid over the finished frame ---------- */
 // mul: what the whole picture is multiplied by. lights: [{ x, y (world pixels), r, mul }] pools of lamplight with dithered rims
+// Pixels no lamp reaches go through three small tables; only the rows and columns a lamp covers are worked out one by one
+const OPAQUE = 255 << 24, LEVELS = 6, tables = []; // for each level of light: what every value of red, green and blue becomes, already in its place
+const table = k => tables[k] || (tables[k] = new Int32Array(768));
+function fill(t, r, g, b) { for (let v = 0; v < 256; v++) { t[v] = Math.min(255, v * r); t[256 + v] = Math.min(255, v * g) << 8; t[512 + v] = Math.min(255, v * b) << 16; } }
 export function grade(mul, lights = []) {
-  const n = lights.length, [r, g, b] = mul;
-  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) {
-    let R = r, G = g, B = b;
-    for (let k = 0; k < n; k++) {
-      const l = lights[k], dx = ix + X0 - l.x, dy = (iy + Y0 - l.y) * 1.5, q = 1 - Math.sqrt(dx * dx + dy * dy) / l.r;
-      if (q <= 0) continue;
-      const v = Math.min(1, Math.floor(q * 1.7 * 5 + BAYER[(iy + Y0 & 3) * 4 + (ix + X0 & 3)]) / 5);
-      R = Math.max(R, r + (l.mul[0] - r) * v); G = Math.max(G, g + (l.mul[1] - g) * v); B = Math.max(B, b + (l.mul[2] - b) * v);
+  const P = pix, w = W, base = table(0), [r, g, b] = mul, x0 = X0; fill(base, r, g, b);
+  const flat = (a, z) => { for (let i = a; i < z; i++) { const c = P[i]; P[i] = base[c & 255] | base[256 + (c >> 8 & 255)] | base[512 + (c >> 16 & 255)] | OPAQUE; } };
+  lights.forEach((l, n) => { for (let q = 1; q < LEVELS; q++) { const v = q / 5, m = l.mul; fill(table(n * LEVELS + q), Math.max(r, r + (m[0] - r) * v), Math.max(g, g + (m[1] - g) * v), Math.max(b, b + (m[2] - b) * v)); } });
+  for (let iy = 0; iy < H; iy++) {
+    let from = w, to = 0; const row = iy * w, wy = iy + Y0, near = []; // the stretch of this row that any lamp reaches
+    for (let n = 0; n < lights.length; n++) {
+      const l = lights[n], dy = (wy - l.y) * 1.5, left = l.r * l.r - dy * dy; if (left <= 0) continue;
+      const half = Math.sqrt(left), a = Math.max(0, Math.floor(l.x - x0 - half)), z = Math.min(w, Math.ceil(l.x - x0 + half)); if (z <= a) continue;
+      near.push([l, n * LEVELS, dy * dy, a, z]); from = Math.min(from, a); to = Math.max(to, z);
     }
-    const c = pix[i], R1 = (c & 255) * R, G1 = (c >> 8 & 255) * G, B1 = (c >> 16 & 255) * B;
-    pix[i] = (255 << 24 | (B1 > 255 ? 255 : B1) << 16 | (G1 > 255 ? 255 : G1) << 8 | (R1 > 255 ? 255 : R1)) >>> 0;
+    if (!near.length) { flat(row, row + w); continue; }
+    flat(row, row + from); flat(row + to, row + w);
+    for (let ix = from; ix < to; ix++) {
+      const c = P[row + ix], cr = c & 255, cg = 256 + (c >> 8 & 255), cb = 512 + (c >> 16 & 255), grain = BAYER[(wy & 3) * 4 + (ix + x0 & 3)]; let R1 = base[cr], G1 = base[cg], B1 = base[cb];
+      for (let k = 0; k < near.length; k++) {
+        const e = near[k]; if (ix < e[3] || ix >= e[4]) continue; const l = e[0], dx = ix + x0 - l.x, far = dx * dx + e[2]; if (far >= l.r * l.r) continue;
+        const v = Math.min(5, Math.floor((1 - Math.sqrt(far) / l.r) * 8.5 + grain)); if (!v) continue;
+        const t = tables[e[1] + v]; if (t[cr] > R1) R1 = t[cr]; if (t[cg] > G1) G1 = t[cg]; if (t[cb] > B1) B1 = t[cb]; // each only grows, so the brighter lamp wins
+      }
+      P[row + ix] = R1 | G1 | B1 | OPAQUE;
+    }
   }
 }
 const INKY = rgb(34, 22, 40);

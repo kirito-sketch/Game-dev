@@ -11,4 +11,9 @@ export const CLUES = {
   page: ['page', 'The missing page', 'The page beside the sketch has been torn out. Amma says he never tears pages.'],
   map: ['map', 'Half a survey map', 'It was in the puzzle box. Whatever joined on to it isn’t here.'],
   well: ['well', 'The old well', '“Listen before you look.”'],
+  listen: ['drop', 'Under the well', 'Water, a long way down, and going off to one side.'],
+  story: ['story', 'Amma’s story', '“Give it a home. Give it a path. Let it reach the last house.”'],
+  tracks: ['tracks', 'Wet tracks', 'Three boars came down off dry rock with water in their footprints.'],
+  knock: ['knock', 'Three knocks', 'I tapped on the rock three times. Three came back. It’s probably the pipe.'],
+  river: ['river', 'The river', 'It’s been behind the hill the whole time. There’s a bridge, and a door with a lotus over it.'],
 };

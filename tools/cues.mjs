@@ -31,3 +31,18 @@ ${c.note}
 - No voice between ${CUES[5].end} and ${CUES[6].start} s. That is the pause after "looking for a river", with only the lantern in the trees.
 `);
 console.log('docs/recording: OPENING-SCRIPT.md, opening-cues.json, opening.srt');
+
+// the same for Amma's story by the lamp, from src/data/story.js
+const S = await import('../src/data/story.js');
+writeFileSync(new URL('story-cues.json', out), JSON.stringify({ length: S.LENGTH, cues: S.CUES.map(c => ({ id: c.id, voice: c.voice, kind: 'voice', start: c.start, end: c.end, seconds: +(c.end - c.start).toFixed(2), text: c.text, note: c.note, file: `${c.id}.wav` })) }, null, 2) + '\n');
+writeFileSync(new URL('story.srt', out), S.CUES.map((c, k) => `${k + 1}\n${clock(c.start, ',')} --> ${clock(c.end, ',')}\n${c.text}\n`).join('\n'));
+writeFileSync(new URL('STORY-SCRIPT.md', out), `# Amma's story: English recording script
+
+Made from \`src/data/story.js\` by \`node tools/cues.mjs\`. Change the lines there, not here.
+
+- Length: ${S.LENGTH} seconds. One voice: Lakshmi Amma, telling it to one listener beside a lamp. She also says what the others say, in her own voice.
+- One mono WAV for each line, 48 kHz and 24 bit, with half a second of silence at both ends, named by its id (\`${S.CUES[0].id}.wav\`).
+- The game has no sound yet. When files arrive, each one's name goes in that line's \`audio\` field.
+
+${S.CUES.map(c => `## ${c.id}\n\n> ${c.text}\n\nIn at ${c.start.toFixed(1)} s, out at ${c.end.toFixed(1)} s. Room: ${(c.end - c.start).toFixed(1)} s for ${words(c.text)} words.\n${c.note}\n`).join('\n')}`);
+console.log('docs/recording: STORY-SCRIPT.md, story-cues.json, story.srt');

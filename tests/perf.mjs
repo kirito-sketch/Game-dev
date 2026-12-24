@@ -1,9 +1,9 @@
-// Real-time frame measurements in Chromium. Usage: node tests/perf.mjs [laptop|phone] [another checkout to measure instead]
+// Real-time frame measurements in Chromium. Usage: node tests/perf.mjs [laptop|phone] [quick|night] [another checkout to measure instead]
 // Run one at a time: anything else on the machine changes the numbers.
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const args = process.argv.slice(2), only = args.find(a => a === 'laptop' || a === 'phone') || '', other = args.find(a => a !== only && a !== 'quick');
+const args = process.argv.slice(2), only = args.find(a => a === 'laptop' || a === 'phone') || '', other = args.find(a => a !== only && a !== 'quick' && a !== 'night');
 const root = other ? other + '/' : new URL('..', import.meta.url).pathname;
 const server = spawn(process.execPath, [root + 'tools/serve.mjs', 5198], { stdio: 'pipe' });
 await new Promise(r => server.stdout.once('data', r));
@@ -13,6 +13,17 @@ for (const [name, opts, slow] of [['laptop 1440x900', { viewport: { width: 1440,
   const ctx = await browser.newContext(opts), p = await ctx.newPage(), cdp = await ctx.newCDPSession(p);
   let bytes = 0; await cdp.send('Network.enable'); cdp.on('Network.loadingFinished', e => { bytes += e.encodedDataLength; });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow });
+  if (args.includes('night')) { // the evening's places, one after another, walking about in each
+    await p.goto('http://127.0.0.1:5198/?test=title');
+    for (const [scene, step, x, y, keys] of [['house', 'lamp', 5, 6, 'w'], ['field', 'boars', 1, 2, 'a'], ['fork', 'listen', .2, 8, 'w'], ['valley', 'bridge', 0, 8, 'w'], ['valley', 'seen', 0, 1, 's']]) {
+      await p.evaluate(([scene, step, x, y]) => localStorage.setItem('koneru:save:v2', JSON.stringify({ v: 2, scene, x, y, scenes: { [scene]: { step, lamp: true, met: { came: 1, home: 1 } } }, clues: [], learned: {}, journal: true })), [scene, step, x, y]);
+      await p.goto('http://127.0.0.1:5198/?test'); await p.waitForSelector('[data-ready]'); await p.waitForFunction(() => __koneru.stats.whole, null, { timeout: 8000 }).catch(() => 0); const b = await p.evaluate(() => { const s = __koneru.stats; s.on = true; s.frames = []; s.work = []; return [s.ready, s.bake, s.whole || NaN]; });
+      for (const k of [keys, 'd', 'a', 's', 'w']) { await p.keyboard.down(k); await p.waitForTimeout(900); await p.keyboard.up(k); } await p.waitForTimeout(900);
+      const s = await p.evaluate(() => ({ f: __koneru.stats.frames, w: __koneru.stats.work })), m = a => a.reduce((x, y) => x + y, 0) / a.length;
+      console.log(`${name} ${scene}/${step}: ${(1000 / m(s.f)).toFixed(1)} fps, gap p95 ${q(s.f, .95).toFixed(1)}, work median ${q(s.w, .5).toFixed(2)} p95 ${q(s.w, .95).toFixed(2)} ms; ready ${b[0].toFixed(0)}, first view ${b[1].toFixed(0)}, all built ${b[2].toFixed(0)} ms`);
+    }
+    await ctx.close(); continue;
+  }
   await p.goto('http://127.0.0.1:5198/?test'); await p.waitForSelector('[data-ready]');
   const read = () => p.evaluate(() => { const s = __koneru.stats, r = { f: s.frames, w: s.work, heap: performance.memory && performance.memory.usedJSHeapSize, whole: s.whole }; s.frames = []; s.work = []; return r; });
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;

@@ -64,6 +64,16 @@ export const PEOPLE = {
   dev: { scale: 1.05, shirt: [218, 226, 226], legs: [104, 104, 116], hair: [70, 64, 68], moustache: [58, 50, 54], skin: [176, 118, 84], shoe: [78, 54, 46], watch: [222, 200, 130] },
   teaSeller: { scale: 1, shirt: [240, 234, 220], sari: [92, 112, 162], border: [226, 222, 208], hair: [54, 46, 48], skin: [150, 96, 68], shoe: [110, 74, 56], short: true },
   potWoman: { scale: .94, shirt: [86, 62, 122], sari: [214, 112, 88], border: [246, 196, 84], hair: [38, 30, 34], skin: [158, 102, 72], shoe: [140, 92, 68] },
+  // the field at night
+  suri: { scale: 1.02, shirt: [122, 134, 142], sari: [228, 218, 196], border: [96, 82, 120], hair: [206, 78, 58], moustache: [196, 190, 186], skin: [138, 88, 64], shoe: [104, 70, 54], short: true },
+  lali: { scale: .62, shirt: [226, 178, 58], sari: [196, 78, 104], border: [246, 220, 150], hair: [38, 30, 34], skin: [172, 112, 80], shoe: [140, 92, 68], short: true },
+  chinna: { scale: .55, shirt: [92, 158, 160], legs: [112, 86, 72], hair: [38, 30, 34], skin: [160, 104, 74], shoe: [140, 92, 68], curls: true },
+  // the people of Amma's story
+  king: { scale: 1.06, shirt: [178, 58, 62], sari: [242, 226, 188], border: [224, 176, 72], hair: [48, 36, 40], moustache: [48, 36, 40], crown: [236, 190, 84], skin: [166, 108, 76], shoe: [150, 92, 60], short: true },
+  sage: { scale: 1, shirt: [214, 138, 70], sari: [214, 138, 70], border: [178, 100, 52], hair: [232, 228, 222], beard: [238, 234, 228], knot: true, skin: [140, 90, 66], shoe: [140, 90, 66], short: true },
+  water: { scale: 1, shirt: [38, 96, 118], sari: [58, 142, 156], border: [206, 234, 224], hair: [34, 34, 52], loose: true, skin: [156, 104, 82], shoe: [156, 104, 82] },
+  builder: { scale: .98, shirt: [96, 70, 110], sari: [206, 150, 76], border: [120, 62, 70], hair: [52, 42, 46], skin: [146, 94, 68], shoe: [120, 80, 60], short: true },
+  prince: { scale: 1.02, shirt: [96, 62, 122], sari: [244, 232, 206], border: [230, 180, 76], hair: [40, 32, 38], crown: [246, 214, 120], skin: [178, 120, 86], shoe: [196, 120, 60], short: true },
   // people seen across the fields. Red and white borders after the cotton sarees of Narayanpet
   farmer: { scale: 1, shirt: [232, 222, 200], sari: [238, 230, 212], border: [178, 70, 60], hair: [200, 84, 62], skin: [140, 90, 66], shoe: [110, 74, 56], short: true },
   neighbour: { scale: .94, shirt: [60, 104, 92], sari: [204, 82, 66], border: [246, 238, 222], hair: [40, 32, 36], skin: [160, 106, 76], shoe: [140, 92, 68] },

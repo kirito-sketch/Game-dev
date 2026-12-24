@@ -5,6 +5,7 @@ import * as R from '../renderer.js';
 import * as P from '../props.js';
 import * as I from '../interior.js';
 import * as L from '../countryside.js';
+import * as FX from '../effects.js';
 import { newPerson } from '../characters.js';
 import { makeStage, visible } from '../stage.js';
 const { hash, noise, rgb, shade, bayerAt, clamp } = R;
@@ -134,13 +135,14 @@ export function open(era = 'now') {
 export function drawActors(S, t, calm) {
   if (S.parcel !== 'gone') I.parcel(1.05, 2.75, 1.08, S.parcel === 'open');
   I.puzzleBox((TABLE[0] + TABLE[2]) / 2, (TABLE[1] + TABLE[3]) / 2, .46, S.boxOpen);
-  if (S.lamp) for (let k = 0; k < 3; k++) I.flame(LAMP.x + Math.cos(k * 2.1 + .5) * .2, LAMP.y + Math.sin(k * 2.1 + .5) * .2, 1.2, calm ? 1 : t, k);
 }
-// lamplight over the finished picture
-export function light(S, t, calm) {
-  if (!S.lamp) return;
-  const p = R.project(LAMP.x, LAMP.y, 1), f = calm ? 0 : Math.sin(t * 7) * 1.2;
-  R.grade([.9, .87, .92], [{ x: p.sx, y: p.sy, r: 74 + f, mul: [1.16, 1.08, .94] }]);
+export const flames = t => { for (let k = 0; k < 3; k++) FX.flame(LAMP.x + Math.cos(k * 2.1 + .5) * .2, LAMP.y + Math.sin(k * 2.1 + .5) * .2, 1.22, t, k, .8); };
+// the sun through the hole in the roof, or lamplight, over the finished picture
+export function light(S, t) {
+  const p = R.project(LAMP.x, LAMP.y, 1), lamp = r => S.lamp ? [{ x: p.sx, y: p.sy, r: r * FX.flicker(t), mul: S.evening ? [1.16, .98, .74] : [1.16, 1.08, .94] }] : [];
+  if (S.evening) { const w = R.project(1.2, 3.3, .8); R.grade(S.lamp ? [.44, .4, .58] : [.6, .5, .64], [...lamp(112), { x: w.sx, y: w.sy, r: 40, mul: [.74, .6, .72] }]); }
+  else { FX.shaft([HOLE.x + .5, HOLE.y - .2, 3.3], [HOLE.x + .5, HOLE.y - .15, 0], 5, t); if (S.lamp) R.grade([.9, .87, .92], lamp(74)); }
+  if (S.lamp) flames(t);
 }
 
 export const people = () => ({ amma: newPerson(PEOPLE.amma, 6.9, 5.4, 2.6) });

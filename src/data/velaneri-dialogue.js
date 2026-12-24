@@ -6,7 +6,7 @@
 // The third entry can be 'cuts' (shows that small picture) or 'memory' (dashed box, something remembered).
 // Keep a line under about 90 characters so it stays inside three rows on a phone.
 
-export const SPEAKERS = { vinay: 'Vinay', kavya: 'Kavya', amma: 'Lakshmi Amma', teaSeller: 'Tea seller', dev: 'Dev' };
+export const SPEAKERS = { vinay: 'Vinay', kavya: 'Kavya', amma: 'Lakshmi Amma', teaSeller: 'Tea seller', dev: 'Dev', suri: 'Suri', lali: 'Lali', chinna: 'Chinna' };
 
 export const OBJECTIVES = { // [icon, text]. Icons: boat, drop, stone, person, house, book, box, well
   meet: ['person', 'See who’s waving by the channel'],
@@ -16,7 +16,7 @@ export const OBJECTIVES = { // [icon, text]. Icons: boat, drop, stone, person, h
   amma: ['person', 'Ask Amma about the three cuts'],
   house: ['house', 'Go into your grandfather’s house'],
   well: ['well', 'Go to the old well'],
-  done: ['well', 'Go to the old well'],
+  done: ['house', 'Go home. Amma will be lighting the lamp'],
 };
 
 export const PROMPTS = {
@@ -116,7 +116,9 @@ export const LINES = {
     ['Vinay', 'Listen before you look.'],
     ['Vinay', 'No pebble this time. Just my ear on the stone.'],
     ['Vinay', 'There. A long way down, and off to one side. Something’s moving.'],
+    ['Vinay', 'And it’s getting dark. She’ll have my plate covered by now.'],
   ],
+  wellAgain: [['Vinay', 'Still there. Like someone walking about in another room.']],
   tea: [['Tea seller', 'Half a glass today. The tanker comes Thursday. Maybe.']],
   teaAfter: [['Tea seller', 'Water running backwards? Drink something, you’re seeing things.']],
   pots: [['Vinay', 'A queue of pots with nobody in it. They leave the pots to wait for them.']],

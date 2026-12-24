@@ -200,6 +200,11 @@ export function cloth(x, y, z, w, h, color, accent, t, phase, kind) {
   }
   for (const s of w > .7 ? [-.35, 0, .35] : [0]) castShadow(x, y + s * w, z - h / 2, Math.max(.25, h * .32));
 }
+// a storm lantern in someone's hand, or hung up. Its light is laid on afterwards; this gives the place where it burns
+export function lantern(x, y, z, lit) {
+  drum(x, y, .1, z - .42, z - .36, C.dark); sphere(x, y, z - .26, .11, lit ? [255, 214, 110] : C.steel, 'solid'); drum(x, y, .08, z - .16, z - .1, C.dark); line([x, y, z - .1], [x, y, z], shade(C.dark, 2));
+  return [x, y, z - .26];
+}
 export function paperBoat(x, y, z, yaw, roll) {
   const cx = Math.cos(yaw), sy = Math.sin(yaw), at = (u, w, h, lv) => plot(x + cx * u - sy * w, y + sy * u + cx * w, z + h + w * roll, lv);
   const lit = rampOf(C.paperBoat);

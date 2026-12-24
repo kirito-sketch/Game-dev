@@ -21,14 +21,16 @@ function add(file) {
   code = code.replace(/^export let ([^;]*);/gm, (_, l) => { l.split(',').forEach(n => live.add(n.split('=')[0].trim())); return `let ${l};`; });
   code = code.replace(/^export (const|function\*?) (\w+)/gm, (_, k, n) => { names.add(n); return `${k} ${n}`; });
   code = code.replace(/^export \{([^}]*)\};$/gm, (_, l) => { l.split(',').forEach(n => names.add(n.trim())); return ''; });
-  if (/^\s*(import|export)\b/m.test(code)) throw new Error('unsupported module syntax in ' + file);
+  if (/(^|;)[ \t]*(import|export)\s+[\w{*]/m.test(code)) throw new Error('unsupported module syntax in ' + file);
   lives.set(file, live);
   // exports nobody caught, e.g. a second name on one `export const a = 1, b = 2`, fail loudly at start-up
   order.push(`// ${relative(root, file)}\nM[${JSON.stringify(relative(root, file))}] = (() => {\n${head.join('\n')}\n${code}\nreturn { ${[...names, ...[...live].map(n => `get ${n}() { return ${n}; }`)].join(', ')} };\n})();`);
 }
+// every licence text in the notices travels with the file
+const licences = () => readFileSync(resolve(root, 'THIRD_PARTY_NOTICES.md'), 'utf8').split('MIT License\n').slice(1).map(t => 'MIT License\n' + t.split('\n## ')[0].trim()).join('\n\n');
 add(resolve(root, 'src/main.js'));
 const html = readFileSync(resolve(root, 'index.html'), 'utf8')
   .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${readFileSync(resolve(root, 'style.css'), 'utf8').replace(/url\("([^"]+\.woff2)"\)/g, (_, f) => `url("data:font/woff2;base64,${readFileSync(resolve(root, f)).toString('base64')}")`)}</style>`)
-  .replace('<script type="module" src="src/main.js"></script>', () => `<script>\n/* KONERU. Renderer adapted from Pixel Plays, Copyright (c) 2026 Amir Mushich.\n${readFileSync(resolve(root, 'THIRD_PARTY_NOTICES.md'), 'utf8').split('MIT License\n')[1].trim()}\n*/\n'use strict';\nconst M = {};\n${order.join('\n')}\n</script>`);
+  .replace('<script type="module" src="src/main.js"></script>', () => `<script>\n/* KONERU. Renderer adapted from Pixel Plays, Copyright (c) 2026 Amir Mushich.\nEffects adapted from PixelFX, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez.\n${licences()}\n*/\n'use strict';\nconst M = {};\n${order.join('\n')}\n</script>`);
 mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, html);
 console.log(`${out} (${(html.length / 1024).toFixed(0)} KB)`);

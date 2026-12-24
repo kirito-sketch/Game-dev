@@ -4,6 +4,7 @@ import * as R from './renderer.js';
 import * as L from './countryside.js';
 import { paperBoat } from './props.js';
 import { makeStage } from './stage.js';
+import * as FX from './effects.js';
 const { hash, noise, rgb, shade, clamp, bayerAt } = R;
 
 const RIM = 6.8, TREAD = .8, RISE = .3, LEVELS = 5, DEPTH = LEVELS * RISE, WATER = DEPTH - .16, POOL = RIM - LEVELS * TREAD;
@@ -40,8 +41,8 @@ function ground(stage, me, x0, y0, x1, y1) {
     R.putGround(ix, iy, (x + y - 2 * h * R.SINK) / R.R2 * (Math.sqrt(3) / 2) - h * .5, c);
   }
 }
-function banyan(stage) { // a wide crown on many legs
-  const { x, y } = BANYAN, clumps = [[0, 0, 7.6, 2.6], [-4, 1.2, 6.4, 2.3], [3.8, -.4, 6.5, 2.4], [-1.6, -2.8, 7.2, 2.2], [1.8, 2.6, 6.2, 2.1], [6.6, .8, 5.6, 1.8], [-6.6, .4, 5.5, 1.8], [-2.4, 3.6, 5.6, 1.7]], leaves = [];
+export function banyan(stage, { x, y } = BANYAN) { // a wide crown on many legs
+  const clumps = [[0, 0, 7.6, 2.6], [-4, 1.2, 6.4, 2.3], [3.8, -.4, 6.5, 2.4], [-1.6, -2.8, 7.2, 2.2], [1.8, 2.6, 6.2, 2.1], [6.6, .8, 5.6, 1.8], [-6.6, .4, 5.5, 1.8], [-2.4, 3.6, 5.6, 1.7]], leaves = [];
   for (let n = 0; n < 1500; n++) {
     const [cx, cy, cz, r] = clumps[n % clumps.length], a = hash(n, 21) * 6.283, t = hash(n, 22) * 2 - 1, d = Math.cbrt(hash(n, 23)) * r, f = Math.sqrt(1 - t * t);
     const lx = x + cx + Math.cos(a) * f * d, ly = y + cy + Math.sin(a) * f * d, lz = cz + t * d * .6, tone = hash(n, 24) * .7 + t * d / r * .5 + (-Math.cos(a) * .2);
@@ -87,7 +88,7 @@ export function open() {
 }
 // centre: a little off the tank on wide windows, leaving room for the words
 export const centre = v => v.w > v.h * 1.15 ? [180 - Math.min(64, v.w * .17), 116] : [184, 108 + v.h * .1];
-const FLIES = Array.from({ length: 13 }, (_, k) => ({ x: (hash(k, 31) - .5) * 24 + 1, y: (hash(k, 32) - .5) * 22 - 2, z: .8 + hash(k, 33) * 3, k }));
+const EVENING = [[92, 68, 112], [164, 92, 118], [226, 122, 104], [250, 190, 130], [255, 236, 186]], inPool = (x, y) => Math.max(Math.abs(x), Math.abs(y)) < POOL;
 export function drawActors(t, still) {
   const a = still ? 1 : t * .11, x = Math.cos(a) * 1.5 + .2, y = Math.sin(a * 1.4) * 1.3, bob = still ? 0 : Math.sin(t * 1.7);
   paperBoat(x, y, -WATER + bob * .03, a * .8 + 2.2, bob * .06);
@@ -95,13 +96,8 @@ export function drawActors(t, still) {
   R.sphere(-4, -.2, -1.2 + .08, .16, C.clay, 'solid');
 }
 export function light(t, still) {
-  const p = R.project(-4, -.2, -1), f = still ? 0 : Math.sin(t * 8) * .8;
-  R.grade([.98, .74, .7], [{ x: p.sx, y: p.sy - 1, r: 24 + f, mul: [1.24, .98, .66] }]);
-  for (const [dx, dy, c] of [[0, 0, [255, 250, 210]], [0, -1, [255, 214, 96]], [1, 0, [255, 190, 80]], [0, -2, [255, 160, 60]]]) R.dot(p.sx + dx, p.sy + dy, rgb(...c));
-  for (const q of FLIES) {
-    const s = still ? 3 : t, on = Math.sin(s * (.7 + q.k * .05) + q.k * 2.1); if (on < .1) continue;
-    const g = R.project(q.x + Math.sin(s * .31 + q.k) * 1.6, q.y + Math.cos(s * .27 + q.k * 2) * 1.6, q.z + Math.sin(s * .5 + q.k) * .5);
-    R.dot(g.sx, g.sy, on > .5 ? rgb(248, 255, 170) : rgb(214, 214, 104));
-    if (on > .55) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = R.at(Math.floor(g.sx) + dx, Math.floor(g.sy) + dy); if (i >= 0) R.tint(i, 1.5, 1.5, 1); }
-  }
+  const p = R.project(-4, -.2, -1), s = still ? 3 : t, a = still ? 1 : t * .11;
+  FX.rings(Math.cos(a) * 1.5 + .2, Math.sin(a * 1.4) * 1.3, -WATER, s, 1.3, { on: inPool, reach: .8, light: EVENING }); FX.bats(-5, -5, s);
+  R.grade([.98, .74, .7], [{ x: p.sx, y: p.sy - 1, r: 25 * FX.flicker(s), mul: [1.24, .98, .66] }]);
+  FX.flame(-4, -.2, -1.04, s, 2, .7); FX.fireflies([-12, -13, 13, 10], 22, s, 4);
 }

@@ -8,11 +8,13 @@ export const OBJECTIVES = {
   diary: ['book', 'Open the parcel on Thatha’s desk'],
   box: ['box', 'Open Thatha’s puzzle box'],
   well: ['well', 'Go to the old well'],
+  lamp: ['person', 'Sit with Amma by the lamp'],
+  plate: ['person', 'See what Suri is shouting about'],
 };
 
 export const PROMPTS = {
   amma: 'Talk to Amma', diary: 'Unwrap the parcel', desk: 'Look at the desk', box: 'Study the puzzle box', boxOpen: 'Look in the box',
-  photos: 'Look at the photographs', pipe: 'Look at the water pipe', lamp: 'Light the lamp', lampLit: 'Look at the lamp', shelf: 'Look at the books', trunk: 'Look in the trunk',
+  photos: 'Look at the photographs', pipe: 'Look at the water pipe', lamp: 'Light the lamp', lampLit: 'Look at the lamp', listen: 'Sit and listen', shelf: 'Look at the books', trunk: 'Look in the trunk',
   window: 'Look out of the window', roof: 'Look at the broken tiles', cot: 'Look at the cot', door: 'Go outside',
 };
 
@@ -55,6 +57,21 @@ export const LINES = {
     ['Lakshmi Amma', 'Go and ask it. I’ll keep your plate covered.'],
   ],
   ammaAfter: [['Lakshmi Amma', 'Go while there’s light. And come back hungry.']],
+  /* that evening. The story itself is in story.js */
+  home: [['Lakshmi Amma', 'There you are. Eat first, then tell me what the well said.'], ['Vinay', 'It said there’s water. A long way down, and moving.'], ['Lakshmi Amma', 'Did it. Light the lamp for me, then. I’ve got a story to tell you.']],
+  homeLit: [['Lakshmi Amma', 'There you are. Eat first, then tell me what the well said.'], ['Vinay', 'It said there’s water. A long way down, and moving.'], ['Lakshmi Amma', 'Did it. Then come and sit. I’ve got a story to tell you.']],
+  ammaLamp: [['Lakshmi Amma', 'The lamp first. This one doesn’t work in the dark.']],
+  lampTonight: [['Lakshmi Amma', 'You remembered. Mind the wick.']],
+  story: [['Lakshmi Amma', 'Your Thatha wrote this one down eleven times. He never got it the way I tell it.']],
+  plate: [
+    ['', 'Tang. Tang. Tang. Somewhere outside, somebody is beating a tin plate.'],
+    ['Vinay', 'What’s that?'],
+    ['Lakshmi Amma', 'Suri. The boars are in his millet again.'],
+    ['Lakshmi Amma', 'Well, go on. You’ve got long arms. Wave them.'],
+  ],
+  ammaPlate: [['Lakshmi Amma', 'He’s only got the one field. Go.']],
+  windowDusk: [['Vinay', 'There’s a light going up and down in Suri’s field. It’s in a hurry.']],
+  roofDusk: [['Vinay', 'One star, right through the hole. I’ll still fix it.']],
   boxEmpty: [['Vinay', 'Empty now. It still smells of the oil he used on the hinges.']],
 
   desk: [['Vinay', 'His pens, in a row. A magnifying glass. Three summers of rain, written down by the day.']],
