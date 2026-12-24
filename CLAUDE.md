@@ -10,7 +10,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 
 ## Rules
 
-- Work on `development`. No merge to main, no production deployment, no paid services or credits, no secrets in commits.
+- Work on `development`. `main` is the live site, so merge to it only when Arun asks for that release. No paid services or credits, no secrets in commits.
 - `kirito-sketch/koneru-gmae` is read-only. Never push there.
 - Plain JavaScript modules and Canvas. No runtime dependencies and no build step.
 - Desktop only for now. Keep what exists for phones and tablets working, but do not extend it.

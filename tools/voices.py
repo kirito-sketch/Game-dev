@@ -6,7 +6,7 @@
   v/bin/python tools/voices.py path/to/kokoro [id pattern]
 
 The words come from src/data/opening.js, story.js and src/sound/voices.js, so change them there and run this again.
-Needs node and ffmpeg. The voices here are blends of Kokoro's stock voices. Nobody real is imitated."""
+Needs node and ffmpeg. The voices here are Kokoro's stock voices, alone or blended. Nobody real is imitated."""
 import json, os, re, subprocess, sys, tempfile
 import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
@@ -21,7 +21,7 @@ ROOM = 'aecho=0.9:0.5:23|37|53:0.16|0.12|0.08'
 # blend of voices, speed, pitch in semitones, treatment
 CAST = {
     'Vinay': (mix(hm_omega=.6, am_michael=.4), .9, 0, 'highpass=90,lowpass=7800,' + ROOM),
-    'Raghava': (mix(hm_psi=.55, bm_george=.45), .86, -3.4, 'highpass=70,lowpass=6600,bass=g=2:f=180,' + ROOM),
+    'Raghava': (mix(am_onyx=1), .8, 0, None), # one naturally deep voice, left exactly as it is: no pitch change, no echo, no filters
     'Young Vinay': (mix(hf_beta=.5, af_bella=.5), .96, 3.2, 'highpass=160,lowpass=8200,' + ROOM),
     'Conductor': (mix(hm_omega=.3, am_fenrir=.7), 1.08, .6, 'highpass=300,lowpass=4200,aecho=0.8:0.5:60:0.2'),
     'Lakshmi Amma': (mix(hf_alpha=.65, bf_emma=.35), .86, -1.1, 'highpass=100,lowpass=8200,' + ROOM),
@@ -32,9 +32,14 @@ for id, voice, text in WORDS:
     if ONLY and not re.match(ONLY, id): continue
     who = 'The woman in the water' if id == 'st-08' else voice.replace(' (narration)', ''); style, speed, semis, treat = CAST[who]; f = 2 ** (semis / 12)
     for a, b in SAY.items(): text = text.replace(a, b)
-    a, sr = k.create(text, voice=style, speed=speed / f, lang='en-us' if who == 'Young Vinay' else 'en-gb')
+    a, sr = k.create(text, voice=style, speed=speed / f, lang='en-us' if who in ('Young Vinay', 'Raghava') else 'en-gb')
     loud = np.nonzero(np.abs(a) > .01)[0]; a = a[max(0, loud[0] - int(.04 * sr)):loud[-1] + int(.12 * sr)]
     with tempfile.NamedTemporaryFile(suffix='.wav') as t:
         sf.write(t.name, a, sr)
+        if treat is None: # only made as loud as the others, by one steady amount
+            m = subprocess.run(['ffmpeg', '-i', t.name, '-af', 'loudnorm=I=-18:TP=-2:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; m = json.loads(m[m.rindex('{'):])
+            gain = min(-18 - float(m['input_i']), -1.5 - float(m['input_tp']))
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', t.name, '-af', f'volume={gain}dB,apad=pad_dur=0.3', '-ar', '24000', '-ac', '1', '-b:a', '64k', '-map_metadata', '-1', f'{OUT}/{id}.mp3'], check=True)
+            print(id, who, round(len(a) / sr, 2), text); continue
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', t.name, '-af', f'asetrate={int(sr * f)},aresample=24000,apad=pad_dur={1.4 if id == "st-08" else .3},{treat},loudnorm=I=-18:TP=-2:LRA=7', '-ar', '24000', '-ac', '1', '-b:a', '32k', '-map_metadata', '-1', f'{OUT}/{id}.mp3'], check=True)
     print(id, who, round(len(a) / sr / f, 2), text)

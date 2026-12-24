@@ -44,7 +44,7 @@ Source: https://huggingface.co/hexgrad/Kokoro-82M, run through https://github.co
 The model and its voices are under the Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0.
 
 The files in `assets/audio/voice/` are speech made offline with it by `tools/voices.py`. The model, its voices and its
-code are not included here. The voices are blends of its stock voices and imitate nobody.
+code are not included here. The voices are its stock voices, alone or blended, and imitate nobody.
 
 ## Ramaraja
 

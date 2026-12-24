@@ -54,7 +54,7 @@ Raghava's story is his own version for a child. Amma's later one, of the king an
 | Hidden valley | river | river and falls by distance, frogs | footsteps on stone |
 | Everywhere | crossing over between scenes | | menus, pages, objectives, chapter cards, pause |
 
-Added to the download: 508 KB of voices and 22 KB of code, zipped. Music, places and effects are made in the browser.
+Added to the download: 624 KB of voices and 22 KB of code, zipped. Music, places and effects are made in the browser.
 
 ## Not done, and why
 
@@ -87,5 +87,5 @@ Tests are not visual approval, and they cannot hear.
 1. Is the movement right on your screen?
 2. Does getting down from the bus look natural?
 3. The opening's length, and Raghava's story.
-4. The voices, Raghava's most of all. Would you rather record a person?
+4. The voices, Raghava's most of all. After Arun's review his was replaced with one natural deep voice, with no pitch change or effects. Would you rather record a person?
 5. Music against effects. The faders in Settings show which way to lean.

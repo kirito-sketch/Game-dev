@@ -44,7 +44,7 @@ Spoken aloud, with Kokoro, only here: the opening, Amma's story, and two remembe
 | Voice | Blend | Speed | Pitch, semitones |
 |---|---|---|---|
 | Vinay, telling | hm_omega .6, am_michael .4 | .9 | 0 |
-| Raghava | hm_psi .55, bm_george .45 | .86 | -3.4 |
+| Raghava | am_onyx alone, no pitch change, echo or filter | .8 | 0 |
 | Vinay at eight | hf_beta .5, af_bella .5 | .96 | +3.2 |
 | Conductor | am_fenrir .7, hm_omega .3 | 1.08 | +.6 |
 | Lakshmi Amma | hf_alpha .65, bf_emma .35 | .86 | -1.1 |
@@ -148,7 +148,7 @@ Record it from the game. "Cinetic" was named in the brief as the editor. I have 
 - Four pieces of music are kept at a time. The next place's piece is made ahead. Voices load when their film does.
 - Settings: Sound on or off (M), Music, Effects, Voices. Kept with the other settings.
 
-Size: 34 voice files, 508 KB. Sound code, 66 KB plain or 22 KB zipped. Everything else is made while playing, so it weighs nothing to download.
+Size: 34 voice files, 624 KB. Sound code, 66 KB plain or 22 KB zipped. Everything else is made while playing, so it weighs nothing to download.
 
 ## Adding a sound
 
