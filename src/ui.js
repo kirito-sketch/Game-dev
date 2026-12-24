@@ -1,7 +1,10 @@
 // The few interface elements, drawn at native resolution so text stays sharp over the pixel world.
 import { cue } from './audio.js';
+import { drawPicture } from './pictures.js';
+import { END, CREDITS } from './data/interface.js';
+import { NAME_TE } from './data/lettering.js';
 const $ = id => document.getElementById(id);
-export const ui = { objective: $('objective'), goal: $('goal'), goalText: $('goal-text'), prompt: $('prompt'), box: $('dialogue'), who: $('who'), line: $('line'), next: $('next'), picture: $('picture'), pause: $('pause-menu'), end: $('end-card') };
+export const ui = { objective: $('objective'), goal: $('goal'), goalText: $('goal-text'), prompt: $('prompt'), box: $('dialogue'), who: $('who'), line: $('line'), next: $('next'), picture: $('picture'), pause: $('pause-menu'), end: $('end-card'), title: $('title'), settings: $('settings-view'), credits: $('credits-view') };
 
 let queue = null, done = null, auto = false, clock = 0, openedAt = 0;
 export const talking = () => !!queue && !auto;
@@ -14,8 +17,8 @@ function show() {
   ui.who.textContent = who; ui.who.dataset.who = who; ui.who.hidden = !who;
   ui.line.textContent = text;
   ui.next.hidden = auto;
-  ui.picture.hidden = extra !== 'cuts' && extra !== 'diary';
-  if (!ui.picture.hidden) drawPicture(extra);
+  ui.picture.hidden = !extra || extra === 'memory';
+  if (!ui.picture.hidden) drawPicture(ui.picture, extra);
   clock = 1.5 + text.length * .045;
   cue('line', { who, text });
 }
@@ -42,7 +45,10 @@ const ICONS = {
   drop: ['......k......', '.....kck.....', '.....kck.....', '....kcbbk....', '...kccbbbk...', '...kcbbbbk...', '..kccbbbbbk..', '..kcbbbbbbk..', '..kcbbbbbbk..', '..kwcbbbbbk..', '...kwcbbbk...', '....kkkkk....'],
   stone: ['..kkkkkkkkk..', '.ksssssssssk.', 'kssskssksskgk', 'kssskssksskgk', 'ksskssksskgk.', 'ksskssksskgk.', 'kskssksskggk.', 'kskssksskggk.', 'ksssssssgggk.', '.kggggggggk..', '..kkkkkkkk...', '.............'],
   person: ['....kkkkk....', '...kggggggk..', '..kggwwwggk..', '..kgooooogk..', '..kgokokogk..', '...kooooook..', '....kooook...', '...krrwwrrk..', '..krrwwrrrrk.', '.krrwwrrrrrk.', '.krwwrrrrrrk.', '.kkkkkkkkkkk.'],
-  trail: ['.........kkk.', '........kcbbk', '.........kkk.', '.....kkk.....', '....kcbbk....', '.....kkk.....', '..kkkk.......', '.kccbbk......', '..kkkk.......', '.....kkkkk...', '....kccbbbk..', '.....kkkkk...'],
+  house: ['......k......', '.....krk.....', '....krrrk....', '...krrrrrk...', '..krrrrrrrk..', '.kkkkkkkkkkk.', '..kwwwwwwwk..', '..kwwkbkwwk..', '..kwwkbkwwk..', '..kwwkbkwwk..', '..kkkkkkkkk..', '.............'],
+  book: ['.............', '.kkkkkkkkkkk.', '.kooooooooyk.', '.kowwwwwwwyk.', '.kowwwwwwwyk.', '.kowwwwwwwyk.', '.kooooooooyk.', '.kooooooooyk.', '.kooooooooyk.', '.kwwwwwwwwwk.', '.kkkkkkkkkkk.', '.............'],
+  box: ['.............', '..kkkkkkkkk..', '.kooooooooyk.', '.koyoyoyooyk.', '.kooooooooyk.', '.kkkkkkkkkkk.', '.koookyykook.', '.koookkkkook.', '.kooooooooyk.', '.kooooooooyk.', '.kkkkkkkkkkk.', '.............'],
+  well: ['..kkkkkkkkk..', '..kgkkkkkgk..', '..kg..r..gk..', '..kg..r..gk..', '..kg..r..gk..', '.kkkkkkkkkkk.', '.kbbbbbbbbbk.', '.kkkkkkkkkkk.', '.ksssksssksk.', '.kskssskssgk.', '.kkkkkkkkkkk.', '.............'],
 };
 function drawIcon(c, rows) {
   const g = c.getContext('2d'); c.width = 13; c.height = 12;
@@ -54,32 +60,50 @@ export function setObjective(icon, text) {
   ui.goalText.textContent = text; drawIcon(ui.goal, ICONS[icon]);
   ui.objective.classList.remove('new'); void ui.objective.offsetWidth; ui.objective.classList.add('new');
 }
+let measured = '', promptTop = 0; ui.promptHalf = 40;
 export function setPrompt(label, x, y) {
   ui.prompt.hidden = !label;
   if (!label) return;
-  if (ui.prompt.dataset.label !== label) { ui.prompt.dataset.label = label; ui.prompt.lastElementChild.textContent = label; }
-  const half = ui.prompt.offsetWidth / 2 + 12, low = innerHeight - 20, high = ui.objective.getBoundingClientRect().bottom + ui.prompt.offsetHeight + 16;
+  const key = [label, innerWidth, innerHeight, ui.goalText.textContent, document.body.className].join('|');
+  if (key !== measured) { // reading sizes back makes the browser lay the page out, so only when something changed
+    measured = key; ui.prompt.lastElementChild.textContent = label;
+    ui.promptHalf = ui.prompt.offsetWidth / 2; promptTop = ui.objective.offsetTop + ui.objective.offsetHeight + ui.prompt.offsetHeight + 16;
+  }
+  const half = ui.promptHalf + 12, low = innerHeight - 20, high = promptTop;
   ui.prompt.style.transform = `translate(-50%, -100%) translate(${Math.round(Math.max(half, Math.min(innerWidth - half, x)))}px, ${Math.round(Math.max(high, Math.min(low, y)))}px)`;
 }
-// two tiny pictures: the brushed stone, and the last page of the diary
-function drawPicture(kind) {
-  const c = ui.picture, W = c.width = 56, H = c.height = 36, g = c.getContext('2d');
-  const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  const n = (x, y) => { const s = Math.sin(x * 12.9 + y * 78.2) * 43758.5; return s - Math.floor(s); };
-  if (kind === 'cuts') {
-    px(0, 0, W, H, '#b6ac9e');
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const e = Math.min(x, y, W - 1 - x, H - 1 - y) + n(x >> 1, y >> 1) * 5;
-      if (e < 5) px(x, y, 1, 1, n(x, y) > .7 ? '#a9634a' : '#8f4d3a'); else if (n(x, y) > .9) px(x, y, 1, 1, n(y, x) > .5 ? '#cbc1b0' : '#988d86');
-    }
-    for (let k = 0; k < 3; k++) for (let y = 0; y < 18; y++) { const x = 17 + k * 10 + Math.round((18 - y) * .4); px(x, 9 + y, 3, 1, '#3a2c44'); px(x + 3, 9 + y, 1, 1, '#d9cfba'); }
-  } else {
-    px(0, 0, W, H, '#8a5a3c'); px(2, 2, 25, 32, '#cfc0a0'); px(29, 2, 25, 32, '#efe2c2');
-    for (let y = 2; y < 34; y++) { const t = 7 + (n(1, y) * 5 | 0); px(2 + t, y, 25 - t, 1, '#6d452f'); } // the facing page is torn out
-    const ink = '#4a3a5c';
-    for (const [x, y, w] of [[40, 8, 1], [39, 9, 3], [38, 10, 5], [34, 11, 13], [35, 12, 11], [37, 13, 7]]) px(x, y, w, 1, ink); // a paper boat
-    px(40, 11, 1, 2, '#efe2c2');
-    for (let y = 16; y < 22; y++) px(40, y, 2, 1, ink);
-    for (let k = 0; k < 8; k++) { px(39 - k, 22 + k, 2, 1, ink); px(42 + k, 22 + k, 2, 1, ink); }
-  }
+
+/* ---------- the opening and the way between places ---------- */
+const sub = $('subtitle'), letter = $('letter'), chapter = $('chapter'), way = $('travel');
+let lineId = null, chapterLeft = 0;
+export function subtitle(c) { // a line from data/opening.js, or null
+  const id = c && c.id; if (id === lineId) return; lineId = id;
+  const note = c && c.kind === 'message';
+  sub.hidden = !c || note; letter.hidden = !note;
+  if (!c) return;
+  if (note) { $('letter-who').textContent = c.voice; $('letter-text').textContent = c.text; return; }
+  const told = c.voice.includes('narration'); $('sub-who').textContent = told ? '' : c.voice; $('sub-text').textContent = c.text;
+  cue('subtitle', c.id);
+}
+export function chapterCard(c) { chapterLeft = c ? c.seconds : 0; chapter.hidden = !c; if (c) { $('chapter-over').textContent = c.over; $('chapter-title').textContent = c.title; } }
+chapterCard.tick = dt => { if (chapterLeft > 0 && (chapterLeft -= dt) <= 0) chapter.hidden = true; };
+export function travelCard(name, t = 0) { // a boat on its way, shown only while the next place is being built
+  way.hidden = !name; if (!name) return;
+  $('travel-name').textContent = name; const c = $('travel-art'), g = c.getContext('2d'); c.width = 48; c.height = 16;
+  g.fillStyle = '#2f7f8c'; for (let x = 0; x < 48; x++) g.fillRect(x, 12 + Math.round(Math.sin(x * .5 + t * 6)), 1, 1);
+  const x = 4 + (t * 14 % 30 | 0); g.fillStyle = '#fffaec'; [[5, 0, 1], [4, 2, 3], [3, 4, 5], [0, 6, 11], [1, 7, 9], [2, 8, 7]].forEach(([a, b, w]) => g.fillRect(x + a, b + 2, w, 2));
+}
+export function hideHud(on) { document.body.classList.toggle('no-hud', on); }
+// a yes or no question. Resolves to true or false
+export function ask(title, text) {
+  const d = $('confirm'); $('confirm-title').textContent = title; $('confirm-text').textContent = text; d.returnValue = 'no'; d.showModal(); $('confirm-no').focus();
+  return new Promise(done => { d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }); });
+}
+$('end-title').textContent = END.title; $('end-text').textContent = END.text; $('end-note').textContent = END.note;
+for (const [role, who] of CREDITS) { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = role; b.textContent = who; $('credits-list').append(a, b); }
+drawIcon($('journal-icon'), ICONS.book);
+for (const c of [$('telugu')]) { // drawn with the same dark edge as the English name
+  const w = NAME_TE[0].length + 2, h = NAME_TE.length + 3, g = c.getContext('2d'), each = fn => NAME_TE.forEach((row, y) => [...row].forEach((v, x) => { if (v === '#') fn(x + 1, y + 1); }));
+  c.width = w; c.height = h; c.style.aspectRatio = `${w} / ${h}`;
+  g.fillStyle = '#2c1a28'; each((x, y) => g.fillRect(x - 1, y - 1, 3, 4)); g.fillStyle = '#ffcf70'; each((x, y) => g.fillRect(x, y, 1, 1));
 }

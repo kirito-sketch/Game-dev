@@ -2,27 +2,31 @@
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
-const PORT = 5199, URL_ = `http://127.0.0.1:${PORT}/?test`;
+const PORT = Number(process.env.PORT) || 5199, URL_ = `http://127.0.0.1:${PORT}/?test`;
 const server = spawn(process.execPath, [new URL('../tools/serve.mjs', import.meta.url).pathname, PORT], { stdio: 'pipe' });
 await new Promise(r => server.stdout.once('data', r));
 const browser = await chromium.launch(), results = [];
 
-async function open(opts = {}, { arrive = true, save = null } = {}) {
+const ALL = { move: true, talk: true, look: true, use: true, run: true, journal: true };
+async function open(opts = {}, { arrive = true, save = null, save2 = null, title = false, keep = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...opts }), page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => m.type() === 'error' && page.errors.push(m.text()));
   if (save) await page.addInitScript(s => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('koneru:velaneri:v1', s); } }, JSON.stringify(save));
-  await page.goto(URL_); await page.waitForSelector('[data-ready]');
+  if (save2) await page.addInitScript(s => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('koneru:save:v2', s); } }, JSON.stringify({ v: 2, scene: 'velaneri', x: null, y: null, scenes: {}, clues: [], journal: false, learned: ALL, opening: true, ...save2 }));
+  await page.goto(title ? URL_ + '=title' : URL_); await page.waitForSelector('[data-ready]'); if (title) { await page.evaluate(() => __koneru.freeze()); return page; }
   await page.evaluate(() => __koneru.freeze());
-  if (arrive && !save) await step(page, 9);
+  if (arrive && !save && !save2) await step(page, 9);
   return page;
 }
 // a dialog's close event arrives a moment after the click, so wait for the state itself
 const resumed = (p, what) => p.waitForFunction(() => !__koneru.paused, null, { timeout: 2000 }).catch(() => ok(false, what));
 const step = (p, s) => p.evaluate(s => __koneru.step(s), s);
-const st = p => p.evaluate(() => { const k = __koneru, s = k.story.S; return { step: s.step, board: s.board, choke: s.choke, brushed: s.brushed, boat: s.boat.mode, seen: s.boat.seen, x: k.player.x, y: k.player.y, near: k.near, talking: k.talking(), control: k.control, paused: k.paused }; });
-const talk = async p => { for (let n = 0; n < 16 && (await st(p)).talking; n++) { await p.waitForTimeout(125); await p.keyboard.press('e'); } };
+const st = p => p.evaluate(() => { const k = __koneru, s = k.story.S; return { step: s.step, board: s.board, choke: s.choke, brushed: s.brushed, boat: s.boat && s.boat.mode, seen: s.boat && s.boat.seen, x: k.player.x, y: k.player.y, near: k.near, talking: k.talking(), control: k.control, paused: k.paused }; });
+const talk = async p => { for (let n = 0; n < 40 && (await st(p)).talking; n++) { await p.waitForTimeout(110); await p.keyboard.press('e'); } };
+// the reunion comes before the puzzle, whatever the player goes to first
+const meet = async p => { await p.evaluate(() => __koneru.use('kavya')); await talk(p); await step(p, .2); };
 const place = (p, x, y) => p.evaluate(([x, y]) => { const k = __koneru; k.player.x = x; k.player.y = y; k.step(.05); }, [x, y]);
 // a real mouse or touch event on an interactive object
 // if it is outside the camera's view, tap towards it first, as a player would
@@ -94,7 +98,7 @@ const tests = [
   }),
   test('every interactive spot can be reached on foot from the bus stop', async () => {
     const p = await open();
-    const bad = await p.evaluate(() => { const k = __koneru, out = []; for (const t of k.story.things) { const [x, y] = t.stand || t.at(), r = k.world.route(4.35, 3.95, x, y), e = r && r[r.length - 1], at = t.at(); if (!e || Math.hypot(e[0] - at[0], e[1] - at[1]) > t.r) out.push(t.id); } return out; });
+    const bad = await p.evaluate(() => { const k = __koneru, out = []; for (const t of k.story.things) { if (t.person && k.people[t.person].away) continue;  const [x, y] = t.stand || t.at(), r = k.world.route(4.35, 3.95, x, y), e = r && r[r.length - 1], at = t.at(); if (!e || Math.hypot(e[0] - at[0], e[1] - at[1]) > t.r) out.push(t.id); } return out; });
     ok(!bad.length, bad.join()); return p;
   }),
   test('depth order: hidden behind solids, in full view in front', async () => {
@@ -120,28 +124,25 @@ const tests = [
     for (const id of ['well', 'pots', 'tank', 'dog', 'slab']) { await tapThing(p, id, 9); ok((await st(p)).talking, id); await talk(p); }
     ok((await st(p)).step === 'boat', 'optional looks must not advance the story'); return p;
   }),
-  test('puzzle: wrong turns recover, then solves to the end card', async () => {
-    const p = await open();
+  test('puzzle: wrong turns recover, then solves; Dev calls and Amma asks him in', async () => {
+    const p = await open(); await meet(p);
     await tapThing(p, 'board', 9); let s = await st(p); ok(s.board === 'culvert' && s.boat === 'choke', `choked: ${JSON.stringify(s)}`);
     await tapThing(p, 'board', 8); s = await st(p); ok(s.board === 'basin' && s.boat === 'reed' && s.step === 'boat', 'boat should come home to the reed');
     await tapThing(p, 'choke', 6); s = await st(p); ok(!s.choke && s.step === 'boat', 'clearing alone should not solve it');
-    await tapThing(p, 'board', 26); s = await st(p); ok(s.step === 'slab' && !s.seen, `reversal: ${JSON.stringify(s)}`);
+    await tapThing(p, 'board', 34); s = await st(p); ok(s.step === 'slab' && !s.seen, `reversal: ${JSON.stringify(s)}`);
     await tapThing(p, 'slab', 9); await talk(p); s = await st(p); ok(s.brushed && s.step === 'amma', 'cuts');
-    await tapThing(p, 'amma', 9); await talk(p); await step(p, 6); ok((await st(p)).step === 'trail', 'trail');
-    await tapThing(p, 'exit', 9); ok(await p.locator('#end-card').isVisible(), 'end card'); 
-    await p.click('#stay'); await resumed(p, 'stay should resume');
-    await tapThing(p, 'exit', 1); await p.click('#again'); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); s = await st(p); ok(s.step === 'boat' && !s.control && s.choke, 'play again'); return p;
+    await step(p, 9); await tapThing(p, 'dev', 8); await talk(p); await step(p, 6); ok((await st(p)).step === 'house', 'Amma should ask him in'); return p;
   }),
   test('puzzle: the other order, and frantic board turning', async () => {
-    const p = await open();
+    const p = await open(); await meet(p);
     await tapThing(p, 'board', 5);
     for (let k = 0; k < 9; k++) { await p.keyboard.press('e'); await step(p, .3 + k * .13); }
     await step(p, 8); let s = await st(p); ok(s.step === 'boat' && (s.boat === (s.board === 'basin' ? 'reed' : 'choke')), JSON.stringify(s));
     if (s.board === 'basin') await tapThing(p, 'board', 6);
-    for (let k = 0; k < 6; k++) { k ? await step(p, 5) : await tapThing(p, 'choke', 5); } s = await st(p); ok(s.step === 'slab', JSON.stringify(s)); return p;
+    for (let k = 0; k < 8; k++) { k ? await step(p, 5) : await tapThing(p, 'choke', 5); } s = await st(p); ok(s.step === 'slab', JSON.stringify(s)); return p;
   }),
   test('progress survives a reload, including mid-reversal', async () => {
-    const p = await open(); await tapThing(p, 'choke', 7); await tapThing(p, 'board', 5); ok((await st(p)).step === 'under', 'under');
+    const p = await open(); await meet(p); await tapThing(p, 'choke', 7); await tapThing(p, 'board', 5); ok((await st(p)).step === 'under', 'under');
     await p.reload(); await p.waitForSelector('[data-ready]'); await p.evaluate(() => __koneru.freeze()); await step(p, .5);
     const s = await st(p); ok(s.step === 'slab' && s.control && !s.seen, JSON.stringify(s)); return p;
   }),
@@ -151,7 +152,7 @@ const tests = [
   test('pause freezes play; restart returns to the bus', async () => {
     const p = await open(); await p.keyboard.press('Escape'); ok(await p.locator('#pause-menu').isVisible(), 'menu'); ok((await st(p)).paused, 'paused');
     await p.keyboard.press('Escape'); await resumed(p, 'resume by Escape');
-    await p.click('#pause'); await p.click('#restart'); const s = await st(p); ok(!s.control && !s.paused, 'restart'); return p;
+    await p.click('#pause'); await p.click('#restart'); await p.click('#confirm-yes'); await resumed(p, 'restart should close the menus'); const s = await st(p); ok(!s.control && !s.paused, 'restart'); return p;
   }),
   test('any window: filled to all four corners, whole pixels, square pixels', async () => {
     const p = await open(), seen = [];
@@ -204,11 +205,11 @@ const tests = [
   test('puzzle on every layout: culvert, boat, Kavya, tap and Vinay stay in view and uncovered', async () => {
     const p = await open();
     for (const [w, h] of [[1440, 900], [390, 844], [844, 390], [820, 1180]]) {
-      await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { localStorage.clear(); document.getElementById('restart').click(); __koneru.step(11); __koneru.player.x = 1.3; __koneru.player.y = 5; __koneru.step(.5); __koneru.use('choke'); __koneru.step(2); __koneru.use('board'); });
-      for (let t = 0; t < 25; t++) {
+      await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { localStorage.clear(); document.getElementById('restart').click(); document.getElementById('confirm-yes').click(); }); await resumed(p, 'restart'); await step(p, 11); await meet(p); await p.evaluate(() => { __koneru.player.x = 1.3; __koneru.player.y = 5; __koneru.step(.5); __koneru.use('choke'); __koneru.step(2); __koneru.use('board'); });
+      for (let t = 0; t < 33; t++) {
         await step(p, 1);
         const bad = await p.evaluate(() => {
-          const k = __koneru, S = k.story.S, out = [], hud = ['objective', 'pause', 'dialogue'].map(id => document.getElementById(id)).filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+          const k = __koneru, S = k.story.S, out = [], hud = ['objective', 'pause', 'dialogue', 'hint'].map(id => document.getElementById(id)).filter(e => !e.hidden).map(e => e.getBoundingClientRect());
           const kav = k.people.kavya, list = { culvert: [2.6, 4.6, .2], tap: [9.2, 5.2, 1], kavya: [kav.x, kav.y, 1.4], vinay: [k.player.x, k.player.y, 1.4] }; if (S.boat.seen) list.boat = [S.boat.x, S.boat.y, 0];
           if (S.step !== 'under') return []; for (const [n, q] of Object.entries(list)) { const [x, y] = k.toPage(...q); if (x < 4 || y < 4 || x > innerWidth - 4 || y > innerHeight - 4) out.push(n + ' off screen'); if (hud.some(r => x > r.left && x < r.right && y > r.top && y < r.bottom)) out.push(n + ' under the interface'); }
           return out;
@@ -245,23 +246,135 @@ const tests = [
   test('a save from the first diorama still loads, step by step', async () => {
     let p; for (const [step_, extra] of [['boat', { board: 'culvert', choke: true }], ['slab', { board: 'culvert', choke: false }], ['amma', { board: 'culvert', choke: false, brushed: true }], ['trail', { board: 'culvert', choke: false, brushed: true }]]) {
       if (p) await p.context().close();
-      p = await open({}, { save: { step: step_, brushed: false, met: { kavya: 1 }, x: 9.9, y: 4.6, ...extra } }); await step(p, 1); const s = await st(p); ok(s.step === step_ && s.control && s.board === 'culvert' && Number.isFinite(s.x), JSON.stringify(s));
+      p = await open({}, { save: { step: step_, brushed: false, met: { kavya: 1 }, x: 9.9, y: 4.6, ...extra } }); await step(p, 1); const s = await st(p); ok(s.step === (step_ === 'trail' ? 'amma' : step_) && s.control && s.board === 'culvert' && Number.isFinite(s.x), JSON.stringify(s));
     } return p;
   }),
   test('phone (emulated): taps walk, talk and solve the puzzle', async () => {
     const p = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
-    await tapThing(p, 'kavya', 6, true); ok((await st(p)).talking, 'talk'); for (let n = 0; n < 8 && (await st(p)).talking; n++) { await p.waitForTimeout(125); await p.locator('#dialogue').tap(); }
+    await tapThing(p, 'kavya', 6, true); ok((await st(p)).talking, 'talk'); for (let n = 0; n < 16 && (await st(p)).talking; n++) { await p.waitForTimeout(125); await p.locator('#dialogue').tap(); }
     await tapThing(p, 'choke', 8, true); ok(!(await st(p)).choke, 'choke');
-    await place(p, 1.4, 5); await step(p, .2); ok(await p.locator('#prompt').isVisible(), 'prompt'); await p.locator('#prompt').tap(); await step(p, 26); ok((await st(p)).step === 'slab', 'solved'); return p;
+    await place(p, 1.4, 5); await step(p, .2); ok(await p.locator('#prompt').isVisible(), 'prompt'); await p.locator('#prompt').tap(); await step(p, 34); ok((await st(p)).step === 'slab', 'solved'); return p;
   }),
   test('reduced motion: ambient life holds still, the game still plays', async () => {
     const p = await open({ reducedMotion: 'reduce' }); await step(p, 2);
     const grab = () => p.evaluate(() => { __koneru.step(.5); const { pix, W } = __koneru.R; let h = 0; for (let i = 0; i < W * 140; i++) h = (h * 31 + pix[i]) | 0; return h; });
-    ok(await grab() === await grab(), 'ambient pixels changed'); await tapThing(p, 'choke', 7); ok(!(await st(p)).choke, 'plays'); return p;
+    ok(await grab() === await grab(), 'ambient pixels changed'); await meet(p); await tapThing(p, 'choke', 7); ok(!(await st(p)).choke, 'plays'); return p;
+  }),
+
+  /* ---------- the opening, Dev, the house and saves ---------- */
+  test('title: fills every window, Continue only with a save, keyboard works', async () => {
+    const p = await open({}, { title: true });
+    for (const [w, h] of SHAPES) {
+      await p.setViewportSize({ width: w, height: h }); await step(p, .2);
+      const r = await p.evaluate(() => { const b = [...document.querySelectorAll('#title-menu button, #title h1, #telugu')].map(e => e.getBoundingClientRect()); return { blanks: __koneru.R.blanks(), fits: b.every(r => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight), clash: b.some((a, i) => b.some((c, j) => j > i && a.left < c.right && c.left < a.right && a.top < c.bottom - 1 && c.top < a.bottom - 1)), low: document.querySelector('#new').getBoundingClientRect().height }; });
+      ok(!r.blanks && r.fits && !r.clash && r.low >= 44, `${w}x${h}: ${JSON.stringify(r)}`);
+    }
+    ok(await p.locator('#continue').isDisabled(), 'Continue without a save'); ok(await p.evaluate(() => document.activeElement.id) === 'new', 'focus');
+    await p.keyboard.press('ArrowDown'); ok(await p.evaluate(() => document.activeElement.id) === 'settings', 'skips Continue'); await p.keyboard.press('Enter'); ok(await p.locator('#settings-view').isVisible(), 'settings');
+    await p.locator('#set-large + i').click(); ok(await p.evaluate(() => document.body.classList.contains('large') && JSON.parse(localStorage.getItem('koneru:settings:v1')).large), 'setting kept');
+    await p.keyboard.press('Escape'); await p.click('#credits'); ok((await p.locator('#credits-list').textContent()).includes('Amir Mushich'), 'credits'); return p;
+  }),
+  test('opening: length, every line on time, nothing blank, then straight into the village', async () => {
+    const p = await open({}, { title: true }); await p.click('#new'); const cues = await p.evaluate(async () => { const m = await import('/src/data/opening.js'); return { L: m.LENGTH, C: m.CUES.map(c => [c.start, c.end, c.kind, c.text]) }; });
+    ok(cues.L >= 45 && cues.L <= 55, `length ${cues.L}`); let last = 0;
+    for (const [a, b, kind, text] of cues.C) {
+      ok(a >= last && b <= cues.L && b - a >= Math.min(1.4, text.length / 21), `timing of "${text}"`); last = b;
+      await p.evaluate(t => { __koneru.film.seek(t); __koneru.step(.1); }, (a + b) / 2);
+      const seen = await p.locator(kind === 'message' ? '#letter-text' : '#sub-text').textContent(), blanks = await p.evaluate(() => __koneru.R.blanks()); ok(seen === text && !blanks, `"${seen}" ${blanks} blank`);
+    }
+    await p.evaluate(L => { __koneru.film.seek(L - .05); __koneru.step(.1); }, cues.L); ok(await p.evaluate(() => __koneru.mode) === 'play', 'play begins'); ok(await p.locator('#chapter-title').textContent() === 'Homecoming' && await p.locator('#chapter').isVisible(), 'chapter card');
+    ok(await p.evaluate(() => { const v = __koneru.R.view; return !!__koneru.bus && __koneru.scene.covers(v.x, v.y, v.x + v.w, v.y + v.h); }), 'the village must already be built'); await step(p, 9); ok((await st(p)).control && !await p.locator('#chapter').isVisible(), 'control'); return p;
+  }),
+  test('opening: pause, resume, skip, and no replay for a saved journey', async () => {
+    const p = await open({}, { title: true }); await p.click('#new'); await step(p, 3); await p.keyboard.press('Escape'); ok(await p.locator('#pause-menu').isVisible(), 'pause menu');
+    const now = await p.evaluate(() => __koneru.film.now); await step(p, 2); ok(await p.evaluate(() => __koneru.film.now) === now, 'clock ran on while paused');
+    await p.click('#resume'); await resumed(p, 'resume'); await step(p, 1); ok(await p.evaluate(() => __koneru.film.now) > now + .9, 'clock should run again');
+    await p.click('#skip'); await step(p, 9); ok((await st(p)).control, 'skip leads to play'); await place(p, 0, 2.2);
+    await p.keyboard.press('Escape'); await p.click('#to-title'); ok(await p.locator('#continue').isEnabled(), 'Continue'); await p.click('#continue'); await step(p, .5);
+    const s = await st(p); ok(s.control && Math.abs(s.x) < .1 && await p.evaluate(() => __koneru.mode === 'play' && !__koneru.film), 'continue goes to where he stood');
+    await p.keyboard.press('Escape'); await p.click('#to-title'); await p.click('#new'); ok(await p.locator('#confirm').isVisible(), 'a saved journey is not thrown away unasked'); await p.click('#confirm-no'); ok(await p.evaluate(() => __koneru.mode) === 'title' && await p.evaluate(() => !!localStorage.getItem('koneru:save:v2')), 'kept');
+    await p.click('#settings'); await p.click('#watch'); ok(await p.evaluate(() => __koneru.mode) === 'film', 'replay'); await p.click('#skip'); ok(await p.evaluate(() => __koneru.mode) === 'title' && await p.evaluate(() => !!localStorage.getItem('koneru:save:v2')), 'replay returns to the menu, save kept'); return p;
+  }),
+  test('opening with reduced motion: still pictures, same words', async () => {
+    const p = await open({ reducedMotion: 'reduce' }, { title: true }); await p.click('#new'); const out = [];
+    for (const t of [3, 13, 21, 24, 26, 31, 37, 40, 43, 51]) { const r = await p.evaluate(t => { const k = __koneru, grab = () => { const { pix } = k.R; let h = 0; for (let i = 0; i < pix.length; i += 3) h = h * 31 + pix[i] | 0; return h; }; k.film.seek(t); k.step(.02); const a = grab(); k.step(.5); return [a === grab(), k.film.shot, k.R.blanks()]; }, t); if (!r[0] || r[2]) out.push(`${t}s ${r}`); }
+    ok(!out.length, out.join('; ')); return p;
+  }),
+  test('hints: one at a time, by input, gone once done, off in settings', async () => {
+    const p = await open({}, { arrive: false }), hint = () => p.evaluate(() => { const e = document.getElementById('hint'); return e.hidden ? '' : e.textContent; });
+    await step(p, 4); ok(!await hint(), 'no hint before he has control'); await step(p, 5); ok((await hint()).includes('W A S D'), 'move: ' + await hint());
+    await place(p, 0, 2.2); await p.keyboard.down('d'); await step(p, 1.2); await p.keyboard.up('d'); await step(p, .4); ok(!(await hint()).includes('W A S D'), 'move hint should go');
+    const kav = await p.evaluate(() => [__koneru.people.kavya.x, __koneru.people.kavya.y]); await place(p, kav[0] - 1.2, kav[1]); await step(p, .2); ok((await hint()).includes('talk'), 'talk: ' + await hint());
+    await p.keyboard.press('e'); await step(p, .1); ok(!await hint(), 'no hint over dialogue'); await talk(p); await step(p, .3); ok(!(await hint()).includes('talk'), 'talk hint should go');
+    await p.evaluate(() => { dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' })); }); await place(p, 1.25, 5.1); await step(p, .2); ok((await hint()).startsWith('Tap'), 'touch wording: ' + await hint());
+    await p.reload(); await p.waitForSelector('[data-ready]'); await p.evaluate(() => __koneru.freeze()); await step(p, 2); ok(!(await hint()).includes('walk'), 'learned survives a reload');
+    await p.keyboard.press('Escape'); await p.click('#pause-settings'); await p.locator('#set-hints + i').click(); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await resumed(p, 'closed'); await place(p, 1.25, 5.1); await step(p, .3); ok(!await hint(), 'hints off'); return p;
+  }),
+  test('Dev: comes after the water, never before; brings the can; leaves', async () => {
+    const p = await open(); ok(await p.evaluate(() => __koneru.people.dev.away), 'too early'); await meet(p); ok(await p.evaluate(() => __koneru.people.dev.away), 'too early');
+    const q = await open({}, { save2: { scenes: { velaneri: { step: 'slab', board: 'culvert', choke: false, brushed: false, met: { kavya: 1 } } }, x: 3, y: 1 } }); await p.context().close();
+    await place(q, 2.6, .9); await tapThing(q, 'slab', 4); await talk(q); await step(q, 1); let d = await q.evaluate(() => { const d = __koneru.people.dev; return [d.away, d.x]; }); ok(!d[0], 'he should be on his way'); await step(q, 9);
+    d = await q.evaluate(() => [__koneru.people.dev.x, __koneru.people.dev.y]); ok(Math.hypot(d[0] - 9.75, d[1] + 2.6) < .3, 'at the verandah: ' + d); await q.evaluate(() => __koneru.use('dev')); const first = await q.locator('#line').textContent(); ok(first.startsWith('Look who’s back'), first); await talk(q); ok(await q.evaluate(() => !!__koneru.story.S.can), 'the can'); await step(q, 14);
+    const e = await q.evaluate(() => ({ dev: __koneru.people.dev.away, amma: __koneru.people.amma.away, clues: __koneru.journey.clues })); ok(e.dev && e.amma && e.clues.includes('pipe') && e.clues.includes('cuts'), JSON.stringify(e)); return q;
+  }),
+  test('house: every solid blocks, every spot can be reached, no way out but the door', async () => {
+    const p = await open({}, { save2: { scene: 'house', scenes: { house: { step: 'box' } } } });
+    const r = await p.evaluate(() => {
+      const k = __koneru, bad = []; let n = 0;
+      for (const c of k.scene.colliders) { const cx = c.r != null ? c.x : (c.x0 + c.x1) / 2, cy = c.r != null ? c.y : (c.y0 + c.y1) / 2; for (let a = 0; a < 6.28; a += .39) for (let d = .3; d < 9; d += .2) { const q = { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d }; if (!k.world.free(q.x, q.y)) continue; for (let t = 0; t < 90; t++) k.world.move(q, -Math.cos(a) * .09, -Math.sin(a) * .09); if (!k.world.free(q.x, q.y)) bad.push(c.id); n++; break; } }
+      for (let a = 0; a < 6.28; a += .1) { const q = { x: 4.7, y: 6.4 }; for (let t = 0; t < 300; t++) k.world.move(q, Math.cos(a) * .1, Math.sin(a) * .1); if (!k.scene.inBounds(q.x, q.y)) bad.push('escaped'); }
+      for (const t of k.story.things) { const [x, y] = t.stand || t.at(), r = k.world.route(4.7, 7.2, x, y), e = r && r[r.length - 1], at = t.at(); if (!e || Math.hypot(e[0] - at[0], e[1] - at[1]) > t.r) bad.push('cannot reach ' + t.id); }
+      return { bad, n };
+    }); ok(!r.bad.length, r.bad.join()); p.note = `${r.n} approaches`; return p;
+  }),
+  ...[[1440, 900], [390, 844], [844, 390], [3440, 1440], [820, 1180]].map(([w, h]) => test(`house ${w}x${h}: no blank pixel, always in the picture`, async () => {
+    const p = await open({ viewport: { width: w, height: h } }, { save2: { scene: 'house' } });
+    const r = await p.evaluate(() => { const k = __koneru, v = k.R.view, bad = []; let n = 0; for (let x = .5; x < 14; x += 1.1) for (let y = .5; y < 8; y += 1.1) { if (!k.world.free(x, y)) continue; k.player.x = x; k.player.y = y; k.camera.snap(k.player); k.step(.02); n++; const q = k.R.project(x, y, 1.3), b = k.R.blanks(), s = k.R.playerPixels(); if (b) bad.push(`${b} blank at ${x},${y}`); if (q.sx < v.x + 20 || q.sx > v.x + v.w - 20 || q.sy < v.y + 22 || q.sy > v.y + v.h - 22) bad.push(`off the picture at ${x},${y}`); if (s.seen < 60) bad.push(`hidden at ${x.toFixed(1)},${y.toFixed(1)}`); } return { bad, n }; });
+    ok(!r.bad.length, r.bad.slice(0, 3).join('; ')); ok(r.n > 35, `only ${r.n}`); return p;
+  })),
+  test('house: Amma, the diary, the journal, the box with wrong tries, the well', async () => {
+    const p = await open({}, { save2: { scenes: { velaneri: { step: 'house', board: 'culvert', choke: false, brushed: true, met: { kavya: 1, dev: 1 }, can: true } }, clues: ['boat', 'cuts', 'pipe'], x: 6, y: -2.6 } });
+    ok(!await p.locator('#journal').isVisible(), 'no journal before the diary'); await p.keyboard.press('j'); ok(!await p.locator('#journal-view').isVisible(), 'J before the diary');
+    await tapThing(p, 'door', 4); ok(await p.evaluate(() => __koneru.at) === 'house', 'through the door'); ok((await st(p)).talking, 'Amma speaks first'); await talk(p); ok((await st(p)).step === 'diary', 'diary');
+    await tapThing(p, 'desk', 6); await talk(p); ok((await st(p)).step === 'box', 'box'); ok(await p.locator('#journal').isVisible(), 'journal'); await p.click('#journal'); ok(await p.locator('#journal-list li').count() === 5, 'five entries'); await p.keyboard.press('Escape'); await resumed(p, 'journal closed');
+    await tapThing(p, 'box', 6); await talk(p); await p.waitForSelector('#box-view[open]');
+    const lid = async () => { await p.click('#box-lid'); return p.locator('#box-note').textContent(); }, turn = async (k, n) => { for (let i = 0; i < n; i++) await p.click('#disc-' + k); };
+    ok((await lid()).startsWith('The lid won'), 'no pegs'); await p.click('#box-knock'); ok((await p.locator('#box-note').textContent()).startsWith('A dull'), 'dull'); await turn(0, 2); ok((await lid()).startsWith('One'), 'one peg'); await lid();
+    await p.click('#box-leave'); await resumed(p, 'left'); await step(p, .3); ok((await st(p)).talking, 'a thought after three tries'); await talk(p);
+    await p.reload(); await p.waitForSelector('[data-ready]'); await p.evaluate(() => __koneru.freeze()); await step(p, .5); ok(await p.evaluate(() => __koneru.story.S.discs[0]) === 2, 'discs kept over a reload');
+    await tapThing(p, 'box', 6); await p.waitForSelector('#box-view[open]'); await turn(1, 2); ok((await lid()).startsWith('Two'), 'two'); await turn(2, 3); ok((await lid()).startsWith('All'), 'three'); for (let k = 0; k < 3; k++) await p.click('#box-knock');
+    await p.waitForSelector('#box-view:not([open])', { state: 'attached' }); await step(p, .2); await talk(p); ok((await st(p)).step === 'well', 'solved'); const c = await p.evaluate(() => __koneru.journey.clues); ok(c.includes('map') && c.includes('well') && !c.includes('compass'), c.join());
+    ok((await p.locator('#goal-text').textContent()) === 'Go to the old well', 'objective'); await tapThing(p, 'door', 5); ok(await p.evaluate(() => __koneru.at) === 'velaneri' && (await st(p)).step === 'well', 'outside'); await tapThing(p, 'well', 9); await talk(p); ok(await p.locator('#end-card').isVisible(), 'end card');
+    await p.click('#stay'); await resumed(p, 'stay'); await tapThing(p, 'door', 9); ok(await p.evaluate(() => __koneru.at) === 'house' && !(await st(p)).talking, 'return visit is quiet'); return p;
+  }),
+  test('saves: every step of both scenes survives closing the browser', async () => {
+    let p; for (const [scene, step_] of [['velaneri', 'boat'], ['velaneri', 'slab'], ['velaneri', 'amma'], ['velaneri', 'house'], ['velaneri', 'well'], ['velaneri', 'done'], ['house', 'enter'], ['house', 'diary'], ['house', 'box'], ['house', 'well']]) {
+      if (p) await p.context().close(); p = await open({}, { save2: { scene, journal: step_ === 'box', scenes: { [scene]: { step: step_, board: 'culvert', choke: false, brushed: step_ !== 'slab' } }, x: scene === 'house' ? 5 : 0, y: scene === 'house' ? 6 : 2.2 } });
+      await step(p, .5); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); const s = await st(p), kept = await p.evaluate(() => JSON.parse(localStorage.getItem('koneru:save:v2'))); ok(await p.evaluate(() => __koneru.at) === scene && s.step === step_ && s.control && kept.scenes[scene].step === step_ && !await p.evaluate(() => __koneru.R.blanks()), `${scene} ${step_}: ${JSON.stringify(s)}`);
+    } return p;
+  }),
+  test('saves: nonsense is survived', async () => {
+    for (const bad of ['{', '[]', '{"v":2}', '{"v":2,"scene":"moon","scenes":{"velaneri":{"step":5}},"clues":7,"x":"a"}', '{"v":2,"scene":"house","scenes":{"house":{"step":"?","discs":[9,-1]}},"x":99,"y":99}']) { const p = await open({}, { arrive: false }); await p.evaluate(b => localStorage.setItem('koneru:save:v2', b), bad); await p.evaluate(() => { window.__koneru.freeze(); }); const raw = await p.context().newPage(); raw.errors = []; raw.on('pageerror', e => raw.errors.push(e.message)); await raw.goto(URL_); await raw.waitForSelector('[data-ready]'); await raw.evaluate(() => __koneru.freeze()); await step(raw, 9); const s = await st(raw); ok(s.control && Number.isFinite(s.x) && !raw.errors.length, bad + ' ' + raw.errors); await p.context().close(); } return open({}, { arrive: false });
+  }),
+  test('new interface fits: letter, subtitles, journal, box and menus in every window', async () => {
+    const p = await open({}, { save2: { scene: 'house', journal: true, clues: ['boat', 'cuts', 'pipe', 'hose', 'diary', 'page', 'map', 'well'], scenes: { house: { step: 'box', met: { box: 1 } } }, x: 5.1, y: 5 } }), out = [];
+    for (const [w, h] of SHAPES) {
+      await p.setViewportSize({ width: w, height: h }); await step(p, .3);
+      for (const [id, openIt] of [['journal-view', () => document.getElementById('journal').click()], ['box-view', () => __koneru.use('box')], ['pause-menu', () => document.getElementById('pause').click()], ['settings-view', () => document.getElementById('pause-settings').click()]]) {
+        const r = await p.evaluate(([id, fn]) => { (0, eval)(`(${fn})()`); const d = document.getElementById(id), b = d.getBoundingClientRect(), small = [...d.querySelectorAll('button')].filter(e => e.getBoundingClientRect().height < 40).length, wide = d.scrollWidth > d.clientWidth + 1; const r = { open: d.open, fits: b.left >= 0 && b.top >= 0 && b.right <= innerWidth + .5 && b.bottom <= innerHeight + .5, small, wide, scrolls: d.scrollHeight > d.clientHeight + 1 }; for (const e of document.querySelectorAll('dialog[open]')) e.close(); return r; }, [id, openIt.toString()]);
+        if (!r.open || !r.fits || r.small || r.wide || r.scrolls && id !== 'journal-view') out.push(`${w}x${h} ${id} ${JSON.stringify(r)}`); await resumed(p, id);
+      }
+      const c = await p.evaluate(() => { document.getElementById('objective').getAnimations().forEach(a => a.finish()); const a = document.getElementById('objective').getBoundingClientRect(), b = document.getElementById('corner').getBoundingClientRect(); return a.right > b.left && a.bottom > b.top; }); if (c) out.push(`${w}x${h} objective meets the buttons`);
+    } ok(!out.length, out.slice(0, 6).join('; ')); return p;
+  }),
+  test('words: no em dashes, no hint of what is learned last, everything has a picture', async () => {
+    const p = await open({}, { arrive: false }), r = await p.evaluate(async () => { const m = {}; for (const f of ['velaneri-dialogue', 'house-dialogue', 'opening', 'journal', 'interface']) m[f] = JSON.stringify({ ...await import(`/src/data/${f}.js`) }); const all = Object.values(m).join(' '); return { dash: /\u2014|\u2013/.test(all), told: (all.match(/\b(died|dead|death|killed|murder\w*|passed away|late grandfather|Nerali|poison\w*|divert\w*|steal\w*)\b/gi) || []) }; });
+    ok(!r.dash && !r.told.length, JSON.stringify(r)); return p;
   }),
 ];
 const only = process.argv[2];
-const queue = tests.filter(t => !only || t.name.includes(only)).map((t, k) => [t, k]);
+const part = (process.env.PART || '1/1').split('/').map(Number); // PART=2/3 runs every third test
+const queue = tests.filter((t, k) => (!only || t.name.includes(only)) && k % part[1] === part[0] - 1).map((t, k) => [t, k]);
 const one = async ([t, k]) => {
   const t0 = Date.now(); let error = null, p;
   try { p = await t.fn(); if (p.errors.length) error = 'console: ' + p.errors.join('; '); } catch (e) { error = e.message.split('\n')[0]; }

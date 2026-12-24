@@ -1,7 +1,7 @@
 // Ground-plane collision and click-to-walk routing. Knows nothing about drawing.
 import { MOVE } from './config.js';
 
-export function makeWorld(colliders, inBounds) {
+export function makeWorld({ colliders, inBounds, GRID }) {
   const r = MOVE.radius;
   const extra = []; // moving solids: the bus, people
   // fixed solids are filed by the ground squares they could touch, so a check only looks at its neighbours
@@ -47,7 +47,7 @@ export function makeWorld(colliders, inBounds) {
   }
 
   /* ---------- routes ---------- */
-  const G = .25, X0 = -24.5, Y0 = -11, NX = 189, NY = 89;
+  const G = .25, X0 = GRID.x, Y0 = GRID.y, NX = GRID.nx, NY = GRID.ny;
   const cellOf = (x, y) => [Math.round((x - X0) / G), Math.round((y - Y0) / G)];
   const at = (cx, cy) => [X0 + cx * G, Y0 + cy * G];
   const clear = (ax, ay, bx, by) => {

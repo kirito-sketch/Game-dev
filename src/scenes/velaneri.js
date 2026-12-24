@@ -1,10 +1,13 @@
 // Scene 01, Velaneri. The village and the dry country round it: layout, terrain, ambient life and colliders.
-// Story logic lives in ../story.js. Baking happens in sections, nearest the player first.
-import { PALETTE as C, PEOPLE } from '../config.js';
+// Story logic lives in velaneri-story.js. open('now') is the village of the game; open('then') is the same place
+// years ago, when it was green, which only the opening shows.
+import { PALETTE as C, PEOPLE, VIEW } from '../config.js';
 import * as R from '../renderer.js';
 import * as P from '../props.js';
 import * as L from '../countryside.js';
 import { newPerson, drawPerson } from '../characters.js';
+import { makeStage, visible } from '../stage.js';
+import { inSeason } from '../config.js';
 const { clamp, lerp, hash, noise, rgb, shade, rampOf, bayerAt } = R;
 
 export const HALF = { x: 13.7, y: 10.2 };
@@ -17,6 +20,7 @@ const WELL = { x: -3.6, y: -2.3, r: 1.2 }, NEEM = { x: -4.1, y: -7 }, MUGGU = { 
 const TRAIL = [[2.3, -1.7], [1.5, -3.4], [.2, -5.4], [-.6, -7.6], [-1.1, -10.4], [-1.7, -14], [-.5, -19], [-1.5, -25], [.5, -32], [1.6, -46]];
 const AMMA_HOUSE = { x0: 2.9, x1: 10.3, y0: -9.2, y1: -5.6, h: 3.15 }, NEXT_HOUSE = { x0: -12.8, x1: -9, y0: -8.6, y1: -2.6, h: 2.7 };
 const STALL = [-12.3, 4.7, -9.7, 7.2], TANK = { x: 11.5, y: 5.7 };
+export const HOSE = { x: 12.75, y: 4.45 };
 
 // dry farmland, one plot after another with raised earth bunds between: [x0, y0, x1, y1, kind, rows along x?]
 const FIELDS = [
@@ -45,8 +49,6 @@ export function channelAt(x, y) {
   return null;
 }
 export const LEN = { main: CH.from - CH.fork + CH.half, culvert: CH.y - CH.half - CH.mouth, basin: 4.5 };
-const waterPixels = [], capPixels = [], slabPixels = [], trailPixels = [];
-let tufts = []; // the section being baked
 export const TRAIL_LENGTH = 50;
 
 function trailDistance(x, y) {
@@ -69,7 +71,7 @@ function muggu(x, y) { // a drawn-in-flour threshold pattern: two crossed loops,
 const toneOf = (tones, v, ix, iy) => rgb(...tones[clamp(Math.floor(v * tones.length + (bayerAt(ix, iy) - .5) * .6), 0, tones.length - 1)]);
 
 const inside = (x, y) => y > CH.mouth - .6 && y < 8.6 && x > -3.2 && x < 10.6 || y > 19.8 && y < 21.8; // anywhere a channel could be
-function bakeGround(x0, y0, x1, y1) {
+function bakeGround(stage, x0, y0, x1, y1) {
   for (let iy = y0; iy < y1; iy++) for (let ix = x0; ix < x1; ix++) {
     const u = (ix + .5 - R.OX) / 10, v = (iy + .5 - R.OY) / 5, x = (u + v) / R.R2, y = (v - u) / R.R2, fine = hash(ix, iy), far = edgeAt(x, y), edge = far > 1.2 ? far : far + (noise(x * 1.2, y * 1.2) - .5) * .1;
     let sink = 0, c;
@@ -89,7 +91,7 @@ function bakeGround(x0, y0, x1, y1) {
         c = crack ? rgb(...C.bed[0]) : toneOf(C.bed, .3 + noise(bx * 2, by * 2) * .5, ix, iy);
       }
       if (wet && wet.path !== 'dry' && (!wall || wall > CH.water)) {
-        waterPixels.push({ ix, iy, x: wx, y: wy, ...wet });
+        now.water.push({ ix, iy, x: wx, y: wy, ...wet });
         sink = CH.water;
       } else sink = wall || CH.depth;
     } else if (near && (channelAt(x + .16, y) || channelAt(x - .16, y) || channelAt(x, y + .16) || channelAt(x, y - .16))) {
@@ -99,7 +101,7 @@ function bakeGround(x0, y0, x1, y1) {
     R.putGround(ix, iy, (x + y - 2 * sink * R.SINK) / R.R2 * (Math.sqrt(3) / 2) - sink * .5, c);
     if (sink || y > -1.2 || x < -4 || x > 5) continue;
     const tr = trailDistance(x, y), w = .26 + noise(x * 3, y * 3) * .34;
-    if (tr.d < w) trailPixels.push({ ix, iy, s: tr.s, core: tr.d < w * .5, k: fine });
+    if (tr.d < w) now.trail.push({ ix, iy, s: tr.s, core: tr.d < w * .5, k: fine });
   }
 }
 /* ---------- farmland ---------- */
@@ -107,14 +109,14 @@ const row = (v, size) => v / size - Math.floor(v / size);
 function fieldTone(f, x, y, ix, iy, fine) {
   const [x0, y0, x1, y1, kind, alongX] = f, e = Math.min(x - x0, x1 - x, y - y0, y1 - y) + (noise(x * 1.3, y * 1.3) - .5) * .3;
   if (e < .5) { // the bund: sunlit on top, a dark foot, grass wherever it can hold on
-    if (noise(x * .8 + 3, y * .8) > .5 && fine > .45) tufts.push([ix, iy]);
+    if (noise(x * .8 + 3, y * .8) > .5 && fine > .45) now.stage.tuft(ix, iy);
     return toneOf(C.bund, (e < .12 ? .5 : e < .34 ? .72 : .16) + (fine - .5) * .2, ix, iy);
   }
   const a = alongX ? y : x, b = alongX ? x : y, wob = (noise(b * .5, a * .7) - .5) * .22, patch = noise(x * .35 + x0, y * .35);
   if (kind === 'furrow') { const r = row(a + wob, .62); return toneOf(C.chalka, (r < .3 ? .12 : r < .62 ? .5 : .78) + (patch - .5) * .4 + (fine - .5) * .16, ix, iy); }
   if (kind === 'stubble') {
     const r = row(a + wob, .7);
-    if (r < .34 && fine > .5 && patch > .22) { if (fine > .9) tufts.push([ix, iy]); return rgb(...C.dryGrass[2 + (fine > .7) + (fine > .9)]); }
+    if (r < .34 && fine > .5 && patch > .22) { if (fine > .9) now.stage.tuft(ix, iy); return rgb(...C.dryGrass[2 + (fine > .7) + (fine > .9)]); }
     return toneOf(C.stubble, .5 + (patch - .5) * .7 - (r < .4 ? .16 : 0) + (fine - .5) * .16, ix, iy);
   }
   if (kind === 'beds') { // the kitchen garden: a few pots of water a day keep it just alive
@@ -128,11 +130,12 @@ function fieldTone(f, x, y, ix, iy, fine) {
   return toneOf(C.regur, .5 + (patch - .5) * .8 + (fine - .5) * .2 + (crack < .2 ? .15 : 0), ix, iy);
 }
 function openGround(x, y, ix, iy, fine, edge) {
+  const green = now.era === 'then';
   if (edge > .98) for (const f of FIELDS) if (x > f[0] && x < f[2] && y > f[1] && y < f[3]) return fieldTone(f, x, y, ix, iy, fine);
   // capstones over the culvert, crossing the road from the channel to the inspection slab
   if (Math.abs(x - CH.fork) < .48 && y > SLAB.y1 && y < CH.mouth) {
     const n = (y - SLAB.y1) / .69, f = n - Math.floor(n), rim = f < .1 || Math.abs(x - CH.fork) > .42;
-    capPixels.push({ ix, iy, y });
+    now.cap.push({ ix, iy, y });
     return shade(C.capstone, rim ? 1 : hash(Math.floor(n), 3) > .5 && fine > .2 ? 4 : 3);
   }
   if (muggu(x, y)) return fine > .1 ? rgb(252, 246, 232) : rgb(236, 220, 198);
@@ -140,22 +143,25 @@ function openGround(x, y, ix, iy, fine, edge) {
   let roadEdge = main;
   if (y > 3) roadEdge = Math.min(roadEdge, Math.abs(x - LANE.x - (noise(y * .15, 4) - .5) * (y > 8 ? 1.6 : 0)) - LANE.half + rough);
   else if (y < -10.2 && x > -4 && x < 4) roadEdge = Math.min(roadEdge, trailDistance(x, y).d - .75 + rough);
-  if (edge > .86 + noise(x * .7, y * .7 + 3) * .1 && edge < 1.06 && roadEdge > -.1) tufts.push([ix, iy]);
-  else if (roadEdge > .3 && noise(x * .55 + 20, y * .55 + 4) > (edge > 1 ? .6 : .72) && !(edge < 1 && y > -5.5 && y < -.2 && x > 2)) tufts.push([ix, iy]);
+  if (edge > .86 + noise(x * .7, y * .7 + 3) * .1 && edge < 1.06 && roadEdge > -.1) now.stage.tuft(ix, iy);
+  else if (roadEdge > .3 && noise(x * .55 + 20, y * .55 + 4) > (edge > 1 ? .6 : .72) && !(edge < 1 && y > -5.5 && y < -.2 && x > 2)) now.stage.tuft(ix, iy);
   if (hash(ix * 5 + 1, iy * 3) > (Math.hypot(x - NEEM.x - 1, y - NEEM.y - 1) < 5 ? .975 : .996)) return rgb(...(fine > .5 ? [204, 164, 74] : [140, 132, 62])); // fallen neem leaves
   if (hash(ix * 3, iy * 7 + 2) > .9955) return rgb(...(fine > .5 ? [148, 122, 110] : [226, 206, 180])); // pebbles
   if (roadEdge < 0) {
     const rut = main > 0 ? Math.min(Math.abs(x - LANE.x - .5), Math.abs(x - LANE.x + .5)) : Math.min(Math.abs(y - 1.35 - noise(x * .4, 1) * .25), Math.abs(y - 2.95 - noise(x * .4, 1) * .25));
     return toneOf(C.road, .5 + (noise(x * .6, y * 1.6) - .5) * .5 + (fine - .5) * .1 - (rut < .16 ? .22 : 0), ix, iy);
   }
-  const crack = Math.abs(noise(x * .9 + 11, y * .9 + 3) - .5);
+  if (green && Math.hypot(x - MUGGU.x, y - MUGGU.y) > 2.6) { // grass wherever nobody walks
+    const lawn = noise(x * .34 + 2, y * .34 + 8) + noise(x * 1.3, y * 1.3) * .3 - .52 + clamp(roadEdge, 0, 2) * .16;
+    if (lawn > (bayerAt(ix, iy) - .5) * .12) { if (fine > .62) now.stage.tuft(ix, iy); return toneOf(C.grass, .45 + (noise(x * .9, y * .9) - .5) * .8 + (fine - .5) * .25, ix, iy); }
+  }
+  const crack = green ? 1 : Math.abs(noise(x * .9 + 11, y * .9 + 3) - .5);
   if (crack < .016 && noise(x * .3 + 5, y * .3) > .5) return rgb(...C.earth[0]);
   const swept = Math.max(0, 1 - Math.hypot(x - MUGGU.x, (y - MUGGU.y) * 1.3) / 3.4) * .3; // the yard is swept clean every morning
   return toneOf(C.earth, .5 + (noise(x * .5, y * .5) - .5) * .7 + (fine - .5) * .16 + swept, ix, iy);
 }
 
 /* ---------- buildings and props ---------- */
-let busOpen, busShut;
 function ammaHouse() {
   const { x0, x1, y0, y1, h } = AMMA_HOUSE, front = P.plaster(C.limewash, 3, 3, .95), side = P.plaster(C.limewash, 8, 2, .5);
   R.face('y', y1, x0, x1, 0, h - .08, front);
@@ -177,7 +183,7 @@ function ammaHouse() {
     R.box(x - .15, y1 + .9, .45, x + .15, y1 + 1.18, .65, C.stone, x);
   }
   // three tiles are missing from the roof he came to mend
-  for (const [u, q] of [[8.2, .5], [8.5, .5], [8.35, .62]]) for (let a = 0; a < .26; a += .04) for (let b = 0; b < .3; b += .04) R.plot(u + a, -7.4 + q * 2.55 + b, h + 1.75 - (q * 2.55 + b) * .972 + .06, shade(C.dark, 1));
+  if (now.era === 'now') for (const [u, q] of [[8.2, .5], [8.5, .5], [8.35, .62]]) for (let a = 0; a < .26; a += .04) for (let b = 0; b < .3; b += .04) R.plot(u + a, -7.4 + q * 2.55 + b, h + 1.75 - (q * 2.55 + b) * .972 + .06, shade(C.dark, 1));
   R.shadowBox(x0, y0, x1, y1 + 1, h + .6);
   P.pot(9.75, -4.75, .45, .27, C.brass, 'gloss'); P.pot(9.15, -4.7, .45, .2, C.brass, 'gloss');
   P.pot(3.4, -4.8, .45, .3, C.clay);
@@ -201,17 +207,8 @@ const lineZ = y => LINE.z - Math.sin((y - LINE.y0) / (LINE.y1 - LINE.y0) * Math.
 
 /* ---------- what stands where ----------
    Each object says which part of the world it touches, so a section only draws what it needs, and only once. */
-const objects = [], trees = [];
-function put(x0, y0, x1, y1, h, draw) {
-  let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
-  for (const x of [x0, x1]) for (const y of [y0, y1]) for (const [px, py, pz] of [[x, y, 0], [x, y, h], [x + .95 * h, y - .3 * h, 0]]) { const p = R.project(px, py, pz); a = Math.min(a, p.sx); b = Math.min(b, p.sy); c = Math.max(c, p.sx); d = Math.max(d, p.sy); }
-  objects.push({ box: [a - 9, b - 9, c + 9, d + 9], draw });
-}
-const near = (x, y, r, h, draw) => put(x - r, y - r, x + r, y + r, h, draw);
-function plant(name, x, y) { // a tree or bush: its trunk and shadow are baked, its leaves sway
-  const [reach, height] = L.sizeOf(name); trees.push(L.placed(name, x, y));
-  near(x, y, reach, height, () => L.kindOf(name).trunk(x, y));
-}
+let now = null; // the village being drawn: today's, or the green one Vinay remembers
+const put = (...a) => now.stage.put(...a), near = (...a) => now.stage.near(...a), plant = (...a) => now.stage.plant(...a);
 const houseAt = o => put(o.x0 - .9, o.y0 - .9, o.x1 + .9, o.y1 + 1.2, (o.h || 2.7) + (o.rise || 1.6) + .3, () => L.house(o));
 const shedAt = o => put(o.x0 - .6, o.y0 - .8, o.x1 + .6, o.y1 + .8, 3.7, () => L.shed(o));
 const wallAt = (x0, y0, x1, y1, h = .85) => { // long walls go down in short lengths
@@ -222,20 +219,25 @@ const fenceAt = (x0, y0, x1, y1, seed) => put(x0, y0, x1, y1, 1.3, () => L.fence
 const LINE_Y = -11.35, POLES = [-52, -38.5, -25.5, -13.2, -.35, 13.4, 26, 38.5, 51];
 
 function placeVillage() {
-  const h = AMMA_HOUSE, n = NEXT_HOUSE;
+  const h = AMMA_HOUSE, n = NEXT_HOUSE, today = now.era === 'now';
   put(h.x0 - .8, h.y0 - .8, h.x1 + .8, h.y1 + 1.8, 5.2, ammaHouse); put(n.x0 - .8, n.y0 - .8, n.x1 + .9, n.y1 + .8, 4.6, nextHouse);
-  near(NEEM.x, NEEM.y, 4, 8, () => { const leaves = P.neem(NEEM.x, NEEM.y, 1.02), p = R.project(NEEM.x, NEEM.y, 0); trees.push({ flat: L.pack(leaves), x: 0, y: 0, dx: 0, dy: 0, dd: 0, shade: leaves.filter(l => l.k % 2 === 0), box: [p.sx - 46, p.sy - 76, p.sx + 46, p.sy + 12] }); });
+  near(NEEM.x, NEEM.y, 4, 8, () => { const trees = now.stage.trees, leaves = P.neem(NEEM.x, NEEM.y, 1.02), p = R.project(NEEM.x, NEEM.y, 0); trees.push({ flat: L.pack(leaves), x: 0, y: 0, dx: 0, dy: 0, dd: 0, shade: leaves.filter(l => l.k % 2 === 0), box: [p.sx - 46, p.sy - 76, p.sx + 46, p.sy + 12] }); });
   near(WELL.x, WELL.y, 2.2, 3, () => P.well(WELL.x, WELL.y, WELL.r, .85));
   put(STALL[0] - .4, STALL[1] - .4, STALL[2] + .6, STALL[3] + .6, 3.7, () => P.teaStall(...STALL));
   put(-8.5, 4.8, -7.7, 7.1, .7, () => P.bench(-8.1, 4.9, 7)); near(-8.35, -6.7, 1.3, 1.5, () => P.bicycle(-8.35, -6.7, .22));
-  put(VALVE.x - .3, 4.7, 12.6, 6.8, 2.8, () => {
+  if (today) put(VALVE.x - .3, 4.7, 12.6, 6.8, 2.8, () => {
     P.tank(TANK.x, TANK.y); P.vardhanaMark(TANK.x + .62, TANK.y + .62, 1.5);
     // the feed pipe runs out to a wheel on the near bank, clear of the tank
     R.capsule([TANK.x - .8, VALVE.y, .55], [VALVE.x, VALVE.y, .55], .08, .08, C.band, 'solid'); R.capsule([VALVE.x, VALVE.y, 0], [VALVE.x, VALVE.y, 1], .08, .08, C.band, 'solid');
     for (let x = VALVE.x; x < TANK.x - .8; x += .25) R.castShadow(x, VALVE.y, .55, .12);
   });
+  if (today) near(HOSE.x, HOSE.y, .5, .5, () => { // the delivery hose, coiled and strapped, with its blue band
+    for (let k = 0; k < 3; k++) for (let a = 0; a < 6.283; a += .12) R.sphere(HOSE.x + Math.cos(a) * (.36 - k * .02), HOSE.y + Math.sin(a) * (.36 - k * .02), .08 + k * .12, .075, a > .6 && a < 1 ? C.band : C.dark, 'solid');
+    R.castShadow(HOSE.x, HOSE.y, .1, .42);
+  });
+  if (!today) put(9.9, 5.5, 11.6, 6.9, .6, () => { R.box(10.1, 5.6, 0, 11.4, 6.85, .5, C.stone, 6); R.face('x', 11.4, 5.9, 6.5, .1, .4, () => rgb(26, 20, 34)); });
   // the queue of pots: people leave them to hold their place
-  put(4.5, 7.3, 10.7, 8.2, .8, () => [[9.5, 7.75, .3, C.clay], [8.75, 7.8, .27, C.clay], [8.05, 7.75, .26, C.brass], [10.3, 7.7, .32, C.clay], [5.6, 7.75, .27, C.clay], [4.9, 7.85, .3, C.clay]].forEach(([x, y, r, c]) => P.pot(x, y, 0, r, c, c === C.brass ? 'gloss' : undefined)));
+  if (today) put(4.5, 7.3, 10.7, 8.2, .8, () => [[9.5, 7.75, .3, C.clay], [8.75, 7.8, .27, C.clay], [8.05, 7.75, .26, C.brass], [10.3, 7.7, .32, C.clay], [5.6, 7.75, .27, C.clay], [4.9, 7.85, .3, C.clay]].forEach(([x, y, r, c]) => P.pot(x, y, 0, r, c, c === C.brass ? 'gloss' : undefined)));
   put(-2.4, -2, -1.2, -.6, .8, () => { P.pot(-2, -1, 0, .28, C.clay); P.pot(-1.55, -1.7, 0, .22, C.brass, 'gloss'); });
   put(LINE.x - .1, LINE.y0 - .1, LINE.x + .1, LINE.y1 + .1, 3, () => {
     for (const y of [LINE.y0, LINE.y1]) {
@@ -254,7 +256,7 @@ function placeVillage() {
     R.box(SLAB.x0, SLAB.y0, 0, SLAB.x1, SLAB.y1, SLAB.z, C.granite, 21);
     for (let x = SLAB.x0; x < SLAB.x1; x += .05) for (let y = SLAB.y0; y < SLAB.y1; y += .05) {
       const p = R.project(x, y, SLAB.z);
-      slabPixels.push({ ix: Math.floor(p.sx), iy: Math.floor(p.sy), u: (x - SLAB.x0) / (SLAB.x1 - SLAB.x0), v: (y - SLAB.y0) / (SLAB.y1 - SLAB.y0), x, y });
+      now.slab.push({ ix: Math.floor(p.sx), iy: Math.floor(p.sy), u: (x - SLAB.x0) / (SLAB.x1 - SLAB.x0), v: (y - SLAB.y0) / (SLAB.y1 - SLAB.y0), x, y });
     }
   });
   for (const [x, y, r] of [[-6.6, 8.7, .32], [-5.9, 8.9, .2], [12.4, 1, .3], [.3, 5.1, .14], [-13, 1, .24], [4.4, 8.9, .22], [-7.4, -8.6, .3], [12.9, -.1, .18], [-3.2, 5.2, .13], [17, 4.6, .3], [-19.6, -.4, .22], [.9, -13, .3], [-3.4, -16.5, .4], [19.4, 5, .16]])
@@ -293,51 +295,27 @@ function placeCountry() {
   ]) plant(k, x, y);
 }
 
-/* ---------- baking ---------- */
-const SIZE = { w: 50, h: 52 }, sections = [], blades = [];
-export function begin() { // lays out the world; nothing is drawn yet
-  objects.length = trees.length = sections.length = blades.length = waterPixels.length = capPixels.length = slabPixels.length = trailPixels.length = 0;
-  R.toWorld(); placeVillage(); placeCountry();
-  busOpen = P.busSprite(true); busShut = P.busSprite(false);
-  const o = R.WORLD;
-  for (let y = 0; y < o.h; y += SIZE.h) for (let x = 0; x < o.w; x += SIZE.w) sections.push({ x0: o.x + x, y0: o.y + y, x1: Math.min(o.x + o.w, o.x + x + SIZE.w), y1: Math.min(o.y + o.h, o.y + y + SIZE.h), done: false, work: null, blades: [] });
+/* ---------- the place itself ---------- */
+let busOpen, busShut;
+export function open(era = 'now') {
+  const me = { era, water: [], cap: [], slab: [], trail: [] }, withMe = fn => (...a) => { const was = now; now = me; fn(...a); now = was; };
+  me.stage = makeStage({
+    rect: era === 'now' ? VIEW.world : GREEN_RECT, season: era === 'now' ? 'dry' : 'green',
+    ground: withMe((stage, ...box) => { me.stage = stage; bakeGround(stage, ...box); }),
+    place: withMe(stage => { me.stage = stage; placeVillage(); placeCountry(); }),
+    around: withMe(fn => fn()),
+    clear: (x, y) => Math.abs(x) < 5 && y < -1 && trailDistance(x, y).d < .7, // keep the lane readable
+  });
+  me.drawAmbient = withMe((state, t, heroes) => inSeason(me.stage.season, () => drawAmbient(state, t, heroes)));
+  if (era === 'now') { busOpen = busOpen || P.busSprite(true); busShut = busShut || P.busSprite(false); }
+  return me;
 }
-function* build(s) {
-  tufts = s.tufts = [];
-  for (let y = s.y0; y < s.y1; y += 13) { tufts = s.tufts; bakeGround(s.x0, y, s.x1, Math.min(s.y1, y + 13)); yield; }
-  for (const o of objects) if (!o.done && o.box[0] < s.x1 + 5 && o.box[2] > s.x0 - 5 && o.box[1] < s.y1 + 5 && o.box[3] > s.y0 - 5) { o.done = true; o.draw(); yield; }
-  R.finishSection(s); growGrass(s); s.done = true;
-}
-const advance = s => { R.toWorld(); return (s.work || (s.work = build(s))).next().done; };
-// everything touching this world-pixel box must exist now
-export function ensure(x0, y0, x1, y1) { for (const s of sections) if (!s.done && s.x0 < x1 && s.x1 > x0 && s.y0 < y1 && s.y1 > y0) while (!advance(s)); }
-// spend a few spare milliseconds on the nearest unfinished section. False when the whole world is ready
-export function bakeMore(cx, cy, ms) {
-  const t0 = performance.now(); let best = null, bd = 1e9;
-  do {
-    if (!best || best.done) { best = null; bd = 1e9; for (const s of sections) if (!s.done) { const d = s.work ? -1 : Math.hypot((s.x0 + s.x1) / 2 - cx, (s.y0 + s.y1) / 2 - cy); if (d < bd) { bd = d; best = s; } } }
-    if (!best) return false;
-    advance(best);
-  } while (performance.now() - t0 < ms);
-  return true;
-}
-export const progress = () => sections.filter(s => s.done).length / sections.length;
+const GREEN_RECT = { x: -130, y: -90, w: 640, h: 480 };
 
 /* ---------- ambient layer, redrawn at 8 fps ---------- */
-function growGrass(s) {
-  for (const [ix, iy] of s.tufts) {
-    const i = R.at(ix, iy);
-    if (R.zb[i] !== R.groundZ[i] || hash(ix * 3, iy * 5) > .2) continue;
-    const g = R.unproject(ix, iy);
-    if (Math.abs(g.x) < 5 && g.y < -1 && trailDistance(g.x, g.y).d < .7) continue; // keep the wet trail readable
-    s.blades.push({ ix, iy, h: 1 + (hash(ix, iy * 2) * 3.4 | 0), base: hash(ix, iy * 9) * 2 | 0, phase: ix * .11 + iy * .19, green: hash(ix * 7, iy) > .86 });
-  }
-  s.tufts = null;
-}
-const grassTone = C.dryGrass.map(c => rgb(...c)), greenTone = [C.leafDeep, C.leafDeep, C.leafMid, C.leafMid, C.leafLight].map(c => rgb(...c));
 // water: { main: [from, to], culvert, basin } wet stretches; flow: signed speed per stretch
 function drawWater(water, t) {
-  for (const p of waterPixels) {
+  for (const p of now.water) {
     const i = R.at(p.ix, p.iy); if (i < 0) continue;
     const w = water[p.path], half = p.path === 'basin' && p.q != null ? .62 : .4;
     if (Math.abs(p.d) > half + (noise(p.x * 2.2, p.y * 2.2) - .5) * .16) continue;
@@ -353,26 +331,6 @@ function drawWater(water, t) {
     R.pix[i] = rgb(...C.water[clamp(Math.round(v), 0, 4)]);
   }
 }
-// leaves in front of someone who matters part in a dithered window round them. heroes: [{ sx, sy, d }]
-function drawFoliage(q, t, heroes) {
-  const mine = heroes.filter(h => h.sx > q.box[0] - 20 && h.sx < q.box[2] + 20 && h.sy > q.box[1] - 20 && h.sy < q.box[3] + 20), { pix, zb, W, H, X0, Y0 } = R, f = q.flat, { ix: fx, iy: fy, d: fd, c: fc, start } = f;
-  const sway = (x, z, k) => (Math.sin(t * .8 + x * .5 + z * .6) + .5 * Math.sin(t * 2.1 + k * 1.7)) * clamp((z - .9) / 5, .1, 1);
-  for (let n = 0; n < f.count; n++) {
-    const reach = clamp((f.z[n] - .9) / 5, .1, 1), dx = q.dx + Math.round(sway(f.x[n] + q.x, f.z[n], f.k[n]) * .8) - X0, dy = q.dy + Math.round(Math.sin(t * 1.2 + f.y[n] + q.y + f.k[n]) * reach * .42) - Y0;
-    const cx = f.sx[n] + dx, cy = f.sy[n] + dy;
-    if (cx < -40 || cy < -40 || cx > W + 40 || cy > H + 40) continue;
-    let part = null; for (const h of mine) if (Math.abs(cx + X0 - h.sx) < 60 && Math.abs(cy + Y0 - h.sy) < 60) part = h;
-    for (let o = start[n], e = start[n + 1]; o < e; o++) {
-      const ix = fx[o] + dx, iy = fy[o] + dy;
-      if (ix < 1 || iy < 1 || ix >= W - 1 || iy >= H - 1) continue;
-      const i = iy * W + ix, d = fd[o] + q.dd;
-      if (d <= zb[i]) continue;
-      if (part && d > part.d && (ix + X0 - part.sx) ** 2 + ((iy + Y0 - part.sy) * .9) ** 2 < 460 * (.55 + bayerAt(ix + X0, iy + Y0))) continue;
-      zb[i] = d; pix[i] = fc[o];
-    }
-  }
-  if (q.shade) for (const l of q.shade) R.castShadow(l.x + sway(l.x, l.z, l.k) * .1, l.y, l.z, l.r);
-}
 const ANIMALS = [ // [x, y, draw]
   [16.4, 9.2, (x, y, t) => L.buffalo(x, y, t)], [-27.2, 10.4, (x, y, t) => L.buffalo(x, y, t + 3)],
   [-16.8, 7.6, (x, y, t) => L.goat(x, y, t, 1, C.goatBrown)], [-15.6, 8.9, (x, y, t) => L.goat(x, y, t, 2, C.goatPale, -1)], [-17.1, 10.3, (x, y, t) => L.goat(x, y, t, 3, C.goatDark)], [6.6, -13.6, (x, y, t) => L.goat(x, y, t, 4, C.goatPale)], [8.2, -15, (x, y, t) => L.goat(x, y, t, 5, C.goatBrown, -1)],
@@ -380,21 +338,19 @@ const ANIMALS = [ // [x, y, draw]
   [5.2, 13.2, (x, y, t) => L.hen(x, y, t, 5, C.egret)], [7.4, 14.6, (x, y, t) => L.hen(x, y, t, 6, C.egret)],
   [-6.4, LINE_Y, (x, y, t) => L.crow(x, y, L.wireZ((x + 13.2) / 12.85, 0), t, 1)], [-5.7, LINE_Y, (x, y, t) => L.crow(x, y, L.wireZ((x + 13.2) / 12.85, 0), t, 2)], [18.9, LINE_Y - .65, (x, y, t) => L.crow(x, y, L.wireZ((x - 13.4) / 12.6, 1), t, 3)],
 ];
-export const heroAt = p => { const q = R.project(p.x, p.y, 1.3); return { sx: q.sx, sy: q.sy, d: q.d + .3 }; };
-export const visible = (x, y, up = 30, wide = 26) => { const p = R.project(x, y, 0); return R.inView(p.sx - wide, p.sy - up, p.sx + wide, p.sy + 14); };
-export function drawAmbient(state, t, heroes = []) {
+function drawAmbient(state, t, heroes = []) {
   R.beginAmbient();
   drawWater(state.water, t);
-  for (const p of capPixels) { // the culvert's lid darkens where water is passing beneath
+  for (const p of now.cap) { // the culvert's lid darkens where water is passing beneath
     const wet = clamp((state.capSouth - (CH.mouth - p.y)) * 2, 0, 1) || clamp((state.capNorth - (p.y - SLAB.y1)) * 2, 0, 1), i = R.at(p.ix, p.iy);
     if (i >= 0 && wet > bayerAt(p.ix, p.iy)) R.tint(i, .6, .64, .78);
   }
-  if (state.trail) for (const p of trailPixels) if (p.s < state.trail) {
+  if (state.trail) for (const p of now.trail) if (p.s < state.trail) {
     const i = R.at(p.ix, p.iy); if (i < 0 || R.zb[i] !== R.groundZ[i]) continue;
     R.tint(i, p.core ? .44 : .66, p.core ? .52 : .66, p.core ? .72 : .78);
     if (p.core && Math.sin(p.s * 3 - t * 2.4 + p.k * 2) > .8) R.pix[i] = rgb(...C.water[3]);
   }
-  for (const p of slabPixels) {
+  for (const p of now.slab) {
     const i = R.at(p.ix, p.iy); if (i < 0 || R.zb[i] === R.groundZ[i]) continue;
     const mud = noise(p.x * 2.6, p.y * 2.6) * .5 + .5 - Math.max(Math.abs(p.u - .5), Math.abs(p.v - .5)) * .55, cleared = state.brushed, grain = hash(p.ix, p.iy);
     if (mud > .42 + cleared * .9) R.pix[i] = shade(C.mud, 2 + (grain > .75 ? 1 : 0));
@@ -404,19 +360,12 @@ export function drawAmbient(state, t, heroes = []) {
       else R.pix[i] = shade(C.stone, grain > .8 ? 4 : 3);
     }
   }
-  for (const s of sections) if (s.done && R.inView(s.x0 - 4, s.y0 - 6, s.x1 + 4, s.y1 + 2)) for (const b of s.blades) {
-    const gust = Math.sin(t * .8 + b.phase) + .5 * Math.sin(t * 2.1 + b.phase * 2.3), tones = b.green ? greenTone : grassTone;
-    for (let k = 0; k <= b.h; k++) {
-      const j = R.at(b.ix + Math.round(gust * .3 * k), b.iy - k);
-      if (j >= 0 && R.zb[j] === R.groundZ[j]) R.pix[j] = tones[clamp(b.base + k, 0, 4)];
-    }
-  }
-  for (const q of trees) if (R.inView(...q.box)) drawFoliage(q, t, heroes);
+  now.stage.drawGrass(t); now.stage.drawTrees(t, heroes);
   for (const [x, y, draw] of ANIMALS) if (visible(x, y, 80)) draw(x, y, t);
-  for (const p of farAway) if (visible(p.x, p.y)) { p.reach = p.stoop ? .7 + Math.sin(t * 1.4 + p.x) * .3 : 0; p.crouch = p.stoop * (.7 + Math.sin(t * 1.4 + p.x) * .3); drawPerson(p, t); }
+  if (now.era === 'now') for (const p of farAway) if (visible(p.x, p.y)) { p.reach = p.stoop ? .7 + Math.sin(t * 1.4 + p.x) * .3 : 0; p.crouch = p.stoop * (.7 + Math.sin(t * 1.4 + p.x) * .3); drawPerson(p, t); }
   const wind = .6 + .4 * Math.sin(t * .5);
   if (visible(LINE.x, -4.6, 60, 40)) WASHING.forEach(([y, w, h, c, a, kind], n) => P.cloth(LINE.x, y, lineZ(y), w, h, c, a, t * wind, n * 2, kind));
-  if (visible(-6.9, -3.6)) P.sleepingDog(-6.9, -3.6, t);
+  if (now.era === 'now' && visible(-6.9, -3.6)) P.sleepingDog(-6.9, -3.6, t);
   for (let k = 0; k < 3; k++) { // steam from the kettle
     const u = (t * .45 + k / 3) % 1, p = R.project(-9.9 + Math.sin(t + k * 2) * .1, 7, 1.7 + u * 1.3);
     if (u > .08 && u < .8) R.dot(p.sx, p.sy, rgb(250, 246, 240));
@@ -461,10 +410,23 @@ export function drawSpout(t) { // the leak: a broken thread of water into the ch
 }
 export function drawBus(bus) {
   R.drawSprite(bus.open ? busOpen : busShut, bus.x, bus.y, bus.bounce);
-  for (let a = .2; a < P.BUS.length; a += .4) for (const b of [-.8, -.2, .4, .9]) for (const z of [.3, 1.1, 1.9, 2.6]) R.castShadow(bus.x + a, bus.y + b, z, .36);
+  R.boxShadow(bus.x, bus.y - P.BUS.half, bus.x + P.BUS.length, bus.y + P.BUS.half, P.BUS.height);
 }
 // is the bus anywhere in the picture? also used to know when it may be put away
 export const busSeen = bus => { const a = R.project(bus.x, bus.y, 1.3), b = R.project(bus.x + P.BUS.length, bus.y, 1.3), v = R.view; return b.sx + 24 > v.x && a.sx - 24 < v.x + v.w && b.sy + 34 > v.y && a.sy - 34 < v.y + v.h; };
+// everything in the channel that the puzzle moves
+export function drawActors(S, t, calm) {
+  drawBoard(S.angle * Math.PI / 2); drawChoke(S.chokeLeft); drawReed(t); drawValve(S.valve * 4);
+  if (S.chokeLeft < .5) drawClearedLeaves();
+  if (S.tapOn) drawSpout(t);
+  if (S.can) drawCan(S.can[0], S.can[1], S.can[2]);
+  if (S.boat.seen) { const b = S.boat, still = calm ? 0 : Math.sin(t * 3); P.paperBoat(b.x, b.y, -.17 + still * .025 - (b.mode === 'sink' ? b.t * .25 : 0), b.yaw + (b.mode === 'reed' ? still * .12 : 0), still * .1); }
+}
+export function drawCan(x, y, z) { // a steel water can with a lid and a wire handle
+  R.drum(x, y, .21, z, z + .5, C.steel); R.drum(x, y, .13, z + .5, z + .6, C.steel);
+  for (let a = 0; a <= 3.15; a += .12) R.plot(x + Math.cos(a) * .2, y - Math.cos(a) * .2, z + .55 + Math.sin(a) * .2, shade(C.dark, 2));
+  if (z < .1) R.castShadow(x, y, .2, .24);
+}
 export function drawBird(b, t) {
   const c = [92, 72, 66];
   if (b.fly) {
@@ -484,6 +446,7 @@ export function drawBird(b, t) {
 export const people = () => ({
   kavya: newPerson(PEOPLE.kavya, 6.5, 4.35, 2.4),
   amma: newPerson(PEOPLE.amma, 8.4, -3.6, 1.2),
+  dev: Object.assign(newPerson(PEOPLE.dev, 24, 1.8, Math.PI), { away: true }),
   teaSeller: newPerson(PEOPLE.teaSeller, -10.6, 6.1, .5),
   potWoman: newPerson(PEOPLE.potWoman, 10.2, 8.55, -1.9),
 });
@@ -506,8 +469,10 @@ export const colliders = [
   rect(-14.5, -10.4, -14.3, -1, 'west-fence'), rect(-24.6, -1, -14.4, -.8, 'road-fence-a'), rect(14.5, -1, 23, -.8, 'road-fence-b'),
   rect(-24.6, 4.75, -17.6, 5.05, 'lane-wall'), rect(-17.6, 5.1, -14.9, 5.3, 'gate'), rect(-14.3, 5, -14.1, 10.6, 'stall-fence'),
   rect(-14.2, 10.6, 13.5, 10.8, 'field-slabs'), rect(13.4, 5, 13.6, 10.7, 'east-slabs'), rect(13.5, 4.9, 23, 5.1, 'road-slabs'),
-  circle(21.4, 4.45, .3, 'milestone'),
+  circle(21.4, 4.45, .3, 'milestone'), circle(HOSE.x, HOSE.y, .42, 'hose'),
 ];
 // fences and walls do the real work. Only the road and the hill lane are open, and there Vinay turns back himself
 export const inBounds = (x, y) => x > -14.6 && x < 14.6 && y > -10.7 && y < 10.8 || x > ROAD.from && x < ROAD.to && y > -.9 && y < 5.2;
 export const turnBack = (x, y) => x < ROAD.from + .5 ? 'west' : x > ROAD.to - .5 ? 'east' : y < -10.1 && x > -2.4 && x < .5 ? 'hill' : null;
+export const GRID = { x: -24.5, y: -11, nx: 189, ny: 89 }; // the ground a walking route may use, in quarter units
+export const ENTRIES = { bus: { x: 4.35, y: 3.95, yaw: Math.PI / 2 }, door: { x: 6, y: -3.55, yaw: Math.PI / 2 } };

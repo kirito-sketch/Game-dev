@@ -13,7 +13,7 @@ function limb(a, t, l1, l2, pole) {
   return { mid: a.map((v, i) => v + u[i] * x + p[i] / pn * h), end: a.map((v, i) => v + d[i]) };
 }
 export const newPerson = (look, x, y, yaw) => ({
-  look, x, y, z: 0, yaw, phase: 0, move: 0, run: 0, crouch: 0, reach: 0, talk: 0, bow: 0, breath: Math.abs(x * 3.1 + y) % 6,
+  look, x, y, z: 0, yaw, phase: 0, move: 0, run: 0, crouch: 0, reach: 0, talk: 0, bow: 0, wave: 0, sit: 0, hold: 0, grip: 0, hands: [[x, y, 1.6], [x, y, 1.6]], breath: Math.abs(x * 3.1 + y) % 6,
 });
 export const cycleOf = run => lerp(1.55, 2.5, run);
 // advance the walk cycle by the distance covered, so planted feet never slide
@@ -45,8 +45,9 @@ export function drawPerson(p, time) {
   const swing = Math.cos(p.phase * Math.PI * 2) * p.move, breathe = Math.sin(time * 1.7 + p.breath) * .012 * (1 - p.move);
   const bob = (Math.cos(p.phase * Math.PI * 4) * lerp(.03, -.07, p.run)) * p.move;
   const lean = p.move * lerp(.05, .24, p.run) + p.crouch * .75 + (t.sari && !t.short ? .1 : 0);
-  const hip = [-p.crouch * .22, 0, 1.22 + bob - p.crouch * .52];
+  const hip = [-p.crouch * .22, 0, 1.22 + bob - p.crouch * .52 - p.sit * .52];
   const feet = [foot(p.phase, -.14), foot(p.phase + .5, .14)];
+  if (p.sit) feet.forEach(f => { f[0] = lerp(f[0], .62, p.sit); });
   if (p.crouch) { feet[0][0] += p.crouch * .22; feet[1][0] -= p.crouch * .2; }
   feet.forEach((f, n) => {
     const h = [hip[0], (n ? 1 : -1) * .14, hip[2]], leg = limb(h, f, THIGH, SHIN, [1, 0, .1]);
@@ -69,7 +70,9 @@ export function drawPerson(p, time) {
   bone(neck, head, .11, .12, t.skin);
   ball(head, .245, t.skin);
   const hair = (a, b, c, r) => ball([head[0] + a, head[1] + b, head[2] + c], r, t.hair);
-  if (t.bag) { // a soft mop of curls: wide, uneven and lifted off the forehead
+  if (t.beard) { ball([head[0] + .14, 0, head[2] - .16], .15, t.beard); ball([head[0] + .2, 0, head[2] - .04], .08, t.beard); }
+  if (t.moustache) { ball([head[0] + .2, .06, head[2] - .07], .065, t.moustache); ball([head[0] + .2, -.06, head[2] - .07], .065, t.moustache); }
+  if (t.bag || t.curls) { // a soft mop of curls: wide, uneven and lifted off the forehead
     hair(-.1, 0, .12, .23); hair(-.08, .19, .13, .11); hair(-.08, -.19, .15, .11); hair(-.04, .1, .29, .11); hair(-.08, -.09, .31, .12); hair(-.26, .08, .16, .12); hair(-.24, -.12, .05, .12); hair(.06, .1, .22, .07);
   } else hair(-.07, 0, .09, .22);
   if (gown && !t.short) { // a bun
@@ -101,9 +104,16 @@ export function drawPerson(p, time) {
       const g = p.talk * clamp(Math.sin(time * 2.3 + side * 1.4), 0, 1);
       hand = hand.map((v, i) => lerp(v, [chest[0] + .5, side * .34, chest[2] - .16 + Math.sin(time * 6) * .05][i], g));
     }
+    const to = (k, at) => { if (k) hand = hand.map((v, i) => lerp(v, at[i], ease(clamp(k, 0, 1)))); };
+    if (side > 0) to(p.wave, [chest[0] + .12, .5 + Math.sin(time * 9) * .16, chest[2] + .78]);
+    if (side > 0) to(p.hold, [chest[0] + .52, .22, chest[2] - .34]); // carrying something in front
+    to(p.grip, [chest[0] + .5, side * .26, chest[2] - .28 + side * .2]); // both hands on a staff
+    if (p.sit && !p.reach && !p.hold && !p.talk) to(p.sit, [chest[0] + .42, side * .24, chest[2] - .62]);
     const a = limb(sh, hand, UPPER, FORE, [-1, side * .3, -.3]);
     bone(sh, a.mid, .125, .105, t.shirt);
     bone(a.mid, a.end, .09, .085, t.skin);
+    if (t.watch && side < 0) ball([lerp(a.mid[0], a.end[0], .75), lerp(a.mid[1], a.end[1], .75), lerp(a.mid[2], a.end[2], .75)], .1, t.watch);
+    p.hands[side > 0 ? 0 : 1] = P(a.end); // where the hands are, so a scene can put things in them
   }
   castShadow(p.x, p.y, 0, .3 * k, 2, 0);
 }

@@ -3,10 +3,10 @@ import { VIEW, CAMERA as K } from './config.js';
 import { WORLD, view, look, project, clamp } from './renderer.js';
 
 // how many game pixels fit the window, and how big one is. A game pixel is always a whole number of device pixels
-export function viewFor(width, height, dpr) {
+export function viewFor(width, height, dpr, close = 1) {
   const [phone, tablet] = VIEW.short, short = phone + (tablet - phone) * clamp((width - 430) / 390, 0, 1);
   const want = Math.min(height / VIEW.tall, width / short), least = Math.max(width / VIEW.max.w, height / VIEW.max.h);
-  const k = Math.max(1, Math.round(want * dpr), Math.ceil(least * dpr - 1e-6)), unit = k / dpr;
+  const k = Math.max(1, Math.round(want * close * dpr), Math.ceil(least * dpr - 1e-6)), unit = k / dpr;
   const w = Math.ceil(width / unit - 1e-6), h = Math.ceil(height / unit - 1e-6);
   return { w, h, unit, left: -Math.floor((w * unit - width) / 2 * dpr) / dpr };
 }

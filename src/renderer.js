@@ -8,12 +8,12 @@ import { VIEW } from './config.js';
 /* ---------- surfaces ----------
    Everything is drawn in world pixels: (0, 0) is a fixed spot in the village and never moves, so dither and
    grain stay glued to the ground when the camera travels. A surface is a window on to that plane.
-     world    the whole village, baked once in sections
+     world    the whole place, baked once in sections. Each place owns one; enter() chooses which is on show
      ambient  the camera's view plus a margin, redrawn at 8 fps
      frame    exactly what the camera sees, redrawn every frame with the people on top
    The names below always point at the surface being drawn into. */
 export const S = VIEW.SCALE;
-export const WORLD = VIEW.world;
+export const WORLD = { ...VIEW.world }; // the rectangle of the place on show, in world pixels
 const SIN = .5, COS = Math.sqrt(3) / 2;
 export const R2 = Math.SQRT2;
 export const OX = 180;
@@ -23,25 +23,27 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v
 const GRADIENT_Y = COS / (S * SIN), EDGE = .28, NOTHING = -1e9;
 const PAD = 2, MARGIN = 14; // hidden rims: outlines read their neighbours, and the ambient layer outlives small camera moves
 
-function surface(x0, y0, w, h) {
+export function surface(x0, y0, w, h) {
   const n = w * h;
   return { x0, y0, w, h, pix: new Uint32Array(n), zb: new Float32Array(n).fill(NOTHING), gz: new Float32Array(n).fill(NOTHING), cast: new Uint8Array(n), settled: new Uint8Array(n) };
 }
 export let W = 0, H = 0, X0 = 0, Y0 = 0, pix = null, zb = null, groundZ = null;
 let N = 0, shadow = null, settledShadow = null; // shadows being cast, and shadows already painted by a lower layer
 function use(s) { W = s.w; H = s.h; X0 = s.x0; Y0 = s.y0; N = W * H; pix = s.pix; zb = s.zb; groundZ = s.gz; shadow = s.cast; settledShadow = s.settled; }
-const world = surface(WORLD.x, WORLD.y, WORLD.w, WORLD.h);
-let ambient = null, frame = null, drawn = null; // drawn: pixels owned by the actor layer (2 = the player)
+let both = null, rows = null, castTop = 0, castEnd = 0; // rows: which lines the actors touched. castTop to castEnd: the lines that took a shadow
+let world = null, ambient = null, frame = null, drawn = null; // drawn: pixels owned by the actor layer (2 = the player)
 export let image = null;
 // the size of the camera's view, in game pixels
 export const view = { x: 0, y: 0, w: 0, h: 0 };
 export function resize(w, h) {
   if (view.w === w && view.h === h) return;
   view.w = w; view.h = h;
-  ambient = surface(0, 0, w + MARGIN * 2, h + MARGIN * 2); ambient.valid = false;
-  frame = surface(0, 0, w + PAD * 2, h + PAD * 2);
-  image = new ImageData(new Uint8ClampedArray(frame.pix.buffer), frame.w, frame.h);
-  drawn = new Uint8Array(frame.w * frame.h);
+  // these two share their memory, so that one can be laid over the other every frame without making any garbage
+  const a = [w + MARGIN * 2, h + MARGIN * 2], f = [w + PAD * 2, h + PAD * 2], n = a[0] * a[1], all = both = surface(0, 0, n + f[0] * f[1], 1);
+  const cut = (from, to, [w, h]) => ({ x0: 0, y0: 0, w, h, ...Object.fromEntries(['pix', 'zb', 'gz', 'cast', 'settled'].map(k => [k, all[k].subarray(from, to)])) });
+  ambient = cut(0, n, a); ambient.valid = false; frame = cut(n, all.w, f);
+  image = new ImageData(new Uint8ClampedArray(all.pix.buffer, n * 4, f[0] * f[1] * 4), frame.w, frame.h);
+  drawn = new Uint8Array(frame.w * frame.h); rows = new Uint8Array(frame.h);
 }
 export const present = ctx => ctx.putImageData(image, -PAD, -PAD);
 // index of a world pixel in the current surface, or -1
@@ -98,12 +100,16 @@ export function unproject(sx, sy) {
 export const SINK = COS / SIN / R2;
 
 /* ---------- drawing ---------- */
-let capture = null, actor = 0;
+let capture = null, actor = 0, dimmed = null;
 const hiddenPlayer = [];
 // records what fn draws as [ix, iy, depth, colour, worldX] instead of drawing it
 export function captured(fn) { capture = []; fn(); const out = capture; capture = null; return out; }
 export function asActor(id, fn) { actor = id; fn(); actor = 0; }
+// everything fn draws is darkened, for rooms and corners out of the light
+export function dim(rgbMul, fn) { const was = dimmed; dimmed = rgbMul; fn(); dimmed = was; }
+const darker = (c, m) => rgb((c & 255) * m[0], (c >> 8 & 255) * m[1], (c >> 16 & 255) * m[2]);
 function put(ix, iy, d, c, wx) { // world pixels
+  if (dimmed) c = darker(c, dimmed);
   if (capture) { capture.push(ix, iy, d, c, wx); return; }
   ix -= X0; iy -= Y0;
   if (ix < 0 || iy < 0 || ix >= W || iy >= H) return;
@@ -111,7 +117,7 @@ function put(ix, iy, d, c, wx) { // world pixels
   if (actor === 2) hiddenPlayer.push(i);
   if (d <= zb[i]) return;
   zb[i] = d; pix[i] = c;
-  if (actor) drawn[i] = actor;
+  if (actor) { drawn[i] = actor; rows[iy] = 1; }
 }
 export function plot(x, y, z, c) {
   const u = (x - y) / R2, v = (x + y) / R2;
@@ -125,6 +131,15 @@ export function stamp(x, y, z, rows, colors, lift = .1) {
 // shifts captured pixels by whole pixels; keep(worldX, ix, iy) can dissolve part of the sprite
 export function drawSprite(s, wdx, wdy, wdz = 0, keep) {
   const o = project(wdx, wdy, wdz), dx = Math.round(o.sx - OX), dy = Math.round(o.sy - OY);
+  if (!keep && !dimmed && !capture && actor !== 2) { // the usual case, without a call for every pixel
+    const ax = dx - X0, ay = dy - Y0;
+    for (let n = 0; n < s.length; n += 5) {
+      const ix = s[n] + ax, iy = s[n + 1] + ay; if (ix < 0 || iy < 0 || ix >= W || iy >= H) continue;
+      const i = iy * W + ix, d = s[n + 2] + o.d; if (d <= zb[i]) continue;
+      zb[i] = d; pix[i] = s[n + 3]; if (actor) { drawn[i] = actor; rows[iy] = 1; }
+    }
+    return;
+  }
   for (let n = 0; n < s.length; n += 5) {
     const ix = s[n] + dx, iy = s[n + 1] + dy;
     if (keep && !keep(s[n + 4] + wdx, ix, iy)) continue;
@@ -197,11 +212,22 @@ export function castShadow(x, y, z, r, strength = 1, dither = .4) {
   if (capture) return;
   const y0 = Math.max(Y0, Math.floor(p.sy - ry)), y1 = Math.min(Y0 + H - 1, Math.ceil(p.sy + ry));
   const x0 = Math.max(X0, Math.floor(p.sx - rx)), x1 = Math.min(X0 + W - 1, Math.ceil(p.sx + rx));
+  castTop = Math.min(castTop, y0 - Y0); castEnd = Math.max(castEnd, y1 - Y0 + 1);
   for (let iy = y0; iy <= y1; iy++) for (let ix = x0; ix <= x1; ix++) {
     const dx = (ix + .5 - p.sx) / rx, dy = (iy + .5 - p.sy) / ry;
     if (dx * dx + dy * dy + (bayerAt(ix, iy) - .5) * dither > 1) continue;
     const i = (iy - Y0) * W + ix - X0;
     if (shadow[i] < strength) shadow[i] = strength;
+  }
+}
+// the shadow of a plain box (light falls towards +x and -y), worked out for each ground pixel. For big things that move
+export function boxShadow(x0, y0, x1, y1, h) {
+  const sx = VIEW.shadow.x, sy = VIEW.shadow.y, a = project(x0, y1, 0), b = project(x1 + sx * h, y0 + sy * h, 0), c = project(x0, y0 + sy * h, 0), d = project(x1 + sx * h, y1, 0);
+  const l = Math.max(X0, Math.floor(a.sx)), r = Math.min(X0 + W - 1, Math.ceil(b.sx)), t = Math.max(Y0, Math.floor(c.sy)), e = Math.min(Y0 + H - 1, Math.ceil(d.sy));
+  castTop = Math.min(castTop, t - Y0); castEnd = Math.max(castEnd, e - Y0 + 1);
+  for (let iy = t; iy <= e; iy++) for (let ix = l; ix <= r; ix++) {
+    const g = unproject(ix + .5, iy + .5), low = Math.max(0, (g.x - x1) / sx, (g.y - y0) / sy), high = Math.min(h, (g.x - x0) / sx, (g.y - y1) / sy);
+    if (low <= high) { const i = (iy - Y0) * W + ix - X0; if (shadow[i] < 1) shadow[i] = 1; }
   }
 }
 export function shadowBox(x0, y0, x1, y1, z1) {
@@ -250,7 +276,8 @@ function occlude(x0, y0, x1, y1) {
 }
 
 /* ---------- layers ---------- */
-export const toWorld = () => use(world);
+export const into = s => use(s); // bake into a place, whether or not it is on show
+export function enter(s) { world = s; Object.assign(WORLD, { x: s.x0, y: s.y0, w: s.w, h: s.h }); if (ambient) ambient.valid = false; }
 // objects may be drawn before the ground under a neighbouring section, so ground is depth-tested too
 export function putGround(ix, iy, d, c) {
   const i = (iy - Y0) * W + ix - X0;
@@ -274,16 +301,20 @@ export function look(x, y) {
 }
 export function beginAmbient() {
   ambient.x0 = clamp(view.x - MARGIN, world.x0, world.x0 + world.w - ambient.w); ambient.y0 = clamp(view.y - MARGIN, world.y0, world.y0 + world.h - ambient.h);
-  copy(world, ambient); use(ambient); ambient.valid = true;
+  copy(world, ambient); use(ambient); ambient.valid = true; castTop = H; castEnd = 0;
 }
 export function endAmbient() {
-  settleShadows();
+  settleShadows(0, castTop, W, castEnd);
   for (let iy = 1; iy < H - 1; iy++) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) outline(i);
 }
-export function beginActors() { copy(ambient, frame); use(frame); drawn.fill(0); hiddenPlayer.length = 0; }
+export function beginActors() {
+  const dx = frame.x0 - ambient.x0, dy = frame.y0 - ambient.y0, start = ambient.w * ambient.h, { pix, zb, gz, settled } = both;
+  for (let y = 0; y < frame.h; y++) { const a = (y + dy) * ambient.w + dx, b = a + frame.w, o = start + y * frame.w; pix.copyWithin(o, a, b); zb.copyWithin(o, a, b); gz.copyWithin(o, a, b); settled.copyWithin(o, a, b); }
+  use(frame); drawn.fill(0); rows.fill(0); castTop = H; castEnd = 0; hiddenPlayer.length = 0;
+}
 export function endActors() {
-  settleShadows();
-  for (let i = W + 1; i < N - W - 1; i++) if (drawn[i]) outline(i);
+  settleShadows(0, castTop, W, castEnd);
+  for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) outline(i);
   // where something stands in front of the player, a violet checker keeps them findable
   for (const i of hiddenPlayer) {
     if (drawn[i] === 2 || drawn[i] === 3) continue;
@@ -291,6 +322,28 @@ export function endActors() {
     if ((i % W + X0 + (i / W | 0) + Y0) & 1) pix[i] = rgb(70, 52, 104);
   }
 }
+/* ---------- light and transitions, laid over the finished frame ---------- */
+// mul: what the whole picture is multiplied by. lights: [{ x, y (world pixels), r, mul }] pools of lamplight with dithered rims
+export function grade(mul, lights = []) {
+  const n = lights.length, [r, g, b] = mul;
+  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) {
+    let R = r, G = g, B = b;
+    for (let k = 0; k < n; k++) {
+      const l = lights[k], dx = ix + X0 - l.x, dy = (iy + Y0 - l.y) * 1.5, q = 1 - Math.sqrt(dx * dx + dy * dy) / l.r;
+      if (q <= 0) continue;
+      const v = Math.min(1, Math.floor(q * 1.7 * 5 + BAYER[(iy + Y0 & 3) * 4 + (ix + X0 & 3)]) / 5);
+      R = Math.max(R, r + (l.mul[0] - r) * v); G = Math.max(G, g + (l.mul[1] - g) * v); B = Math.max(B, b + (l.mul[2] - b) * v);
+    }
+    const c = pix[i], R1 = (c & 255) * R, G1 = (c >> 8 & 255) * G, B1 = (c >> 16 & 255) * B;
+    pix[i] = (255 << 24 | (B1 > 255 ? 255 : B1) << 16 | (G1 > 255 ? 255 : G1) << 8 | (R1 > 255 ? 255 : R1)) >>> 0;
+  }
+}
+const INKY = rgb(34, 22, 40);
+export function fade(k) { if (k > 0) for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (BAYER[(iy & 3) * 4 + (ix & 3)] < k) pix[i] = INKY; }
+// keep the picture as it is now, to dissolve from later
+let kept = null;
+export function keep() { kept = frame.pix.slice(); }
+export function dissolve(k) { if (kept && kept.length === N && k < 1) for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (BAYER[(iy & 3) * 4 + (ix & 3)] > k) pix[i] = kept[i]; }
 export function dot(ix, iy, c) {
   const i = at(Math.floor(ix), Math.floor(iy));
   if (i >= 0) pix[i] = c;

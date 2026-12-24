@@ -9,27 +9,73 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="stage"><canvas id="game" tabindex="0" aria-label="Velaneri village. Move with W A S D or the arrow keys, hold Shift to run, press E or Space to interact, or tap where you want to go."></canvas></main>
+<main id="stage"><canvas id="game" tabindex="0" aria-label="KONERU. Move with W A S D or the arrow keys, hold Shift to run, press E or Space to interact, or tap where you want to go."></canvas></main>
+<section id="title" aria-labelledby="game-name" hidden>
+  <h1 id="game-name">KONERU <small>The Hidden Trail</small></h1>
+  <canvas id="telugu" role="img" aria-label="కోనేరు"></canvas>
+  <nav id="title-menu" aria-label="Main menu">
+    <button id="new" type="button">New Journey</button>
+    <button id="continue" type="button" disabled>Continue</button>
+    <button id="settings" type="button">Settings</button>
+    <button id="credits" type="button">Credits</button>
+  </nav>
+</section>
 <div id="objective" class="frame" role="status" aria-live="polite" hidden><canvas id="goal" aria-hidden="true"></canvas><p id="goal-text"></p></div>
-<button id="pause" class="frame" type="button" aria-label="Pause" title="Pause"><i></i><i></i></button>
+<div id="corner">
+  <button id="journal" class="frame" type="button" aria-label="Journal" title="Journal (J)" hidden><canvas id="journal-icon" width="13" height="12" aria-hidden="true"></canvas></button>
+  <button id="pause" class="frame" type="button" aria-label="Pause" title="Pause"><i></i><i></i></button>
+</div>
 <button id="prompt" class="frame" type="button" hidden><kbd>E</kbd><span></span></button>
+<p id="hint" role="status" hidden></p>
 <section id="dialogue" class="frame" aria-live="polite" hidden>
   <canvas id="picture" hidden aria-hidden="true"></canvas>
   <b id="who"></b><p id="line"></p>
   <span id="next" aria-hidden="true"></span>
 </section>
+<div id="subtitle" aria-live="polite" hidden><b id="sub-who"></b><p id="sub-text"></p></div>
+<section id="letter" class="frame" aria-live="polite" hidden><b id="letter-who"></b><p id="letter-text"></p></section>
+<div id="chapter" role="status" hidden><p id="chapter-over"></p><h2 id="chapter-title"></h2></div>
+<div id="travel" role="status" hidden><canvas id="travel-art" aria-hidden="true"></canvas><p id="travel-name"></p></div>
+<button id="skip" class="frame" type="button" hidden>Skip</button>
 <dialog id="pause-menu" class="frame" aria-labelledby="pause-title">
   <h2 id="pause-title">Paused</h2>
   <p class="keys">Move with WASD, the arrow keys or a tap. Hold Shift to run. E or Space to interact.</p>
-  <button id="resume" type="button" autofocus>Resume</button>
-  <button id="restart" type="button">Start again</button>
+  <div class="stack">
+    <button id="resume" type="button" autofocus>Resume</button>
+    <button id="pause-settings" type="button">Settings</button>
+    <button id="restart" type="button">Start again</button>
+    <button id="to-title" type="button">Main menu</button>
+  </div>
 </dialog>
+<dialog id="settings-view" class="frame" aria-labelledby="settings-title">
+  <h2 id="settings-title">Settings</h2>
+  <label><input type="checkbox" id="set-hints"><i></i><span>Show hints</span></label>
+  <label><input type="checkbox" id="set-large"><i></i><span>Larger text</span></label>
+  <label><input type="checkbox" id="set-calm"><i></i><span>Reduced motion</span></label>
+  <div class="stack"><button type="button" data-close autofocus>Done</button><button id="watch" type="button">Watch the opening</button></div>
+</dialog>
+<dialog id="credits-view" class="frame" aria-labelledby="credits-title">
+  <h2 id="credits-title">Credits</h2><dl id="credits-list"></dl>
+  <button type="button" data-close autofocus>Done</button>
+</dialog>
+<dialog id="journal-view" class="frame" aria-labelledby="journal-title">
+  <h2 id="journal-title"></h2><ul id="journal-list"></ul>
+  <button type="button" data-close autofocus>Close</button>
+</dialog>
+<dialog id="box-view" class="frame" aria-label="Puzzle box">
+  <canvas id="box-art" aria-hidden="true"></canvas>
+  <div id="discs"><button id="disc-0" type="button">Turn</button><button id="disc-1" type="button">Turn</button><button id="disc-2" type="button">Turn</button></div>
+  <p id="box-note" aria-live="polite"></p>
+  <div class="row"><button id="box-lid" type="button">Try the lid</button><button id="box-knock" type="button">Knock</button><button id="box-leave" type="button">Put it down</button></div>
+</dialog>
+<dialog id="confirm" class="frame" aria-labelledby="confirm-title"><form method="dialog">
+  <h2 id="confirm-title"></h2><p id="confirm-text"></p>
+  <div class="row"><button id="confirm-no" value="no">Keep it</button><button id="confirm-yes" value="yes">Begin again</button></div>
+</form></dialog>
 <dialog id="end-card" class="frame" aria-labelledby="end-title">
-  <h2 id="end-title">The water is coming from the wrong direction.</h2>
-  <p>Vinay has a torn page, a paper boat to find, and a wet trail that leads up a dry hill.</p>
-  <p class="keys">This is the end of the first playable scene.</p>
+  <h2 id="end-title"></h2><p id="end-text"></p><p id="end-note" class="keys"></p>
   <button id="stay" type="button" autofocus>Stay in Velaneri</button>
-  <button id="again" type="button">Play again</button>
+  <button id="again" type="button">Main menu</button>
 </dialog>
 <noscript>KONERU needs JavaScript to draw the village.</noscript>
 <script type="module" src="src/main.js"></script>

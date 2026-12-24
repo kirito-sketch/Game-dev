@@ -1,6 +1,6 @@
 // The country round the village: trees, houses, walls, farm things and animals of the Telangana Deccan.
 // Everything is generated here and placed by the scene. Trees are captured once and stamped wherever they are needed.
-import { PALETTE as C } from './config.js';
+import { PALETTE as C, SEASON } from './config.js';
 import { plot, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, shade, hash, noise, clamp, rgb, project, OX, OY } from './renderer.js';
 import { plaster, roof, door, windowBars, line } from './props.js';
 
@@ -93,7 +93,7 @@ const kinds = {}, makers = {
 };
 // [reach, height] are known in advance; the leaves are only drawn the first time a tree is needed
 const SIZES = { tamarind: [4.5, 7.8], tamarindDry: [3.7, 6.4], coconut: [4.1, 8.2], coconutTall: [3.9, 9.5], palmyra: [1.9, 8.3], palmyraShort: [1.9, 6.7], bush: [1, 1.2], scrub: [.9, 1.1], thorn: [1.2, 1.6] };
-export function kindOf(name) { if (!kinds[name]) { const k = kinds[name] = makers[name](); k.flat = pack(k.leaves); } return kinds[name]; }
+export function kindOf(name) { const id = SEASON.now + name; if (!kinds[id]) { const k = kinds[id] = makers[name](); k.flat = pack(k.leaves); } return kinds[id]; }
 export const sizeOf = name => SIZES[name];
 export function placed(name, x, y) {
   const [reach, height] = SIZES[name], p = project(x, y, 0), dx = Math.round(p.sx - OX), dy = Math.round(p.sy - OY), r = reach * 10 + 4;

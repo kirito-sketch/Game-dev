@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const args = process.argv.slice(2), only = args.find(a => a === 'laptop' || a === 'phone') || '', other = args.find(a => a !== only);
+const args = process.argv.slice(2), only = args.find(a => a === 'laptop' || a === 'phone') || '', other = args.find(a => a !== only && a !== 'quick');
 const root = other ? other + '/' : new URL('..', import.meta.url).pathname;
 const server = spawn(process.execPath, [root + 'tools/serve.mjs', 5198], { stdio: 'pipe' });
 await new Promise(r => server.stdout.once('data', r));
@@ -27,6 +27,15 @@ for (const [name, opts, slow] of [['laptop 1440x900', { viewport: { width: 1440,
   const s = await read();
   console.log(`${name}\n  transfer ${(bytes / 1024).toFixed(0)} KB, playable after ${boot.ready.toFixed(0)} ms (first view baked in ${boot.bake.toFixed(0)} ms${arrival.whole ? `, whole world by ${arrival.whole.toFixed(0)} ms` : ''}), JS heap ${(s.heap / 1048576).toFixed(1)} MB`);
   show('arrival ', arrival); show('running ', s); console.log(`  he ran between x ${Math.min(...where).toFixed(1)} and ${Math.max(...where).toFixed(1)}`);
+  if (!other && !args.includes('quick')) { // the way a player really comes: title, opening, then the bus with the village already built
+    const t = await ctx.newPage(), cd = await ctx.newCDPSession(t); await cd.send('Emulation.setCPUThrottlingRate', { rate: slow });
+    await t.goto('http://127.0.0.1:5198/?test=title'); await t.evaluate(() => localStorage.clear()); await t.reload(); await t.waitForSelector('[data-ready]');
+    const take = () => t.evaluate(() => { const s = __koneru.stats, r = { f: s.frames, w: s.work, ready: s.ready, mode: __koneru.mode, heap: performance.memory && performance.memory.usedJSHeapSize }; s.frames = []; s.work = []; return r; });
+    await t.evaluate(() => { __koneru.stats.on = true; }); await t.waitForTimeout(5000); const a = await take(); console.log(`  title ready after ${a.ready.toFixed(0)} ms`); show('title   ', a);
+    await t.click('#new'); for (const [at, ms] of [[0, 6000], [27, 7000], [40, 14200]]) { await t.evaluate(at => __koneru.film.seek(at), at); await t.waitForTimeout(150); await take(); await t.waitForTimeout(ms - 150); show(`film ${String(at).padStart(2)}s`, await take()); }
+    await t.waitForFunction(() => __koneru.mode === 'play'); await t.waitForTimeout(7000); const b = await take(); show('arrival after the film', b);
+    const j = await t.evaluate(async () => { const k = __koneru, t0 = performance.now(); k.story.S.step = 'house'; k.story.things.find(q => q.id === 'door').act(); while (k.at !== 'house' || !k.control) await new Promise(requestAnimationFrame); return performance.now() - t0; }); await t.waitForTimeout(300); await take(); await t.waitForTimeout(4000); const h = await take(); console.log(`  through the door in ${j.toFixed(0)} ms`); show('house   ', h); console.log(`  JS heap at the end ${(h.heap / 1048576).toFixed(1)} MB`);
+  }
   await ctx.close();
 }
 await browser.close(); server.kill();
