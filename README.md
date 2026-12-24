@@ -1,12 +1,33 @@
-# KONERU
+# KONERU: The Hidden Trail
+
 A South Indian folklore adventure about a missing grandfather and a river that must reach the last house.
 
-![Approved concept for the forest crossing](docs/reference/bridge.png)
+![The title screen](docs/review/opening/title.png)
 
-Work on `development`. This is a pre-production kit. The first playable scene is pending.
+## Play
 
-- [Claude build instructions](CLAUDE.md) · [Development checklist](docs/CHECKLIST.md)
-- [Forest kit and model preview](assets/crossing/README.md) · [Opening playtest](docs/OPENING.md)
-- [Full story draft, including ending spoilers](docs/STORY.md)
+Needs [Node.js](https://nodejs.org/) to serve the files. Nothing to install.
 
-The research catalogue is a local, metadata-only adaptation of [JackChen-me’s collection](https://github.com/JackChen-me/awesome-gpt-6.3-astra-games). Links do not confer reuse rights. The two KONERU workflows are project-specific. Claude Code reads .claude/skills and Codex reads .agents/skills. In chat, attach the archive and ask for the files to be read explicitly.
+```bash
+node tools/serve.mjs
+```
+
+Open http://127.0.0.1:5173/. Any static host works too, because the game is plain files.
+
+Move with WASD, the arrow keys, a click or a tap. Hold Shift to run. E or Space interacts. Escape pauses. J opens the diary once Vinay has it. M turns the sound off and on. Best on a desktop or laptop, with headphones.
+
+## Read
+
+- [Review notes: movement, the bus, the longer opening and sound](docs/SOUND-REVIEW.md)
+- [How the sound works](docs/AUDIO.md) and [credits](CREDITS.md)
+- [Current direction, rules and code map](CLAUDE.md)
+- [Review notes: Amma's story and the night patrol](docs/NIGHT-PATROL-REVIEW.md), with [the whole evening in one take](docs/review/night/evening.mp4)
+- [Review notes: opening and Grandfather's House](docs/OPENING-AND-HOUSE-REVIEW.md), with the [whole journey so far in one take](docs/review/opening/journey.mp4)
+- [Review notes: Velaneri](docs/VELANERI-REVIEW.md)
+- Words, for editing: [Velaneri](src/data/velaneri-dialogue.js), [the house](src/data/house-dialogue.js), [the opening](src/data/opening.js), [Amma's story](src/data/story.js), [the field](src/data/field-dialogue.js), [the fork](src/data/fork-dialogue.js), [the valley](src/data/valley-dialogue.js), [the diary](src/data/journal.js), [menus and hints](src/data/interface.js)
+- English recording scripts: [the opening](docs/recording/OPENING-SCRIPT.md), [Amma's story](docs/recording/STORY-SCRIPT.md)
+- [Checklist](docs/CHECKLIST.md)
+- [Opening beats](docs/OPENING.md) and the [full story draft, with ending spoilers](docs/STORY.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+Older Three.js material in `docs/RENDERING.md`, `docs/archive/` and `assets/crossing/` is kept for history.

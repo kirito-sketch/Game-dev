@@ -1,25 +1,91 @@
-# KONERU • The Hidden Trail
+# KONERU: The Hidden Trail
 
-Work on development in the new kirito-sketch/Game-dev repository. The old kirito-sketch/koneru-gmae project is read-only reference. Preserve its history, saves and assets. Never push into that project. No paid services, trials, external generation, new subscriptions, production deployment or merge to main. Use the existing free toolchain. No secrets in commits.
+A small isometric pixel-art adventure for the browser. The visual benchmark is [Pixel Plays](https://github.com/amirmushichge/pixel-plays): handcrafted miniature places drawn by a software rasteriser. KONERU fills the whole window with its world and follows Vinay through it.
 
-## Current decision
+Arun owns creative approval. ChatGPT works as game director, writer and story collaborator. Claude builds and tests.
 
-Technical feasibility only. The visual direction is approved, the implementation is open. Inspect docs/reference/bridge.png first. This is the visual target, not a game screenshot. The chronological checklist in docs/CHECKLIST.md contains older experiments. This brief supersedes earlier visual or production plans. Read the three project skills in .claude/skills. They are optional workflows, not runtime dependencies.
+## Direction, approved December 2026
 
-## Story context
+The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-threejs-brief.md`, `docs/RENDERING.md`, `docs/CLAUDE-START.md`, the `koneru-rendering` skill and `assets/crossing/` are kept for history only. Do not build from them, and do not return to Three.js, GLB models, rigs, shaders or a free camera without Arun's explicit approval.
 
-The target is a standalone browser puzzle adventure of about one hour. Present-day Velaneri in rural South India faces a water shortage. Vinay returns from Hyderabad by bus. Lakshmi Amma, his grandmother, recounts a river legend. A night patrol, wet trail and cave bring him clues about his missing grandfather Raghava. Follow the clues to the ruined forest crossing. The full spoiler draft is in docs/STORY.md. Keep it outside the runtime bundle.
+## Rules
 
-Read docs/STORY.md for continuity and docs/OPENING.md for a later paper test. Treat the story as a working draft. Use assets/crossing/README.md and layout.json for this trial. Run python3 tools/check_assets.py before starting. The old diary prologue, 15 levels and earlier production art are experiments. No story rewrite in this task.
+- Work on `development`. `main` is the live site, so merge to it only when Arun asks for that release. No paid services or credits, no secrets in commits.
+- `kirito-sketch/koneru-gmae` is read-only. Never push there.
+- Plain JavaScript modules and Canvas. No runtime dependencies and no build step.
+- Desktop only for now. Keep what exists for phones and tablets working, but do not extend it.
+- Everything on screen comes from the same renderer. No image assets, no pixel filter over 3D.
+- The camera angle is fixed. It follows Vinay with a small dead zone. No rotation, no zoom. The world is drawn on whole pixels and the finished picture is slid by the rest, so it glides. Vinay and the bus are drawn on surfaces of their own (`R.ride`) and laid over at their exact place, so nothing trembles. The opening film alone is framed closer, with one size of pixel throughout.
+- The world fills every window. No paper, no floating map, no blank pixel at any reachable position. Extend the scenery, never stretch it.
+- Stop the player with things that belong there (walls, fences, water, a line of dialogue at the road's end) before an invisible edge.
+- Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
+- Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
+- The country is dry until the water returns for good. Keep green scarce so that change can be seen.
+- Raghava's compass is found later, in the cave. Never put it anywhere earlier, and never hint who Nerali is.
+- Dev is liked and trusted. No music, expression or label that gives him away.
+- Interface: title menu, objective, contextual prompt, one small hint at a time, dialogue, journal once the diary is found, pause, settings. Every visible control works.
+- Sound is made in code, from sources that are CC0, MIT, Apache 2.0 or Unlicense only. Every third-party thing goes in `CREDITS.md`. Never use Arun's local sound package or Pixel Plays' music. Spoken lines only for the films and Raghava's remembered words.
+- Stop for Arun's review at the end of each milestone. Tests never count as visual approval.
 
-## Build one real scene
+## Story
 
-Start with a clean lightweight browser project using Three.js. Python may process assets offline. If available, inspect the old engine, post effects, camera, water, movement, hero, input and tests. Reuse useful project-owned parts selectively and record origin and licence. Do not depend on the old repo being available at runtime. If inaccessible, proceed independently. No full migration.
- 
-Build one original South Indian forest crossing with Vinay, an elevated three-quarter camera, mossy granite bridge, cool translucent river over stones, two falls, layered tropical foliage, warm light, distance haze and a faintly glowing lotus cave. Preserve clear walking space and the proportions of the approved composition. Avoid a flat backdrop. Test a low-resolution world pass with crisp scaling and a separate sharp HUD. A pixel filter alone is insufficient. Keep a switch for comparison at native resolution.
+`docs/STORY.md` is the full draft with ending spoilers, `docs/OPENING.md` the opening beats. Raghava's death is learned only in the final confrontation. Never hint at it in dialogue, saves, comments shipped to the browser, menus or file names in the runtime. Living characters speak of him in the present tense.
 
-Spawn Vinay on the left bank facing the path. Let the player immediately walk, run, stop, turn, cross both ways and reach the cave. Give him weight, stable limbs, foot contact and a restrained satchel. Test the old rig if practical. Keep the bridge deck and banks walkable, rails and obstacles solid. Support keyboard and touch, pause and reduced motion. Keep the objective “Follow the wet trail” and a contextual cave interaction ending the demo with an option to return. No dead buttons. No new levels, dialogue, voice, music, combat or inventory systems. No paid assets.
+## Map of the code
 
-## Evidence before review
+| File | Job |
+|---|---|
+| `src/main.js` | Title, opening and play; the list of scenes; going between them; walking and interacting; menus |
+| `src/stage.js` | A place: baked sections, sorted objects, trees, grass. Every place is made with it |
+| `src/scenes/velaneri.js`, `velaneri-story.js` | The village, and what happens there |
+| `src/scenes/house.js`, `house-story.js` | Grandfather's House, and what happens there |
+| `src/scenes/arrival.js` | The bus and the birds |
+| `src/title.js` | The stepped tank at sunset |
+| `src/scenes/field.js`, `fork.js`, `valley.js`, each with a `-story.js` | Chapter II: Suri's field at night, the fork in the hill, the hidden river |
+| `src/film/film.js`, `cast.js` | Plays any reel of shots; the people in them |
+| `src/film/opening.js`, `places.js` | The opening's shots, and the two places only it visits |
+| `src/film/folklore.js`, `old-places.js` | Amma's story of the king and the banyan, and its two places |
+| `src/effects.js` | Water rings, drips, flames, fireflies, mist, dust, leaves, bats, falling water. Adapted from PixelFX |
+| `src/night.js`, `terrain.js` | Lantern light, boars, prints, millet; ground cut below the level, rivers, rock faces, hanging roots |
+| `src/box.js` | The puzzle box, close up |
+| `src/journal.js`, `pictures.js` | The diary, and the small drawings used there and in dialogue |
+| `src/guide.js` | First-time hints |
+| `src/save.js` | The journey, settings, and carrying over first-build saves |
+| `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
+| `src/camera.js` | Window to view size, dead zone, following, world limits |
+| `src/props.js`, `countryside.js`, `interior.js` | Reusable things: village, country, indoors |
+| `src/characters.js` | Bodies, gait and poses |
+| `src/config.js` | Palettes (dry and green), character looks, view, speeds |
+| `src/movement.js` | Collision and click-to-walk routes |
+| `src/input.js`, `ui.js`, `calm.js`, `audio.js` | Input, interface, reduced motion, the cues that announce what happens |
+| `src/sound/` | What is heard. `index.js` decides, `engine.js` plays, `synth.js` makes, and `music.js`, `places.js`, `effects.js`, `voices.js` hold the settings. See `docs/AUDIO.md` |
+| `assets/audio/voice/` | The spoken lines, made by `tools/voices.py` |
+| `src/data/` | Every word: dialogue for each scene, `opening.js` and `story.js` (lines and timing), `journal.js`, `interface.js` |
 
-Run the project and fix failures. Deliver a runnable preview or local instructions, a real-time movement recording if possible, matching comparison stills, test results and measured performance. Include cold load, frame times, triangle counts and draw calls. Test a laptop viewport and a phone layout. Mark actual device tests separately. If a tool is unavailable report the limitation. Record what is reusable and what must change. Update docs/CHECKLIST.md and stop for Arun’s review. Do not claim visual approval from automated tests.
+Three layers keep it fast. A place is baked once in small sections, nearest first, the rest in spare time. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame.
+
+All drawing uses world pixels, which can be negative, so use `Math.floor` and never `| 0`. Dither and noise are anchored to world pixels so nothing shimmers when the view moves. Read `R.pix`, `R.zb`, `R.W` and the rest through the namespace each time, because they change with the layer being drawn.
+
+### Adding a scene
+
+1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight and `over` for small effects before it. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
+2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `hint`. Add `begin` if someone speaks first, `turnBack` for its own lines at the edges, and `ahead` if the next place depends on the step. Each thing has a `kind`: talk, look or use.
+3. Its sound: an entry in `PLACES` in `src/sound/places.js`, one in `CUES` for each new cue, one in `VOICES` for each new person. The tests fail without them.
+4. One line in `SCENES` in `src/main.js`, naming the scenes beside it.
+
+Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`, `watch(then)` for Amma's story, `chapter(card)`. Saves happen by themselves.
+
+A film's words and times live only in `src/data/opening.js` and `src/data/story.js`. Run `node tools/cues.mjs` after changing them, and `tools/voices.py` for the lines that changed. A dialogue line may name its mood in its fourth place: happy, sad, surprised or angry.
+
+## Commands
+
+```bash
+node tools/serve.mjs
+node tests/run.mjs            # or a word from a test's name; PART=1/3 PORT=5301 runs a third
+node tests/perf.mjs
+node tools/bundle.mjs
+node tools/cues.mjs
+python3 tools/font.py
+```
+
+The tests need Playwright with Chromium on the module path. The font script needs `fonttools` and `brotli`, and only runs when a letter changes. The game itself needs nothing installed.

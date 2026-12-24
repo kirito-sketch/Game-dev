@@ -1,0 +1,9 @@
+# The live site is only the game. Notes, recordings, tests and tools stay in the repository
+docs
+tests
+tools
+.claude
+.agents
+AGENTS.md
+CLAUDE.md
+assets/crossing

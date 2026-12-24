@@ -1,0 +1,55 @@
+// Small pictures for the interface: clues, memories and carved signs. Every one is drawn here in whole pixels.
+const n = (x, y) => { const s = Math.sin(x * 12.9 + y * 78.2) * 43758.5; return s - Math.floor(s); };
+// carved signs, eleven pixels square
+const SIGNS = {
+  boat: ['.....#.....', '....##.....', '....##.....', '...###.....', '...####....', '..#####....', '..######...', '###########', '.#########.', '..#######..', '...........'],
+  leaf: ['.........#.', '......####.', '....###.##.', '...##.#.##.', '..##.#.##..', '..#.#..##..', '.##.#.##...', '.##..##....', '..####.....', '.#.........', '#..........'],
+  sun: ['.....#.....', '.#...#...#.', '..#.....#..', '....###....', '...#####...', '##.#####.##', '...#####...', '....###....', '..#.....#..', '.#...#...#.', '.....#.....'],
+  fork: ['....##.....', '....##.....', '....##.....', '....##.....', '...####....', '..##..##...', '.##....##..', '.##....##..', '##......##.', '##......##.', '##......##.'],
+  well: ['.#########.', '.#...#...#.', '.#...#...#.', '.#...#...#.', '.#..###..#.', '###########', '##.......##', '##.......##', '###########', '.#########.', '...........'],
+  cuts: ['...........', '....#...#.#', '...##..##.#', '...#...#.##', '..##..##.#.', '..#...#.##.', '.##..##.#..', '.#...#.##..', '##..##.#...', '#...#.##...', '...........'],
+};
+export function drawSymbol(g, name, x, y, ink, glow, k = 1) {
+  const rows = SIGNS[name];
+  for (const [dx, dy, c] of [[1, 1, glow], [0, 0, ink]]) { g.fillStyle = c; rows.forEach((r, j) => [...r].forEach((q, i) => { if (q === '#') g.fillRect(x + i * k + dx, y + j * k + dy, k, k); })); }
+}
+export function drawPicture(c, kind) {
+  const W = c.width = 56, H = c.height = 36, g = c.getContext('2d');
+  const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, ink = '#4a3a5c';
+  const paper = (a = '#efe2c2', b = '#e4d3ac') => { px(0, 0, W, H, a); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (n(x, y) > .93) px(x, y, 1, 1, b); };
+  const path = (pts, col = ink, w = 1) => { for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], m = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let q = 0; q <= m; q++) px(Math.round(x0 + (x1 - x0) * q / m), Math.round(y0 + (y1 - y0) * q / m), w, w, col); } };
+  const boat = (x, y) => { for (const [a, b, w] of [[6, 0, 1], [5, 1, 3], [4, 2, 5], [0, 3, 13], [1, 4, 11], [3, 5, 7]]) px(x + a, y + b, w, 1, ink); px(x + 6, y + 3, 1, 1, '#efe2c2'); };
+  const cuts = (x, y, col = '#a83c2a', h = 8, s = 4) => { for (let k = 0; k < 3; k++) for (let j = 0; j < h; j++) px(x + k * s + Math.round((h - j) * .3), y + j, 2, 1, col); };
+  if (kind === 'cuts') { // the brushed stone
+    px(0, 0, W, H, '#b6ac9e');
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = Math.min(x, y, W - 1 - x, H - 1 - y) + n(x >> 1, y >> 1) * 5; if (e < 5) px(x, y, 1, 1, n(x, y) > .7 ? '#a9634a' : '#8f4d3a'); else if (n(x, y) > .9) px(x, y, 1, 1, n(y, x) > .5 ? '#cbc1b0' : '#988d86'); }
+    for (let k = 0; k < 3; k++) for (let y = 0; y < 18; y++) { const x = 17 + k * 10 + Math.round((18 - y) * .4); px(x, 9 + y, 3, 1, '#3a2c44'); px(x + 3, 9 + y, 1, 1, '#d9cfba'); }
+  } else if (kind === 'diary') { // the last page, and the one torn out beside it
+    px(0, 0, W, H, '#8a5a3c'); px(2, 2, 25, 32, '#cfc0a0'); px(29, 2, 25, 32, '#efe2c2');
+    for (let y = 2; y < 34; y++) { const t = 7 + (n(1, y) * 5 | 0); px(2 + t, y, 25 - t, 1, '#6d452f'); }
+    boat(35, 6); path([[41, 13], [41, 18], [35, 25]], ink, 2); path([[42, 18], [48, 25]], ink, 2); for (let k = 0; k < 3; k++) px(33, 28 + k * 2, 17 - k * 3 - (k % 2) * 2, 1, '#8b7a90');
+  } else if (kind === 'photo') { // a tall man, a small boy, and a stone with three cuts
+    px(0, 0, W, H, '#f6ecd4'); px(3, 3, 50, 27, '#cda878'); px(3, 20, 50, 10, '#a98558'); px(3, 19, 50, 1, '#b99566');
+    px(17, 9, 5, 5, '#6e4e3a'); px(17, 12, 5, 2, '#e8dcc4'); px(16, 14, 7, 8, '#8f7048'); px(16, 22, 7, 6, '#eee2cc'); px(23, 15, 5, 2, '#8f7048');
+    px(30, 15, 5, 4, '#4c3628'); px(30, 17, 5, 3, '#8a6044'); px(30, 20, 5, 5, '#b98a50'); px(30, 25, 2, 3, '#5a4636'); px(33, 25, 2, 3, '#5a4636'); px(35, 21, 4, 1, '#8a6044');
+    px(39, 21, 11, 7, '#d8c8a8'); cuts(40, 22, '#3f3040', 5, 3);
+  } else if (kind === 'map') { // half a survey: the lane, the last house, the well ringed and marked
+    px(0, 0, W, H, '#6d452f'); for (let y = 2; y < 34; y++) { const t = 40 + Math.round(n(3, y) * 5 + Math.sin(y) * 1.5); px(2, y, t, 1, y % 11 === 0 ? '#dfcda4' : '#efe2c2'); }
+    path([[5, 29], [14, 24], [24, 25], [33, 20], [41, 21]], '#b09a70', 1); path([[8, 5], [10, 12], [17, 17], [20, 25]], '#2f7f8c', 1); path([[17, 17], [28, 14], [41, 12]], '#2f7f8c', 1);
+    px(23, 28, 5, 4, '#a83c2a'); px(22, 27, 7, 1, '#7a2c22'); path([[8, 14], [6, 16], [6, 19], [8, 21], [11, 21], [13, 19], [13, 16], [11, 14], [8, 14]], '#a83c2a', 1); px(8, 16, 4, 4, ink); cuts(26, 4, '#a83c2a', 7, 3);
+  } else if (kind === 'page') { // a ragged stub in the binding
+    px(0, 0, W, H, '#8a5a3c'); px(28, 2, 26, 32, '#efe2c2'); for (let y = 2; y < 34; y++) px(28 - 5 - (n(2, y) * 6 | 0), y, 5 + (n(2, y) * 6 | 0), 1, '#cfc0a0'); px(27, 1, 2, 34, '#5c3626'); for (let k = 0; k < 6; k++) px(33, 7 + k * 4, 16 - (k * 5) % 7, 1, '#8b7a90');
+  } else {
+    paper();
+    if (kind === 'boat') { boat(8, 12); path([[4, 20], [22, 20]], '#2f7f8c', 1); path([[30, 16], [48, 16], [43, 12]], '#a83c2a', 1); path([[48, 16], [43, 20]], '#a83c2a', 1); path([[48, 24], [30, 24], [35, 20]], ink, 1); path([[30, 24], [35, 28]], ink, 1); }
+    if (kind === 'tracks') for (const [x, y] of [[8, 27], [16, 20], [25, 24], [33, 16], [42, 19], [48, 9]]) { px(x, y, 2, 4, ink); px(x + 3, y - 1, 2, 4, ink); px(x, y + 2, 2, 1, '#2f7f8c'); px(x + 3, y + 1, 2, 1, '#2f7f8c'); }
+    if (kind === 'knock') { path([[4, 26], [18, 26]], ink, 2); path([[4, 30], [18, 30]], ink, 2); px(18, 24, 3, 9, ink); for (const [k, r] of [[0, 5], [1, 10], [2, 15]]) for (let a = -.75; a < .75; a += .06) px(Math.round(23 + k * 2 + Math.cos(a) * r), Math.round(24 + Math.sin(a) * r - r * .35), 1, 1, k ? '#a83c2a' : ink); for (let k = 0; k < 3; k++) px(5 + k * 5, 19, 2, 3, '#a83c2a'); }
+    if (kind === 'story') { for (const [x, y, r] of [[27, 9, 7], [17, 11, 5], [38, 11, 5]]) for (let a = 0; a < 6.283; a += .08) px(Math.round(x + Math.cos(a) * r * 1.3), Math.round(y + Math.sin(a) * r * .7), 1, 1, ink); path([[26, 14], [26, 24]], ink, 3); for (const x of [15, 20, 35, 40]) path([[x, 14], [x, 23]], ink, 1); for (let k = 0; k < 3; k++) path([[10 + k * 4, 27 + k * 3], [44 - k * 4, 27 + k * 3]], '#2f7f8c', 1); }
+    if (kind === 'river') { for (const y of [20, 25, 30]) for (let x = 4; x < 52; x++) px(x, y + Math.round(Math.sin(x * .5 + y) * 1), 1, 1, '#2f7f8c'); px(12, 15, 32, 3, ink); for (const x of [15, 27, 39]) px(x, 18, 3, 8, ink); }
+    if (kind === 'lotus') { const lobe = (cx, w, h, lean) => { for (let q = 0; q <= 1; q += .03) { const s = Math.sin(q * 3.1416) * w, x = cx + lean * q, y = 26 - q * h; px(Math.round(x - s), Math.round(y), 1, 1, ink); px(Math.round(x + s), Math.round(y), 1, 1, ink); } }; lobe(28, 5, 20, 0); lobe(24, 5, 17, -8); lobe(32, 5, 17, 8); lobe(21, 4, 11, -14); lobe(35, 4, 11, 14); for (let x = 10; x < 46; x++) px(x, 30 + Math.round(Math.sin(x * .7)), 1, 1, '#2f7f8c'); }
+    if (kind === 'fork') { boat(21, 3); path([[27, 10], [27, 18], [17, 30]], ink, 2); path([[28, 18], [38, 30]], ink, 2); }
+    if (kind === 'drop') { path([[6, 12], [50, 12]], ink, 1); path([[6, 18], [50, 18]], ink, 1); for (const [x, y] of [[14, 15], [24, 15], [33, 15]]) px(x, y, 4, 2, '#2f7f8c'); path([[40, 24], [37, 29], [39, 32], [42, 32], [43, 29], [40, 24]], '#2f7f8c', 1); }
+    if (kind === 'hose') { for (const r of [13, 10, 7]) for (let a = 0; a < 6.283; a += .06) px(Math.round(27 + Math.cos(a) * r), Math.round(18 + Math.sin(a) * r * .8), 1, 1, ink); px(24, 5, 6, 26, '#2f6ca8'); px(25, 5, 1, 26, '#7db0d8'); }
+    if (kind === 'well') { px(16, 18, 24, 10, ink); px(18, 20, 20, 6, '#b6ac9e'); px(18, 6, 2, 13, ink); px(36, 6, 2, 13, ink); px(15, 5, 26, 2, ink); px(27, 7, 1, 13, '#a83c2a'); for (const r of [4, 7]) for (let a = -.7; a < .8; a += .1) px(Math.round(43 + Math.cos(a) * r), Math.round(23 + Math.sin(a) * r), 1, 1, '#2f7f8c'); }
+  }
+}

@@ -1,4 +1,78 @@
-# KONERU • Technical feasibility
+# KONERU checklist
+
+## Checkpoint 12: smooth movement, the bus, a longer opening, sound (approved)
+
+- [x] The world, Vinay and the bus move between pixels. Measured evenly at three desktop sizes.
+- [x] A bus built to a man's size, with a door, steps and a rail. Vinay gets down one step at a time.
+- [x] Opening of 131 seconds: playing with Raghava, his story of the river goddess, black, waking on the bus.
+- [x] Music, places, effects and voices for everything that exists. [How it works](AUDIO.md).
+- [x] Sound switch (M), three faders, all remembered. Nothing sounds before the first press.
+- [x] CREDITS.md. Regression, performance, recordings with sound, [review notes](SOUND-REVIEW.md).
+- [x] Arun: milestone approved, 24 December 2026.
+- [ ] Safari and Firefox.
+- [ ] Next, when Arun says go: across the bridge, the lotus door, the compass and the torn page. **Not started.**
+
+## Checkpoint 11: Amma's story and the night patrol (waiting for review)
+
+- [x] PixelFX looked through. The effects that suit this story adapted to our renderer and used in every scene. Notice and credit added.
+- [x] Evening falls after the well. Saves that stopped at the well carry on from there.
+- [x] Amma's story of the king and the banyan: 77 seconds, animated, subtitled, skippable, pausable, still pictures with reduced motion. Recording script and cues.
+- [x] Chapter II. Suri's field: a lantern, three boars, Kavya's gap, tracks full of water.
+- [x] The fork: a leaf from bare rock, finding the knocking, three taps and three back, the roots.
+- [x] The hidden valley: the river, the granite bridge, a lotus over a door on the far bank.
+- [x] Regression, performance, recordings, [review notes](NIGHT-PATROL-REVIEW.md).
+- [ ] **Arun: review the effects, Amma's story, the field, the fork and the valley.**
+- [ ] Arun and ChatGPT: final pass on the drafted lines, and the names Lali and Chinna.
+- [ ] Next: across the bridge, the lotus door, the compass and the torn page. **Not started.**
+
+## Checkpoint 10: the opening and Grandfather's House
+
+- [x] Title screen: stepped tank at sunset, banyan, fireflies, paper boat, KONERU and కోనేరు, four menu items.
+- [x] Opening: 54 seconds, animated, subtitled, skippable, pausable, replayable from Settings, still pictures with reduced motion.
+- [x] English recording script and timed cues. No voices generated.
+- [x] Reunion, "Help Kavya with the paper boat", longer reversal, one hint at a time for keyboard and touch.
+- [x] Dev, introduced after the water comes back.
+- [x] Scene system: entries and exits, saved state for each scene, clues, autosave, return visits, first-build saves carried over.
+- [x] Diary as journal, hidden until it is given.
+- [x] Grandfather's House, puzzle box, half a survey map, way to the old well.
+- [x] Lamp ready for Amma's story.
+- [x] Regression, performance, recordings, updated notes.
+- [ ] **Arun: review the title, opening, Dev, the house and the box.**
+- [ ] A Telugu reader: check the lettering of కోనేరు.
+- [ ] Arun and ChatGPT: final pass on the working dialogue.
+- [ ] Record the English lines.
+- [ ] Physical phone, tablet and low-end laptop. Safari and Firefox.
+- [x] Arun: go ahead with the next part of the story.
+
+## Checkpoint 09: Velaneri fills the screen (approved)
+
+- [x] Remove the paper background. The world covers the whole window.
+- [x] Extend the village: fields, road, houses, sheds, trees, walls, fences, poles, dry channels, animals.
+- [x] Following camera with a dead zone, whole-pixel movement and world limits.
+- [x] Larger view on desktop, larger player-following view on phones and tablets.
+- [x] Pixel interface: objective panel, prompt, dialogue box, pause icon, original font.
+- [x] Dialogue moved to an editable data file.
+- [x] Vardhana Waterworks mark on the tank.
+- [x] Kavya in plain view when she closes the tap.
+- [x] Blank-pixel checks in every window shape, regression run, before and after performance.
+- [x] Arun: Velaneri approved, 24 December 2026.
+- [ ] Play on a real phone, a real tablet and a real low-end laptop. Try Safari and Firefox.
+- [ ] Watch three new players without coaching, using the questions in OPENING.md.
+- [ ] Sound. **Waits for Arun.**
+
+## Checkpoint 08: Velaneri pixel diorama (style approved, presentation revised in 09)
+
+- [x] Study Pixel Plays: engine, shell and game sources, with captured reference screens.
+- [x] Adapt the MIT renderer with attribution in THIRD_PARTY_NOTICES.md.
+- [x] Build the village: two tiled houses, neem, well, tea stall, bicycle, pots, washing, dog, bench, muggu, channel, tank, bus.
+- [x] Vinay, Lakshmi Amma, Kavya, and two background villagers.
+- [x] Walk, run, collision, routing, depth order, keyboard, mouse and touch.
+- [x] Arrival, water puzzle, reversal, three cuts, diary clue, end card, save and restart.
+- [x] Automated regression and performance runs. See [the review notes](VELANERI-REVIEW.md).
+- [x] Arun: pixel style approved. White background and small map not approved.
+
+# Historical checkpoints (discontinued Three.js direction)
+
 The first milestone is one continuous playable walk from the forest trail across the river to the lotus cave. The full plot is in STORY.md and contains ending spoilers.
 
 - [x] Choose the painterly pixel art direction and approve the original bridge concept.
@@ -22,3 +96,11 @@ The first milestone is one continuous playable walk from the forest trail across
 - [ ] Review crossing and opening separately. Choose the character pipeline and approve scale before commissioning the village.
 - [ ] Build the first playable village puzzle, test with new players and revise before producing later acts.
 - [ ] After mechanics and script approval, schedule English voice sessions, sound, full campaign, accessibility, device tests and release review.
+
+## Checkpoint 07 · Rendering research
+
+- [x] Audit Pixel Plays and the original KONERU renderer. Record transferable rules and reuse restrictions in [the rendering brief](RENDERING.md).
+- [x] Define three comparable looks and the first palette. B is the starting hypothesis.
+- [ ] Claude · Build one crossing with A/B/C switching. Verify comparable poses, movement and the reversible cave prompt.
+- [ ] Claude · Compare world resolutions and report input tests, frame times, cold load and untested devices in docs/RENDERING-RESULTS.md.
+- [ ] Arun · Review actual motion, choose a treatment or request changes. The concept approval does not approve implementation.

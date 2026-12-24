@@ -1,0 +1,422 @@
+// Low-resolution software renderer: orthographic projection, depth buffer, hue-shifted ramps, ordered
+// dither, projected shadows and depth-buffer outlines.
+// Adapted from Pixel Plays engine.js, Copyright (c) 2026 Amir Mushich, MIT. See THIRD_PARTY_NOTICES.md.
+// KONERU changes: ES module, a scrolling camera over a baked world, three cached surfaces, outlines limited to
+// actors, shadow de-duplication, sunken ground, sprite capture and the hidden-player silhouette.
+import { VIEW } from './config.js';
+
+/* ---------- surfaces ----------
+   Everything is drawn in world pixels: (0, 0) is a fixed spot in the village and never moves, so dither and
+   grain stay glued to the ground when the camera travels. A surface is a window on to that plane.
+     world    the whole place, baked once in sections. Each place owns one; enter() chooses which is on show
+     ambient  the camera's view plus a margin, redrawn at 8 fps
+     frame    exactly what the camera sees, redrawn every frame with the people on top
+   The names below always point at the surface being drawn into. */
+export const S = VIEW.SCALE;
+export const WORLD = { ...VIEW.world }; // the rectangle of the place on show, in world pixels
+const SIN = .5, COS = Math.sqrt(3) / 2;
+export const R2 = Math.SQRT2;
+export const OX = 180;
+export const OY = 153;
+const COOL = [46, 38, 84], WARM = [255, 232, 180];
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+const GRADIENT_Y = COS / (S * SIN), EDGE = .28, NOTHING = -1e9;
+const PAD = 2, MARGIN = 14; // hidden rims: outlines read their neighbours, and the ambient layer outlives small camera moves
+
+export function surface(x0, y0, w, h) {
+  const n = w * h;
+  return { x0, y0, w, h, pix: new Uint32Array(n), zb: new Float32Array(n).fill(NOTHING), gz: new Float32Array(n).fill(NOTHING), cast: new Uint8Array(n), settled: new Uint8Array(n) };
+}
+export let W = 0, H = 0, X0 = 0, Y0 = 0, pix = null, zb = null, groundZ = null;
+let N = 0, shadow = null, settledShadow = null; // shadows being cast, and shadows already painted by a lower layer
+function use(s) { W = s.w; H = s.h; X0 = s.x0; Y0 = s.y0; N = W * H; pix = s.pix; zb = s.zb; groundZ = s.gz; shadow = s.cast; settledShadow = s.settled; }
+let both = null, rows = null, castTop = 0, castEnd = 0; // rows: which lines the actors touched. castTop to castEnd: the lines that took a shadow
+let world = null, ambient = null, frame = null, drawn = null; // drawn: pixels owned by the actor layer (2 = the player)
+export let image = null;
+// the size of the camera's view, in game pixels
+export const view = { x: 0, y: 0, w: 0, h: 0 };
+export function resize(w, h) {
+  if (view.w === w && view.h === h) return;
+  view.w = w; view.h = h;
+  // these two share their memory, so that one can be laid over the other every frame without making any garbage
+  const a = [w + MARGIN * 2, h + MARGIN * 2], f = [w + PAD * 2, h + PAD * 2], n = a[0] * a[1], all = both = surface(0, 0, n + f[0] * f[1], 1);
+  const cut = (from, to, [w, h]) => ({ x0: 0, y0: 0, w, h, ...Object.fromEntries(['pix', 'zb', 'gz', 'cast', 'settled'].map(k => [k, all[k].subarray(from, to)])) });
+  ambient = cut(0, n, a); ambient.valid = false; frame = cut(n, all.w, f);
+  image = new ImageData(new Uint8ClampedArray(all.pix.buffer, n * 4, f[0] * f[1] * 4), frame.w, frame.h);
+  drawn = new Uint8Array(frame.w * frame.h); rows = new Uint8Array(frame.h);
+}
+export const present = ctx => ctx.putImageData(image, -PAD, -PAD);
+/* ---------- riders ----------
+   Whatever the camera travels with (Vinay, the bus) is drawn on a small surface of its own, standing on whole pixels so that
+   its shape never shimmers, and that surface is then laid over the picture at its exact place, between pixels. The world
+   under it slides just as smoothly. Without this, one of the two always trembles against the other. */
+const riders = [];
+export function snapped(x, y, z) { // the nearest spot that stands exactly on a pixel: how far to move, and how far off that is
+  const p = project(x, y, z), ex = p.sx - Math.floor(p.sx) - .5, ey = p.sy - Math.floor(p.sy) - .5, u = -ex / S, v = -ey / (S * SIN);
+  return { x: (u + v) / R2, y: (v - u) / R2, ex, ey, sx: p.sx - ex, sy: p.sy - ey };
+}
+// box: [left, top, right, bottom] in world pixels. off: how far the true place is from the drawn one
+export function ride(k, box, off, draw) {
+  const x0 = frame.x0 + (Math.floor((box[0] - frame.x0) / 4) * 4), y0 = frame.y0 + (Math.floor((box[1] - frame.y0) / 4) * 4), w = Math.ceil((box[2] - x0) / 4) * 4, h = Math.ceil((box[3] - y0) / 4) * 4;
+  let r = riders[k]; if (!r || r.w !== w || r.h !== h) { const s = surface(0, 0, w, h); r = riders[k] = { ...s, mask: new Uint8Array(w * h), lines: new Uint8Array(h), art: new ImageData(w, h) }; }
+  r.x0 = x0; r.y0 = y0; r.off = off; r.on = true; r.zb.fill(NOTHING); r.gz.fill(NOTHING); r.mask.fill(0); r.lines.fill(0);
+  const a = Math.max(0, frame.x0 - x0), b = Math.min(w, frame.x0 + frame.w - x0); // what stands there already, for its depth
+  if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; r.pix.set(frame.pix.subarray(o + a, o + b), y * w + a); r.zb.set(frame.zb.subarray(o + a, o + b), y * w + a); r.gz.set(frame.gz.subarray(o + a, o + b), y * w + a); }
+  const was = drawn, lines = rows; drawn = r.mask; rows = r.lines; use(r); hiddenPlayer.length = 0; unlit = true; draw(); unlit = false;
+  for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) outline(i);
+  veilPlayer(); drawn = was; rows = lines; use(frame);
+  if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; for (let x = a; x < b; x++) if (r.mask[y * w + x] === 1 || r.mask[y * w + x] === 2) frame.zb[o + x] = r.zb[y * w + x]; }
+}
+export function shadowsOf(draw) { blind = true; draw(); blind = false; } // on the ground of the picture itself
+export const onRiders = paint => { for (const r of riders) if (r && r.on) { use(r); paint(); } use(frame); }; // light, fades
+export const dropRiders = () => { for (const r of riders) if (r) r.on = false; };
+// each one as a picture and its exact place, in world pixels
+export function lifted() {
+  return riders.filter(r => r && r.on).map(r => { const out = new Uint32Array(r.art.data.buffer); for (let i = 0; i < out.length; i++) out[i] = r.mask[i] ? r.pix[i] : 0; return { art: r.art, x: r.x0 + r.off.ex, y: r.y0 + r.off.ey, w: r.w, h: r.h }; });
+}
+function flatten() { for (const r of riders) if (r && r.on) for (let y = 0, i = 0; y < r.h; y++) for (let x = 0; x < r.w; x++, i++) { const fx = x + r.x0 - frame.x0, fy = y + r.y0 - frame.y0; if (r.mask[i] && fx >= 0 && fy >= 0 && fx < frame.w && fy < frame.h) frame.pix[fy * frame.w + fx] = r.pix[i]; } }
+// index of a world pixel in the current surface, or -1
+export function at(ix, iy) { ix -= X0; iy -= Y0; return ix < 0 || iy < 0 || ix >= W || iy >= H ? -1 : iy * W + ix; }
+// is any of this world-pixel box inside the current surface?
+export const inView = (x0, y0, x1, y1) => x1 >= X0 && y1 >= Y0 && x0 < X0 + W && y0 < Y0 + H;
+
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const ease = t => t * t * (3 - 2 * t);
+export const rgb = (r, g, b) => (255 << 24 | clamp(b, 0, 255) << 16 | clamp(g, 0, 255) << 8 | clamp(r, 0, 255)) >>> 0;
+export function hash(x, y) {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+// noise reads the same whole-number corners again and again, so those are remembered
+const memo = new Float64Array(1 << 16), memoX = new Int32Array(1 << 16).fill(0x7fffffff), memoY = new Int32Array(1 << 16);
+function corner(ix, iy) {
+  const k = (ix * 7919 ^ iy * 104729) & 65535;
+  if (memoX[k] === ix && memoY[k] === iy) return memo[k];
+  memoX[k] = ix; memoY[k] = iy;
+  return memo[k] = hash(ix, iy);
+}
+export function noise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = ease(x - ix), fy = ease(y - iy);
+  const a = corner(ix, iy), b = corner(ix + 1, iy), c = corner(ix, iy + 1), d = corner(ix + 1, iy + 1), p = a + (b - a) * fx;
+  return p + (c + (d - c) * fx - p) * fy;
+}
+export const bayerAt = (ix, iy) => BAYER[(iy & 3) * 4 + (ix & 3)];
+// five shades per colour: shadows drift to violet, lights to warm yellow
+const ramps = new WeakMap();
+export function rampOf(c) {
+  let r = ramps.get(c);
+  if (r) return r;
+  const mix = (m, t, k) => rgb(lerp(c[0] * m, t[0], k), lerp(c[1] * m, t[1], k), lerp(c[2] * m, t[2], k));
+  r = [mix(.4, COOL, .34), mix(.62, COOL, .18), mix(.84, COOL, .05), mix(1, WARM, 0), mix(1.1, WARM, .22)];
+  ramps.set(c, r);
+  return r;
+}
+export const shade = (c, level) => rampOf(c)[clamp(level | 0, 0, 4)];
+export function tint(i, r, g, b) {
+  const c = pix[i];
+  pix[i] = rgb((c & 255) * r, (c >> 8 & 255) * g, (c >> 16 & 255) * b);
+}
+export function project(x, y, z) {
+  const u = (x - y) / R2, v = (x + y) / R2;
+  return { sx: OX + u * S, sy: OY + (v * SIN - z * COS) * S, d: v * COS + z * SIN };
+}
+export function unproject(sx, sy) {
+  const u = (sx - OX) / S, v = (sy - OY) / (S * SIN);
+  return { x: (u + v) / R2, y: (v - u) / R2 };
+}
+// how far the view ray drifts along both ground axes for each unit it sinks below the ground plane
+export const SINK = COS / SIN / R2;
+
+/* ---------- drawing ---------- */
+let capture = null, actor = 0, dimmed = null, blind = false, unlit = false; // blind: only shadows are drawn. unlit: everything but shadows
+const hiddenPlayer = [];
+// records what fn draws as [ix, iy, depth, colour, worldX] instead of drawing it
+export function captured(fn) { capture = []; fn(); const out = capture; capture = null; return out; }
+export function asActor(id, fn) { actor = id; fn(); actor = 0; }
+// everything fn draws is darkened, for rooms and corners out of the light
+export function dim(rgbMul, fn) { const was = dimmed; dimmed = rgbMul; fn(); dimmed = was; }
+const darker = (c, m) => rgb((c & 255) * m[0], (c >> 8 & 255) * m[1], (c >> 16 & 255) * m[2]);
+function put(ix, iy, d, c, wx) { // world pixels
+  if (blind) return;
+  if (dimmed) c = darker(c, dimmed);
+  if (capture) { capture.push(ix, iy, d, c, wx); return; }
+  ix -= X0; iy -= Y0;
+  if (ix < 0 || iy < 0 || ix >= W || iy >= H) return;
+  const i = iy * W + ix;
+  if (actor === 2) hiddenPlayer.push(i);
+  if (d <= zb[i]) return;
+  zb[i] = d; pix[i] = c;
+  if (actor) { drawn[i] = actor; rows[iy] = 1; }
+}
+export function plot(x, y, z, c) {
+  const u = (x - y) / R2, v = (x + y) / R2;
+  put(Math.floor(OX + u * S), Math.floor(OY + (v * SIN - z * COS) * S), v * COS + z * SIN, c, x);
+}
+// a flat pixel picture facing the camera; '.' is clear. Rows are centred on the point
+export function stamp(x, y, z, rows, colors, lift = .1) {
+  const p = project(x, y, z), w = rows[0].length;
+  rows.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] !== '.') put(Math.floor(p.sx) - (w >> 1) + i, Math.floor(p.sy) - (rows.length >> 1) + j, p.d + lift, colors[row[i]], x); });
+}
+// the same sprite with only the nearest thing at each pixel, which is all that can ever be seen of it
+export function thin(s) {
+  const best = new Map(); for (let n = 0; n < s.length; n += 5) { const k = s[n] * 4096 + s[n + 1], was = best.get(k); if (was === undefined || s[n + 2] > s[was + 2]) best.set(k, n); }
+  const out = []; for (const n of best.values()) out.push(s[n], s[n + 1], s[n + 2], s[n + 3], s[n + 4]); return out;
+}
+// shifts captured pixels by whole pixels; keep(worldX, ix, iy) can dissolve part of the sprite
+export function drawSprite(s, wdx, wdy, wdz = 0, keep) {
+  if (blind) return;
+  const o = project(wdx, wdy, wdz), dx = Math.round(o.sx - OX), dy = Math.round(o.sy - OY);
+  if (!keep && !dimmed && !capture && actor !== 2) { // the usual case, without a call for every pixel
+    const ax = dx - X0, ay = dy - Y0;
+    for (let n = 0; n < s.length; n += 5) {
+      const ix = s[n] + ax, iy = s[n + 1] + ay; if (ix < 0 || iy < 0 || ix >= W || iy >= H) continue;
+      const i = iy * W + ix, d = s[n + 2] + o.d; if (d <= zb[i]) continue;
+      zb[i] = d; pix[i] = s[n + 3]; if (actor) { drawn[i] = actor; rows[iy] = 1; }
+    }
+    return;
+  }
+  for (let n = 0; n < s.length; n += 5) {
+    const ix = s[n] + dx, iy = s[n + 1] + dy;
+    if (keep && !keep(s[n + 4] + wdx, ix, iy)) continue;
+    put(ix, iy, s[n + 2] + o.d, s[n + 3], s[n + 4]);
+  }
+}
+// mode: undefined = dithered, 'rough' = grainy, 'solid' = flat bands for people, 'gloss' = with a highlight
+export function sphere(x, y, z, r, c, mode) {
+  if (blind) return;
+  const ramp = rampOf(c), p = project(x, y, z), rp = Math.max(r * S, .75);
+  let y0 = Math.floor(p.sy - rp), y1 = Math.ceil(p.sy + rp), x0 = Math.floor(p.sx - rp), x1 = Math.ceil(p.sx + rp);
+  if (!capture) { y0 = Math.max(Y0, y0); y1 = Math.min(Y0 + H - 1, y1); x0 = Math.max(X0, x0); x1 = Math.min(X0 + W - 1, x1); }
+  for (let iy = y0; iy <= y1; iy++) for (let ix = x0; ix <= x1; ix++) {
+    const dx = (ix + .5 - p.sx) / rp, dy = (iy + .5 - p.sy) / rp, nn = dx * dx + dy * dy;
+    if (nn > 1) continue;
+    const nz = Math.sqrt(1 - nn), d = p.d + r * nz;
+    let l = clamp(-.55 * dx - .6 * dy + .58 * nz, 0, 1);
+    if (mode === 'rough') l += (hash(ix, iy) - .5) * .55;
+    if (dy > .35) l = Math.max(l, .12 + dy * .24); // light bouncing off the ground
+    let c2;
+    if ((mode === 'gloss') && l > .9) c2 = rgb(255, 250, 232);
+    else if (mode === 'solid') c2 = ramp[clamp(Math.floor(l * 4 + .85), 1, 4)];
+    else c2 = ramp[clamp(Math.floor(l * 4.4 + .2 + (bayerAt(ix, iy) - .5) * .7), 0, 4)];
+    put(ix, iy, d, c2, x);
+  }
+}
+export function capsule(a, b, r0, r1, c, mode) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const n = Math.max(1, Math.ceil(len / (Math.min(r0, r1) * .6)));
+  for (let k = 0; k <= n; k++) {
+    const t = k / n;
+    sphere(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(r0, r1, t), c, mode);
+  }
+}
+const STEP = .045;
+// a rectangle on one of the two visible vertical faces. side 'y' faces down-left (lit), 'x' down-right
+export function face(side, at, a0, a1, z0, z1, colorAt) {
+  for (let a = a0; a <= a1; a += STEP) for (let z = z0; z <= z1; z += STEP) {
+    const c = colorAt(a, z);
+    if (c == null) continue;
+    if (side === 'y') plot(a, at, z, c); else plot(at, a, z, c);
+  }
+}
+export function top(x0, y0, x1, y1, z, colorAt) {
+  for (let x = x0; x <= x1; x += STEP) for (let y = y0; y <= y1; y += STEP) {
+    const c = colorAt(x, y);
+    if (c != null) plot(x, y, z, c);
+  }
+}
+export function box(x0, y0, z0, x1, y1, z1, c, seed = 0) {
+  const ramp = rampOf(c), longX = x1 - x0 >= y1 - y0;
+  const tone = (base, grain) => ramp[clamp(Math.floor(base + (grain - .5) * 1.3), 0, 4)];
+  top(x0, y0, x1, y1, z1, (a, b) => tone(3.5, longX ? noise(a * .8 + seed, b * 9) : noise(a * 9, b * .8 + seed)));
+  face('y', y1, x0, x1, z0, z1, (a, z) => tone(2.8, noise(a * .8 + seed, z * 9)));
+  face('x', x1, y0, y1, z0, z1, (a, z) => tone(1.6, noise(a * .8 + seed, z * 9)));
+}
+// an upright cylinder: colorAt(angle, z, level) optional
+export function drum(x, y, r, z0, z1, c, colorAt, open) {
+  const ramp = rampOf(c), da = .035 / Math.max(r, .3);
+  for (let a = -Math.PI / 4 - .2; a < Math.PI * .75 + .2; a += da) for (let z = z0; z <= z1; z += STEP) {
+    const nx = Math.cos(a), ny = Math.sin(a), lv = clamp(Math.round(2.3 - .7 * nx + .9 * ny), 0, 4);
+    plot(x + nx * r, y + ny * r, z, colorAt ? colorAt(a, z, lv) : ramp[lv]);
+  }
+  if (open) return;
+  for (let a = 0; a < 6.283; a += .06) for (let q = 0; q < r; q += STEP) plot(x + Math.cos(a) * q, y + Math.sin(a) * q, z1, ramp[q > r - .09 ? 4 : 3]);
+}
+
+/* ---------- shadows and outlines ---------- */
+export function castShadow(x, y, z, r, strength = 1, dither = .4) {
+  if (unlit) return;
+  const p = project(x + VIEW.shadow.x * z, y + VIEW.shadow.y * z, 0), rx = r * S * 1.05, ry = rx * SIN + 1;
+  if (capture) return;
+  const y0 = Math.max(Y0, Math.floor(p.sy - ry)), y1 = Math.min(Y0 + H - 1, Math.ceil(p.sy + ry));
+  const x0 = Math.max(X0, Math.floor(p.sx - rx)), x1 = Math.min(X0 + W - 1, Math.ceil(p.sx + rx));
+  castTop = Math.min(castTop, y0 - Y0); castEnd = Math.max(castEnd, y1 - Y0 + 1);
+  for (let iy = y0; iy <= y1; iy++) for (let ix = x0; ix <= x1; ix++) {
+    const dx = (ix + .5 - p.sx) / rx, dy = (iy + .5 - p.sy) / ry;
+    if (dx * dx + dy * dy + (bayerAt(ix, iy) - .5) * dither > 1) continue;
+    const i = (iy - Y0) * W + ix - X0;
+    if (shadow[i] < strength) shadow[i] = strength;
+  }
+}
+// the shadow of a plain box (light falls towards +x and -y), worked out for each ground pixel. For big things that move
+export function boxShadow(x0, y0, x1, y1, h) {
+  if (unlit) return;
+  const sx = VIEW.shadow.x, sy = VIEW.shadow.y, a = project(x0, y1, 0), b = project(x1 + sx * h, y0 + sy * h, 0), c = project(x0, y0 + sy * h, 0), d = project(x1 + sx * h, y1, 0);
+  const l = Math.max(X0, Math.floor(a.sx)), r = Math.min(X0 + W - 1, Math.ceil(b.sx)), t = Math.max(Y0, Math.floor(c.sy)), e = Math.min(Y0 + H - 1, Math.ceil(d.sy));
+  castTop = Math.min(castTop, t - Y0); castEnd = Math.max(castEnd, e - Y0 + 1);
+  for (let iy = t; iy <= e; iy++) for (let ix = l; ix <= r; ix++) {
+    const g = unproject(ix + .5, iy + .5), low = Math.max(0, (g.x - x1) / sx, (g.y - y0) / sy), high = Math.min(h, (g.x - x0) / sx, (g.y - y1) / sy);
+    if (low <= high) { const i = (iy - Y0) * W + ix - X0; if (shadow[i] < 1) shadow[i] = 1; }
+  }
+}
+export function shadowBox(x0, y0, x1, y1, z1) {
+  for (let x = x0; x <= x1; x += .45) for (let y = y0; y <= y1; y += .45) for (let z = .25; z <= z1; z += .5) castShadow(x, y, z, .45);
+}
+// only open ground takes a shadow, and only where a lower layer has not already darkened it
+function settleShadows(x0 = 0, y0 = 0, x1 = W, y1 = H) {
+  for (let iy = y0; iy < y1; iy++) for (let i = iy * W + x0, e = iy * W + x1; i < e; i++) {
+    const s = shadow[i];
+    if (!s) continue;
+    shadow[i] = 0;
+    if (zb[i] !== groundZ[i]) continue;
+    const was = settledShadow[i];
+    if (was >= s) continue;
+    settledShadow[i] = s;
+    if (was) tint(i, .74, .74, .82);
+    else if (s === 1) tint(i, .56, .53, .72);
+    else tint(i, .4, .37, .58);
+  }
+}
+// an object darkens its own silhouette against the ground and gets a warm rim over another object
+function outline(i) {
+  const d = zb[i];
+  if (d < -1e8 || d === groundZ[i]) return;
+  const a = i - W, b = i + W, c = i - 1, e = i + 1;
+  if (zb[a] === groundZ[a] || zb[b] === groundZ[b] || zb[c] === groundZ[c] || zb[e] === groundZ[e]) tint(i, .66, .62, .74);
+  else if (d - zb[a] - GRADIENT_Y > EDGE || d - zb[c] > EDGE) {
+    const p = pix[i];
+    pix[i] = rgb(lerp(p & 255, WARM[0], .28), lerp(p >> 8 & 255, WARM[1], .28), lerp(p >> 16 & 255, WARM[2], .2));
+  } else if (zb[e] - d > EDGE || zb[b] - GRADIENT_Y - d > EDGE) tint(i, .72, .69, .8);
+}
+// soft darkening where things meet the ground
+const nearby = [];
+for (const r of [2, 4]) for (let k = 0; k < 8; k++) nearby.push(Math.round(Math.cos(k * Math.PI / 4) * r), Math.round(Math.sin(k * Math.PI / 4) * r * .7));
+function occlude(x0, y0, x1, y1) {
+  const off = Int32Array.from({ length: 16 }, (_, k) => nearby[k * 2 + 1] * W + nearby[k * 2]), z = zb, g = groundZ;
+  x0 = Math.max(4, x0); x1 = Math.min(W - 4, x1);
+  for (let iy = Math.max(4, y0), end = Math.min(H - 4, y1); iy < end; iy++) for (let i = iy * W + x0, ix = x0; ix < x1; ix++, i++) {
+    if (z[i] !== g[i]) continue;
+    let hits = 0;
+    for (let k = 0; k < 16; k++) { const j = i + off[k]; if (z[j] !== g[j]) hits++; }
+    if (!hits) continue;
+    if (hits >= 8) tint(i, .6, .56, .72);
+    else if (hits / 8 > bayerAt(ix + X0, iy + Y0)) tint(i, .78, .74, .84);
+  }
+}
+
+/* ---------- layers ---------- */
+export const into = s => use(s); // bake into a place, whether or not it is on show
+export function enter(s) { world = s; Object.assign(WORLD, { x: s.x0, y: s.y0, w: s.w, h: s.h }); if (ambient) ambient.valid = false; }
+// objects may be drawn before the ground under a neighbouring section, so ground is depth-tested too
+export function putGround(ix, iy, d, c) {
+  const i = (iy - Y0) * W + ix - X0;
+  groundZ[i] = d;
+  if (d > zb[i]) { zb[i] = d; pix[i] = c; }
+}
+// once a section's ground and every object touching it are in place
+export function finishSection(b) { settleShadows(b.x0 - X0, b.y0 - Y0, b.x1 - X0, b.y1 - Y0); occlude(b.x0 - X0, b.y0 - Y0, b.x1 - X0, b.y1 - Y0); }
+function copy(from, to) { // the part of `from` that `to` looks at
+  const dx = to.x0 - from.x0, dy = to.y0 - from.y0;
+  for (let y = 0; y < to.h; y++) {
+    const a = (y + dy) * from.w + dx, b = a + to.w, o = y * to.w;
+    to.pix.set(from.pix.subarray(a, b), o); to.zb.set(from.zb.subarray(a, b), o); to.gz.set(from.gz.subarray(a, b), o); to.settled.set(from.settled.subarray(a, b), o);
+  }
+}
+// the camera's top left corner in whole world pixels. True when the ambient layer no longer covers the view
+export function look(x, y) {
+  view.x = x; view.y = y;
+  frame.x0 = x - PAD; frame.y0 = y - PAD;
+  return !ambient.valid || Math.abs(ambient.x0 + MARGIN - x) > MARGIN - PAD || Math.abs(ambient.y0 + MARGIN - y) > MARGIN - PAD;
+}
+export function beginAmbient() {
+  ambient.x0 = clamp(view.x - MARGIN, world.x0, world.x0 + world.w - ambient.w); ambient.y0 = clamp(view.y - MARGIN, world.y0, world.y0 + world.h - ambient.h);
+  copy(world, ambient); use(ambient); ambient.valid = true; castTop = H; castEnd = 0;
+}
+export function endAmbient() {
+  settleShadows(0, castTop, W, castEnd);
+  for (let iy = 1; iy < H - 1; iy++) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) outline(i);
+}
+export function beginActors() {
+  const dx = frame.x0 - ambient.x0, dy = frame.y0 - ambient.y0, start = ambient.w * ambient.h, { pix, zb, gz, settled } = both;
+  for (let y = 0; y < frame.h; y++) { const a = (y + dy) * ambient.w + dx, b = a + frame.w, o = start + y * frame.w; pix.copyWithin(o, a, b); zb.copyWithin(o, a, b); gz.copyWithin(o, a, b); settled.copyWithin(o, a, b); }
+  use(frame); drawn.fill(0); rows.fill(0); castTop = H; castEnd = 0; hiddenPlayer.length = 0;
+}
+export function endActors() {
+  settleShadows(0, castTop, W, castEnd);
+  for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) outline(i);
+  veilPlayer();
+}
+// where something stands in front of the player, a violet checker keeps them findable
+function veilPlayer() {
+  for (const i of hiddenPlayer) {
+    if (drawn[i] === 2 || drawn[i] === 3) continue;
+    drawn[i] = 3;
+    if ((i % W + X0 + (i / W | 0) + Y0) & 1) pix[i] = rgb(70, 52, 104);
+  }
+}
+/* ---------- light and transitions, laid over the finished frame ---------- */
+// mul: what the whole picture is multiplied by. lights: [{ x, y (world pixels), r, mul }] pools of lamplight with dithered rims
+// Pixels no lamp reaches go through three small tables; only the rows and columns a lamp covers are worked out one by one
+const OPAQUE = 255 << 24, LEVELS = 6, tables = []; // for each level of light: what every value of red, green and blue becomes, already in its place
+const table = k => tables[k] || (tables[k] = new Int32Array(768));
+function fill(t, r, g, b) { for (let v = 0; v < 256; v++) { t[v] = Math.min(255, v * r); t[256 + v] = Math.min(255, v * g) << 8; t[512 + v] = Math.min(255, v * b) << 16; } }
+export function grade(mul, lights = []) {
+  const P = pix, w = W, base = table(0), [r, g, b] = mul, x0 = X0; fill(base, r, g, b);
+  const flat = (a, z) => { for (let i = a; i < z; i++) { const c = P[i]; P[i] = base[c & 255] | base[256 + (c >> 8 & 255)] | base[512 + (c >> 16 & 255)] | OPAQUE; } };
+  lights.forEach((l, n) => { for (let q = 1; q < LEVELS; q++) { const v = q / 5, m = l.mul; fill(table(n * LEVELS + q), Math.max(r, r + (m[0] - r) * v), Math.max(g, g + (m[1] - g) * v), Math.max(b, b + (m[2] - b) * v)); } });
+  for (let iy = 0; iy < H; iy++) {
+    let from = w, to = 0; const row = iy * w, wy = iy + Y0, near = []; // the stretch of this row that any lamp reaches
+    for (let n = 0; n < lights.length; n++) {
+      const l = lights[n], dy = (wy - l.y) * 1.5, left = l.r * l.r - dy * dy; if (left <= 0) continue;
+      const half = Math.sqrt(left), a = Math.max(0, Math.floor(l.x - x0 - half)), z = Math.min(w, Math.ceil(l.x - x0 + half)); if (z <= a) continue;
+      near.push([l, n * LEVELS, dy * dy, a, z]); from = Math.min(from, a); to = Math.max(to, z);
+    }
+    if (!near.length) { flat(row, row + w); continue; }
+    flat(row, row + from); flat(row + to, row + w);
+    for (let ix = from; ix < to; ix++) {
+      const c = P[row + ix], cr = c & 255, cg = 256 + (c >> 8 & 255), cb = 512 + (c >> 16 & 255), grain = BAYER[(wy & 3) * 4 + (ix + x0 & 3)]; let R1 = base[cr], G1 = base[cg], B1 = base[cb];
+      for (let k = 0; k < near.length; k++) {
+        const e = near[k]; if (ix < e[3] || ix >= e[4]) continue; const l = e[0], dx = ix + x0 - l.x, far = dx * dx + e[2]; if (far >= l.r * l.r) continue;
+        const v = Math.min(5, Math.floor((1 - Math.sqrt(far) / l.r) * 8.5 + grain)); if (!v) continue;
+        const t = tables[e[1] + v]; if (t[cr] > R1) R1 = t[cr]; if (t[cg] > G1) G1 = t[cg]; if (t[cb] > B1) B1 = t[cb]; // each only grows, so the brighter lamp wins
+      }
+      P[row + ix] = R1 | G1 | B1 | OPAQUE;
+    }
+  }
+}
+const INKY = rgb(34, 22, 40);
+export function fade(k) { if (k > 0) for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (BAYER[(iy & 3) * 4 + (ix & 3)] < k) pix[i] = INKY; }
+// heavy eyes: two dark lids that meet in the middle of the picture. open: 0 shut, 1 out of the way
+export function lids(open) {
+  if (open >= 1) return; const cx = view.x + view.w / 2, cy = view.y + view.h * .46, tall = view.h * .78 * open;
+  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) { const nx = (ix + X0 - cx) / view.w, edge = tall * (1 - nx * nx * 1.9), d = Math.abs(iy + Y0 - cy) - edge; if (open <= 0 || d + (BAYER[(iy & 3) * 4 + (ix & 3)] - .5) * 16 > 0) pix[i] = INKY; }
+}
+// keep the picture as it is now, to dissolve from later
+let kept = null;
+export function keep() { flatten(); kept = frame.pix.slice(); }
+export function dissolve(k) {
+  if (!kept || kept.length !== frame.w * frame.h || k >= 1) return; const dx = X0 - frame.x0, dy = Y0 - frame.y0;
+  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (BAYER[(iy & 3) * 4 + (ix & 3)] > k) { const a = ix + dx, b = iy + dy; if (a >= 0 && b >= 0 && a < frame.w && b < frame.h) pix[i] = kept[b * frame.w + a]; }
+}
+export function dot(ix, iy, c) {
+  const i = at(Math.floor(ix), Math.floor(iy));
+  if (i >= 0) pix[i] = c;
+}
+// how much of the player is on show, for tests: { seen, hidden } in pixels
+export function playerPixels() {
+  let seen = 0, hidden = 0;
+  for (const d of [drawn, ...riders.filter(r => r && r.on).map(r => r.mask)]) for (let i = 0; i < d.length; i++) { if (d[i] === 2) seen++; else if (d[i] === 3) hidden++; }
+  return { seen, hidden };
+}
+// pixels in the current view with nothing painted on them, for tests
+export function blanks() { let n = 0; for (let i = 0; i < N; i++) if (groundZ[i] === NOTHING && zb[i] === NOTHING) n++; return n; }

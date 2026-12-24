@@ -1,0 +1,19 @@
+// The journal: what Vinay has found out, in the back of Raghava's diary. It opens once he has the diary.
+// Each entry: [picture, title, what he writes]. Order here is the order on the page. Working draft.
+export const TITLE = 'Thatha’s diary';
+export const EMPTY = 'Nothing written yet.';
+export const CLUES = {
+  boat: ['boat', 'The boat', 'It went under the road and came back by itself. The tap was already shut.'],
+  cuts: ['cuts', 'Three cuts', 'Thatha’s survey mark, on the slab by the road. It means he measured there.'],
+  pipe: ['drop', 'Water in the pipe', 'Dev uncle says it was only what was left in the line.'],
+  hose: ['hose', 'The hose', 'Kavya says it was rolled up before she shut the tap.'],
+  diary: ['fork', 'The last sketch', 'A paper boat over a channel that splits in two. “First the boat. Then the fork. Then check my work.”'],
+  page: ['page', 'The missing page', 'The page beside the sketch has been torn out. Amma says he never tears pages.'],
+  map: ['map', 'Half a survey map', 'It was in the puzzle box. Whatever joined on to it isn’t here.'],
+  well: ['well', 'The old well', '“Listen before you look.”'],
+  listen: ['drop', 'Under the well', 'Water, a long way down, and going off to one side.'],
+  story: ['story', 'Amma’s story', '“Give it a home. Give it a path. Let it reach the last house.”'],
+  tracks: ['tracks', 'Wet tracks', 'Three boars came down off dry rock with water in their footprints.'],
+  knock: ['knock', 'Three knocks', 'I tapped on the rock three times. Three came back. It’s probably the pipe.'],
+  river: ['river', 'The river', 'It’s been behind the hill the whole time. There’s a bridge, and a door with a lotus over it.'],
+};
