@@ -1,0 +1,18 @@
+{
+  "units":"metres", "up":"+Y", "atlas":"grove.webp", "size":[1254,1254],
+  "spriteFields":["xPx","yPx","widthPx","heightPx","anchorXFromLeft","anchorYFromTop","suggestedHeightM"],
+  "sprites":{
+    "tamarind":[0,0,434,418,0.48,0.96,5.5],
+    "pinkBloom":[442,0,382,418,0.45,0.95,4.0],
+    "goldBloom":[844,0,410,418,0.49,0.95,4.3],
+    "banana":[0,432,418,386,0.5,0.95,2.6],
+    "fern":[428,432,402,386,0.5,0.91,0.86],
+    "heliconia":[842,432,412,386,0.5,0.91,1.1],
+    "boulder":[0,842,424,412,0.54,0.87,1.2],
+    "lotusPost":[440,842,383,412,0.5,0.89,1.1],
+    "surveyStone":[860,842,394,412,0.48,0.91,1.05]
+  },
+  "models":["bridge","lotus-portal","riverbed","three-cuts","compass","sluice"],
+  "bridge":{"deckY":0,"deckX":[-4,4],"railInnerZ":1.02,"postInnerZ":0.885,"suggestedPlayerRadius":0.24,"safePlayerCenterZ":[-0.63,0.63]},
+  "lotus-portal":{"clearWidth":2.4,"clearHeight":3.2,"front":"+Z"}
+}

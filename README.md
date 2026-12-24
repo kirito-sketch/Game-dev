@@ -1,9 +1,12 @@
 # KONERU
-
 A South Indian folklore adventure about a missing grandfather and a river that must reach the last house.
 
-## The Hidden Trail
+![Approved concept for the forest crossing](docs/reference/bridge.png)
 
-[Development workspace](https://github.com/kirito-sketch/Game-dev/tree/development) · [Visual target](https://github.com/kirito-sketch/Game-dev/blob/development/docs/reference/bridge.png)
+Work on `development`. This is a pre-production kit. The first playable scene is pending.
 
-The first milestone is one playable forest crossing for desktop and mobile browsers. This repository starts with project guidance and concept art. There is no playable release yet.
+- [Claude build instructions](CLAUDE.md) · [Development checklist](docs/CHECKLIST.md)
+- [Forest kit and model preview](assets/crossing/README.md) · [Opening playtest](docs/OPENING.md)
+- [Full story draft, including ending spoilers](docs/STORY.md)
+
+The research catalogue is a local, metadata-only adaptation of [JackChen-me’s collection](https://github.com/JackChen-me/awesome-gpt-6.3-astra-games). Links do not confer reuse rights. The two KONERU workflows are project-specific. Claude Code reads .claude/skills and Codex reads .agents/skills. In chat, attach the archive and ask for the files to be read explicitly.
