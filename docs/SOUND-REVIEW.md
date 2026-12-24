@@ -1,6 +1,6 @@
 # Movement, the bus, the longer opening and sound: review notes
 
-Status: ready for Arun's review. New opening lines are a working draft. Nothing here has been judged by ear, only measured, and no physical device has been tested.
+Status: approved by Arun, 24 December 2026. New opening lines are still a working draft. The checks below measured the sound and did not judge it by ear. They ran in a cloud browser, not on a physical device.
 
 ## Evidence
 

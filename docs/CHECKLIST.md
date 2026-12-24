@@ -1,6 +1,6 @@
 # KONERU checklist
 
-## Checkpoint 12: smooth movement, the bus, a longer opening, sound (current, waiting for review)
+## Checkpoint 12: smooth movement, the bus, a longer opening, sound (approved)
 
 - [x] The world, Vinay and the bus move between pixels. Measured evenly at three desktop sizes.
 - [x] A bus built to a man's size, with a door, steps and a rail. Vinay gets down one step at a time.
@@ -8,9 +8,9 @@
 - [x] Music, places, effects and voices for everything that exists. [How it works](AUDIO.md).
 - [x] Sound switch (M), three faders, all remembered. Nothing sounds before the first press.
 - [x] CREDITS.md. Regression, performance, recordings with sound, [review notes](SOUND-REVIEW.md).
-- [ ] **Arun: play it on a desktop with the sound on.** Nobody has judged it by ear yet.
+- [x] Arun: milestone approved, 24 December 2026.
 - [ ] Safari and Firefox.
-- [ ] Next, after approval: across the bridge, the lotus door, the compass and the torn page. **Not started.**
+- [ ] Next, when Arun says go: across the bridge, the lotus door, the compass and the torn page. **Not started.**
 
 ## Checkpoint 11: Amma's story and the night patrol (waiting for review)
 
