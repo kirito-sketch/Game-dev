@@ -8,9 +8,9 @@ Technical feasibility only. The visual direction is approved, the implementation
 
 ## Story context
 
-The target is a standalone browser puzzle adventure of about one hour. Present-day Velaneri in rural South India faces a water shortage. Vinay returns from Hyderabad by bus. Lakshmi Amma, his grandmother, recounts a river legend. A night patrol, wet trail and cave bring him clues about his missing grandfather Raghava. Follow the clues to the ruined forest crossing. Keep later revelations private.
+The target is a standalone browser puzzle adventure of about one hour. Present-day Velaneri in rural South India faces a water shortage. Vinay returns from Hyderabad by bus. Lakshmi Amma, his grandmother, recounts a river legend. A night patrol, wet trail and cave bring him clues about his missing grandfather Raghava. Follow the clues to the ruined forest crossing. The full spoiler draft is in docs/STORY.md. Keep it outside the runtime bundle.
 
-Full story details, action count and timing remain open. The old diary prologue, 15 levels and earlier production art are experiments. No story rewrite in this task.
+Read docs/STORY.md for continuity and docs/OPENING.md for a later paper test. Treat the story as a working draft. Use assets/crossing/README.md and layout.json for this trial. Run python3 tools/check_assets.py before starting. The old diary prologue, 15 levels and earlier production art are experiments. No story rewrite in this task.
 
 ## Build one real scene
 

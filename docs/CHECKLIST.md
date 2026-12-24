@@ -1,5 +1,5 @@
 # KONERU • Technical feasibility
-The first milestone is one continuous playable walk from the forest trail across the river to the lotus cave. Later story beats are kept separately.
+The first milestone is one continuous playable walk from the forest trail across the river to the lotus cave. The full plot is in STORY.md and contains ending spoilers.
 
 - [x] Choose the painterly pixel art direction and approve the original bridge concept.
 - [x] Set up project-local game research, rendering and playtest workflows.
@@ -11,3 +11,14 @@ The first milestone is one continuous playable walk from the forest trail across
 - [ ] Make the cave reachable and the interaction reversible. Test keyboard, touch, pause and reduced motion.
 - [ ] Record real-time play, regression results, load and frame timing, device details and open limitations.
 - [ ] Review against docs/reference/bridge.png before adding more scenes.
+
+## Checkpoint 06 · Direction and first art kit
+
+- [x] Write a six-act playable story draft with the complete ending.
+- [x] Specify a paper test of the first five minutes and an optional wrong route.
+- [x] Produce nine atlas regions and six GLB prototypes. Verify exported files and inspect geometry in Blender.
+- [ ] Claude · Integrate one forest crossing, measure actual play and record evidence using the tasks above.
+- [ ] Arun and ChatGPT · Test the boat sequence on paper without coaching. Log where players hesitate.
+- [ ] Review crossing and opening separately. Choose the character pipeline and approve scale before commissioning the village.
+- [ ] Build the first playable village puzzle, test with new players and revise before producing later acts.
+- [ ] After mechanics and script approval, schedule English voice sessions, sound, full campaign, accessibility, device tests and release review.
