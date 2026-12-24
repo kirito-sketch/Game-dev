@@ -39,7 +39,12 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/scenes/house.js`, `house-story.js` | Grandfather's House, and what happens there |
 | `src/scenes/arrival.js` | The bus and the birds |
 | `src/title.js` | The stepped tank at sunset |
-| `src/film/film.js`, `places.js` | The opening's shots, and the two places only it visits |
+| `src/scenes/field.js`, `fork.js`, `valley.js`, each with a `-story.js` | Chapter II: Suri's field at night, the fork in the hill, the hidden river |
+| `src/film/film.js`, `cast.js` | Plays any reel of shots; the people in them |
+| `src/film/opening.js`, `places.js` | The opening's shots, and the two places only it visits |
+| `src/film/folklore.js`, `old-places.js` | Amma's story of the king and the banyan, and its two places |
+| `src/effects.js` | Water rings, drips, flames, fireflies, mist, dust, leaves, bats, falling water. Adapted from PixelFX |
+| `src/night.js`, `terrain.js` | Lantern light, boars, prints, millet; ground cut below the level, rivers, rock faces, hanging roots |
 | `src/box.js` | The puzzle box, close up |
 | `src/journal.js`, `pictures.js` | The diary, and the small drawings used there and in dialogue |
 | `src/guide.js` | First-time hints |
@@ -51,7 +56,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/config.js` | Palettes (dry and green), character looks, view, speeds |
 | `src/movement.js` | Collision and click-to-walk routes |
 | `src/input.js`, `ui.js`, `calm.js`, `audio.js` | Input, interface, reduced motion, sound cues (silent for now) |
-| `src/data/` | Every word: dialogue for each scene, `opening.js` (lines and timing), `journal.js`, `interface.js` |
+| `src/data/` | Every word: dialogue for each scene, `opening.js` and `story.js` (lines and timing), `journal.js`, `interface.js` |
 
 Three layers keep it fast. A place is baked once in small sections, nearest first, the rest in spare time. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame.
 
@@ -59,13 +64,13 @@ All drawing uses world pixels, which can be negative, so use `Math.floor` and ne
 
 ### Adding a scene
 
-1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
-2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `hint`. Add `begin` if someone speaks first. Each thing has a `kind`: talk, look or use.
+1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight and `over` for small effects before it. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
+2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `hint`. Add `begin` if someone speaks first, `turnBack` for its own lines at the edges, and `ahead` if the next place depends on the step. Each thing has a `kind`: talk, look or use.
 3. One line in `SCENES` in `src/main.js`, naming the scenes beside it.
 
-Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`. Saves happen by themselves.
+Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`, `watch(then)` for Amma's story, `chapter(card)`. Saves happen by themselves.
 
-The opening's words and times live only in `src/data/opening.js`. Run `node tools/cues.mjs` after changing them.
+A film's words and times live only in `src/data/opening.js` and `src/data/story.js`. Run `node tools/cues.mjs` after changing them.
 
 ## Commands
 

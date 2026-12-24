@@ -1,0 +1,137 @@
+{
+  "length": 77,
+  "cues": [
+    {
+      "id": "st-01",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 1.8,
+      "end": 6,
+      "seconds": 4.2,
+      "text": "Once, the wells of a whole kingdom went dry.",
+      "note": "By lamplight, to one listener. Not a performance. She has told it a hundred times and still likes it.",
+      "file": "st-01.wav"
+    },
+    {
+      "id": "st-02",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 10.4,
+      "end": 15.4,
+      "seconds": 5,
+      "text": "Its king wore out three pairs of sandals looking for water.",
+      "note": "A little dry. She thinks kings should walk more.",
+      "file": "st-02.wav"
+    },
+    {
+      "id": "st-03",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 17.8,
+      "end": 22,
+      "seconds": 4.2,
+      "text": "A sage gave him a fourth pair, and sent him home.",
+      "note": "The joke is in \"and sent him home\".",
+      "file": "st-03.wav"
+    },
+    {
+      "id": "st-04",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 22.8,
+      "end": 25.8,
+      "seconds": 3,
+      "text": "“Pray where the banyan drinks.”",
+      "note": "The sage. Slower. Do not put on a voice.",
+      "file": "st-04.wav"
+    },
+    {
+      "id": "st-05",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 28.6,
+      "end": 32.6,
+      "seconds": 4,
+      "text": "He knelt by the roots. The ground broke.",
+      "note": "Stop completely after \"roots\".",
+      "file": "st-05.wav"
+    },
+    {
+      "id": "st-06",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 33.6,
+      "end": 39.8,
+      "seconds": 6.2,
+      "text": "Water rose from deep inside the rock. A woman came up with it, wringing out her hair.",
+      "note": "As if this were an everyday thing to do.",
+      "file": "st-06.wav"
+    },
+    {
+      "id": "st-07",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 41.4,
+      "end": 44,
+      "seconds": 2.6,
+      "text": "“How much may we take?” he asked.",
+      "note": "The king, humbled.",
+      "file": "st-07.wav"
+    },
+    {
+      "id": "st-08",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 45,
+      "end": 51,
+      "seconds": 6,
+      "text": "“Give it a home. Give it a path. Let it reach the last house.”",
+      "note": "Three separate things. This is the line people should remember.",
+      "file": "st-08.wav"
+    },
+    {
+      "id": "st-09",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 52.4,
+      "end": 57.8,
+      "seconds": 5.4,
+      "text": "Aadhirai the builder cut steps down to the spring. Every house had its turn.",
+      "note": "Proud of the builder.",
+      "file": "st-09.wav"
+    },
+    {
+      "id": "st-10",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 59.6,
+      "end": 64.6,
+      "seconds": 5,
+      "text": "Then a king’s son put a wall across the channel, to fill his gardens.",
+      "note": "Flat. No villain in it.",
+      "file": "st-10.wav"
+    },
+    {
+      "id": "st-11",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 66.4,
+      "end": 69,
+      "seconds": 2.6,
+      "text": "The woman went down the steps.",
+      "note": "Quietly.",
+      "file": "st-11.wav"
+    },
+    {
+      "id": "st-12",
+      "voice": "Lakshmi Amma (narration)",
+      "kind": "voice",
+      "start": 71,
+      "end": 74,
+      "seconds": 3,
+      "text": "Nobody saw her come up again.",
+      "note": "Leave the silence before it alone. Then let the lamp have the last word.",
+      "file": "st-12.wav"
+    }
+  ]
+}

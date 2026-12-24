@@ -1,6 +1,19 @@
 # KONERU checklist
 
-## Checkpoint 10: the opening and Grandfather's House (current, waiting for review)
+## Checkpoint 11: Amma's story and the night patrol (current, waiting for review)
+
+- [x] PixelFX looked through. The effects that suit this story adapted to our renderer and used in every scene. Notice and credit added.
+- [x] Evening falls after the well. Saves that stopped at the well carry on from there.
+- [x] Amma's story of the king and the banyan: 77 seconds, animated, subtitled, skippable, pausable, still pictures with reduced motion. Recording script and cues.
+- [x] Chapter II. Suri's field: a lantern, three boars, Kavya's gap, tracks full of water.
+- [x] The fork: a leaf from bare rock, finding the knocking, three taps and three back, the roots.
+- [x] The hidden valley: the river, the granite bridge, a lotus over a door on the far bank.
+- [x] Regression, performance, recordings, [review notes](NIGHT-PATROL-REVIEW.md).
+- [ ] **Arun: review the effects, Amma's story, the field, the fork and the valley.**
+- [ ] Arun and ChatGPT: final pass on the drafted lines, and the names Lali and Chinna.
+- [ ] Next: across the bridge, the lotus door, the compass and the torn page. **Not started.**
+
+## Checkpoint 10: the opening and Grandfather's House
 
 - [x] Title screen: stepped tank at sunset, banyan, fireflies, paper boat, KONERU and కోనేరు, four menu items.
 - [x] Opening: 54 seconds, animated, subtitled, skippable, pausable, replayable from Settings, still pictures with reduced motion.
@@ -10,14 +23,14 @@
 - [x] Scene system: entries and exits, saved state for each scene, clues, autosave, return visits, first-build saves carried over.
 - [x] Diary as journal, hidden until it is given.
 - [x] Grandfather's House, puzzle box, half a survey map, way to the old well.
-- [x] Lamp ready for Amma's story. The story itself is for the next phase.
+- [x] Lamp ready for Amma's story.
 - [x] Regression, performance, recordings, updated notes.
 - [ ] **Arun: review the title, opening, Dev, the house and the box.**
 - [ ] A Telugu reader: check the lettering of కోనేరు.
 - [ ] Arun and ChatGPT: final pass on the working dialogue.
 - [ ] Record the English lines.
 - [ ] Physical phone, tablet and low-end laptop. Safari and Firefox.
-- [ ] Level 3 and the forest. **Not started, and not to start until Arun says so.**
+- [x] Arun: go ahead with the next part of the story.
 
 ## Checkpoint 09: Velaneri fills the screen (approved)
 
