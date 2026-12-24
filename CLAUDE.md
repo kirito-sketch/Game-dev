@@ -4,13 +4,13 @@ Work on development in the new kirito-sketch/Game-dev repository. The old kirito
 
 ## Current decision
 
-Technical feasibility only. The visual direction is approved, the implementation is open. Inspect docs/reference/bridge.png first. This is the visual target, not a game screenshot. The chronological checklist in docs/CHECKLIST.md contains older experiments. This brief supersedes earlier visual or production plans. Read the three project skills in .claude/skills. They are optional workflows, not runtime dependencies.
+Technical feasibility only. The visual direction is approved, the implementation is open. Inspect docs/reference/bridge.png first. This is the visual target, not a game screenshot. Follow [the rendering brief](docs/RENDERING.md) for the three variants, test protocol and acceptance criteria. Track verified work in docs/CHECKLIST.md. This brief supersedes earlier visual or production plans. Read the three project skills in .claude/skills. They are optional workflows, not runtime dependencies.
 
 ## Story context
 
-The target is a standalone browser puzzle adventure of about one hour. Present-day Velaneri in rural South India faces a water shortage. Vinay returns from Hyderabad by bus. Lakshmi Amma, his grandmother, recounts a river legend. A night patrol, wet trail and cave bring him clues about his missing grandfather Raghava. Follow the clues to the ruined forest crossing. The full spoiler draft is in docs/STORY.md. Keep it outside the runtime bundle.
+The target is a standalone browser puzzle adventure of about one hour. Present-day Velaneri in rural South India faces a water shortage. Vinay returns from Hyderabad by bus. Lakshmi Amma, his grandmother, recounts a river legend. A night patrol, wet trail and cave bring him clues about his missing grandfather Raghava. The forest crossing leads to the cave in Act II. The full spoiler draft is in docs/STORY.md. Keep it outside the runtime bundle.
 
-Read docs/STORY.md for continuity and docs/OPENING.md for a later paper test. Treat the story as a working draft. Use assets/crossing/README.md and layout.json for this trial. Run python3 tools/check_assets.py before starting. The old diary prologue, 15 levels and earlier production art are experiments. No story rewrite in this task.
+Read docs/STORY.md for continuity and docs/OPENING.md for a later paper test. Treat the story as a working draft. Use assets/crossing/README.md and assets/crossing/layout.json for this trial. Run python3 tools/check_assets.py before starting. The old diary prologue, 15 levels and earlier production art are experiments. No story rewrite in this task.
 
 ## Build one real scene
 

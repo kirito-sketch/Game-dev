@@ -22,3 +22,11 @@ The first milestone is one continuous playable walk from the forest trail across
 - [ ] Review crossing and opening separately. Choose the character pipeline and approve scale before commissioning the village.
 - [ ] Build the first playable village puzzle, test with new players and revise before producing later acts.
 - [ ] After mechanics and script approval, schedule English voice sessions, sound, full campaign, accessibility, device tests and release review.
+
+## Checkpoint 07 · Rendering research
+
+- [x] Audit Pixel Plays and the original KONERU renderer. Record transferable rules and reuse restrictions in [the rendering brief](RENDERING.md).
+- [x] Define three comparable looks and the first palette. B is the starting hypothesis.
+- [ ] Claude · Build one crossing with A/B/C switching. Verify comparable poses, movement and the reversible cave prompt.
+- [ ] Claude · Compare world resolutions and report input tests, frame times, cold load and untested devices in docs/RENDERING-RESULTS.md.
+- [ ] Arun · Review actual motion, choose a treatment or request changes. The concept approval does not approve implementation.
