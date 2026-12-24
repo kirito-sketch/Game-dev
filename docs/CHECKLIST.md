@@ -11,11 +11,11 @@
 - [x] Vardhana Waterworks mark on the tank.
 - [x] Kavya in plain view when she closes the tap.
 - [x] Blank-pixel checks in every window shape, regression run, before and after performance.
-- [ ] Arun: review the revision. **Work stops here until then.**
+- [x] Arun: Velaneri approved, 24 December 2026.
 - [ ] Arun and ChatGPT: rewrite or approve the working dialogue.
 - [ ] Play on a real phone, a real tablet and a real low-end laptop. Try Safari and Firefox.
 - [ ] Watch three new players without coaching, using the questions in OPENING.md.
-- [ ] After approval: sound, then scene two.
+- [ ] Sound, then scene two. **Neither starts until Arun says so.**
 
 ## Checkpoint 08: Velaneri pixel diorama (style approved, presentation revised in 09)
 

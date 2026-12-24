@@ -1,6 +1,6 @@
 # Velaneri: review notes, second pass
 
-Status: ready for Arun's review. The pixel style was approved after the first pass. This presentation has not been approved by anyone yet.
+Status: approved by Arun on 24 December 2026. The dialogue is still a working draft, and no physical device has been tested.
 
 ## Evidence
 
@@ -65,9 +65,7 @@ The slowed phone loses about 7 frames a second during the arrival, while the res
 - Reloading during the water sequence skips to its result.
 - The game loop still imports this one scene directly.
 
-## Needed from Arun and ChatGPT
+## Still open for Arun and ChatGPT
 
-1. Does this now feel like a full place? What still looks wrong?
-2. Is Vinay the right size on desktop and on a phone?
-3. Rewrite or approve the dialogue, including the new lines where Vinay turns back.
-4. Is the Vardhana mark right to carry onto pipes, vehicles and papers later?
+1. Rewrite or approve the dialogue, including the new lines where Vinay turns back.
+2. Is the Vardhana mark right to carry onto pipes, vehicles and papers later?
