@@ -1,0 +1,39 @@
+:root { --ink: #2c2030; --soft: #766a74; --paper: #fffdf8; --gold: #ffce54; --edge: max(16px, env(safe-area-inset-left)); }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--paper); color: var(--ink); font: 500 15px/1.45 ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+[hidden] { display: none !important; }
+#stage { position: fixed; inset: 0; display: grid; place-content: center; overflow: hidden; }
+#game { display: block; image-rendering: pixelated; touch-action: none; outline: none; cursor: pointer; }
+button { font: inherit; color: inherit; cursor: pointer; }
+#objective { position: fixed; top: max(14px, env(safe-area-inset-top)); left: var(--edge); margin: 0; max-width: 60vw; pointer-events: none; }
+#objective.new { animation: arrive .5s ease-out; }
+.plain { position: fixed; top: max(4px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); min-height: 44px; padding: 10px; background: none; border: 0; color: var(--soft); }
+.plain:hover { color: var(--ink); }
+#prompt { position: fixed; top: 0; left: 0; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 5px 12px 5px 7px; background: var(--paper); border: 2px solid var(--ink); white-space: nowrap; font-size: 14px; }
+#prompt::after { content: ""; position: absolute; left: calc(50% - 4px); bottom: -8px; width: 6px; height: 6px; background: var(--ink); }
+#prompt:hover { background: var(--gold); }
+kbd { font: inherit; font-weight: 700; padding: 0 6px; background: var(--ink); color: var(--paper); }
+#dialogue { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); min-height: 84px; display: flex; gap: 14px; align-items: flex-start; padding: 12px 34px 14px 16px; background: var(--paper); border: 2px solid var(--ink); cursor: pointer; }
+#dialogue p { margin: 2px 0 0; font-size: 16px; text-wrap: pretty; }
+#dialogue b { font-weight: 700; color: #a5432f; }
+#dialogue.memory { background: #f2ead9; border-style: dashed; }
+#dialogue.caption { width: max-content; max-width: calc(100vw - 24px); min-height: 0; padding: 8px 14px 9px; pointer-events: none; }
+#dialogue.caption > div { display: flex; flex-wrap: wrap; gap: 0 10px; }
+#dialogue.caption p { margin: 0; }
+#next { position: absolute; right: 13px; bottom: 13px; width: 8px; height: 8px; background: var(--ink); animation: nudge 1s steps(2) infinite; }
+#picture { flex: none; width: 112px; height: 72px; image-rendering: pixelated; border: 2px solid var(--ink); }
+dialog { width: min(400px, calc(100vw - 32px)); padding: 20px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); }
+dialog::backdrop { background: rgba(255, 253, 248, .72); }
+dialog h2 { margin: 0 0 10px; font-size: 19px; line-height: 1.3; text-wrap: balance; }
+dialog p { margin: 0 0 14px; }
+dialog .keys { color: var(--soft); font-size: 14px; }
+dialog button { min-height: 44px; padding: 8px 16px; margin: 4px 8px 0 0; background: none; border: 2px solid var(--ink); }
+dialog button:first-of-type { background: var(--ink); color: var(--paper); }
+dialog button:hover { background: var(--gold); color: var(--ink); }
+:focus-visible { outline: 3px solid #2f6ea5; outline-offset: 2px; }
+#game:focus-visible { outline: none; }
+@keyframes arrive { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes nudge { 50% { transform: translateY(3px); } }
+@media (hover: none) and (pointer: coarse) { #prompt { min-height: 44px; padding: 8px 14px; } #prompt kbd { display: none; } }
+@media (max-width: 600px) and (orientation: portrait) { #stage { place-content: start center; padding-top: 14vh; } #dialogue { bottom: max(9vh, env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }

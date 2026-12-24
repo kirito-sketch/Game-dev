@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KONERU: The Hidden Trail</title>
+<meta name="description" content="A small pixel-art adventure set in a South Indian village that is running out of water.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%232c7078' d='M0 11h16v4H0z'/%3E%3Cpath fill='%232c2030' d='M7 2h2v1h1v1h1v1h1v2h4v1h-1v2h-1v2H2v-2H1V8H0V7h4V5h1V4h1V3h1z'/%3E%3Cpath fill='%23fffaec' d='M7 3h2v1h1v1h1v2h4v1h-1v2h-1v1H3v-1H2V8H1V7h4V5h1V4h1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage"><canvas id="game" tabindex="0" aria-label="Velaneri village. Move with W A S D or the arrow keys, hold Shift to run, press E or Space to interact, or tap where you want to go."></canvas></main>
+<p id="objective" role="status" aria-live="polite"></p>
+<button id="pause" class="plain" type="button">Pause</button>
+<button id="prompt" type="button" hidden><kbd>E</kbd><span></span></button>
+<section id="dialogue" aria-live="polite" hidden>
+  <canvas id="picture" hidden aria-hidden="true"></canvas>
+  <div><b id="who"></b><p id="line"></p></div>
+  <span id="next" aria-hidden="true"></span>
+</section>
+<dialog id="pause-menu" aria-labelledby="pause-title">
+  <h2 id="pause-title">Paused</h2>
+  <p class="keys">Move with WASD, the arrow keys or a tap. Hold Shift to run. E or Space to interact.</p>
+  <button id="resume" type="button" autofocus>Resume</button>
+  <button id="restart" type="button">Start again</button>
+</dialog>
+<dialog id="end-card" aria-labelledby="end-title">
+  <h2 id="end-title">The water is coming from the wrong direction.</h2>
+  <p>Vinay has a torn page, a paper boat to find, and a wet trail that leads up a dry hill.</p>
+  <p class="keys">This is the end of the first playable scene.</p>
+  <button id="stay" type="button" autofocus>Stay in Velaneri</button>
+  <button id="again" type="button">Play again</button>
+</dialog>
+<noscript>KONERU needs JavaScript to draw the village.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
