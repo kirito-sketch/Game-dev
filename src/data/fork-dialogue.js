@@ -29,7 +29,7 @@ export const LINES = {
   answer: [
     ['', 'Tok. Tok. Tok.'],
     ['Vinay', 'It’s a pipe. Pipes echo. That’s all that is.'],
-    ['Vinay', 'Thatha?'],
+    ['Vinay', 'Thatha?', '', 'surprised'],
     ['', 'Nothing. Only water, a long way in. And a cold draught from behind the roots.'],
   ],
   again: [['Vinay', 'It isn’t knocking now.']],

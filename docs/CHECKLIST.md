@@ -1,6 +1,18 @@
 # KONERU checklist
 
-## Checkpoint 11: Amma's story and the night patrol (current, waiting for review)
+## Checkpoint 12: smooth movement, the bus, a longer opening, sound (current, waiting for review)
+
+- [x] The world, Vinay and the bus move between pixels. Measured evenly at three desktop sizes.
+- [x] A bus built to a man's size, with a door, steps and a rail. Vinay gets down one step at a time.
+- [x] Opening of 131 seconds: playing with Raghava, his story of the river goddess, black, waking on the bus.
+- [x] Music, places, effects and voices for everything that exists. [How it works](AUDIO.md).
+- [x] Sound switch (M), three faders, all remembered. Nothing sounds before the first press.
+- [x] CREDITS.md. Regression, performance, recordings with sound, [review notes](SOUND-REVIEW.md).
+- [ ] **Arun: play it on a desktop with the sound on.** Nobody has judged it by ear yet.
+- [ ] Safari and Firefox.
+- [ ] Next, after approval: across the bridge, the lotus door, the compass and the torn page. **Not started.**
+
+## Checkpoint 11: Amma's story and the night patrol (waiting for review)
 
 - [x] PixelFX looked through. The effects that suit this story adapted to our renderer and used in every scene. Notice and credit added.
 - [x] Evening falls after the well. Saves that stopped at the well carry on from there.

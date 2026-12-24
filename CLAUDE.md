@@ -13,8 +13,9 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Work on `development`. No merge to main, no production deployment, no paid services or credits, no secrets in commits.
 - `kirito-sketch/koneru-gmae` is read-only. Never push there.
 - Plain JavaScript modules and Canvas. No runtime dependencies and no build step.
+- Desktop only for now. Keep what exists for phones and tablets working, but do not extend it.
 - Everything on screen comes from the same renderer. No image assets, no pixel filter over 3D.
-- The camera angle is fixed. It follows Vinay with a small dead zone and moves only by whole game pixels. No rotation, no zoom. The opening film alone is framed closer, with one size of pixel throughout.
+- The camera angle is fixed. It follows Vinay with a small dead zone. No rotation, no zoom. The world is drawn on whole pixels and the finished picture is slid by the rest, so it glides. Vinay and the bus are drawn on surfaces of their own (`R.ride`) and laid over at their exact place, so nothing trembles. The opening film alone is framed closer, with one size of pixel throughout.
 - The world fills every window. No paper, no floating map, no blank pixel at any reachable position. Extend the scenery, never stretch it.
 - Stop the player with things that belong there (walls, fences, water, a line of dialogue at the road's end) before an invisible edge.
 - Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
@@ -23,6 +24,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Raghava's compass is found later, in the cave. Never put it anywhere earlier, and never hint who Nerali is.
 - Dev is liked and trusted. No music, expression or label that gives him away.
 - Interface: title menu, objective, contextual prompt, one small hint at a time, dialogue, journal once the diary is found, pause, settings. Every visible control works.
+- Sound is made in code, from sources that are CC0, MIT, Apache 2.0 or Unlicense only. Every third-party thing goes in `CREDITS.md`. Never use Arun's local sound package or Pixel Plays' music. Spoken lines only for the films and Raghava's remembered words.
 - Stop for Arun's review at the end of each milestone. Tests never count as visual approval.
 
 ## Story
@@ -55,7 +57,9 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/characters.js` | Bodies, gait and poses |
 | `src/config.js` | Palettes (dry and green), character looks, view, speeds |
 | `src/movement.js` | Collision and click-to-walk routes |
-| `src/input.js`, `ui.js`, `calm.js`, `audio.js` | Input, interface, reduced motion, sound cues (silent for now) |
+| `src/input.js`, `ui.js`, `calm.js`, `audio.js` | Input, interface, reduced motion, the cues that announce what happens |
+| `src/sound/` | What is heard. `index.js` decides, `engine.js` plays, `synth.js` makes, and `music.js`, `places.js`, `effects.js`, `voices.js` hold the settings. See `docs/AUDIO.md` |
+| `assets/audio/voice/` | The spoken lines, made by `tools/voices.py` |
 | `src/data/` | Every word: dialogue for each scene, `opening.js` and `story.js` (lines and timing), `journal.js`, `interface.js` |
 
 Three layers keep it fast. A place is baked once in small sections, nearest first, the rest in spare time. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame.
@@ -66,17 +70,18 @@ All drawing uses world pixels, which can be negative, so use `Math.floor` and ne
 
 1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight and `over` for small effects before it. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
 2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `hint`. Add `begin` if someone speaks first, `turnBack` for its own lines at the edges, and `ahead` if the next place depends on the step. Each thing has a `kind`: talk, look or use.
-3. One line in `SCENES` in `src/main.js`, naming the scenes beside it.
+3. Its sound: an entry in `PLACES` in `src/sound/places.js`, one in `CUES` for each new cue, one in `VOICES` for each new person. The tests fail without them.
+4. One line in `SCENES` in `src/main.js`, naming the scenes beside it.
 
 Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`, `watch(then)` for Amma's story, `chapter(card)`. Saves happen by themselves.
 
-A film's words and times live only in `src/data/opening.js` and `src/data/story.js`. Run `node tools/cues.mjs` after changing them.
+A film's words and times live only in `src/data/opening.js` and `src/data/story.js`. Run `node tools/cues.mjs` after changing them, and `tools/voices.py` for the lines that changed. A dialogue line may name its mood in its fourth place: happy, sad, surprised or angry.
 
 ## Commands
 
 ```bash
 node tools/serve.mjs
-node tests/run.mjs
+node tests/run.mjs            # or a word from a test's name; PART=1/3 PORT=5301 runs a third
 node tests/perf.mjs
 node tools/bundle.mjs
 node tools/cues.mjs

@@ -26,11 +26,10 @@ const SHOTS = [
       pose('king', 1.75, .65, Math.PI + .35, { bow: lean * .35, crouch: lean * .3, reach: lean * .7 }); pose('walker', -.4, 2.7, -1.3, { hold: 1 }); pose('man', -3.2, -1, .2, { bow: .16 }); pose('kid', 1.7, 3.3, -1.8);
       draw(t, 'king', 'walker', 'man', 'kid'); potIn('walker');
     }, light() { told(); } },
-  { id: 'sandals', at: 9.6, place: 'old', state: null, join: ['dissolve', .7], still: 4.4, eye: u => walkLine(.12 + u * .098),
+  { id: 'sandals', at: 9.6, place: 'old', state: null, join: ['dissolve', .7], still: 4.4, lead: 'king', eye: u => walkLine(.12 + u * .098),
     draw(u, t) { // one pair after another is left where it gave out
       const go = v => walkLine(.08 + v * .105); travel('king', go, u, 0, { bow: .1 + u * .02 });
       for (const [k, at] of [[.16, 1], [.36, 3.2], [.58, 5.4]]) if (u > at) { const [x, y] = walkLine(k); sandals(x + .3, y + .5, -.8 + k * 3, true); }
-      draw(t, 'king');
     }, over(u, t) { FX.leaves(5, -16, 16, -4, .5, 0, t); const [x, y] = walkLine(.08 + u * .105); for (let k = 0; k < 4; k++) { const q = (t * 1.1 + k / 4) % 1; FX.mote(x - q * .9, y + q * .9, .08 + q * .35, [232, 200, 158], .8 - q); } }, light() { told([1.1, .96, .76]); } },
   { id: 'sage', at: 17, place: 'old', state: null, join: ['dissolve', .7], still: 4.6, eye: () => [SAGE.x - .5, SAGE.y + 1.1],
     draw(u, t) { // a new pair, held out. Then he points back the way the king has come from
@@ -76,4 +75,4 @@ const SHOTS = [
 ];
 SHOTS.find(s => s.id === 'wall').state = { get to() { return lerp(24, CHANNEL.wall, span(this.u || 0, 3, 6)); }, still: false };
 const OPEN = { old: openOld, spring: openSpring };
-export const FOLKLORE = { shots: SHOTS, cues: CUES, length: LENGTH, open: OPEN };
+export const FOLKLORE = { name: 'folklore', shots: SHOTS, cues: CUES, length: LENGTH, open: OPEN };

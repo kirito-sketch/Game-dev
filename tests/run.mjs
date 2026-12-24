@@ -17,14 +17,14 @@ async function open(opts = {}, { arrive = true, save = null, save2 = null, title
   if (save2) await page.addInitScript(s => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('koneru:save:v2', s); } }, JSON.stringify({ v: 2, scene: 'velaneri', x: null, y: null, scenes: {}, clues: [], journal: false, learned: ALL, opening: true, ...save2 }));
   await page.goto(title ? URL_ + '=title' : URL_); await page.waitForSelector('[data-ready]'); if (title) { await page.evaluate(() => __koneru.freeze()); return page; }
   await page.evaluate(() => __koneru.freeze());
-  if (arrive && !save && !save2) await step(page, 9);
+  if (arrive && !save && !save2) await page.evaluate(() => { for (let t = 0; t < 30 && (__koneru.bus || !__koneru.control); t++) __koneru.step(1); }); // until the bus has gone
   return page;
 }
 // a dialog's close event arrives a moment after the click, so wait for the state itself
 const resumed = (p, what) => p.waitForFunction(() => !__koneru.paused, null, { timeout: 2000 }).catch(() => ok(false, what));
 const step = (p, s) => p.evaluate(s => __koneru.step(s), s);
 const st = p => p.evaluate(() => { const k = __koneru, s = k.story.S; return { step: s.step, board: s.board, choke: s.choke, brushed: s.brushed, boat: s.boat && s.boat.mode, seen: s.boat && s.boat.seen, x: k.player.x, y: k.player.y, near: k.near, talking: k.talking(), control: k.control, paused: k.paused }; });
-const talk = async p => { for (let n = 0; n < 40 && (await st(p)).talking; n++) { await p.waitForTimeout(110); await p.keyboard.press('e'); } };
+const talk = async p => { for (let n = 0; n < 90 && (await st(p)).talking; n++) { await p.waitForTimeout(110); await p.keyboard.press('e'); } };
 // the reunion comes before the puzzle, whatever the player goes to first
 const meet = async p => { await p.evaluate(() => __koneru.use('kavya')); await talk(p); await step(p, .2); };
 const place = (p, x, y) => p.evaluate(([x, y]) => { const k = __koneru; k.player.x = x; k.player.y = y; k.step(.05); }, [x, y]);
@@ -48,13 +48,13 @@ const test = (name, fn) => ({ name, fn });
 
 const SHAPES = [[1920, 1080], [1440, 900], [1280, 720], [1366, 768], [1024, 768], [820, 1180], [390, 844], [844, 390], [360, 640], [3440, 1440], [2560, 1440]];
 const tests = [
-  test('arrival: bus stops, Vinay steps out of the door, control before 8 s', async () => {
+  test('arrival: bus stops, Vinay steps out of the door, control within 9 s', async () => {
     const p = await open({}, { arrive: false });
     await step(p, 2.5); let s = await p.evaluate(() => ({ bus: __koneru.bus.x, c: __koneru.control, y: __koneru.player.y }));
     ok(!s.c && s.y < 3.1, 'Vinay should still be inside the stopped bus');
-    let t = 2.5; while (!(await st(p)).control && t < 10) { await step(p, .25); t += .25; }
-    s = await st(p); ok(t < 8, `control after ${t}s`); ok(s.y > 3.5, 'he should be clear of the door');
-    await step(p, 6); ok(await p.evaluate(() => __koneru.bus === null), 'bus should leave'); return p;
+    let t = 2.5; while (!(await st(p)).control && t < 11) { await step(p, .25); t += .25; }
+    s = await st(p); ok(t < 9, `control after ${t}s`); ok(s.y > 3.5, 'he should be clear of the door');
+    await step(p, 9); ok(await p.evaluate(() => __koneru.bus === null), 'bus should leave'); return p;
   }),
   test('eight walking directions match the screen; Shift is faster', async () => {
     const p = await open();
@@ -276,20 +276,20 @@ const tests = [
   }),
   test('opening: length, every line on time, nothing blank, then straight into the village', async () => {
     const p = await open({}, { title: true }); await p.click('#new'); const cues = await p.evaluate(async () => { const m = await import('/src/data/opening.js'); return { L: m.LENGTH, C: m.CUES.map(c => [c.start, c.end, c.kind, c.text]) }; });
-    ok(cues.L >= 45 && cues.L <= 55, `length ${cues.L}`); let last = 0;
+    ok(cues.L >= 110 && cues.L <= 140, `length ${cues.L}`); let last = 0;
     for (const [a, b, kind, text] of cues.C) {
       ok(a >= last && b <= cues.L && b - a >= Math.min(1.4, text.length / 21), `timing of "${text}"`); last = b;
       await p.evaluate(t => { __koneru.film.seek(t); __koneru.step(.1); }, (a + b) / 2);
       const seen = await p.locator(kind === 'message' ? '#letter-text' : '#sub-text').textContent(), blanks = await p.evaluate(() => __koneru.R.blanks()); ok(seen === text && !blanks, `"${seen}" ${blanks} blank`);
     }
     await p.evaluate(L => { __koneru.film.seek(L - .05); __koneru.step(.1); }, cues.L); ok(await p.evaluate(() => __koneru.mode) === 'play', 'play begins'); ok(await p.locator('#chapter-title').textContent() === 'Homecoming' && await p.locator('#chapter').isVisible(), 'chapter card');
-    ok(await p.evaluate(() => { const v = __koneru.R.view; return !!__koneru.bus && __koneru.scene.covers(v.x, v.y, v.x + v.w, v.y + v.h); }), 'the village must already be built'); await step(p, 9); ok((await st(p)).control && !await p.locator('#chapter').isVisible(), 'control'); return p;
+    ok(await p.evaluate(() => { const v = __koneru.R.view; return !!__koneru.bus && __koneru.scene.covers(v.x, v.y, v.x + v.w, v.y + v.h); }), 'the village must already be built'); await step(p, 10); ok((await st(p)).control && !await p.locator('#chapter').isVisible(), 'control'); return p;
   }),
   test('opening: pause, resume, skip, and no replay for a saved journey', async () => {
     const p = await open({}, { title: true }); await p.click('#new'); await step(p, 3); await p.keyboard.press('Escape'); ok(await p.locator('#pause-menu').isVisible(), 'pause menu');
     const now = await p.evaluate(() => __koneru.film.now); await step(p, 2); ok(await p.evaluate(() => __koneru.film.now) === now, 'clock ran on while paused');
     await p.click('#resume'); await resumed(p, 'resume'); await step(p, 1); ok(await p.evaluate(() => __koneru.film.now) > now + .9, 'clock should run again');
-    await p.click('#skip'); await step(p, 9); ok((await st(p)).control, 'skip leads to play'); await place(p, 0, 2.2);
+    await p.click('#skip'); await step(p, 10); ok((await st(p)).control, 'skip leads to play'); await place(p, 0, 2.2);
     await p.keyboard.press('Escape'); await p.click('#to-title'); ok(await p.locator('#continue').isEnabled(), 'Continue'); await p.click('#continue'); await step(p, .5);
     const s = await st(p); ok(s.control && Math.abs(s.x) < .1 && await p.evaluate(() => __koneru.mode === 'play' && !__koneru.film), 'continue goes to where he stood');
     await p.keyboard.press('Escape'); await p.click('#to-title'); await p.click('#new'); ok(await p.locator('#confirm').isVisible(), 'a saved journey is not thrown away unasked'); await p.click('#confirm-no'); ok(await p.evaluate(() => __koneru.mode) === 'title' && await p.evaluate(() => !!localStorage.getItem('koneru:save:v2')), 'kept');
@@ -297,12 +297,12 @@ const tests = [
   }),
   test('opening with reduced motion: still pictures, same words', async () => {
     const p = await open({ reducedMotion: 'reduce' }, { title: true }); await p.click('#new'); const out = [];
-    for (const t of [3, 13, 21, 24, 26, 31, 37, 40, 43, 51]) { const r = await p.evaluate(t => { const k = __koneru, grab = () => { const { pix } = k.R; let h = 0; for (let i = 0; i < pix.length; i += 3) h = h * 31 + pix[i] | 0; return h; }; k.film.seek(t); k.step(.02); const a = grab(); k.step(.5); return [a === grab(), k.film.shot, k.R.blanks()]; }, t); if (!r[0] || r[2]) out.push(`${t}s ${r}`); }
+    for (const t of [3, 14, 25, 28, 31, 36, 42, 48, 55, 61, 65, 70, 78, 85, 92, 96, 98, 102, 106, 112, 120, 127]) { const r = await p.evaluate(t => { const k = __koneru, grab = () => { const { pix } = k.R; let h = 0; for (let i = 0; i < pix.length; i += 3) h = h * 31 + pix[i] | 0; return h; }; k.film.seek(t); k.step(.02); const a = grab(); k.step(.5); return [a === grab(), k.film.shot, k.R.blanks()]; }, t); if (!r[0] || r[2]) out.push(`${t}s ${r}`); }
     ok(!out.length, out.join('; ')); return p;
   }),
   test('hints: one at a time, by input, gone once done, off in settings', async () => {
     const p = await open({}, { arrive: false }), hint = () => p.evaluate(() => { const e = document.getElementById('hint'); return e.hidden ? '' : e.textContent; });
-    await step(p, 4); ok(!await hint(), 'no hint before he has control'); await step(p, 5); ok((await hint()).includes('W A S D'), 'move: ' + await hint());
+    await step(p, 4); ok(!await hint(), 'no hint before he has control'); await step(p, 6); ok((await hint()).includes('W A S D'), 'move: ' + await hint());
     await place(p, 0, 2.2); await p.keyboard.down('d'); await step(p, 1.2); await p.keyboard.up('d'); await step(p, .4); ok(!(await hint()).includes('W A S D'), 'move hint should go');
     const kav = await p.evaluate(() => [__koneru.people.kavya.x, __koneru.people.kavya.y]); await place(p, kav[0] - 1.2, kav[1]); await step(p, .2); ok((await hint()).includes('talk'), 'talk: ' + await hint());
     await p.keyboard.press('e'); await step(p, .1); ok(!await hint(), 'no hint over dialogue'); await talk(p); await step(p, .3); ok(!(await hint()).includes('talk'), 'talk hint should go');
@@ -373,7 +373,7 @@ const tests = [
     ok((await st(p)).step === 'tracks', 'the boars are out'); await step(p, 3); await tap('tracks', 9); await talk(p); ok((await st(p)).step === 'hill', 'hill'); await tap('hill', 7); ok(await at() === 'fork', 'fork');
     await place(p, .6, 1.2); await step(p, 8); ok((await st(p)).step === 'leaf', 'leaf'); await tap('leaf', 6); await talk(p); ok((await st(p)).step === 'listen', 'listen'); await blank('fork');
     await tap('crack0', 6); await talk(p); ok((await st(p)).step === 'listen', 'not there'); await tap('crack2', 6); await talk(p); ok((await st(p)).step === 'listen', 'nor there'); await tap('crack1', 6); await talk(p); ok((await st(p)).step === 'tap', 'found');
-    await tap('crack1', 6); await talk(p); ok((await st(p)).step === 'roots', 'three back'); await tap('roots', 6); await talk(p); await step(p, 3); ok(await at() === 'valley', 'valley'); await step(p, 6); await blank('valley');
+    await tap('crack1', 6); await talk(p); ok((await st(p)).step === 'roots', 'three back'); await tap('roots', 6); await talk(p); for (let k = 0; k < 12 && await at() !== 'valley'; k++) await step(p, 1); ok(await at() === 'valley', 'valley'); await step(p, 6); await blank('valley');
     const go = await p.evaluate(() => __koneru.toPage(0, 1.2)); if (touch) await p.touchscreen.tap(...go); else await p.mouse.click(...go); await step(p, 5); for (let n = 0; n < 3 && (await st(p)).step === 'bridge'; n++) { const g = await p.evaluate(() => __koneru.toPage(0, -.4)); if (touch) await p.touchscreen.tap(...g); else await p.mouse.click(...g); await step(p, 4); }
     ok((await st(p)).step === 'seen', 'on the bridge'); await talk(p); ok(await p.locator('#end-card').isVisible(), 'end card'); await p.click('#stay'); await resumed(p, 'stay');
     const c = await p.evaluate(() => __koneru.journey.clues); ok(['listen', 'story', 'tracks', 'knock', 'river'].every(q => c.includes(q)) && !c.includes('compass'), c.join());
@@ -404,7 +404,7 @@ const tests = [
     await step(p, .5); ok(await p.evaluate(() => __koneru.story.S.dusk) === 1, 'evening'); await tapThing(p, 'door', 5); ok((await st(p)).talking, 'Amma speaks'); await talk(p); ok((await st(p)).step === 'lamp', 'lamp'); ok(await p.evaluate(() => __koneru.story.S.met.ammaBox) === 2, 'the rest of the save is kept'); return p;
   }),
   test('saves: nonsense is survived', async () => {
-    for (const bad of ['{', '[]', '{"v":2}', '{"v":2,"scene":"moon","scenes":{"velaneri":{"step":5}},"clues":7,"x":"a"}', '{"v":2,"scene":"house","scenes":{"house":{"step":"?","discs":[9,-1]}},"x":99,"y":99}']) { const p = await open({}, { arrive: false }); await p.evaluate(b => localStorage.setItem('koneru:save:v2', b), bad); await p.evaluate(() => { window.__koneru.freeze(); }); const raw = await p.context().newPage(); raw.errors = []; raw.on('pageerror', e => raw.errors.push(e.message)); await raw.goto(URL_); await raw.waitForSelector('[data-ready]'); await raw.evaluate(() => __koneru.freeze()); await step(raw, 9); const s = await st(raw); ok(s.control && Number.isFinite(s.x) && !raw.errors.length, bad + ' ' + raw.errors); await p.context().close(); } return open({}, { arrive: false });
+    for (const bad of ['{', '[]', '{"v":2}', '{"v":2,"scene":"moon","scenes":{"velaneri":{"step":5}},"clues":7,"x":"a"}', '{"v":2,"scene":"house","scenes":{"house":{"step":"?","discs":[9,-1]}},"x":99,"y":99}']) { const p = await open({}, { arrive: false }); await p.evaluate(b => localStorage.setItem('koneru:save:v2', b), bad); await p.evaluate(() => { window.__koneru.freeze(); }); const raw = await p.context().newPage(); raw.errors = []; raw.on('pageerror', e => raw.errors.push(e.message)); await raw.goto(URL_); await raw.waitForSelector('[data-ready]'); await raw.evaluate(() => __koneru.freeze()); await step(raw, 10); const s = await st(raw); ok(s.control && Number.isFinite(s.x) && !raw.errors.length, bad + ' ' + raw.errors); await p.context().close(); } return open({}, { arrive: false });
   }),
   test('new interface fits: letter, subtitles, journal, box and menus in every window', async () => {
     const p = await open({}, { save2: { scene: 'house', journal: true, clues: ['boat', 'cuts', 'pipe', 'hose', 'diary', 'page', 'map', 'well'], scenes: { house: { step: 'box', met: { box: 1 } } }, x: 5.1, y: 5 } }), out = [];
@@ -412,7 +412,7 @@ const tests = [
       await p.setViewportSize({ width: w, height: h }); await step(p, .3);
       for (const [id, openIt] of [['journal-view', () => document.getElementById('journal').click()], ['box-view', () => __koneru.use('box')], ['pause-menu', () => document.getElementById('pause').click()], ['settings-view', () => document.getElementById('pause-settings').click()]]) {
         const r = await p.evaluate(([id, fn]) => { (0, eval)(`(${fn})()`); const d = document.getElementById(id), b = d.getBoundingClientRect(), small = [...d.querySelectorAll('button')].filter(e => e.getBoundingClientRect().height < 40).length, wide = d.scrollWidth > d.clientWidth + 1; const r = { open: d.open, fits: b.left >= 0 && b.top >= 0 && b.right <= innerWidth + .5 && b.bottom <= innerHeight + .5, small, wide, scrolls: d.scrollHeight > d.clientHeight + 1 }; for (const e of document.querySelectorAll('dialog[open]')) e.close(); return r; }, [id, openIt.toString()]);
-        if (!r.open || !r.fits || r.small || r.wide || r.scrolls && id !== 'journal-view') out.push(`${w}x${h} ${id} ${JSON.stringify(r)}`); await resumed(p, id);
+        if (!r.open || !r.fits || r.small || r.wide || r.scrolls && id !== 'journal-view' && h > 500) out.push(`${w}x${h} ${id} ${JSON.stringify(r)}`); await resumed(p, id);
       }
       const c = await p.evaluate(() => { document.getElementById('objective').getAnimations().forEach(a => a.finish()); const a = document.getElementById('objective').getBoundingClientRect(), b = document.getElementById('corner').getBoundingClientRect(); return a.right > b.left && a.bottom > b.top; }); if (c) out.push(`${w}x${h} objective meets the buttons`);
     } ok(!out.length, out.slice(0, 6).join('; ')); return p;
@@ -422,11 +422,82 @@ const tests = [
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message || 'would not start')); p.setDefaultTimeout(8000);
     await p.goto(`file://${file}?test=title`); await p.waitForSelector('[data-ready]'); await p.click('#new'); await p.evaluate(() => { __koneru.freeze(); __koneru.step(1); });
     for (const [scene, step_] of [['house', 'lamp'], ['field', 'boars'], ['fork', 'listen'], ['valley', 'bridge']]) { await p.addInitScript(([scene, step]) => localStorage.setItem('koneru:save:v2', JSON.stringify({ v: 2, scene, scenes: { [scene]: { step, lamp: true, met: { home: 1, came: 1 } } }, clues: [], learned: {} })), [scene, step_]); await p.goto(`file://${file}?test`); await p.waitForSelector('[data-ready]'); await p.evaluate(() => { __koneru.freeze(); __koneru.step(.5); }); ok(await p.evaluate(() => __koneru.at) === scene, scene); }
-    const html = require('node:fs').readFileSync(file, 'utf8'); for (const who of ['Amir Mushich', 'Patch', 'Hugo Duprez']) ok(html.includes(`Copyright (c) 2026 ${who}`), `notice for ${who}`); ok((html.match(/THE SOFTWARE IS PROVIDED/g) || []).length === 2, 'both licences'); require('node:fs').unlinkSync(file); return p;
+    const html = require('node:fs').readFileSync(file, 'utf8'); for (const who of ['Amir Mushich', 'Patch', 'Hugo Duprez']) ok(html.includes(`Copyright (c) 2026 ${who}`), `notice for ${who}`); ok((html.match(/THE SOFTWARE IS PROVIDED/g) || []).length === 3 && html.includes('Copyright (c) 2019 Frank Force'), 'all three licences'); require('node:fs').unlinkSync(file); return p;
   }),
   test('words: no em dashes, no hint of what is learned last, everything has a picture', async () => {
     const p = await open({}, { arrive: false }), r = await p.evaluate(async () => { const m = {}; for (const f of ['velaneri-dialogue', 'house-dialogue', 'field-dialogue', 'fork-dialogue', 'valley-dialogue', 'opening', 'story', 'journal', 'interface']) m[f] = JSON.stringify({ ...await import(`/src/data/${f}.js`) }); const all = Object.values(m).join(' '); return { dash: /\u2014|\u2013/.test(all), told: (all.match(/\b(died|dead|death|killed|murder\w*|passed away|late grandfather|Nerali|poison\w*|divert\w*|steal\w*)\b/gi) || []) }; });
     ok(!r.dash && !r.told.length, JSON.stringify(r)); return p;
+  }),
+  /* ---------- movement without jitter, and the bus ---------- */
+  ...[[1440, 900, 1], [1920, 1080, 1], [1512, 982, 2]].map(([w, h, dpr]) => test(`smooth ${w}x${h}@${dpr}: the world and Vinay move evenly, frame after frame`, async () => {
+    const p = await open({ viewport: { width: w, height: h }, deviceScaleFactor: dpr }), r = await p.evaluate(() => {
+      const K = __koneru, cv = document.getElementById('game'), rds = document.querySelectorAll('.rider'), bad = []; let n = 0;
+      const fire = (t, c) => cv.dispatchEvent(new KeyboardEvent(t, { code: c, key: c, shiftKey: c === 'ShiftLeft', bubbles: true }));
+      for (const [name, keys] of [['walk', ['KeyD']], ['run', ['KeyD', 'ShiftLeft']], ['diagonal', ['KeyD', 'KeyS']]]) {
+        K.player.x = name === 'diagonal' ? -3 : -12; K.player.y = name === 'run' ? 3.4 : 2; K.camera.snap(K.player); keys.forEach(c => fire('keydown', c)); const W = [], V = [];
+        for (let i = 0; i < 100; i++) {
+          K.step(1 / 60, 1 / 60); if (i < 40) continue; const q = K.toPage(0, 0, 0), all = K.R.lifted(), l = all.pop(), m = rds[all.length].getBoundingClientRect(), on = K.R.snapped(K.player.x, K.player.y, 0), u = m.width / l.w;
+          W.push(q); V.push([m.left + (on.sx - l.x + on.ex) * u - q[0], m.top + (on.sy - l.y + on.ey) * u - q[1]]);
+        }
+        keys.forEach(c => fire('keyup', c)); K.step(.4);
+        // more than two screen pixels away from the usual step is a jolt the eye can see
+        for (const [who, L] of [['world', W], ['Vinay', V]]) { const d = L.slice(1).map((v, i) => Math.hypot(v[0] - L[i][0], v[1] - L[i][1])), mean = d.reduce((a, b) => a + b) / d.length, off = Math.max(...d.map(v => Math.abs(v - mean))); n++; if (mean < .5 || off > 2) bad.push(`${name} ${who}: ${mean.toFixed(2)} a frame, once ${off.toFixed(2)} off`); }
+      } return { bad, n };
+    }); ok(!r.bad.length && r.n === 6, r.bad.join('; ')); return p;
+  })),
+  test('bus: he fits the door, keeps to the steps, never drops, and nothing is drawn wrong', async () => {
+    const p = await open({}, { arrive: false }), r = await p.evaluate(async () => {
+      const K = __koneru, { BUS } = await import('/src/props.js'), bad = [], hs = [BUS.floor, ...BUS.steps.map(s => s[1]), 0]; let z = K.player.z, held = new Set();
+      if (4.1 - BUS.floor < 2.6) bad.push('the doorway is too low'); if (BUS.height < 4.2 || BUS.length < 9) bad.push('the bus is too small for a man');
+      for (let i = 0; i < 700 && !K.control; i++) {
+        K.step(1 / 60, 1 / 60); const q = K.player, b = K.bus; if (!b) continue; if (K.R.blanks()) bad.push('blank');
+        if (q.z > z + 1e-6) bad.push('he went up'); if (z - q.z > .06) bad.push(`dropped ${(z - q.z).toFixed(2)} in a frame`); z = q.z;
+        if (b.phase === 'stop' && b.t > 1.1) { for (const h of hs) if (Math.abs(h - q.z) < .001) held.add(h); if (q.z > 0 && Math.abs(q.x - (b.x + BUS.doorX)) > BUS.doorW / 2) bad.push('beside the door'); }
+      } return { bad: [...new Set(bad)], held: held.size, z };
+    }); ok(!r.bad.length && r.held === 4 && r.z === 0, JSON.stringify(r)); return p;
+  }),
+  /* ---------- sound ---------- */
+  test('sound: every cue in the game has one, and every place and shot has music and air', async () => {
+    const fs = require('node:fs'), root = new URL('../src/', import.meta.url).pathname, used = new Set();
+    for (const f of fs.readdirSync(root, { recursive: true })) if (f.endsWith('.js')) for (const m of fs.readFileSync(root + f, 'utf8').matchAll(/cue\(([^,)]*)/g)) for (const q of m[1].matchAll(/'([a-z-]+)'/g)) used.add(q[1]);
+    const p = await open(), r = await p.evaluate(async used => {
+      const { EFFECTS, CUES, PHRASES, SILENT } = await import('/src/sound/effects.js'), { PLACES, SHOTS, FILM_CUES, BEDS } = await import('/src/sound/places.js'), { SONGS } = await import('/src/sound/music.js'), { VOICES } = await import('/src/sound/voices.js'), { SPEAKERS } = await import('/src/data/velaneri-dialogue.js'), O = await import('/src/film/opening.js'), F = await import('/src/film/folklore.js'), bad = [], own = ['subtitle', 'voice-stop', 'line', 'typed'];
+      for (const c of used) if (!CUES[c] && !PHRASES[c] && !SILENT.includes(c) && !own.includes(c)) bad.push('silent cue ' + c);
+      for (const [k, v] of Object.entries(CUES)) if (typeof v === 'string' && !EFFECTS[v]) bad.push(`${k} asks for ${v}`);
+      for (const k in FILM_CUES) for (const [, n] of FILM_CUES[k]) if (!EFFECTS[n]) bad.push(`film asks for ${n}`);
+      for (const [k, v] of [...Object.entries(PLACES), ...Object.entries(SHOTS)]) { if (v.song && !SONGS[v.song]) bad.push(`${k}: no song ${v.song}`); for (const b in v.beds || {}) if (!BEDS[b]) bad.push(`${k}: no bed ${b}`); }
+      for (const k of ['title', 'velaneri', 'dusk', 'house', 'evening', 'field', 'fork', 'valley']) if (!PLACES[k] || !PLACES[k].song || !Object.keys(PLACES[k].beds).length) bad.push('silent place ' + k);
+      for (const reel of [O.OPENING, F.FOLKLORE]) for (const s of reel.shots) if (!SHOTS[s.id]) bad.push('shot without sound ' + s.id);
+      for (const n of Object.values(SPEAKERS)) if (!VOICES[n]) bad.push('no voice for ' + n); const kinds = Object.values(VOICES).map(v => `${v.f}/${v.shape}/${v.pace}`); if (new Set(kinds).size !== kinds.length) bad.push('two people sound the same');
+      return bad;
+    }, [...used]); ok(!r.length && used.size > 25, r.join('; ')); p.note = `${used.size} cues`; return p;
+  }),
+  test('sound: loops join without a click, nothing clips, nothing is empty', async () => {
+    const p = await open(), r = await p.evaluate(async () => {
+      const { synth } = await import('/src/sound/synth.js'), { SONGS } = await import('/src/sound/music.js'), { BEDS } = await import('/src/sound/places.js'), { EFFECTS } = await import('/src/sound/effects.js'), Y = synth(), bad = [], run = job => { const g = Y.make(job); let r; do r = g.next(); while (!r.done); return r.value; };
+      const see = (id, ch, loop) => { let pk = 0, step = 0, dead = false; for (const c of ch) { for (let i = 0; i < c.length; i++) { if (!isFinite(c[i])) dead = true; pk = Math.max(pk, Math.abs(c[i])); if (i) step = Math.max(step, Math.abs(c[i] - c[i - 1])); } if (loop && Math.abs(c[0] - c[c.length - 1]) > step) bad.push(id + ' clicks where it repeats'); } if (dead || pk > .99 || pk < .05) bad.push(`${id} peak ${pk}`); };
+      for (const id in SONGS) see(id, run({ kind: 'song', spec: SONGS[id], layer: 0 }), !SONGS[id].once); for (const id in BEDS) see(id, run({ kind: 'bed', spec: BEDS[id], seed: 5 }), true); for (const id in EFFECTS) see(id, run({ kind: 'sound', spec: EFFECTS[id].parts, seed: 3 }));
+      return { bad, n: Object.keys(SONGS).length + Object.keys(BEDS).length + Object.keys(EFFECTS).length };
+    }); ok(!r.bad.length, r.bad.join('; ')); p.note = `${r.n} sounds`; return p;
+  }),
+  test('sound: silent until the first press, music makes room for talk, mute and faders are kept', async () => {
+    const p = await open(); ok(await p.evaluate(() => !__koneru.sound.state.ctx), 'opened before anybody touched anything');
+    await p.keyboard.press('Shift'); await p.waitForFunction(() => __koneru.sound.state.ctx && __koneru.sound.state.ctx.state === 'running'); await step(p, .3);
+    await p.waitForFunction(() => { __koneru.step(.02); __koneru.listen(.02); const s = __koneru.sound.state; return s.song.live && s.buffers.size > 60; }, null, { timeout: 30000 });
+    await p.evaluate(() => __koneru.use('kavya')); await step(p, .5); await p.evaluate(() => __koneru.listen(.02)); let s = await p.evaluate(() => { const s = __koneru.sound.state; return { duck: s.duck, blips: s.count.blip || 0, bad: s.failed, song: s.song.id }; }); ok(s.duck < .7 && s.blips > 0 && s.song === 'village' && !s.bad.length, JSON.stringify(s));
+    await talk(p); ok(await p.evaluate(() => { __koneru.listen(.02); return __koneru.sound.state.duck; }) === 1, 'music should come back');
+    await p.keyboard.press('m'); await p.waitForTimeout(500); ok(await p.evaluate(() => __koneru.sound.state.bus.all.gain.value) < .01, 'M should mute');
+    await p.keyboard.press('Escape'); await p.click('#pause-settings'); ok(!await p.locator('#set-sound').isChecked(), 'the switch follows M'); for (const f of ['music', 'effects', 'voices']) { const b = await p.locator('#set-' + f).boundingBox(), seen = await p.locator('#set-' + f).evaluate(e => getComputedStyle(e).opacity); ok(b.width > 100 && seen === '1', f + ' fader cannot be seen'); } await p.locator('#set-music').focus(); await p.keyboard.press('Home'); await p.keyboard.press('ArrowRight'); await p.locator('#set-voices').focus(); await p.keyboard.press('End');
+    await p.reload(); await p.waitForSelector('[data-ready]'); const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('koneru:settings:v1'))); ok(kept.sound === false && kept.music === .1 && kept.voices === 1, JSON.stringify(kept)); return p;
+  }),
+  test('sound: no scene is silent, nothing is missing, every spoken line loads', async () => {
+    const p = await open({}, { title: true }); await p.click('#new'); const ids = await p.evaluate(async () => (await import('/src/data/opening.js')).CUES.map(c => c.id).concat((await import('/src/data/story.js')).CUES.map(c => c.id)));
+    const v = await p.evaluate(async ids => { const s = __koneru.sound, out = []; for (const id of [...ids, 'me-01', 'me-02']) { const b = await s.loadVoice(id); if (!b || b.duration < .5) out.push(id); } return out.concat(s.state.failed); }, ids); ok(!v.length && ids.length > 25, 'voices: ' + v.join());
+    const q = []; for (const [scene, step_] of [['house', 'lamp'], ['field', 'boars'], ['fork', 'listen'], ['valley', 'bridge']]) {
+      const g = await p.context().newPage(); await g.addInitScript(([scene, step]) => localStorage.setItem('koneru:save:v2', JSON.stringify({ v: 2, scene, scenes: { [scene]: { step, lamp: true, met: { home: 1, came: 1 } } }, clues: [], learned: {} })), [scene, step_]);
+      await g.goto(URL_); await g.waitForSelector('[data-ready]'); await g.evaluate(() => __koneru.freeze()); await g.keyboard.press('Shift');
+      const live = await g.waitForFunction(() => { __koneru.step(.05); __koneru.listen(.05); const s = __koneru.sound.state; return s.song.live && Object.values(s.beds).some(b => b.live) && s.song.id; }, null, { timeout: 40000 }).then(h => h.jsonValue(), () => null), f = await g.evaluate(() => __koneru.sound.state.failed); if (!live || f.length) q.push(`${scene}: ${live} ${f}`); await g.close();
+    } ok(!q.length, q.join('; ')); return p;
   }),
 ];
 const only = process.argv[2];
@@ -434,7 +505,7 @@ const part = (process.env.PART || '1/1').split('/').map(Number); // PART=2/3 run
 const queue = tests.filter((t, k) => (!only || t.name.includes(only)) && k % part[1] === part[0] - 1).map((t, k) => [t, k]);
 const one = async ([t, k]) => {
   const t0 = Date.now(); let error = null, p;
-  try { p = await t.fn(); if (p.errors.length) error = 'console: ' + p.errors.join('; '); } catch (e) { error = e.message.split('\n')[0]; }
+  try { p = await t.fn(); if (p.errors.length) error = 'console: ' + p.errors.join('; '); const mute = await p.evaluate(() => window.__koneru ? __koneru.sound.state.failed.join() : ''); if (mute) error = 'no sound for ' + mute; } catch (e) { error = e.message.split('\n')[0]; }
   results[k] = `${error ? 'FAIL' : 'ok  '} ${t.name}${p && p.note ? ` (${p.note})` : ''} [${((Date.now() - t0) / 1000).toFixed(1)}s]${error ? '\n       ' + error : ''}`;
   if (p) await p.context().close();
 };

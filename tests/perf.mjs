@@ -6,6 +6,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2), only = args.find(a => a === 'laptop' || a === 'phone') || '', other = args.find(a => a !== only && a !== 'quick' && a !== 'night');
 const root = other ? other + '/' : new URL('..', import.meta.url).pathname;
 const server = spawn(process.execPath, [root + 'tools/serve.mjs', 5198], { stdio: 'pipe' });
+process.on('exit', () => server.kill());
 await new Promise(r => server.stdout.once('data', r));
 const browser = await chromium.launch();
 const q = (a, p) => a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))];
@@ -29,8 +30,8 @@ for (const [name, opts, slow] of [['laptop 1440x900', { viewport: { width: 1440,
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   const show = (label, s) => console.log(`  ${label}: ${(1000 / mean(s.f)).toFixed(1)} fps, frame gap p95 ${q(s.f, .95).toFixed(1)} worst ${Math.max(...s.f).toFixed(1)} ms | our work median ${q(s.w, .5).toFixed(2)} p95 ${q(s.w, .95).toFixed(2)} worst ${Math.max(...s.w).toFixed(1)} ms`);
   const boot = await p.evaluate(() => { __koneru.stats.on = true; return { ready: __koneru.stats.ready, bake: __koneru.stats.bake }; });
-  await p.waitForTimeout(8000);
-  const arrival = await read();
+  await p.waitForTimeout(9000);
+  const arrival = await read(); await p.waitForFunction(() => !__koneru.bus); await read(); // the road is clear
   // run from the bus stop to one end of the road and back to the other, then through the yard
   await p.keyboard.down('Shift');
   const where = []; // proof that he really crossed the village
@@ -43,8 +44,8 @@ for (const [name, opts, slow] of [['laptop 1440x900', { viewport: { width: 1440,
     await t.goto('http://127.0.0.1:5198/?test=title'); await t.evaluate(() => localStorage.clear()); await t.reload(); await t.waitForSelector('[data-ready]');
     const take = () => t.evaluate(() => { const s = __koneru.stats, r = { f: s.frames, w: s.work, ready: s.ready, mode: __koneru.mode, heap: performance.memory && performance.memory.usedJSHeapSize }; s.frames = []; s.work = []; return r; });
     await t.evaluate(() => { __koneru.stats.on = true; }); await t.waitForTimeout(5000); const a = await take(); console.log(`  title ready after ${a.ready.toFixed(0)} ms`); show('title   ', a);
-    await t.click('#new'); for (const [at, ms] of [[0, 6000], [27, 7000], [40, 14200]]) { await t.evaluate(at => __koneru.film.seek(at), at); await t.waitForTimeout(150); await take(); await t.waitForTimeout(ms - 150); show(`film ${String(at).padStart(2)}s`, await take()); }
-    await t.waitForFunction(() => __koneru.mode === 'play'); await t.waitForTimeout(7000); const b = await take(); show('arrival after the film', b);
+    await t.click('#new'); for (const [at, ms] of [[0, 6000], [46, 6000], [64, 8000], [114, 6000]]) { await t.evaluate(at => __koneru.film.seek(at), at); await t.waitForTimeout(150); await take(); await t.waitForTimeout(ms - 150); show(`film ${String(at).padStart(2)}s`, await take()); }
+    await t.evaluate(() => __koneru.film.seek(__koneru.film.reel.length - 1)); await t.waitForFunction(() => __koneru.mode === 'play'); await t.waitForTimeout(8500); const b = await take(); show('arrival after the film', b);
     const j = await t.evaluate(async () => { const k = __koneru, t0 = performance.now(); k.story.S.step = 'house'; k.story.things.find(q => q.id === 'door').act(); while (k.at !== 'house' || !k.control) await new Promise(requestAnimationFrame); return performance.now() - t0; }); await t.waitForTimeout(300); await take(); await t.waitForTimeout(4000); const h = await take(); console.log(`  through the door in ${j.toFixed(0)} ms`); show('house   ', h); console.log(`  JS heap at the end ${(h.heap / 1048576).toFixed(1)} MB`);
   }
   await ctx.close();

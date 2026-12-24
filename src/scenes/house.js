@@ -155,5 +155,6 @@ export const colliders = [
 ];
 export const inBounds = (x, y) => x > 0 && y > 0 && x < ROOM.x && y < 7.95;
 export const turnBack = () => null;
+export const underfoot = () => 'floor';
 export const GRID = { x: 0, y: 0, nx: 58, ny: 33 };
 export const ENTRIES = { door: { x: 4.7, y: 7.2, yaw: -Math.PI / 2 } };

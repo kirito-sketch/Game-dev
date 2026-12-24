@@ -8,7 +8,7 @@ const { clamp, ease } = R;
 export const span = (u, a, b) => ease(clamp((u - a) / (b - a), 0, 1))
 export const between = (u, a, b) => u >= a && u < b;
 /* ---------- the cast, posed afresh for every frame ---------- */
-export const cast = Object.fromEntries(Object.entries({ boy: 'vinayBoy', thatha: 'raghava', old: 'raghavaOld', amma: 'ammaYoung', vinay: 'vinay', driver: 'teaSeller', rider: 'neighbour', walker: 'potWoman', farmer: 'farmer', now: 'amma', king: 'king', sage: 'sage', water: 'water', builder: 'builder', prince: 'prince', man: 'farmer', kid: 'lali' }).map(([k, look]) => [k, newPerson(PEOPLE[look], 0, 0, 0)]));
+export const cast = Object.fromEntries(Object.entries({ boy: 'vinayBoy', thatha: 'raghava', old: 'raghavaOld', amma: 'ammaYoung', vinay: 'vinay', driver: 'teaSeller', rider: 'neighbour', walker: 'potWoman', farmer: 'farmer', now: 'amma', king: 'king', sage: 'sage', water: 'water', builder: 'builder', prince: 'prince', man: 'farmer', conductor: 'dev', kid: 'lali' }).map(([k, look]) => [k, newPerson(PEOPLE[look], 0, 0, 0)]));
 const ZERO = { z: 0, phase: 0, move: 0, run: 0, crouch: 0, reach: 0, talk: 0, bow: 0, wave: 0, sit: 0, hold: 0, grip: 0 };
 export const pose = (who, x, y, yaw, more) => Object.assign(cast[who], ZERO, { x, y, yaw }, more);
 // someone on the move: where(u) gives the place at that moment; steps follow the ground really covered

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="stage"><canvas id="game" tabindex="0" aria-label="KONERU. Move with W A S D or the arrow keys, hold Shift to run, press E or Space to interact, or tap where you want to go."></canvas></main>
+<main id="stage"><canvas id="game" tabindex="0" aria-label="KONERU. Move with W A S D or the arrow keys, hold Shift to run, press E or Space to interact, or tap where you want to go."></canvas><canvas class="rider" aria-hidden="true"></canvas><canvas class="rider" aria-hidden="true"></canvas></main>
 <section id="title" aria-labelledby="game-name" hidden>
   <h1 id="game-name">KONERU <small>The Hidden Trail</small></h1>
   <canvas id="telugu" role="img" aria-label="కోనేరు"></canvas>
@@ -52,6 +52,10 @@
   <label><input type="checkbox" id="set-hints"><i></i><span>Show hints</span></label>
   <label><input type="checkbox" id="set-large"><i></i><span>Larger text</span></label>
   <label><input type="checkbox" id="set-calm"><i></i><span>Reduced motion</span></label>
+  <label><input type="checkbox" id="set-sound"><i></i><span>Sound (M)</span></label>
+  <label class="fader"><span>Music</span><input type="range" id="set-music" min="0" max="10" step="1"></label>
+  <label class="fader"><span>Effects</span><input type="range" id="set-effects" min="0" max="10" step="1"></label>
+  <label class="fader"><span>Voices</span><input type="range" id="set-voices" min="0" max="10" step="1"></label>
   <div class="stack"><button type="button" data-close autofocus>Done</button><button id="watch" type="button">Watch the opening</button></div>
 </dialog>
 <dialog id="credits-view" class="frame" aria-labelledby="credits-title">

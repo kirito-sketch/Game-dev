@@ -1,6 +1,5 @@
-// The prototype is silent. The game announces every audible moment here, so sound can be added without touching
-// game code: import { onCue } and play something. Voice lines carry the id of the dialogue line.
-// Cues: footstep, board, leaves, tap-off, water (level 0..1), brush, talk, line, bus-arrive, bus-leave, boat-return, end
+// The game announces every audible moment here and knows nothing else about sound. src/sound/ listens and plays.
+// What each announcement sounds like is in src/sound/effects.js. A new cue must be given a sound there, or listed as silent.
 const listeners = new Set();
 export const onCue = fn => { listeners.add(fn); return () => listeners.delete(fn); };
 export const cue = (name, detail) => { for (const fn of listeners) fn(name, detail); };

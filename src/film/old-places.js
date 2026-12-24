@@ -58,7 +58,7 @@ export const CHANNEL = { y: 6.4, half: .42, from: -2, to: 24, wall: 4.4 };
 const inChannel = (x, y) => Math.abs(y - CHANNEL.y) < CHANNEL.half && x > CHANNEL.from && x < CHANNEL.to || Math.abs(x) < CHANNEL.half && y > RIM - .1 && y <= CHANNEL.y;
 export const stepAt = (x, y) => -rung(x, y);
 export const HOUSES = [[7, 'limewash'], [12.6, 'ochrewash'], [18.2, 'bluewash']];
-export function openSpring() {
+export function openSpring(season = 'green') {
   const pool = [], run = [], me = {}, isPool = (x, y) => Math.max(Math.abs(x), Math.abs(y)) < RIM - 2 * TREAD - .75;
   const bank = carved({ deep: (x, y) => inChannel(x, y) ? .4 : rung(x, y), max: DEPTH, near: (x, y) => Math.max(Math.abs(x), Math.abs(y)) < RIM + 2.4 || y > CHANNEL.y - 1 && y < CHANNEL.y + 1.6 && x > CHANNEL.from - .5 && x < CHANNEL.to + 1,
     surface: LOW, wet: isPool, water: pool,
@@ -70,18 +70,18 @@ export function openSpring() {
     },
     cut: (x, y, h, steep, onX, ix, iy, fine) => { const along = Math.abs(x) > Math.abs(y) ? y : x, n = Math.floor(along / .9 + Math.floor(h / RISE) * .5), joint = along / .9 + Math.floor(h / RISE) * .5 - n < .05; return inChannel(x, y) ? mix(steep ? C.stone : C.bed[2], steep ? .7 : .8, ix, iy) : mix(PALE, (steep ? onX ? .52 : .72 : .92) * (joint ? .8 : 1) + (hash(n, Math.floor(h / RISE)) - .5) * .1 + (fine - .5) * .05, ix, iy); },
   });
-  me.stage = makeStage({ rect: { x: -150, y: -110, w: 700, h: 520 }, season: 'green', ground(stage, x0, y0, x1, y1) {
+  me.stage = makeStage({ rect: { x: -150, y: -110, w: 700, h: 520 }, season, ground(stage, x0, y0, x1, y1) {
     bank(stage, x0, y0, x1, y1);
     for (let iy = y0; iy < y1; iy++) for (let ix = x0; ix < x1; ix++) { const g = R.unproject(ix + .5, iy + .5), x = g.x - .16 * R.SINK, y = g.y - .16 * R.SINK; if (inChannel(x, y) && inChannel(g.x - .1, g.y - .1)) run.push({ ix, iy, x, y, low: .4 }); }
   }, place(stage) {
     HOUSES.forEach(([x, wall], n) => stage.put(x - 1, -.6, x + 4.6, 4.6, 4.6, () => L.house({ x0: x, y0: 0, x1: x + 3.8, y1: 3.6, wall: C[wall], seed: 40 + n, tile: C.thatch })));
-    for (const [k, x, y] of [['tamarind', -9, 2], ['coconut', -7.6, -8], ['coconutTall', 6.4, -7], ['palmyra', 14, -7], ['bush', -6.6, 6.6], ['bush', 5.2, 11.4], ['tamarind', 25, -2], ['coconut', 24, 8], ['bush', -3, 11], ['tamarind', 1, -13], ['tamarind', 26, 14], ['bush', 11.2, -1.4], ['coconutTall', -13, -4]]) stage.plant(k, x, y);
+    for (const [k, x, y] of [['tamarind', -9, 2], ['coconut', -7.6, -8], ['coconutTall', 6.4, -7], ['palmyra', 14, -7], ['bush', -6.6, 6.6], ['bush', 5.2, 11.4], ['tamarind', 25, -2], ['coconut', 24, 8], ['bush', -3, 11], ['tamarind', 1, -13], ['tamarind', 29, 19], ['bush', 11.2, -1.4], ['coconutTall', -13, -4]]) stage.plant(k, x, y);
     for (const [x, y] of [[RIM + .3, RIM + .3], [-RIM - .3, RIM + .3], [RIM + .3, -RIM - .3], [-RIM - .3, -RIM - .3]]) stage.near(x, y, .5, 1.4, () => { R.box(x - .28, y - .28, 0, x + .28, y + .28, .9, C.stone, x); R.sphere(x, y, 1.1, .2, C.stone, 'rough'); });
   } });
   // to: how far along the channel water has got. full: how much is in the pool
   me.drawAmbient = ({ to = 99, still = false }, t) => {
     R.beginAmbient(); drawWater(pool, t, { flow: still ? [0, 0] : [0, .25], along: 'y', glint: still ? 1.05 : .84 });
-    drawWater(run.filter(p => p.y < CHANNEL.y - CHANNEL.half || p.x < to), t, { flow: [2, 0], glint: .8 }); inSeason('green', () => me.stage.drawGrass(t)); me.stage.drawTrees(t); R.endAmbient();
+    drawWater(run.filter(p => p.y < CHANNEL.y - CHANNEL.half || p.x < to), t, { flow: [2, 0], glint: .8 }); inSeason(season, () => me.stage.drawGrass(t)); me.stage.drawTrees(t); R.endAmbient();
   };
   return me;
 }

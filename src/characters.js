@@ -1,6 +1,6 @@
 // Small jointed people. The two-bone limb solver and distance-driven gait follow the approach in Pixel Plays
 // Cricket (MIT, see THIRD_PARTY_NOTICES.md); the bodies, clothes and poses are KONERU's.
-import { capsule, sphere, castShadow, lerp, ease, clamp } from './renderer.js';
+import { capsule, sphere, castShadow, snapped, lerp, ease, clamp } from './renderer.js';
 
 const THIGH = .58, SHIN = .58, UPPER = .46, FORE = .48;
 function limb(a, t, l1, l2, pole) {
@@ -31,7 +31,8 @@ export function turnTo(p, yaw, k) {
 // local axes: a forward, b to the side, c up
 export function drawPerson(p, time) {
   const t = p.look, k = t.scale, fx = Math.cos(p.yaw), fy = Math.sin(p.yaw);
-  const P = v => [p.x + (fx * v[0] - fy * v[1]) * k, p.y + (fy * v[0] + fx * v[1]) * k, p.z + v[2] * k];
+  const on = snapped(p.x, p.y, p.z), X = p.x + on.x, Y = p.y + on.y; // always on a whole pixel, so a body keeps its shape as it travels
+  const P = v => [X + (fx * v[0] - fy * v[1]) * k, Y + (fy * v[0] + fx * v[1]) * k, p.z + v[2] * k];
   const bone = (a, b, r0, r1, c) => { const A = P(a), B = P(b); capsule(A, B, r0 * k, r1 * k, c, 'solid'); castLimb(A, B, r0 * k); };
   const ball = (a, r, c) => { const A = P(a); sphere(A[0], A[1], A[2], r * k, c, 'solid'); castShadow(A[0], A[1], A[2], r * k * .9, 1, 0); };
 
@@ -119,7 +120,7 @@ export function drawPerson(p, time) {
     if (t.watch && side < 0) ball([lerp(a.mid[0], a.end[0], .75), lerp(a.mid[1], a.end[1], .75), lerp(a.mid[2], a.end[2], .75)], .1, t.watch);
     p.hands[side > 0 ? 0 : 1] = P(a.end); // where the hands are, so a scene can put things in them
   }
-  castShadow(p.x, p.y, 0, .3 * k, 2, 0);
+  castShadow(X, Y, 0, .3 * k, 2, 0);
 }
 function castLimb(a, b, r) {
   const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / .25));

@@ -4,7 +4,8 @@
 html, body { height: 100%; margin: 0; overflow: hidden; background: #a9744f; color: var(--ink); font: 20px/1.25 "Koneru Pixel", "Noto Sans Telugu", system-ui, sans-serif; -webkit-font-smoothing: none; font-synthesis: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 [hidden] { display: none !important; }
 #stage { position: fixed; inset: 0; overflow: hidden; }
-#game { position: absolute; top: 0; display: block; image-rendering: pixelated; touch-action: none; outline: none; cursor: pointer; }
+#game { position: absolute; top: 0; display: block; image-rendering: pixelated; touch-action: none; outline: none; cursor: pointer; will-change: transform; }
+.rider { position: absolute; top: 0; left: 0; display: block; image-rendering: pixelated; pointer-events: none; will-change: transform; visibility: hidden; }
 /* parchment with a dark brown border and stepped corners */
 .frame { --b: 3px; border: 0; background: var(--paper); color: var(--ink); box-shadow: 0 calc(var(--b) * -1) 0 0 var(--ink), 0 var(--b) 0 0 var(--ink), calc(var(--b) * -1) 0 0 0 var(--ink), var(--b) 0 0 0 var(--ink), inset 0 calc(var(--b) * -1) 0 0 var(--shade), inset 0 var(--b) 0 0 var(--light), 0 calc(var(--b) * 2) 0 0 rgba(44, 26, 40, .28); }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -87,7 +88,11 @@ dialog button:hover { background: var(--gold); color: var(--ink); }
 dialog { max-height: calc(100dvh - 24px); overflow: auto; }
 dialog button:disabled { opacity: .5; }
 #settings-view label { display: flex; align-items: center; gap: 14px; min-height: 44px; cursor: pointer; }
-#settings-view input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#settings-view input[type="checkbox"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#settings-view .fader { justify-content: space-between; gap: 20px; } #settings-view .fader input { -webkit-appearance: none; appearance: none; width: 168px; height: 24px; background: none; cursor: pointer; }
+.fader input::-webkit-slider-runnable-track { height: 9px; background: var(--light); box-shadow: 0 0 0 3px var(--ink); } .fader input::-moz-range-track { height: 9px; background: var(--light); box-shadow: 0 0 0 3px var(--ink); }
+.fader input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 24px; margin-top: -8px; background: #c0503a; box-shadow: 0 0 0 3px var(--ink); } .fader input::-moz-range-thumb { width: 12px; height: 24px; border: 0; border-radius: 0; background: #c0503a; box-shadow: 0 0 0 3px var(--ink); } #settings-view .fader input:focus-visible { outline: 3px solid var(--gold); outline-offset: 6px; }
+#line .rest { opacity: 0; }
 #settings-view label i { flex: none; width: 24px; height: 24px; margin-left: 3px; background: var(--light); box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink); }
 #settings-view input:checked + i { background: var(--rust); border: 6px solid var(--light); } #settings-view input:focus-visible + i { outline: 3px solid var(--gold); outline-offset: 5px; }
 #settings-view .stack { margin-top: 12px; }

@@ -19,4 +19,6 @@ export const CREDITS = [
   ['Lettering', 'Koneru Pixel, drawn for this game. Telugu title traced from Ramaraja (OFL)'],
   ['Renderer', 'Adapted from Pixel Plays, copyright 2026 Amir Mushich, MIT License'],
   ['Water, flame and firefly effects', 'Adapted from PixelFX, copyright 2026 Patch and Hugo Duprez, MIT License'],
+  ['Music and sound', 'Made in code for this game. Sound maker adapted from ZzFX, copyright 2019 Frank Force, MIT License'],
+  ['Spoken voices', 'Computer voices made with Kokoro-82M, Apache License 2.0'],
 ];

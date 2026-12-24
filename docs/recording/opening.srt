@@ -1,31 +1,79 @@
 1
-00:00:01,600 --> 00:00:06,600
+00:00:01,600 --> 00:00:07,000
 When I was little, everyone in Velaneri had a story about my grandfather.
 
 2
-00:00:11,200 --> 00:00:13,300
-Where do you think it’ll go?
+00:00:07,400 --> 00:00:10,900
+I used to play with him until the light went.
 
 3
-00:00:13,700 --> 00:00:15,500
-Wherever the water takes it.
+00:00:15,200 --> 00:00:17,700
+Where do you think it’ll go?
 
 4
-00:00:15,900 --> 00:00:18,800
-Good. Now find out where the water came from.
+00:00:17,900 --> 00:00:19,800
+Wherever the water takes it.
 
 5
-00:00:20,400 --> 00:00:25,600
-He taught me how to read old stones, follow rivers and find my way home.
+00:00:20,100 --> 00:00:23,700
+Good. Now find out where the water came from.
 
 6
-00:00:38,600 --> 00:00:42,200
-A year ago, he went into the forest looking for a river.
+00:00:24,600 --> 00:00:30,000
+He taught me how to read old stones, follow rivers and find my way home.
 
 7
-00:00:44,600 --> 00:00:46,600
-He never came back.
+00:00:33,200 --> 00:00:39,300
+And when it got dark, I’d ask him for the same story. How the water came to our village.
 
 8
-00:00:48,600 --> 00:00:53,600
+00:00:40,900 --> 00:00:45,200
+Before there was a Velaneri, there was only dust here.
+
+9
+00:00:47,000 --> 00:00:51,300
+But deep under the rock, a river goddess was sleeping.
+
+10
+00:00:53,000 --> 00:00:58,100
+A child heard her. So the child knocked, three times. And waited.
+
+11
+00:01:04,000 --> 00:01:07,000
+She came up to see who it was.
+
+12
+00:01:09,200 --> 00:01:13,100
+And when she walked, the river walked behind her.
+
+13
+00:01:15,600 --> 00:01:19,800
+From door to door. All the way to the last house.
+
+14
+00:01:22,400 --> 00:01:23,800
+And then?
+
+15
+00:01:24,400 --> 00:01:27,800
+And then we had water. Now, sleep.
+
+16
+00:01:37,400 --> 00:01:40,100
+Then came the dry years.
+
+17
+00:01:41,200 --> 00:01:45,200
+A year ago, he went into the forest looking for a river.
+
+18
+00:01:51,200 --> 00:01:53,200
+He never came back.
+
+19
+00:01:57,200 --> 00:02:00,000
+Velaneri! Who’s getting down at Velaneri?
+
+20
+00:02:04,200 --> 00:02:09,600
 Vinay, come home when you can. I found something of your grandfather’s.

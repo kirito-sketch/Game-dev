@@ -1,4 +1,5 @@
 // Reusable South Indian village props, drawn straight into the pixel buffer. Nothing here knows about the story.
+import * as R from './renderer.js';
 import { PALETTE as C } from './config.js';
 import { plot, stamp, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, rampOf, shade, hash, noise, lerp, clamp, rgb } from './renderer.js';
 
@@ -218,33 +219,55 @@ export function paperBoat(x, y, z, yaw, roll) {
   }
 }
 // the village bus, its nose at x = 0 and pointing towards -x. The door is a real opening on the near side
-export const BUS = { length: 6.6, half: 1.05, doorX: 1.35, doorW: .8, floor: .55, height: 2.75 };
+// Built round the people in it: the floor is a metre up, there is headroom inside, and the front door has two steps down
+export const BUS = { length: 11.4, half: 1.42, doorX: 2.41, doorW: 1.6, floor: 1, height: 4.75, steps: [[.4, .42], [.8, .72]], wheels: [.95, 8.7] }; // steps: how far in from the side, and how high
+const WINDOWS = { low: 2.55, high: 3.75, from: 3.3, wide: 1.28 }, GLASS = [88, 118, 134], RIM_H = .62;
+const wheelAt = a => Math.min(...BUS.wheels.map(w => Math.abs(a - w)));
+const panel = (z, lv) => shade(z < 1.35 ? C.busRed : z < 1.52 ? C.cream : z < 2.3 ? C.busRed : z < 2.42 ? [226, 172, 74] : C.cream, lv);
+const wheelsOn = half => { for (const wx of BUS.wheels) { capsule([wx, half - .2, RIM_H], [wx, half - .02, RIM_H], .6, .6, [58, 52, 60], 'solid'); sphere(wx, half + .42, RIM_H, .24, C.steel, 'solid'); sphere(wx, half + .62, RIM_H, .09, C.dark, 'solid'); } };
 export function busSprite(open) {
-  const { length: L, half, doorX, doorW, floor, height: h } = BUS;
-  const body = (z, lv) => z < .95 ? shade(C.busRed, lv) : z < 1.08 ? shade(C.cream, lv) : z < 2.2 ? shade(C.busRed, lv) : shade(C.cream, lv);
-  return captured(() => {
-    face('y', half, 0, L, .32, h - .12, (a, z) => {
-      const inDoor = Math.abs(a - doorX) < doorW / 2 && z > floor - .1 && z < 2.35;
-      if (inDoor) return open ? null : shade((a - doorX + 5) % .4 < .05 || z < 1.2 ? C.busRed : C.dark, z < 1.2 ? 2 : 1);
-      const wheel = Math.min(Math.hypot(a - 1.0 + (a > 3 ? 0 : 1.4) - 0, z - .36), Math.hypot(a - 5.1, z - .36), Math.hypot(a - .55, z - .36));
-      if (wheel < .5) return shade(C.dark, 0);
-      if (z > 1.35 && z < 2.1 && a > .25 && a < L - .2) { // open windows with bars
-        const f = (a - .25) % .82;
-        return f < .1 ? shade(C.cream, 3) : Math.abs(z - 1.6) < .035 ? shade(C.steel, 3) : shade([88, 118, 134], f + z > 2.2 ? 2 : 1);
+  const { length: L, half, doorX, doorW, floor, height: h, steps } = BUS, d0 = doorX - doorW / 2, d1 = doorX + doorW / 2, top0 = h - .12;
+  return R.thin(captured(() => {
+    face('y', half, 0, L, .42, top0, (a, z) => {
+      if (a > d0 && a < d1 && z < 4.1) { // folding doors, or the way in
+        if (open) return null; const f = (a - d0) / doorW * 2 % 1; return f < .09 || f > .93 ? shade(C.cream, 3) : z > 2 && z < 3.8 ? shade(GLASS, f + z > 3.4 ? 2 : 1) : shade(C.busRed, z < .6 ? 1 : 2);
       }
-      return body(z, z < .42 ? 2 : 3);
+      const w = wheelAt(a); if (Math.hypot(w, z - RIM_H) < .78) return shade(C.dark, 0);
+      const w0 = a < d0 ? .3 : WINDOWS.from, along = a - w0; // the driver's window, then the long row with its bars
+      if (z > WINDOWS.low && z < WINDOWS.high && along > 0 && (a < d0 - .2 || a > w0 && a < L - .25)) {
+        const f = along % WINDOWS.wide; if (f < .13) return shade(C.cream, 3);
+        if (Math.min(Math.abs(z - 2.92), Math.abs(z - 3.26)) < .04) return shade(C.steel, 3);
+        const seat = Math.floor(along / WINDOWS.wide), who = [1, 3, 4].includes(seat) && a > d1; // a few people going further
+        if (who && Math.hypot(f - .72, (z - 3.1) * .9) < .25) return shade(Math.hypot(f - .72, (z - 3.02) * .9) < .17 ? [158, 104, 74] : [44, 34, 38], 2);
+        if (who && z < 2.86 && Math.abs(f - .72) < .36) return shade([[214, 112, 88], [92, 158, 160], [226, 178, 58]][seat % 3], 2);
+        return shade(GLASS, f + z > 4.1 ? 2 : 1);
+      }
+      return panel(z, z < .55 ? 2 : Math.abs(z - 4.3) < .03 ? 2 : 3);
     });
-    if (open) {
-      face('y', .1, doorX - .7, doorX + .7, floor, 2.4, () => shade(C.dark, 1));
-      top(doorX - doorW / 2, .1, doorX + doorW / 2, half, floor, () => shade(C.dark, 2));
-      box(doorX - doorW / 2, half, .28, doorX + doorW / 2, half + .22, .34, C.steel, 3);
+    if (open) { // the inside of the front, lit by its far windows, and the steps cut into the floor
+      const back = -half + .1;
+      top(d0 - 1, back, d1 + 1.6, half - steps[1][0], floor, (x, y) => shade(C.wood, Math.floor(y * 5 + 20) % 2 ? 2 : 1));
+      face('y', back, d0 - 1, d1 + 1.6, floor, 4.4, (a, z) => z > 2.4 && z < 3.7 ? (a * .8) % 1 < .1 ? shade(C.cream, 2) : shade([170, 196, 190], 3) : shade(C.cream, z < 2.4 ? 1 : 2));
+      box(d1 + .35, back, floor, d1 + 1.1, back + 1, floor + .5, [66, 104, 118], 3); box(d1 + 1, back, floor + .5, d1 + 1.15, back + 1, floor + 1.4, [66, 104, 118], 4);
+      let hi = floor; for (let k = 1; k >= 0; k--) { const [d, z] = steps[k], out = k ? steps[k - 1][0] : 0; face('y', half - d, d0, d1, z, hi, () => shade(C.busRed, 1)); top(d0, half - d, d1, half - out, z, (x, y) => shade(C.steel, y > half - out - .1 ? 4 : 2)); hi = z; }
+      face('x', d0, half - .8, half, .42, 4.1, (a, z) => shade(C.busRed, z < floor ? 1 : 2));
+      for (const x of [d0 + .1, d1 - .06]) capsule([x, half - .12, 1.3], [x, half - .12, 3.3], .05, .05, [236, 196, 92], 'solid'); // the rail he holds
+      for (const x of [d0 - .06, d0 + .06]) face('x', x, half, half + .5, .55, 4.05, (a, z) => z > 2 && z < 3.8 && a > half + .08 && a < half + .42 ? shade(GLASS, 1) : shade(C.busRed, 2)); // both leaves folded to the front
     }
-    face('x', L, -half, half, .32, h - .12, (a, z) => Math.abs(a) < .8 && z > 1.4 && z < 2.1 ? shade([88, 118, 134], 1) : Math.abs(Math.abs(a) - .85) < .1 && z > .7 && z < .9 ? shade([244, 150, 60], 4) : body(z, 2));
-    top(0, -half, L, half, h, (x, y) => shade(C.cream, Math.abs(y) > half - .1 ? 4 : (x * 1.6) % 1 < .1 ? 2 : 3));
-    for (const [x0, y0, x1, y1] of [[2.2, -.7, 2.25, .7], [5.6, -.7, 5.65, .7], [2.2, .65, 5.65, .7], [2.2, -.7, 5.65, -.65]]) box(x0, y0, h, x1, y1, h + .22, C.steel, 1);
-    box(3, -.45, h, 3.9, .3, h + .42, [150, 104, 70], 4); box(4.2, -.4, h, 4.9, .45, h + .3, [74, 118, 96], 5); // luggage on the rack
-    for (const wx of [.55, 5.1]) { capsule([wx, half - .12, .38], [wx, half + .02, .38], .37, .37, [58, 52, 60], 'solid'); sphere(wx, half + .3, .38, .12, C.steel, 'solid'); }
-  });
+    face('x', L, -half, half, .42, top0, (a, z) => { // the back: window, lamps, number plate, ladder to the rack
+      if (Math.abs(a - .85) < .3 && z > 1 && ((z * 2.4) % 1 < .16 || Math.abs(Math.abs(a - .85) - .27) < .05)) return shade(C.steel, 3);
+      if (a > -1.15 && a < .4 && z > 2.6 && z < 3.7) return shade(GLASS, a + z > 3.2 ? 2 : 1);
+      if (Math.abs(Math.abs(a) - 1.24) < .1 && z > 1 && z < 1.32) return shade([244, 120, 60], 4);
+      if (Math.abs(a + .4) < .36 && z > .72 && z < .98) return shade([244, 206, 92], Math.sin(a * 30) > .2 ? 1 : 4);
+      return panel(z, 2);
+    });
+    top(0, -half, L, half, h, (x, y) => shade(C.cream, Math.abs(y) > half - .12 ? 4 : (x * 1.1) % 1 < .08 ? 2 : 3));
+    face('y', half, 0, L, top0, h, () => shade(C.cream, 4)); face('x', L, -half, half, top0, h, () => shade(C.cream, 2));
+    const a = 4, b = 9.8, w = 1.05; for (const [x0, y0, x1, y1] of [[a, -w, a + .06, w], [b, -w, b + .06, w], [a, w - .06, b, w], [a, -w, b, -w + .06]]) { box(x0, y0, h + .28, x1, y1, h + .34, C.steel, 1); }
+    for (let x = a; x <= b; x += 1.16) box(x, w - .06, h, x + .06, w, h + .3, C.steel, 1);
+    box(5, -.7, h, 6.5, .5, h + .6, [150, 104, 70], 4); box(6.9, -.6, h, 7.9, .7, h + .42, [74, 118, 96], 5); capsule([8.5, -.4, h + .3], [8.5, .5, h + .3], .3, .3, [226, 210, 176], 'rough'); // luggage under the sky
+    wheelsOn(half);
+  }));
 }
 export function sleepingDog(x, y, t) {
   const b = Math.sin(t * 1.6) * .025, tail = Math.sin(t * .7) > .93 ? Math.sin(t * 14) * .1 : 0;

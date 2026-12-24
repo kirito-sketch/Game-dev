@@ -1,5 +1,7 @@
 // The few interface elements, drawn at native resolution so text stays sharp over the pixel world.
 import { cue } from './audio.js';
+import { calm } from './calm.js';
+import { VOICES, PLAIN, MOODS, SPOKEN, moodOf } from './sound/voices.js';
 import { drawPicture } from './pictures.js';
 import { END, CREDITS } from './data/interface.js';
 import { NAME_TE } from './data/lettering.js';
@@ -10,17 +12,26 @@ let queue = null, done = null, auto = false, clock = 0, openedAt = 0;
 export const talking = () => !!queue && !auto;
 export const speaker = () => queue && queue[0] && queue[0][0];
 function show() {
-  const [who, text, extra] = queue[0];
+  const [who, text, extra, said] = queue[0];
   ui.box.hidden = false;
   ui.box.classList.toggle('caption', auto);
   ui.box.classList.toggle('memory', extra === 'memory');
   ui.who.textContent = who; ui.who.dataset.who = who; ui.who.hidden = !who;
-  ui.line.textContent = text;
-  ui.next.hidden = auto;
   ui.picture.hidden = !extra || extra === 'memory';
   if (!ui.picture.hidden) drawPicture(ui.picture, extra);
   clock = 1.5 + text.length * .045;
-  cue('line', { who, text });
+  cue('line', { who, text, extra });
+  mood = moodOf(text, said); const v = VOICES[who] || PLAIN; pace = v.pace * MOODS[mood].pace * (extra === 'memory' && SPOKEN[text] ? .5 : 1); shown = 0; typing = true; since = 9; letters(calm.matches ? text.length : 0);
+}
+// the words arrive at the speaker's own pace. All of them are in the page from the start, so nothing moves and nothing is read out in pieces
+let mood = 'plain', pace = 44, shown = 0, typing = false, since = 0;
+const said = document.createElement('span'), rest = document.createElement('span'); rest.className = 'rest'; ui.line.append(said, rest);
+function letters(n) { const text = queue[0][1]; said.textContent = text.slice(0, n); rest.textContent = text.slice(n); ui.next.hidden = auto || n < text.length; }
+function type(dt) {
+  if (!typing) return; const text = queue[0][1], was = Math.floor(shown); since += dt;
+  const pause = /[.,?!…]/.test(text[was - 1] || '') && text[was] === ' ' ? .22 : 1; shown = Math.min(text.length, shown + dt * pace * pause); const now = Math.floor(shown); if (now === was) return;
+  for (let k = was; k < now; k++) { const c = text[k].toLowerCase(); if (/[aeiouy]/.test(c) && !/[aeiouy]/i.test(text[k - 1] || '') && since > .062) { since = 0; cue('typed', { who: queue[0][0], letter: c, through: k / text.length, mood }); } }
+  if (!calm.matches) letters(now); if (now >= text.length) typing = false;
 }
 // lines: [[speaker, text, extra?], ...]. With { auto: true } they pass by themselves and the player keeps moving
 export function say(lines, then, opts = {}) {
@@ -30,14 +41,16 @@ export function say(lines, then, opts = {}) {
 }
 export function advance() {
   if (!queue || performance.now() - openedAt < 120) return;
-  queue.shift();
+  if (!auto) cue('next');
+  if (typing && !auto && !calm.matches) { typing = false; return letters(queue[0][1].length); } // the first press finishes the line
+  typing = false; queue.shift();
   if (queue.length) { openedAt = performance.now(); return show(); }
   const fn = done;
-  queue = null; done = null; ui.box.hidden = true;
+  queue = null; done = null; ui.box.hidden = true; cue('voice-stop');
   if (fn) fn();
 }
-export function hush() { queue = null; done = null; ui.box.hidden = true; }
-export function tickDialogue(dt) { if (queue && auto && (clock -= dt) <= 0) { openedAt = 0; advance(); } }
+export function hush() { typing = false; if (queue) cue('voice-stop'); queue = null; done = null; ui.box.hidden = true; }
+export function tickDialogue(dt) { type(dt); if (queue && auto && (clock -= dt) <= 0) { openedAt = 0; advance(); } }
 // small original icons, one letter per colour
 const INK = { k: '#3b2430', w: '#fffaec', s: '#d8cbb4', b: '#2f7f8c', c: '#8fd0c8', r: '#c0503a', o: '#e0a24a', g: '#8b7f78', y: '#ffd56a' };
 const ICONS = {
@@ -57,6 +70,7 @@ function drawIcon(c, rows) {
 export function setObjective(icon, text) {
   ui.objective.hidden = !text;
   if (!text || ui.goalText.textContent === text) { if (!text) ui.goalText.textContent = ''; return; }
+  if (ui.goalText.textContent) cue('goal');
   ui.goalText.textContent = text; drawIcon(ui.goal, ICONS[icon]);
   ui.objective.classList.remove('new'); void ui.objective.offsetWidth; ui.objective.classList.add('new');
 }
@@ -80,8 +94,8 @@ export function subtitle(c) { // a line from data/opening.js, or null
   const id = c && c.id; if (id === lineId) return; lineId = id;
   const note = c && c.kind === 'message';
   sub.hidden = !c || note; letter.hidden = !note;
-  if (!c) return;
-  if (note) { $('letter-who').textContent = c.voice; $('letter-text').textContent = c.text; return; }
+  if (!c) return cue('voice-stop');
+  if (note) { cue('subtitle', c.id); $('letter-who').textContent = c.voice; $('letter-text').textContent = c.text; return; }
   const told = c.voice.includes('narration'); $('sub-who').textContent = told ? '' : c.voice; $('sub-text').textContent = c.text;
   cue('subtitle', c.id);
 }

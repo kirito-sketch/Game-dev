@@ -30,11 +30,11 @@ export const LINES = {
   boatReturns: [['Kavya', 'Round it goes. Straight back to the reed.']],
   boatStuck: [['Kavya', 'It wants to go under the road. Something’s packed in the mouth.']],
   leavesCleared: [['Vinay', 'Neem leaves and sticks. There’s a clear run under the road now.']],
-  boatUnder: [['Kavya', 'There it goes. Under the road!']],
+  boatUnder: [['Kavya', 'There it goes. Under the road!', '', 'happy']],
   shutTap: [['Kavya', 'I’ll shut the tap before we lose the rest.']],
   tapShut: [['Kavya', 'There. That’s the tank off.']],
-  comingBack: [['Vinay', 'Wait. You shut the tap, didn’t you?'], ['Kavya', 'You saw me.'], ['Vinay', 'Then where’s that water coming from?']],
-  boatLost: [['Kavya', 'My boat!']],
+  comingBack: [['Vinay', 'Wait. You shut the tap, didn’t you?'], ['Kavya', 'You saw me.'], ['Vinay', 'Then where’s that water coming from?', '', 'surprised']],
+  boatLost: [['Kavya', 'My boat!', '', 'surprised']],
   devComing: [['Dev', 'Amma! I’ve brought you a can.']],
 
   /* where the walkable world ends */
@@ -46,9 +46,9 @@ export const LINES = {
 
   /* Kavya */
   reunion: [
-    ['Kavya', 'Vinay? Is that really you?'],
+    ['Kavya', 'Vinay? Is that really you?', '', 'surprised'],
     ['Vinay', 'You’ve forgotten my face already?'],
-    ['Kavya', 'Hard to recognise you without mud all over it.'],
+    ['Kavya', 'Hard to recognise you without mud all over it.', '', 'happy'],
     ['Kavya', 'Here. Make yourself useful.'],
     ['Kavya', 'It keeps going round and round. I want to know where the water goes when it doesn’t.'],
   ],
@@ -69,16 +69,16 @@ export const LINES = {
   ammaFirst: [
     ['Lakshmi Amma', 'You’re thin.'],
     ['Vinay', 'I’m the same as last year, Amma.'],
-    ['Lakshmi Amma', 'Last year you were thin.'],
+    ['Lakshmi Amma', 'Last year you were thin.', '', 'happy'],
   ],
   ammaLater: [['Lakshmi Amma', 'I’ve something to show you. It can wait for clean hands. Go, Kavya’s calling.']],
-  ammaWell: [['Lakshmi Amma', 'The well gave dust again this morning. Your Thatha says wells sulk.']],
+  ammaWell: [['Lakshmi Amma', 'The well gave dust again this morning. Your Thatha says wells sulk.', '', 'sad']],
   ammaMuggu: [['Lakshmi Amma', 'Mind the muggu. I drew it with the last of the rice flour.']],
 
   /* Dev, at the verandah, after the water turned */
   devHello: [
-    ['Dev', 'Look who’s back. Raghava’s little assistant.'],
-    ['Vinay', 'Dev uncle?'],
+    ['Dev', 'Look who’s back. Raghava’s little assistant.', '', 'happy'],
+    ['Vinay', 'Dev uncle?', '', 'surprised'],
     ['Dev', 'Your grandmother’s been talking about you all week.'],
     ['Dev', 'Here, Amma. It’s clean, and I’ve one more in the van than I need.'],
     ['Lakshmi Amma', 'You’ll leave yourself dry one of these days.'],
@@ -91,10 +91,10 @@ export const LINES = {
     ['Vinay', 'There are three cuts on the slab. They’re his.'],
     ['Dev', 'They’d be ours. I held the other end of the tape for eleven summers.'],
     ['Dev', 'How’s that left knee? You fell out of the neem and told nobody until dinner.'],
-    ['Vinay', 'You remember that?'],
+    ['Vinay', 'You remember that?', '', 'surprised'],
     ['Dev', 'I carried you home. Eat something, little assistant. I’ve the school tank to fill.'],
   ],
-  devBye: [['Dev', 'It’s good to have you back, Vinay.']],
+  devBye: [['Dev', 'It’s good to have you back, Vinay.', '', 'happy']],
   ammaInvite: [
     ['Lakshmi Amma', 'Every week he brings one. He won’t take a rupee.'],
     ['Lakshmi Amma', 'Now wash your hands and come inside.'],

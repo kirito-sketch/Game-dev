@@ -410,12 +410,14 @@ export function drawValve(angle) {
 export function drawSpout(t) { // the leak: a broken thread of water into the channel
   for (let z = -.2; z < .6; z += .05) if (Math.sin(z * 18 + t * 16) > -.4) R.plot(10.15 - .02, 6.2, z, rgb(...C.water[z < 0 ? 4 : 3]));
 }
-export function drawBus(bus) {
-  R.drawSprite(bus.open ? busOpen : busShut, bus.x, bus.y, bus.bounce);
-  R.boxShadow(bus.x, bus.y - P.BUS.half, bus.x + P.BUS.length, bus.y + P.BUS.half, P.BUS.height);
+// The bus, drawn on whole pixels and shown at its exact place, so it rolls instead of hopping. aboard: draws whoever is inside
+export function rideBus(bus, aboard) {
+  const { length: L, half, height } = P.BUS, on = R.snapped(bus.x, bus.y, bus.bounce), x = bus.x + on.x, y = bus.y + on.y, a = R.project(x, y + half, 0), b = R.project(x + L, y - half, 0), c = R.project(x + L, y + half, 0), d = R.project(x, y - half, height + .7);
+  R.ride(0, [a.sx - 8, d.sy - 6, b.sx + 8, c.sy + 14], on, () => R.asActor(1, () => { R.drawSprite(bus.open ? busOpen : busShut, x + .01, y + .01, bus.bounce); if (aboard) aboard(); }));
 }
+export const busShadow = bus => R.boxShadow(bus.x, bus.y - P.BUS.half, bus.x + P.BUS.length, bus.y + P.BUS.half, P.BUS.height);
 // is the bus anywhere in the picture? also used to know when it may be put away
-export const busSeen = bus => { const a = R.project(bus.x, bus.y, 1.3), b = R.project(bus.x + P.BUS.length, bus.y, 1.3), v = R.view; return b.sx + 24 > v.x && a.sx - 24 < v.x + v.w && b.sy + 34 > v.y && a.sy - 34 < v.y + v.h; };
+export const busSeen = bus => { const a = R.project(bus.x, bus.y, 1.3), b = R.project(bus.x + P.BUS.length, bus.y, 1.3), v = R.view; return b.sx + 34 > v.x && a.sx - 44 < v.x + v.w && b.sy + 60 > v.y && a.sy - 60 < v.y + v.h; };
 // everything in the channel that the puzzle moves
 export function drawActors(S, t, calm) {
   drawBoard(S.angle * Math.PI / 2); drawChoke(S.chokeLeft); drawReed(t); drawValve(S.valve * 4);
@@ -491,4 +493,4 @@ export const colliders = [
 export const inBounds = (x, y) => x > -14.6 && x < 14.6 && y > -10.7 && y < 10.8 || x > ROAD.from && x < ROAD.to && y > -.9 && y < 5.2;
 export const turnBack = (x, y) => x < ROAD.from + .5 ? 'west' : x > ROAD.to - .5 ? 'east' : y < -10.1 && x > -2.4 && x < .5 ? 'hill' : null;
 export const GRID = { x: -24.5, y: -11, nx: 189, ny: 89 }; // the ground a walking route may use, in quarter units
-export const ENTRIES = { bus: { x: 4.35, y: 3.95, yaw: Math.PI / 2 }, door: { x: 6, y: -3.55, yaw: Math.PI / 2 } };
+export const ENTRIES = { bus: { x: .7, y: 3.95, yaw: Math.PI / 2 }, door: { x: 6, y: -3.55, yaw: Math.PI / 2 } };

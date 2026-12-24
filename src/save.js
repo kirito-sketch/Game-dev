@@ -25,5 +25,5 @@ export function load() {
 }
 export const save = s => write(KEY, s);
 export const clear = () => { try { localStorage.removeItem(KEY); localStorage.removeItem(FIRST); } catch { /* private mode */ } };
-export const settings = { hints: true, calm: false, large: false, ...(read(SETTINGS) || {}) };
+export const settings = { hints: true, calm: false, large: false, sound: true, music: .7, effects: .8, voices: .9, ...(read(SETTINGS) || {}) };
 export const saveSettings = () => write(SETTINGS, settings);

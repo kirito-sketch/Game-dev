@@ -46,6 +46,35 @@ export function resize(w, h) {
   drawn = new Uint8Array(frame.w * frame.h); rows = new Uint8Array(frame.h);
 }
 export const present = ctx => ctx.putImageData(image, -PAD, -PAD);
+/* ---------- riders ----------
+   Whatever the camera travels with (Vinay, the bus) is drawn on a small surface of its own, standing on whole pixels so that
+   its shape never shimmers, and that surface is then laid over the picture at its exact place, between pixels. The world
+   under it slides just as smoothly. Without this, one of the two always trembles against the other. */
+const riders = [];
+export function snapped(x, y, z) { // the nearest spot that stands exactly on a pixel: how far to move, and how far off that is
+  const p = project(x, y, z), ex = p.sx - Math.floor(p.sx) - .5, ey = p.sy - Math.floor(p.sy) - .5, u = -ex / S, v = -ey / (S * SIN);
+  return { x: (u + v) / R2, y: (v - u) / R2, ex, ey, sx: p.sx - ex, sy: p.sy - ey };
+}
+// box: [left, top, right, bottom] in world pixels. off: how far the true place is from the drawn one
+export function ride(k, box, off, draw) {
+  const x0 = frame.x0 + (Math.floor((box[0] - frame.x0) / 4) * 4), y0 = frame.y0 + (Math.floor((box[1] - frame.y0) / 4) * 4), w = Math.ceil((box[2] - x0) / 4) * 4, h = Math.ceil((box[3] - y0) / 4) * 4;
+  let r = riders[k]; if (!r || r.w !== w || r.h !== h) { const s = surface(0, 0, w, h); r = riders[k] = { ...s, mask: new Uint8Array(w * h), lines: new Uint8Array(h), art: new ImageData(w, h) }; }
+  r.x0 = x0; r.y0 = y0; r.off = off; r.on = true; r.zb.fill(NOTHING); r.gz.fill(NOTHING); r.mask.fill(0); r.lines.fill(0);
+  const a = Math.max(0, frame.x0 - x0), b = Math.min(w, frame.x0 + frame.w - x0); // what stands there already, for its depth
+  if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; r.pix.set(frame.pix.subarray(o + a, o + b), y * w + a); r.zb.set(frame.zb.subarray(o + a, o + b), y * w + a); r.gz.set(frame.gz.subarray(o + a, o + b), y * w + a); }
+  const was = drawn, lines = rows; drawn = r.mask; rows = r.lines; use(r); hiddenPlayer.length = 0; unlit = true; draw(); unlit = false;
+  for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) outline(i);
+  veilPlayer(); drawn = was; rows = lines; use(frame);
+  if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; for (let x = a; x < b; x++) if (r.mask[y * w + x] === 1 || r.mask[y * w + x] === 2) frame.zb[o + x] = r.zb[y * w + x]; }
+}
+export function shadowsOf(draw) { blind = true; draw(); blind = false; } // on the ground of the picture itself
+export const onRiders = paint => { for (const r of riders) if (r && r.on) { use(r); paint(); } use(frame); }; // light, fades
+export const dropRiders = () => { for (const r of riders) if (r) r.on = false; };
+// each one as a picture and its exact place, in world pixels
+export function lifted() {
+  return riders.filter(r => r && r.on).map(r => { const out = new Uint32Array(r.art.data.buffer); for (let i = 0; i < out.length; i++) out[i] = r.mask[i] ? r.pix[i] : 0; return { art: r.art, x: r.x0 + r.off.ex, y: r.y0 + r.off.ey, w: r.w, h: r.h }; });
+}
+function flatten() { for (const r of riders) if (r && r.on) for (let y = 0, i = 0; y < r.h; y++) for (let x = 0; x < r.w; x++, i++) { const fx = x + r.x0 - frame.x0, fy = y + r.y0 - frame.y0; if (r.mask[i] && fx >= 0 && fy >= 0 && fx < frame.w && fy < frame.h) frame.pix[fy * frame.w + fx] = r.pix[i]; } }
 // index of a world pixel in the current surface, or -1
 export function at(ix, iy) { ix -= X0; iy -= Y0; return ix < 0 || iy < 0 || ix >= W || iy >= H ? -1 : iy * W + ix; }
 // is any of this world-pixel box inside the current surface?
@@ -100,7 +129,7 @@ export function unproject(sx, sy) {
 export const SINK = COS / SIN / R2;
 
 /* ---------- drawing ---------- */
-let capture = null, actor = 0, dimmed = null;
+let capture = null, actor = 0, dimmed = null, blind = false, unlit = false; // blind: only shadows are drawn. unlit: everything but shadows
 const hiddenPlayer = [];
 // records what fn draws as [ix, iy, depth, colour, worldX] instead of drawing it
 export function captured(fn) { capture = []; fn(); const out = capture; capture = null; return out; }
@@ -109,6 +138,7 @@ export function asActor(id, fn) { actor = id; fn(); actor = 0; }
 export function dim(rgbMul, fn) { const was = dimmed; dimmed = rgbMul; fn(); dimmed = was; }
 const darker = (c, m) => rgb((c & 255) * m[0], (c >> 8 & 255) * m[1], (c >> 16 & 255) * m[2]);
 function put(ix, iy, d, c, wx) { // world pixels
+  if (blind) return;
   if (dimmed) c = darker(c, dimmed);
   if (capture) { capture.push(ix, iy, d, c, wx); return; }
   ix -= X0; iy -= Y0;
@@ -128,8 +158,14 @@ export function stamp(x, y, z, rows, colors, lift = .1) {
   const p = project(x, y, z), w = rows[0].length;
   rows.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] !== '.') put(Math.floor(p.sx) - (w >> 1) + i, Math.floor(p.sy) - (rows.length >> 1) + j, p.d + lift, colors[row[i]], x); });
 }
+// the same sprite with only the nearest thing at each pixel, which is all that can ever be seen of it
+export function thin(s) {
+  const best = new Map(); for (let n = 0; n < s.length; n += 5) { const k = s[n] * 4096 + s[n + 1], was = best.get(k); if (was === undefined || s[n + 2] > s[was + 2]) best.set(k, n); }
+  const out = []; for (const n of best.values()) out.push(s[n], s[n + 1], s[n + 2], s[n + 3], s[n + 4]); return out;
+}
 // shifts captured pixels by whole pixels; keep(worldX, ix, iy) can dissolve part of the sprite
 export function drawSprite(s, wdx, wdy, wdz = 0, keep) {
+  if (blind) return;
   const o = project(wdx, wdy, wdz), dx = Math.round(o.sx - OX), dy = Math.round(o.sy - OY);
   if (!keep && !dimmed && !capture && actor !== 2) { // the usual case, without a call for every pixel
     const ax = dx - X0, ay = dy - Y0;
@@ -148,6 +184,7 @@ export function drawSprite(s, wdx, wdy, wdz = 0, keep) {
 }
 // mode: undefined = dithered, 'rough' = grainy, 'solid' = flat bands for people, 'gloss' = with a highlight
 export function sphere(x, y, z, r, c, mode) {
+  if (blind) return;
   const ramp = rampOf(c), p = project(x, y, z), rp = Math.max(r * S, .75);
   let y0 = Math.floor(p.sy - rp), y1 = Math.ceil(p.sy + rp), x0 = Math.floor(p.sx - rp), x1 = Math.ceil(p.sx + rp);
   if (!capture) { y0 = Math.max(Y0, y0); y1 = Math.min(Y0 + H - 1, y1); x0 = Math.max(X0, x0); x1 = Math.min(X0 + W - 1, x1); }
@@ -208,6 +245,7 @@ export function drum(x, y, r, z0, z1, c, colorAt, open) {
 
 /* ---------- shadows and outlines ---------- */
 export function castShadow(x, y, z, r, strength = 1, dither = .4) {
+  if (unlit) return;
   const p = project(x + VIEW.shadow.x * z, y + VIEW.shadow.y * z, 0), rx = r * S * 1.05, ry = rx * SIN + 1;
   if (capture) return;
   const y0 = Math.max(Y0, Math.floor(p.sy - ry)), y1 = Math.min(Y0 + H - 1, Math.ceil(p.sy + ry));
@@ -222,6 +260,7 @@ export function castShadow(x, y, z, r, strength = 1, dither = .4) {
 }
 // the shadow of a plain box (light falls towards +x and -y), worked out for each ground pixel. For big things that move
 export function boxShadow(x0, y0, x1, y1, h) {
+  if (unlit) return;
   const sx = VIEW.shadow.x, sy = VIEW.shadow.y, a = project(x0, y1, 0), b = project(x1 + sx * h, y0 + sy * h, 0), c = project(x0, y0 + sy * h, 0), d = project(x1 + sx * h, y1, 0);
   const l = Math.max(X0, Math.floor(a.sx)), r = Math.min(X0 + W - 1, Math.ceil(b.sx)), t = Math.max(Y0, Math.floor(c.sy)), e = Math.min(Y0 + H - 1, Math.ceil(d.sy));
   castTop = Math.min(castTop, t - Y0); castEnd = Math.max(castEnd, e - Y0 + 1);
@@ -315,7 +354,10 @@ export function beginActors() {
 export function endActors() {
   settleShadows(0, castTop, W, castEnd);
   for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) outline(i);
-  // where something stands in front of the player, a violet checker keeps them findable
+  veilPlayer();
+}
+// where something stands in front of the player, a violet checker keeps them findable
+function veilPlayer() {
   for (const i of hiddenPlayer) {
     if (drawn[i] === 2 || drawn[i] === 3) continue;
     drawn[i] = 3;
@@ -354,10 +396,18 @@ export function grade(mul, lights = []) {
 }
 const INKY = rgb(34, 22, 40);
 export function fade(k) { if (k > 0) for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (BAYER[(iy & 3) * 4 + (ix & 3)] < k) pix[i] = INKY; }
+// heavy eyes: two dark lids that meet in the middle of the picture. open: 0 shut, 1 out of the way
+export function lids(open) {
+  if (open >= 1) return; const cx = view.x + view.w / 2, cy = view.y + view.h * .46, tall = view.h * .78 * open;
+  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) { const nx = (ix + X0 - cx) / view.w, edge = tall * (1 - nx * nx * 1.9), d = Math.abs(iy + Y0 - cy) - edge; if (open <= 0 || d + (BAYER[(iy & 3) * 4 + (ix & 3)] - .5) * 16 > 0) pix[i] = INKY; }
+}
 // keep the picture as it is now, to dissolve from later
 let kept = null;
-export function keep() { kept = frame.pix.slice(); }
-export function dissolve(k) { if (kept && kept.length === N && k < 1) for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (BAYER[(iy & 3) * 4 + (ix & 3)] > k) pix[i] = kept[i]; }
+export function keep() { flatten(); kept = frame.pix.slice(); }
+export function dissolve(k) {
+  if (!kept || kept.length !== frame.w * frame.h || k >= 1) return; const dx = X0 - frame.x0, dy = Y0 - frame.y0;
+  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (BAYER[(iy & 3) * 4 + (ix & 3)] > k) { const a = ix + dx, b = iy + dy; if (a >= 0 && b >= 0 && a < frame.w && b < frame.h) pix[i] = kept[b * frame.w + a]; }
+}
 export function dot(ix, iy, c) {
   const i = at(Math.floor(ix), Math.floor(iy));
   if (i >= 0) pix[i] = c;
@@ -365,7 +415,7 @@ export function dot(ix, iy, c) {
 // how much of the player is on show, for tests: { seen, hidden } in pixels
 export function playerPixels() {
   let seen = 0, hidden = 0;
-  for (let i = 0; i < N; i++) { if (drawn[i] === 2) seen++; else if (drawn[i] === 3) hidden++; }
+  for (const d of [drawn, ...riders.filter(r => r && r.on).map(r => r.mask)]) for (let i = 0; i < d.length; i++) { if (d[i] === 2) seen++; else if (d[i] === 3) hidden++; }
   return { seen, hidden };
 }
 // pixels in the current view with nothing painted on them, for tests

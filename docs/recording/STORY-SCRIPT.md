@@ -4,7 +4,7 @@ Made from `src/data/story.js` by `node tools/cues.mjs`. Change the lines there, 
 
 - Length: 77 seconds. One voice: Lakshmi Amma, telling it to one listener beside a lamp. She also says what the others say, in her own voice.
 - One mono WAV for each line, 48 kHz and 24 bit, with half a second of silence at both ends, named by its id (`st-01.wav`).
-- The game has no sound yet. When files arrive, each one's name goes in that line's `audio` field.
+- The game speaks these lines now with computer voices, made by tools/voices.py. A recorded take replaces one by taking its place as assets/audio/voice/<id>.mp3.
 
 ## st-01
 

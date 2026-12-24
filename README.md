@@ -14,10 +14,12 @@ node tools/serve.mjs
 
 Open http://127.0.0.1:5173/. Any static host works too, because the game is plain files.
 
-Move with WASD, the arrow keys, a click or a tap. Hold Shift to run. E or Space interacts. Escape pauses. J opens the diary once Vinay has it.
+Move with WASD, the arrow keys, a click or a tap. Hold Shift to run. E or Space interacts. Escape pauses. J opens the diary once Vinay has it. M turns the sound off and on. Best on a desktop or laptop, with headphones.
 
 ## Read
 
+- [Review notes: movement, the bus, the longer opening and sound](docs/SOUND-REVIEW.md)
+- [How the sound works](docs/AUDIO.md) and [credits](CREDITS.md)
 - [Current direction, rules and code map](CLAUDE.md)
 - [Review notes: Amma's story and the night patrol](docs/NIGHT-PATROL-REVIEW.md), with [the whole evening in one take](docs/review/night/evening.mp4)
 - [Review notes: opening and Grandfather's House](docs/OPENING-AND-HOUSE-REVIEW.md), with the [whole journey so far in one take](docs/review/opening/journey.mp4)

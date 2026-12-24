@@ -40,9 +40,10 @@ export function makeStory({ player, people, persist, learn, go: travel, chapter 
       turnTo(b, Math.atan2(vy, vx), dt * 7);
     }
     const moved = Math.hypot(b.x - was[0], b.y - was[1]); b.phase = (b.phase + moved / (1.1 * b.size)) % 1; b.go += (Math.min(1, moved / Math.max(dt, .001) / 2) - b.go) * Math.min(1, dt * 8);
-    if (b.go > .6 && Math.floor(b.phase * 2) !== b.half) { b.half = Math.floor(b.phase * 2); puff(b.x, b.y, b.yaw, 1, [150, 112, 92]); }
+    if (b.go > .6 && Math.floor(b.phase * 2) !== b.half) { b.half = Math.floor(b.phase * 2); puff(b.x, b.y, b.yaw, 1, [150, 112, 92]); cue('hooves', { at: [b.x, b.y], loud: b.size }); }
+    if (afraid && !b.afraid && !out) cue('squeal', { at: [b.x, b.y] }); b.afraid = afraid; if ((b.snort = (b.snort == null ? 1 + b.seed : b.snort) - dt) < 0) { b.snort = 2.5 + (b.x * 7.3 + b.seed + S.t) % 4; cue('grunt', { at: [b.x, b.y], loud: b.size }); }
     if (!b.out && b.y < FIELD.y0 - .6) { // through the gap
-      b.out = true; const n = S.boars.filter(q => q.out).length; S.wetPrints = true; S.idle = 0; if (n < 3) quiet(n === 1 ? T.oneOut : T.twoOut);
+      b.out = true; cue('through', { at: [b.x, b.y] }); const n = S.boars.filter(q => q.out).length; S.wetPrints = true; S.idle = 0; if (n < 3) quiet(n === 1 ? T.oneOut : T.twoOut);
     }
     if (b.y < FIELD.y0 - 8) b.gone = true;
   }

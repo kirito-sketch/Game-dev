@@ -14,10 +14,10 @@ export function makeStory({ player, persist, learn, go: travel }) {
   const objective = () => OBJECTIVES[S.step], after = s => ORDER.indexOf(S.step) >= ORDER.indexOf(s);
   const go = step => { S.step = step; S.idle = 0; setObjective(...objective()); persist(); };
   function restore(d) { S.step = OBJECTIVES[d.step] ? d.step : 'up'; S.met = d.met || {}; if (S.step === 'tap') S.step = 'listen'; setObjective(...objective()); }
-  const ring = (k, reach, mine, late = 0) => { S.rings.push({ x: CRACKS[k], at: S.t + late, reach, mine }); cue(mine ? 'tap' : 'knock', reach); };
+  const ring = (k, reach, mine, late = 0) => { S.rings.push({ x: CRACKS[k], at: S.t + late, reach, mine }); cue(mine ? 'rock-tap' : 'rock-knock', { at: [CRACKS[k], CLIFF + 1], loud: reach / 1.25, late }); };
   const three = (k, reach, mine) => { for (let n = 0; n < 3; n++) ring(k, reach, mine, n * .42); };
   function palm(k) {
-    player.job = 'reach';
+    player.job = 'reach'; cue('palm');
     if (k !== HERE) return job(1.5, () => {}, () => { player.job = null; say(k < HERE ? T.faintBefore : T.faintAfter); });
     S.rings = []; go('tap'); job(1.1, () => {}, () => { player.job = null; say(T.found); });
   }

@@ -16,7 +16,7 @@ Made from \`src/data/opening.js\` by \`node tools/cues.mjs\`. Change the lines t
 - One mono WAV for each line, 48 kHz and 24 bit, with half a second of silence at both ends, named by its id (\`${CUES[0].id}.wav\`). Two or three takes are useful: \`${CUES[0].id}-b.wav\`.
 - "Room" is how long the subtitle stays up. A take should be a little shorter than that. If the best take is longer, keep it and the timing can move.
 - No music or room effects on the voice files.
-- The game has no sound yet. When files arrive, each one's name goes in that line's \`audio\` field.
+- The game speaks these lines now with computer voices, made by tools/voices.py. A recorded take replaces one by taking its place as assets/audio/voice/<id>.mp3.
 
 ${CUES.map(c => `## ${c.id}: ${c.voice}${c.kind === 'message' ? ' (written message, optional recording)' : ''}
 
@@ -28,7 +28,7 @@ ${c.note}
 ## Sounds to find or record later
 
 - Pipe knocks: three from young Vinay at ${KNOCKS.slice(0, 3).join(', ')} s, three back from Raghava at ${KNOCKS.slice(3).join(', ')} s. The same rhythm both times.
-- No voice between ${CUES[5].end} and ${CUES[6].start} s. That is the pause after "looking for a river", with only the lantern in the trees.
+- No voice between ${CUES[16].end} and ${CUES[17].start} s. That is the pause after "looking for a river", with only the lantern in the trees.
 `);
 console.log('docs/recording: OPENING-SCRIPT.md, opening-cues.json, opening.srt');
 
@@ -42,7 +42,7 @@ Made from \`src/data/story.js\` by \`node tools/cues.mjs\`. Change the lines the
 
 - Length: ${S.LENGTH} seconds. One voice: Lakshmi Amma, telling it to one listener beside a lamp. She also says what the others say, in her own voice.
 - One mono WAV for each line, 48 kHz and 24 bit, with half a second of silence at both ends, named by its id (\`${S.CUES[0].id}.wav\`).
-- The game has no sound yet. When files arrive, each one's name goes in that line's \`audio\` field.
+- The game speaks these lines now with computer voices, made by tools/voices.py. A recorded take replaces one by taking its place as assets/audio/voice/<id>.mp3.
 
 ${S.CUES.map(c => `## ${c.id}\n\n> ${c.text}\n\nIn at ${c.start.toFixed(1)} s, out at ${c.end.toFixed(1)} s. Room: ${(c.end - c.start).toFixed(1)} s for ${words(c.text)} words.\n${c.note}\n`).join('\n')}`);
 console.log('docs/recording: STORY-SCRIPT.md, story-cues.json, story.srt');

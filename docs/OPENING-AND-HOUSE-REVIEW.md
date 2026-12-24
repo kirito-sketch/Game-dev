@@ -16,7 +16,7 @@ Recordings are real time, without sound, made in a cloud browser. The phone layo
 
 **Title.** A stepped tank at sunset, a banyan, fireflies, a lamp on the steps and a paper boat on the last of the water. New Journey, Continue (only with a save), Settings, Credits. New Journey asks before replacing a save.
 
-**Opening.** 54 seconds, twelve shots, all drawn live by the game's renderer. It can be skipped, paused, and watched again from Settings without touching the save. With reduced motion each shot is a still picture with the same words at the same times. The village is built behind the film, so the bus arrives without a loading screen. The film is framed closer than play so that hands and faces can be read.
+**Opening.** 54 seconds, twelve shots (now 131 seconds, see [the later notes](SOUND-REVIEW.md)), all drawn live by the game's renderer. It can be skipped, paused, and watched again from Settings without touching the save. With reduced motion each shot is a still picture with the same words at the same times. The village is built behind the film, so the bus arrives without a loading screen. The film is framed closer than play so that hands and faces can be read.
 
 **Learning to play.** One small line at a time, worded for whatever the player last used, keyboard or touch. Each disappears for good once done. Order: walk, talk, look, use, run, diary. Nothing waits for them, and Settings turns them off. Kavya waves until Vinay comes over.
 

@@ -137,7 +137,7 @@ export function mist(t, { colour = [150, 160, 196], amount = .5, top = 1.1, wher
 // a bat against the evening, in four frames of its wings
 const BAT = [['#.....#', '##...##', '.#####.', '...#...'], ['.......', '##.#.##', '#######', '...#...'], ['...#...', '..###..', '.#####.', '##...##'], ['.......', '.#.#.#.', '..###..', '...#...']];
 export function bat(x, y, z, t, k = 0) {
-  const p = R.project(x, y, z), f = BAT[Math.floor(t * 9 + k) % 4]; if (!R.inView(p.sx - 5, p.sy - 4, p.sx + 5, p.sy + 4)) return;
+  const p = R.project(x, y, z), f = BAT[Math.floor(t * 9 + k) & 3]; if (!R.inView(p.sx - 5, p.sy - 4, p.sx + 5, p.sy + 4)) return;
   f.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') spark(p.sx - 3 + i, p.sy - 2 + j, [46, 32, 54]); }));
 }
 export function bats(x, y, t, n = 5) { for (let k = 0; k < n; k++) { const a = t * (.55 + hash(k, 1) * .3) + k * 1.9, w = 5 + hash(k, 2) * 4; bat(x + Math.sin(a) * w, y + Math.sin(a * 2) * w * .4 - k, 4.6 + hash(k, 3) * 2 + Math.sin(t * 2 + k) * .4, t, k); } }

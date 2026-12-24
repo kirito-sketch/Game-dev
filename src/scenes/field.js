@@ -12,6 +12,7 @@ import { plain, mix } from '../terrain.js';
 const { noise } = R;
 
 export const FIELD = { x0: -10, x1: 5, y0: -7, y1: 4 };
+export const underfoot = (x, y) => x > FIELD.x0 && x < FIELD.x1 && y > FIELD.y0 && y < FIELD.y1 ? 'crop' : 'earth';
 export const GAP = { x0: -4.4, x1: -1.8, x: -3.1 };
 const GATE = { x0: .8, x1: 3.4 }, STAND = [6.1, .9, 8.5, 2.9], UP = 1.9;
 export const TRAIL = N.trail([[-3, -6.4], [-3, -8.4], [-2.4, -10.6], [-2.6, -13], [-2, -16]]);
