@@ -1,6 +1,23 @@
 # KONERU checklist
 
-## Checkpoint 08: Velaneri pixel diorama (current)
+## Checkpoint 09: Velaneri fills the screen (current)
+
+- [x] Remove the paper background. The world covers the whole window.
+- [x] Extend the village: fields, road, houses, sheds, trees, walls, fences, poles, dry channels, animals.
+- [x] Following camera with a dead zone, whole-pixel movement and world limits.
+- [x] Larger view on desktop, larger player-following view on phones and tablets.
+- [x] Pixel interface: objective panel, prompt, dialogue box, pause icon, original font.
+- [x] Dialogue moved to an editable data file.
+- [x] Vardhana Waterworks mark on the tank.
+- [x] Kavya in plain view when she closes the tap.
+- [x] Blank-pixel checks in every window shape, regression run, before and after performance.
+- [ ] Arun: review the revision. **Work stops here until then.**
+- [ ] Arun and ChatGPT: rewrite or approve the working dialogue.
+- [ ] Play on a real phone, a real tablet and a real low-end laptop. Try Safari and Firefox.
+- [ ] Watch three new players without coaching, using the questions in OPENING.md.
+- [ ] After approval: sound, then scene two.
+
+## Checkpoint 08: Velaneri pixel diorama (style approved, presentation revised in 09)
 
 - [x] Study Pixel Plays: engine, shell and game sources, with captured reference screens.
 - [x] Adapt the MIT renderer with attribution in THIRD_PARTY_NOTICES.md.
@@ -9,11 +26,7 @@
 - [x] Walk, run, collision, routing, depth order, keyboard, mouse and touch.
 - [x] Arrival, water puzzle, reversal, three cuts, diary clue, end card, save and restart.
 - [x] Automated regression and performance runs. See [the review notes](VELANERI-REVIEW.md).
-- [ ] Arun: review the look and the feel of play. **Work stops here until then.**
-- [ ] Arun and ChatGPT: approve or rewrite the dialogue, and answer the open questions in the review notes.
-- [ ] Play on a real phone and a real low-end laptop.
-- [ ] Watch three new players without coaching, using the questions in OPENING.md.
-- [ ] After approval: sound, then scene two.
+- [x] Arun: pixel style approved. White background and small map not approved.
 
 # Historical checkpoints (discontinued Three.js direction)
 

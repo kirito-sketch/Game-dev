@@ -1,5 +1,5 @@
-// Game loop: input -> movement -> story -> three cached render layers.
-import { VIEW, TIMING, MOVE, PEOPLE } from './config.js';
+// Game loop: input -> movement -> story -> camera -> three cached render layers.
+import { TIMING, MOVE, PEOPLE } from './config.js';
 import * as R from './renderer.js';
 import * as scene from './scenes/velaneri.js';
 import { paperBoat, BUS } from './props.js';
@@ -10,14 +10,17 @@ import { makeStory } from './story.js';
 import * as saves from './save.js';
 import { ui, say, talking, speaker, advance, hush, tickDialogue, setObjective, setPrompt } from './ui.js';
 import { cue } from './audio.js';
+import { makeCamera, viewFor } from './camera.js';
+import { LINES, SPEAKERS } from './data/velaneri-dialogue.js';
 
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
-canvas.width = R.W; canvas.height = R.H;
 const query = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 const DOOR = { x: 4.35, y: 3.95 }, BUS_STOP = DOOR.x - BUS.doorX;
-let player, people, story, world, bus, birds, time = 0, ambientClock = 1, paused = false, tap = null, marker = null, near = null, control = false, idle = 0, endShown = false;
+let player, people, story, world, bus, birds, time = 0, ambientClock = 1, paused = false, tap = null, marker = null, near = null, control = false, idle = 0, endShown = false, turned = -9;
+let unit = 4; // css pixels per game pixel
+const camera = makeCamera(calm);
 const stats = { frames: [], work: [], bake: 0 };
 
 function start(fresh) {
@@ -29,24 +32,27 @@ function start(fresh) {
   world = makeWorld(scene.colliders, scene.inBounds);
   story = makeStory({ player, people, persist: saves.save, onEnd: showEnd });
   birds = [[-.6, -3.3], [.1, -3.9], [-9.2, 1.8]].map(([x, y], k) => ({ x, y, z: 0, k, home: [x, y] }));
-  bus = null; tap = marker = near = null; time = 0; ambientClock = 1; idle = 0; endShown = false;
+  bus = null; tap = marker = near = null; time = 0; ambientClock = 1; idle = 0; endShown = false; turned = -9;
   if (data) {
     const spot = world.free(data.x, data.y) ? [data.x, data.y] : [DOOR.x, DOOR.y];
     [player.x, player.y] = spot; player.z = 0; player.yaw = Math.PI / 4;
     story.restore(data); control = true;
   } else {
     control = false;
-    bus = { x: 15, y: 2.05, v: 0, open: false, bounce: 0, phase: 'arrive', t: 0 };
-    setObjective(''); cue('bus-arrive');
+    bus = { x: BUS_STOP + offscreen(), from: BUS_STOP + offscreen(), y: 2.05, v: 0, open: false, bounce: 0, phase: 'arrive', t: 0 };
+    setObjective(); cue('bus-arrive');
   }
+  camera.snap(player);
 }
+// far enough along the road that the bus starts, or ends, out of sight whatever the window's shape
+const offscreen = () => R.view.w / 2 / 7 + 6;
 /* ---------- the arrival ---------- */
 function updateBus(dt) {
   if (!bus) return;
   bus.t += dt;
   const x0 = bus.x;
   if (bus.phase === 'arrive') {
-    const u = Math.min(1, bus.t / 2.3); bus.x = R.lerp(15, BUS_STOP, 1 - (1 - u) ** 2.2);
+    const u = Math.min(1, bus.t / 2.9); bus.x = R.lerp(bus.from, BUS_STOP, 1 - (1 - u) ** 2.2);
     if (u === 1) { bus.phase = 'stop'; bus.t = 0; }
   } else if (bus.phase === 'stop') {
     if (bus.t > .35) bus.open = true;
@@ -56,14 +62,14 @@ function updateBus(dt) {
       stride(player, Math.abs(player.y - was), dt, u < 1, false);
       if (u === 1) {
         bus.phase = 'leave'; bus.t = 0; player.z = 0; control = true; cue('bus-leave');
-        setObjective(story.objective()); saves.save(story.snapshot());
-        say([['Kavya', 'Vinay! Do not let it stop. That is the last of our water.']], null, { auto: true });
+        setObjective(...story.objective()); saves.save(story.snapshot());
+        say(LINES.arrival, null, { auto: true });
       }
     }
   } else {
     if (bus.t > .4) bus.open = false;
-    if (bus.t > .7) { bus.v = Math.min(9, bus.v + dt * 5); bus.x -= bus.v * dt; }
-    if (bus.x < -22) { bus = null; return; }
+    if (bus.t > .7) { bus.v = Math.min(11, bus.v + dt * 5); bus.x -= bus.v * dt; }
+    if (bus.x < -14 && !scene.busSeen(bus)) { bus = null; return; }
   }
   const moving = Math.abs(bus.x - x0) > .001;
   bus.bounce = moving && !calm.matches ? Math.abs(Math.sin(bus.t * 13)) * .05 : 0;
@@ -116,7 +122,7 @@ function act() {
   if (talking()) return advance();
   if (control && near) use(near);
 }
-const input = makeInput(canvas, { onAct: act, onPause: () => setPaused(true), onTap: walkTo });
+const input = makeInput(canvas, { onAct: act, onPause: () => setPaused(true), onTap: (px, py) => walkTo(px + R.view.x, py + R.view.y) });
 
 let vx = 0, vy = 0;
 function updatePlayer(dt) {
@@ -140,6 +146,9 @@ function updatePlayer(dt) {
   if (Math.hypot(vx, vy) < .06) vx = vy = 0;
   if (!world.free(player.x, player.y)) world.unstick(player, dt);
   const moved = vx || vy ? world.move(player, vx * dt, vy * dt) : 0;
+  // at an open end of the world he says why he is not going further
+  const end = (wx || wy) && moved < .4 * Math.hypot(vx, vy) * dt && scene.turnBack(player.x, player.y);
+  if (end && time - turned > 9 && !speaker() && !story.busy()) { turned = time; say(LINES.turnBack[end], null, { auto: true }); }
   if (tap) { tap.stuck = moved < .2 * dt ? tap.stuck + dt : 0; if (tap.stuck > .4) tap = null; }
   const going = moved > .25 * dt;
   if (going) { player.face = null; turnTo(player, Math.atan2(vy, vx), dt * MOVE.turn); }
@@ -158,7 +167,8 @@ function update(dt) {
   if (bus && bus.solid) world.extra.push(bus.solid);
   for (const p of [people.kavya, people.amma, people.potWoman]) world.extra.push({ x: p.x, y: p.y, r: .22 });
   updatePlayer(dt); story.update(dt); tickDialogue(dt);
-  const said = speaker(), names = { kavya: 'Kavya', amma: 'Lakshmi Amma', teaSeller: 'Tea seller' };
+  camera.update(dt, player, story.focus(), talking() ? ui.box.offsetHeight / unit : 0);
+  const said = speaker(), names = SPEAKERS;
   for (const [id, p] of Object.entries(people)) {
     if (id !== 'kavya' && p.face != null) turnTo(p, p.face, dt * 6);
     p.talk += ((said === names[id] ? 1 : 0) - p.talk) * Math.min(1, dt * 8);
@@ -166,7 +176,7 @@ function update(dt) {
   }
   // the woman by the queue stoops now and then to straighten a pot; the tea seller stirs
   if (!calm.matches) { people.potWoman.stoop = Math.sin(time * .55) > .45 ? .75 : 0; people.teaSeller.reach = Math.sin(time * .8) > .2 ? .8 : 0; }
-  player.talk += ((said === 'Vinay' ? .6 : 0) - player.talk) * Math.min(1, dt * 8);
+  player.talk += ((said === SPEAKERS.vinay ? .6 : 0) - player.talk) * Math.min(1, dt * 8);
   pose(player, dt);
   for (const b of birds) {
     const close = Math.hypot(player.x - b.x, player.y - b.y) < 1.7 || bus && Math.abs(bus.y - b.y) < 2 && bus.x < b.x + 2 && bus.x + 6 > b.x;
@@ -186,11 +196,15 @@ function update(dt) {
 const INK = R.rgb(44, 32, 48), GOLD = R.rgb(255, 206, 84), CREAM = R.rgb(255, 250, 236);
 function draw(dt) {
   ambientClock += dt;
-  if (ambientClock >= 1 / TIMING.ambientFps) { ambientClock = 0; scene.drawAmbient(story.S.view, calm.matches ? 1.2 : time); }
+  const v = R.view;
+  if (camera.apply() || ambientClock >= 1 / TIMING.ambientFps) {
+    ambientClock = 0; scene.ensure(v.x - 16, v.y - 16, v.x + v.w + 16, v.y + v.h + 16);
+    scene.drawAmbient(story.S.view, calm.matches ? 1.2 : time, [scene.heroAt(player), ...(story.S.step === 'under' ? [scene.heroAt(people.kavya)] : [])]);
+  }
   const t = calm.matches ? 1.2 : time, S = story.S;
   R.beginActors();
   R.asActor(1, () => {
-    for (const p of Object.values(people)) drawPerson(p, t);
+    for (const p of Object.values(people)) if (scene.visible(p.x, p.y)) drawPerson(p, t);
     scene.drawBoard(S.angle * Math.PI / 2); scene.drawChoke(S.chokeLeft); scene.drawReed(t); scene.drawValve(S.valve * 4);
     if (S.chokeLeft < .5) scene.drawClearedLeaves();
     if (S.tapOn) scene.drawSpout(t);
@@ -198,7 +212,7 @@ function draw(dt) {
     for (const b of birds) if (!b.gone) scene.drawBird(b, t);
     if (bus) scene.drawBus(bus);
   });
-  if (!bus || bus.phase !== 'arrive') R.asActor(2, () => drawPerson(player, t));
+  if (!bus || bus.phase !== 'arrive') R.asActor(control ? 2 : 1, () => drawPerson(player, t));
   R.endActors();
   if (marker) { // a small ring where the tap landed
     const p = R.project(marker.x, marker.y, 0), r = 6 - marker.t * 7;
@@ -207,22 +221,24 @@ function draw(dt) {
   // after a quiet spell, one small sign over the thing worth trying
   const hint = control && !talking() && !story.busy() && idle > TIMING.hintAfter && story.things.find(q => q.id === story.hint());
   if (hint && hint !== near) sign(hint);
-  ctx.putImageData(R.image, 0, 0);
-  if (near && !paused) {
-    const [x, y, z] = near.at(), p = R.project(x, y, z), r = canvas.getBoundingClientRect();
-    const head = R.project(player.x, player.y, 3.1); // never cover Vinay's face with the label
-    const y1 = Math.abs(head.sx - p.sx) < 34 ? Math.min(p.sy, head.sy) : p.sy;
-    setPrompt(near.label(), r.left + p.sx / R.W * r.width, r.top + y1 / R.H * r.height);
+  R.present(ctx);
+  if (near && !paused) { // above the object, and above Vinay's head too when the label would reach across it
+    const [x, y, z] = near.at(), p = R.project(x, y, z), head = R.project(player.x, player.y, 3.8), half = ui.prompt.offsetWidth / 2 / unit + 7;
+    const top = Math.min(p.sy, Math.abs(head.sx - p.sx) < half ? head.sy : 1e9);
+    setPrompt(near.label(), left + (p.sx - v.x) * unit, (top - v.y) * unit - 4);
   } else setPrompt(null);
 }
 function sign(t) {
   const [x, y, z] = t.at(), p = R.project(x, y, z + .3), by = calm.matches ? 0 : Math.floor(time * 2.5) % 2;
   ['...#...', '..#o#..', '.#ooo#.', '#ooooo#', '.#ooo#.', '..#o#..', '...#...'].forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') R.dot(p.sx - 3 + i, p.sy - 8 + j - by, c === '#' ? INK : GOLD); }));
 }
-function fit() {
-  // whole device pixels per game pixel, sized so the diorama (not the blank paper round it) fills the window
-  const dpr = window.devicePixelRatio || 1, { w, h } = VIEW.content, k = Math.max(1, Math.floor(Math.min(innerWidth / w, innerHeight / h) * dpr)) / dpr;
-  canvas.style.width = R.W * k + 'px'; canvas.style.height = R.H * k + 'px';
+let left = 0;
+function fit() { // the canvas always covers the window; a part-pixel of overhang is split between the two sides
+  const f = viewFor(innerWidth, innerHeight, window.devicePixelRatio || 1);
+  R.resize(f.w, f.h); unit = f.unit; left = f.left;
+  canvas.width = f.w; canvas.height = f.h; // clears it, so draw again at once
+  Object.assign(canvas.style, { width: f.w * unit + 'px', height: f.h * unit + 'px', left: left + 'px' });
+  if (player) { camera.snap(player); ambientClock = 1; draw(0); }
 }
 
 /* ---------- menus ---------- */
@@ -242,18 +258,22 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && con
 addEventListener('resize', fit);
 
 /* ---------- boot ---------- */
-document.body.style.background = `rgb(${[255, 253, 248]})`;
+scene.begin();
 fit();
 const t0 = performance.now();
-scene.bake();
-stats.bake = performance.now() - t0;
 start(false);
+camera.apply(); { const v = R.view; scene.ensure(v.x - 16, v.y - 16, v.x + v.w + 16, v.y + v.h + 16); }
+stats.bake = performance.now() - t0; draw(0);
+let baking = true, waited = 0;
 let last = performance.now(), frozen = false;
 function frame(now) {
   requestAnimationFrame(frame);
   if (frozen) return;
   const gap = now - last, begin = performance.now(); last = now;
   if (!paused) { update(Math.min(TIMING.maxStep, gap / 1000)); draw(Math.min(TIMING.maxStep, gap / 1000)); }
+  // the rest of the country is baked in whatever time this frame has left over
+  const spare = 11 - (performance.now() - begin);
+  if (baking && (spare > 4 || ++waited > 6)) { waited = 0; const c = camera.centre(); baking = scene.bakeMore(c.x, c.y, Math.min(4, spare)); if (!baking) stats.whole = performance.now(); }
   if (stats.on) { stats.frames.push(gap); stats.work.push(performance.now() - begin); }
 }
 requestAnimationFrame(frame);
@@ -262,9 +282,10 @@ stats.ready = performance.now();
 document.documentElement.dataset.ready = '1';
 // a handle for the automated tests, only with ?test in the address
 if (query.has('test')) window.__koneru = {
-  stats, R, scene, use: id => use(story.things.find(t => t.id === id)),
+  stats, R, scene, camera, get baking() { return baking; }, use: id => use(story.things.find(t => t.id === id)),
   get player() { return player; }, get story() { return story; }, get people() { return people; }, get world() { return world; }, get bus() { return bus; }, get near() { return near && near.id; }, get control() { return control; }, get paused() { return paused; }, talking, advance,
   freeze(on = true) { frozen = on; last = performance.now(); },
   step(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) update(dt); ambientClock = 1; draw(dt); },
-  tapWorld(x, y, z = 0) { const p = R.project(x, y, z); walkTo(p.sx, p.sy); },
+  // where a point in the world is on the page, for real clicks
+  toPage(x, y, z = 0) { const p = R.project(x, y, z), r = canvas.getBoundingClientRect(), v = R.view; return [r.left + (p.sx - v.x) / v.w * r.width, r.top + (p.sy - v.y) / v.h * r.height]; },
 };

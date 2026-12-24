@@ -4,8 +4,14 @@ import { MOVE } from './config.js';
 export function makeWorld(colliders, inBounds) {
   const r = MOVE.radius;
   const extra = []; // moving solids: the bus, people
+  // fixed solids are filed by the ground squares they could touch, so a check only looks at its neighbours
+  const Q = 2, grid = new Map(), none = [], key = (a, b) => a * 1000 + b;
+  for (const c of colliders) {
+    const [x0, y0, x1, y1] = c.r != null ? [c.x - c.r, c.y - c.r, c.x + c.r, c.y + c.r] : [c.x0, c.y0, c.x1, c.y1];
+    for (let a = Math.floor((x0 - 1) / Q); a <= Math.floor((x1 + 1) / Q); a++) for (let b = Math.floor((y0 - 1) / Q); b <= Math.floor((y1 + 1) / Q); b++) { const k = key(a, b); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); }
+  }
   const hits = (x, y, pad) => {
-    for (const list of [colliders, extra]) for (const c of list) {
+    for (const list of [grid.get(key(Math.floor(x / Q), Math.floor(y / Q))) || none, extra]) for (const c of list) {
       if (c.r != null) { if (Math.hypot(x - c.x, y - c.y) < c.r + pad) return c; }
       else {
         const dx = x - Math.max(c.x0, Math.min(c.x1, x)), dy = y - Math.max(c.y0, Math.min(c.y1, y));
@@ -21,8 +27,14 @@ export function makeWorld(colliders, inBounds) {
     for (let k = 0; k < n; k++) {
       const sx = dx / n, sy = dy / n;
       if (free(p.x + sx, p.y + sy)) { p.x += sx; p.y += sy; continue; }
-      if (free(p.x + sx, p.y)) { p.x += sx; continue; }
-      if (free(p.x, p.y + sy)) { p.y += sy; continue; }
+      if (Math.abs(sx) > .002 && free(p.x + sx, p.y)) { p.x += sx; continue; }
+      if (Math.abs(sy) > .002 && free(p.x, p.y + sy)) { p.y += sy; continue; }
+      // walking straight into a person or a post: step round it instead of stopping dead
+      const c = hits(p.x + sx, p.y + sy, r);
+      if (c && c.r <= .6) {
+        const ex = p.x - c.x, ey = p.y - c.y, d = Math.hypot(ex, ey) || 1, l = Math.hypot(sx, sy), side = ex * sy - ey * sx <= 0 ? 1 : -1, qx = ey / d * side * l * .8, qy = -ex / d * side * l * .8;
+        if (free(p.x + qx, p.y + qy)) { p.x += qx; p.y += qy; continue; }
+      }
       // round corners: try sliding a little to either side
       const l = Math.hypot(sx, sy) || 1; let slid = false;
       for (const a of [.7, -.7, 1.2, -1.2]) {
@@ -35,7 +47,7 @@ export function makeWorld(colliders, inBounds) {
   }
 
   /* ---------- routes ---------- */
-  const G = .25, X0 = -14, Y0 = -10.5, NX = 113, NY = 85;
+  const G = .25, X0 = -24.5, Y0 = -11, NX = 189, NY = 89;
   const cellOf = (x, y) => [Math.round((x - X0) / G), Math.round((y - Y0) / G)];
   const at = (cx, cy) => [X0 + cx * G, Y0 + cy * G];
   const clear = (ax, ay, bx, by) => {

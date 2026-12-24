@@ -1,6 +1,6 @@
 // Reusable South Indian village props, drawn straight into the pixel buffer. Nothing here knows about the story.
 import { PALETTE as C } from './config.js';
-import { plot, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, rampOf, shade, hash, noise, lerp, clamp, rgb } from './renderer.js';
+import { plot, stamp, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, rampOf, shade, hash, noise, lerp, clamp, rgb } from './renderer.js';
 
 const line = (a, b, c, thick = 0) => {
   const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * 24);
@@ -21,20 +21,20 @@ export function plaster(color, seed, base, skirt = .5) {
   };
 }
 // rows of curved country tiles. u runs along the ridge, q is 0 at the ridge and 1 at the eave
-function tileColor(u, q, len, base) {
+function tileColor(u, q, len, base, tile = C.tile) {
   const row = Math.floor(q * len / .3), f = q * len / .3 - row, col = Math.floor(u / .24 + (row % 2) * .5), g = u / .24 + (row % 2) * .5 - col;
   const patch = hash(col * 3, row * 7);
   let v = base + (g < .35 ? -1 : 0) + (f > .78 ? -1 : 0) + (patch > .88 ? 1 : 0) - (patch < .07 ? 1 : 0);
-  return shade(patch > .5 && patch < .56 ? C.clay : C.tile, clamp(v, 0, 4));
+  return shade(patch > .5 && patch < .56 ? C.clay : tile, clamp(v, 0, 4));
 }
 // gable roof; ridge 'x' or 'y'. Overhangs the walls by `over`
-export function roof(x0, y0, x1, y1, z, rise, ridge, wall, over = .45) {
+export function roof(x0, y0, x1, y1, z, rise, ridge, wall, over = .45, tile) {
   const alongX = ridge === 'x', u0 = (alongX ? x0 : y0) - over, u1 = (alongX ? x1 : y1) + over;
   const v0 = alongX ? y0 : x0, v1 = alongX ? y1 : x1, mid = (v0 + v1) / 2, half = (v1 - v0) / 2, slope = rise / half, reach = half + over * 1.5;
   const len = Math.hypot(reach, reach * slope), at = (u, v, h, c) => alongX ? plot(u, v, h, c) : plot(v, u, h, c);
   for (let u = u0; u <= u1; u += .04) for (let q = 0; q <= 1; q += .035 / reach) for (const s of [-1, 1]) {
     if (s < 0 && q * reach > half * .9) continue; // the far eave would show edge-on as a stray line
-    at(u, mid + s * q * reach, z + rise - q * reach * slope, tileColor(u, q, len, s > 0 ? (alongX ? 3 : 2) : 1));
+    at(u, mid + s * q * reach, z + rise - q * reach * slope, tileColor(u, q, len, s > 0 ? (alongX ? 3 : 2) : 1, tile));
   }
   for (let u = u0; u <= u1; u += .03) { // ridge capping
     const knob = (u - u0) % .5 < .1;
@@ -186,6 +186,9 @@ export function tank(x, y) {
   capsule([x - 1.35, y + .5, .95], [x - 1.35, y + .5, .6], .08, .08, C.band, 'solid');
   shadowBox(x - .8, y - .8, x + .8, y + .8, 2.5);
 }
+// Vardhana Waterworks: a drop held in a V. The same mark goes on every pipe, lorry and letterhead later on
+export const VARDHANA = ['.ccccccccc.', 'cc...b...cc', 'cb..bbb..bc', 'cbb.bbb.bbc', 'c.bb.b.bb.c', 'c..bb.bb..c', 'c...bbb...c', 'cc...b...cc', '.ccccccccc.'].map((r, j) => [...r].map((c, i) => c === '.' && !(!i && (!j || j === 8) || i === 10 && (!j || j === 8)) ? 'c' : c).join(''));
+export const vardhanaMark = (x, y, z) => stamp(x, y, z, VARDHANA, { b: shade(C.band, 3), c: shade(C.cream, 4) });
 export function cloth(x, y, z, w, h, color, accent, t, phase, kind) {
   for (let u = -w / 2; u <= w / 2; u += .05) for (let v = 0; v <= h; v += .05) {
     const a = Math.abs(u);

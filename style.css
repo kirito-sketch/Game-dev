@@ -1,47 +1,48 @@
-:root { --ink: #2c2030; --soft: #766a74; --paper: #fffdf8; --gold: #ffce54; --edge: max(16px, env(safe-area-inset-left)); }
+@font-face { font-family: "Koneru Pixel"; src: url("assets/font/koneru.woff2") format("woff2"); font-display: block; }
+:root { --ink: #3b2430; --soft: #7d6254; --paper: #f7ead0; --light: #fff8e6; --shade: #dcc49c; --rust: #a83c2a; --gold: #ffd56a; --side: max(14px, env(safe-area-inset-left), env(safe-area-inset-right)); }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; overflow: hidden; background: var(--paper); color: var(--ink); font: 500 15px/1.45 ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #a9744f; color: var(--ink); font: 20px/1.25 "Koneru Pixel", "Noto Sans Telugu", system-ui, sans-serif; -webkit-font-smoothing: none; font-synthesis: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 [hidden] { display: none !important; }
-#stage { position: fixed; inset: 0; display: grid; place-content: center; overflow: hidden; }
-#game { display: block; image-rendering: pixelated; touch-action: none; outline: none; cursor: pointer; }
+#stage { position: fixed; inset: 0; overflow: hidden; }
+#game { position: absolute; top: 0; display: block; image-rendering: pixelated; touch-action: none; outline: none; cursor: pointer; }
+/* parchment with a dark brown border and stepped corners */
+.frame { --b: 3px; border: 0; background: var(--paper); color: var(--ink); box-shadow: 0 calc(var(--b) * -1) 0 0 var(--ink), 0 var(--b) 0 0 var(--ink), calc(var(--b) * -1) 0 0 0 var(--ink), var(--b) 0 0 0 var(--ink), inset 0 calc(var(--b) * -1) 0 0 var(--shade), inset 0 var(--b) 0 0 var(--light), 0 calc(var(--b) * 2) 0 0 rgba(44, 26, 40, .28); }
 button { font: inherit; color: inherit; cursor: pointer; }
-#objective { position: fixed; top: max(14px, env(safe-area-inset-top)); left: var(--edge); margin: 0; max-width: 60vw; pointer-events: none; }
-#objective.new { animation: arrive .5s ease-out; }
-.plain { position: fixed; top: max(4px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); min-height: 44px; padding: 10px; background: none; border: 0; color: var(--soft); }
-.plain:hover { color: var(--ink); }
-#prompt { position: fixed; top: 0; left: 0; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 5px 12px 5px 7px; background: var(--paper); border: 2px solid var(--ink); white-space: nowrap; font-size: 14px; }
-#prompt::after { content: ""; position: absolute; left: calc(50% - 4px); bottom: -8px; width: 6px; height: 6px; background: var(--ink); }
-#prompt:hover { background: var(--gold); }
-kbd { font: inherit; font-weight: 700; padding: 0 6px; background: var(--ink); color: var(--paper); }
-#dialogue { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); min-height: 84px; display: flex; gap: 14px; align-items: flex-start; padding: 12px 34px 14px 16px; background: var(--paper); border: 2px solid var(--ink); cursor: pointer; }
-#dialogue p { margin: 2px 0 0; font-size: 16px; text-wrap: pretty; }
-#dialogue b { font-weight: 700; color: #a5432f; }
-#dialogue.memory { background: #f2ead9; border-style: dashed; }
-#dialogue.caption { width: max-content; max-width: calc(100vw - 24px); min-height: 0; padding: 8px 14px 9px; pointer-events: none; }
-#dialogue.caption > div { display: flex; flex-wrap: wrap; gap: 0 10px; }
-#dialogue.caption p { margin: 0; }
-#next { position: absolute; right: 13px; bottom: 13px; width: 8px; height: 8px; background: var(--ink); animation: nudge 1s steps(2) infinite; }
-#picture { flex: none; width: 112px; height: 72px; image-rendering: pixelated; border: 2px solid var(--ink); }
-dialog { width: min(400px, calc(100vw - 32px)); padding: 20px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); }
-dialog::backdrop { background: rgba(255, 253, 248, .72); }
-dialog h2 { margin: 0 0 10px; font-size: 19px; line-height: 1.3; text-wrap: balance; }
-dialog p { margin: 0 0 14px; }
-dialog .keys { color: var(--soft); font-size: 14px; }
-dialog button { min-height: 44px; padding: 8px 16px; margin: 4px 8px 0 0; background: none; border: 2px solid var(--ink); }
-dialog button:first-of-type { background: var(--ink); color: var(--paper); }
+#objective { position: fixed; top: max(14px, env(safe-area-inset-top)); left: var(--side); display: flex; align-items: center; gap: 10px; padding: 8px 14px 9px 10px; max-width: calc(100vw - 104px); pointer-events: none; }
+#objective p { margin: 0; line-height: 1.1; }
+#objective.new { animation: arrive .45s steps(6); }
+#goal { flex: none; width: 26px; height: 24px; image-rendering: pixelated; }
+#pause { position: fixed; top: max(14px, env(safe-area-inset-top)); right: var(--side); width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
+#pause i { width: 6px; height: 18px; background: var(--ink); }
+#pause:hover, #prompt:hover { background: var(--gold); }
+#prompt { position: fixed; top: 0; left: 0; display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 6px 12px 7px 8px; white-space: nowrap; line-height: 1; }
+#prompt::before, #prompt::after { content: ""; position: absolute; left: calc(50% - 6px); width: 12px; height: 3px; bottom: -6px; background: var(--ink); }
+#prompt::after { left: calc(50% - 3px); width: 6px; bottom: -9px; }
+kbd { font: inherit; padding: 3px 5px 3px 7px; background: var(--ink); color: var(--light); }
+#dialogue { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(600px, calc(100vw - 30px)); min-height: 92px; display: grid; grid-template-columns: auto 1fr; align-content: start; padding: 20px 40px 16px 20px; cursor: pointer; }
+#dialogue p { grid-column: 2; margin: 0; text-wrap: pretty; }
+/* the speaker's name sits on its own small tab on the top edge */
+#who { position: absolute; left: 16px; top: -15px; padding: 5px 9px 6px 10px; font-weight: 400; line-height: 1; background: var(--rust); color: var(--light); box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink); }
+#who[data-who="Kavya"] { background: #1f7378; } #who[data-who="Vinay"] { background: #5d6a2c; } #who[data-who="Lakshmi Amma"] { background: #a03350; } #who[data-who="Tea seller"] { background: #44588f; }
+#dialogue.memory { background: #e6d3b2; } #dialogue.memory #who { background: var(--soft); }
+#dialogue.caption { width: max-content; max-width: min(640px, calc(100vw - 30px)); min-height: 0; padding: 18px 18px 11px; pointer-events: none; }
+#next { position: absolute; right: 14px; bottom: 15px; width: 12px; height: 3px; background: var(--rust); box-shadow: 3px 3px 0 0 var(--paper), 0 0 0 0 var(--rust); animation: nudge 1s steps(2) infinite; }
+#next::after { content: ""; position: absolute; left: 3px; top: 3px; width: 6px; height: 3px; background: var(--rust); }
+#picture { margin-right: 16px; grid-column: 1; grid-row: 1 / span 2; width: 112px; height: 72px; image-rendering: pixelated; box-shadow: 0 0 0 3px var(--ink); }
+dialog { width: min(420px, calc(100vw - 40px)); padding: 24px; }
+dialog::backdrop { background: rgba(44, 26, 40, .5); }
+dialog h2 { margin: 0 0 14px; font-weight: 400; font-size: 30px; line-height: 1.1; text-wrap: balance; }
+#end-card h2 { font-size: 20px; line-height: 1.25; color: var(--rust); }
+dialog p { margin: 0 0 16px; text-wrap: pretty; }
+dialog .keys { color: var(--soft); }
+dialog button { min-height: 44px; padding: 8px 14px; margin: 6px 12px 6px 3px; background: var(--paper); border: 0; box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink); }
+dialog button:first-of-type { background: var(--rust); color: var(--light); }
 dialog button:hover { background: var(--gold); color: var(--ink); }
-:focus-visible { outline: 3px solid #2f6ea5; outline-offset: 2px; }
-#game:focus-visible { outline: none; }
-@keyframes arrive { from { opacity: 0; transform: translateY(-4px); } }
+:focus-visible { outline: 3px solid var(--light); outline-offset: 4px; }
+#game:focus-visible, dialog:focus-visible { outline: none; }
+@keyframes arrive { from { transform: translateY(-60px); } }
 @keyframes nudge { 50% { transform: translateY(3px); } }
-@media (hover: none) and (pointer: coarse) { #prompt { min-height: 44px; padding: 8px 14px; } #prompt kbd { display: none; } }
-/* upright phones: the village on top, everything you tap or read just below it */
-@media (max-width: 600px) and (orientation: portrait) {
-  #stage { place-content: start center; padding-top: 12vh; }
-  #dialogue, #dialogue.caption { top: calc(12vh + 286px); bottom: auto; }
-  #prompt { top: calc(12vh + 292px); left: 50%; transform: translateX(-50%) !important; font-size: 16px; padding: 10px 22px; }
-  #prompt::after { display: none; }
-}
-/* phones on their side: lift the village so talk covers less of it */
-@media (max-height: 480px) { #stage { padding-bottom: 34px; } #dialogue { bottom: 8px; min-height: 0; padding: 8px 34px 9px 14px; } }
+@media (hover: none) and (pointer: coarse) { #prompt { min-height: 44px; padding: 9px 14px 10px; } #prompt kbd { display: none; } }
+/* phones on their side have little height to spare */
+@media (max-height: 480px) { #dialogue { bottom: 14px; min-height: 0; padding: 18px 36px 11px 16px; } #objective, #pause { top: max(10px, env(safe-area-inset-top)); } #picture { width: 84px; height: 54px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }

@@ -25,17 +25,24 @@ const st = p => p.evaluate(() => { const k = __koneru, s = k.story.S; return { s
 const talk = async p => { for (let n = 0; n < 16 && (await st(p)).talking; n++) { await p.waitForTimeout(125); await p.keyboard.press('e'); } };
 const place = (p, x, y) => p.evaluate(([x, y]) => { const k = __koneru; k.player.x = x; k.player.y = y; k.step(.05); }, [x, y]);
 // a real mouse or touch event on an interactive object
+// if it is outside the camera's view, tap towards it first, as a player would
 async function tapThing(p, id, secs = 7, touch = false) {
-  const [x, y] = await p.evaluate(id => {
-    const k = __koneru, t = k.story.things.find(q => q.id === id), a = t.at(), q = k.R.project(a[0], a[1], a[2] * .45), r = document.getElementById('game').getBoundingClientRect();
-    return [r.left + q.sx / 360 * r.width, r.top + q.sy / 280 * r.height];
-  }, id);
-  if (touch) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y);
+  const size = p.viewportSize(), tap = (x, y) => touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
+  for (let n = 0; n < 6; n++) {
+    const [x, y] = await spot(p, id), m = 70, cx = Math.max(m, Math.min(size.width - m, x)), cy = Math.max(90, Math.min(size.height - m, y));
+    if (Math.abs(cx - x) < 40 && Math.abs(cy - y) < 40) break;
+    await tap(cx, cy); await step(p, 4);
+  }
+  await tap(...await spot(p, id));
   await step(p, secs);
 }
+const spot = (p, id) => p.evaluate(id => {
+    const k = __koneru, t = k.story.things.find(q => q.id === id), a = t.at(); return k.toPage(a[0], a[1], a[2] * .45);
+}, id);
 const ok = (v, why) => { if (!v) throw new Error(why); };
 const test = (name, fn) => ({ name, fn });
 
+const SHAPES = [[1920, 1080], [1440, 900], [1280, 720], [1366, 768], [1024, 768], [820, 1180], [390, 844], [844, 390], [360, 640], [3440, 1440], [2560, 1440]];
 const tests = [
   test('arrival: bus stops, Vinay steps out of the door, control before 8 s', async () => {
     const p = await open({}, { arrive: false });
@@ -80,9 +87,9 @@ const tests = [
     });
     ok(!bad.out.length, bad.out.join()); p.note = `${bad.count} solids, ${bad.tried} approaches`; return p;
   }),
-  test('cannot leave the diorama', async () => {
+  test('cannot leave the walkable village', async () => {
     const p = await open();
-    const bad = await p.evaluate(() => { const k = __koneru; let n = 0; for (let a = 0; a < 6.28; a += .1) { const q = { x: 0, y: 2.2 }; for (let t = 0; t < 300; t++) k.world.move(q, Math.cos(a) * .1, Math.sin(a) * .1); if (!k.scene.inBounds(q.x, q.y)) n++; } return n; });
+    const bad = await p.evaluate(() => { const k = __koneru; let n = 0; for (let a = 0; a < 6.28; a += .1) { const q = { x: 0, y: 2.2 }; for (let t = 0; t < 400; t++) k.world.move(q, Math.cos(a) * .1, Math.sin(a) * .1); if (!k.scene.inBounds(q.x, q.y)) n++; } return n; });
     ok(!bad, `${bad} escapes`); return p;
   }),
   test('every interactive spot can be reached on foot from the bus stop', async () => {
@@ -146,14 +153,99 @@ const tests = [
     await p.keyboard.press('Escape'); await resumed(p, 'resume by Escape');
     await p.click('#pause'); await p.click('#restart'); const s = await st(p); ok(!s.control && !s.paused, 'restart'); return p;
   }),
-  test('resizing keeps whole pixels, the aspect ratio and the full diorama', async () => {
-    const p = await open();
-    for (const [w, h] of [[1920, 1080], [1280, 720], [1024, 768], [820, 1180], [390, 844], [844, 390], [360, 640]]) {
+  test('any window: filled to all four corners, whole pixels, square pixels', async () => {
+    const p = await open(), seen = [];
+    for (const [w, h] of SHAPES) {
       await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const r = await p.evaluate(() => { const r = document.getElementById('game').getBoundingClientRect(); return { w: r.width, h: r.height, l: r.left, t: r.top, dpr: devicePixelRatio, seen: innerWidth + "x" + innerHeight, sw: document.documentElement.scrollWidth }; });
-      const k = r.w * r.dpr / 360; ok(Math.abs(k - Math.round(k)) < .01 && Math.abs(r.w / r.h - 360 / 280) < .01, `${w}x${h}: scale ${k}`);
-      ok(r.sw <= w, `${w}x${h} scrolls`);
-      if (w >= 360 * 1 && k >= 1) ok(r.l + 20 * r.w / 360 >= -1 && r.t + 44 * r.h / 280 >= -1 && r.t + 232 * r.h / 280 <= h + 1, `${w}x${h}: diorama cut off (scale ${k}, page saw ${r.seen})`);
+      const r = await p.evaluate(() => {
+        const c = document.getElementById('game'), r = c.getBoundingClientRect(); __koneru.step(.05);
+        const corner = [[0, 0], [innerWidth - 1, 0], [0, innerHeight - 1], [innerWidth - 1, innerHeight - 1]].every(([x, y]) => document.elementsFromPoint(x, y).includes(c)), g = c.getContext('2d');
+        const solid = [[0, 0], [c.width - 1, 0], [0, c.height - 1], [c.width - 1, c.height - 1]].every(([x, y]) => g.getImageData(x, y, 1, 1).data[3] === 255);
+        return { k: r.width / c.width * devicePixelRatio, square: Math.abs(r.width / c.width - r.height / c.height), corner, solid, blanks: __koneru.R.blanks(), sw: document.documentElement.scrollWidth, tall: 27 * r.width / c.width };
+      });
+      ok(Math.abs(r.k - Math.round(r.k)) < .01 && r.square < .001, `${w}x${h}: uneven pixels ${JSON.stringify(r)}`);
+      ok(r.corner && r.solid && !r.blanks && r.sw <= w, `${w}x${h}: ${JSON.stringify(r)}`);
+      seen.push(`${w}x${h} at ${Math.round(r.k)}x`);
+    } p.note = seen.join(', '); return p;
+  }),
+  ...[[1440, 900], [390, 844], [844, 390], [3440, 1440], [820, 1180]].map(([w, h]) => test(`camera ${w}x${h}: no blank pixel from anywhere he can stand, and he is always in the picture`, async () => {
+    const p = await open({ viewport: { width: w, height: h } });
+    const r = await p.evaluate(() => {
+      const k = __koneru, v = k.R.view, bad = []; let n = 0, edges = [1e9, 1e9, -1e9, -1e9];
+      for (let x = -24; x <= 22; x += 1.5) for (let y = -10; y <= 10; y += 1.5) {
+        if (!k.world.free(x, y)) continue;
+        k.player.x = x; k.player.y = y; k.camera.snap(k.player); k.step(.02); n++;
+        const q = k.R.project(x, y, 1.3), b = k.R.blanks();
+        if (b) bad.push(`${b} blank at ${x},${y}`);
+        if (q.sx < v.x + 20 || q.sx > v.x + v.w - 20 || q.sy < v.y + 22 || q.sy > v.y + v.h - 22) bad.push(`off the picture at ${x},${y}`);
+        edges = [Math.min(edges[0], v.x), Math.min(edges[1], v.y), Math.max(edges[2], v.x + v.w), Math.max(edges[3], v.y + v.h)];
+      }
+      return { bad, n, edges };
+    });
+    ok(!r.bad.length, r.bad.slice(0, 3).join('; ')); ok(r.n > 150, `only ${r.n} places tried`); p.note = `${r.n} places, view reached ${r.edges}`; return p;
+  })),
+  test('camera: dead zone, smooth follow, no trembling, whole pixels only', async () => {
+    const p = await open(); await step(p, 3); // the bus and Kavya's first words are over
+    const r = await p.evaluate(() => {
+      const k = __koneru, v = k.R.view, out = {}; k.player.x = 0; k.player.y = 2.2; k.step(4);
+      const still = [v.x, v.y]; k.player.x += .5; k.step(1); out.zone = v.x === still[0] && v.y === still[1];
+      k.player.x -= .5; k.step(1);
+      dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD' })); let px = v.x, back = 0, jump = 0; const rel = new Set();
+      for (let n = 0; n < 150; n++) { k.step(.001, 1 / 60); if (v.x < px) back++; jump = Math.max(jump, v.x - px); px = v.x; if (n > 110) rel.add(Math.floor(k.R.project(k.player.x, k.player.y, 1.3).sx) - v.x); }
+      dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD' })); Object.assign(out, { back, jump, wobble: rel.size, whole: Number.isInteger(v.x) && Number.isInteger(v.y), moved: v.x - still[0] });
+      return out;
+    });
+    ok(r.zone && !r.back && r.jump <= 2 && r.wobble <= 2 && r.whole && r.moved > 20, JSON.stringify(r)); return p;
+  }),
+  test('foreground: leaves part round Vinay, and he can always be found', async () => {
+    const p = await open(), r = await p.evaluate(() => { const k = __koneru, out = []; for (const [x, y] of [[-12.6, 9.6], [-6, -8], [-17, 3.4], [21, 3], [-1, -9.8], [-15.4, 4.2]]) { if (!k.world.free(x, y)) { out.push(`${x},${y} not walkable`); continue; } k.player.x = x; k.player.y = y; k.camera.snap(k.player); k.step(.3); const q = k.R.playerPixels(); if (q.seen + q.hidden < 90) out.push(`${x},${y}: ${JSON.stringify(q)}`); } return out; });
+    ok(!r.length, r.join('; ')); return p;
+  }),
+  test('puzzle on every layout: culvert, boat, Kavya, tap and Vinay stay in view and uncovered', async () => {
+    const p = await open();
+    for (const [w, h] of [[1440, 900], [390, 844], [844, 390], [820, 1180]]) {
+      await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { localStorage.clear(); document.getElementById('restart').click(); __koneru.step(11); __koneru.player.x = 1.3; __koneru.player.y = 5; __koneru.step(.5); __koneru.use('choke'); __koneru.step(2); __koneru.use('board'); });
+      for (let t = 0; t < 25; t++) {
+        await step(p, 1);
+        const bad = await p.evaluate(() => {
+          const k = __koneru, S = k.story.S, out = [], hud = ['objective', 'pause', 'dialogue'].map(id => document.getElementById(id)).filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+          const kav = k.people.kavya, list = { culvert: [2.6, 4.6, .2], tap: [9.2, 5.2, 1], kavya: [kav.x, kav.y, 1.4], vinay: [k.player.x, k.player.y, 1.4] }; if (S.boat.seen) list.boat = [S.boat.x, S.boat.y, 0];
+          if (S.step !== 'under') return []; for (const [n, q] of Object.entries(list)) { const [x, y] = k.toPage(...q); if (x < 4 || y < 4 || x > innerWidth - 4 || y > innerHeight - 4) out.push(n + ' off screen'); if (hud.some(r => x > r.left && x < r.right && y > r.top && y < r.bottom)) out.push(n + ' under the interface'); }
+          return out;
+        });
+        ok(!bad.length, `${w}x${h} at ${t + 1}s: ${bad.join(', ')}`);
+      }
+      ok((await st(p)).step === 'slab', `${w}x${h} not solved`);
+      const hid = await p.evaluate(() => { const k = __koneru, q = k.people.kavya, keep = { x: q.x, y: q.y }; k.player.x = q.x; k.player.y = q.y; k.player.yaw = q.yaw; q.x = -8; q.y = 0; k.step(.001); const r = k.R.playerPixels(); Object.assign(q, keep); return r; });
+      ok(hid.hidden <= hid.seen * .12, `someone standing at the tap is hidden: ${JSON.stringify(hid)}`);
+    } return p;
+  }),
+  test('walking straight into Kavya goes round her, both ways', async () => {
+    const p = await open(); await step(p, 5);
+    for (const [x, keys, past] of [[4.6, ['d', 's'], x => x > 8], [8.4, ['a', 'w'], x => x < 5]]) {
+      await place(p, x, 4.3); await step(p, .3); for (const k of keys) await p.keyboard.down(k); await step(p, 3); for (const k of keys) await p.keyboard.up(k);
+      const s = await st(p); ok(past(s.x), `stopped at ${s.x},${s.y}`);
+    } return p;
+  }),
+  test('the ends of the road and the hill lane turn him back in words', async () => {
+    const p = await open(); await step(p, 5);
+    for (const [x, y, key, word] of [[-23, 2, 'a', 'town'], [21, 2, 'd', 'next village'], [-1, -9.8, 'w', 'hill']]) {
+      await place(p, x, y); await step(p, 10); await p.keyboard.down(key); if (key !== 'w') await p.keyboard.down(key === 'a' ? 'w' : 's'); await step(p, 1.5); await p.keyboard.up('a'); await p.keyboard.up('d'); await p.keyboard.up('w'); await p.keyboard.up('s');
+      const t = await p.locator('#line').textContent(); ok(t.includes(word), `${key}: "${t}"`); await step(p, 6);
+    } return p;
+  }),
+  test('interface: panel, prompt, names and pause fit every window and miss his head', async () => {
+    const p = await open();
+    for (const [w, h] of SHAPES) {
+      await p.setViewportSize({ width: w, height: h }); await place(p, 5.4, 4.3); await step(p, 1);
+      const r = await p.evaluate(() => { document.getElementById('objective').getAnimations().forEach(a => a.finish()); const b = id => document.getElementById(id).getBoundingClientRect(), k = __koneru, h = k.toPage(k.player.x, k.player.y, 3), q = b('prompt'); return { all: ['objective', 'pause', 'prompt'].every(id => { const r = b(id); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }), head: h[0] > q.left && h[0] < q.right && h[1] > q.top && h[1] < q.bottom + 9, clash: b('objective').right > b('pause').left, label: document.getElementById('pause').getAttribute('aria-label'), font: document.fonts.check('20px "Koneru Pixel"') }; });
+      ok(r.all && !r.head && !r.clash && r.label === 'Pause' && r.font, `${w}x${h}: ${JSON.stringify(r)}`);
+    } return p;
+  }),
+  test('a save from the first diorama still loads, step by step', async () => {
+    let p; for (const [step_, extra] of [['boat', { board: 'culvert', choke: true }], ['slab', { board: 'culvert', choke: false }], ['amma', { board: 'culvert', choke: false, brushed: true }], ['trail', { board: 'culvert', choke: false, brushed: true }]]) {
+      if (p) await p.context().close();
+      p = await open({}, { save: { step: step_, brushed: false, met: { kavya: 1 }, x: 9.9, y: 4.6, ...extra } }); await step(p, 1); const s = await st(p); ok(s.step === step_ && s.control && s.board === 'culvert' && Number.isFinite(s.x), JSON.stringify(s));
     } return p;
   }),
   test('phone (emulated): taps walk, talk and solve the puzzle', async () => {
@@ -169,12 +261,14 @@ const tests = [
   }),
 ];
 const only = process.argv[2];
-await Promise.all(tests.filter(t => !only || t.name.includes(only)).map(async (t, k) => {
+const queue = tests.filter(t => !only || t.name.includes(only)).map((t, k) => [t, k]);
+const one = async ([t, k]) => {
   const t0 = Date.now(); let error = null, p;
   try { p = await t.fn(); if (p.errors.length) error = 'console: ' + p.errors.join('; '); } catch (e) { error = e.message.split('\n')[0]; }
   results[k] = `${error ? 'FAIL' : 'ok  '} ${t.name}${p && p.note ? ` (${p.note})` : ''} [${((Date.now() - t0) / 1000).toFixed(1)}s]${error ? '\n       ' + error : ''}`;
   if (p) await p.context().close();
-}));
+};
+await Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) await one(queue.shift()); })); // more at once only makes them wait for each other
 console.log(results.filter(Boolean).join('\n'));
 const failed = results.filter(r => r && r.startsWith('FAIL')).length;
 console.log(`\n${results.filter(Boolean).length - failed} passed, ${failed} failed`);

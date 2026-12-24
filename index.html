@@ -10,21 +10,21 @@
 </head>
 <body>
 <main id="stage"><canvas id="game" tabindex="0" aria-label="Velaneri village. Move with W A S D or the arrow keys, hold Shift to run, press E or Space to interact, or tap where you want to go."></canvas></main>
-<p id="objective" role="status" aria-live="polite"></p>
-<button id="pause" class="plain" type="button">Pause</button>
-<button id="prompt" type="button" hidden><kbd>E</kbd><span></span></button>
-<section id="dialogue" aria-live="polite" hidden>
+<div id="objective" class="frame" role="status" aria-live="polite" hidden><canvas id="goal" aria-hidden="true"></canvas><p id="goal-text"></p></div>
+<button id="pause" class="frame" type="button" aria-label="Pause" title="Pause"><i></i><i></i></button>
+<button id="prompt" class="frame" type="button" hidden><kbd>E</kbd><span></span></button>
+<section id="dialogue" class="frame" aria-live="polite" hidden>
   <canvas id="picture" hidden aria-hidden="true"></canvas>
-  <div><b id="who"></b><p id="line"></p></div>
+  <b id="who"></b><p id="line"></p>
   <span id="next" aria-hidden="true"></span>
 </section>
-<dialog id="pause-menu" aria-labelledby="pause-title">
+<dialog id="pause-menu" class="frame" aria-labelledby="pause-title">
   <h2 id="pause-title">Paused</h2>
   <p class="keys">Move with WASD, the arrow keys or a tap. Hold Shift to run. E or Space to interact.</p>
   <button id="resume" type="button" autofocus>Resume</button>
   <button id="restart" type="button">Start again</button>
 </dialog>
-<dialog id="end-card" aria-labelledby="end-title">
+<dialog id="end-card" class="frame" aria-labelledby="end-title">
   <h2 id="end-title">The water is coming from the wrong direction.</h2>
   <p>Vinay has a torn page, a paper boat to find, and a wet trail that leads up a dry hill.</p>
   <p class="keys">This is the end of the first playable scene.</p>

@@ -12,7 +12,10 @@ Adapted code in this repository:
 | `src/renderer.js`, `src/scenes/velaneri.js` | `engine.js` | Captured leaf sprites, stepped wind and grass sway |
 | `src/characters.js` | `cricket/index.html` | Two-bone limb solver and the distance-driven gait idea |
 | `src/props.js` | `cricket/index.html`, `laundry/index.html` | Techniques for wall faces, bicycle line drawing and cloth waves, rewritten |
-| `src/main.js` | `engine.js` | Whole-pixel canvas scaling |
+| `src/countryside.js` | `engine.js` | Captured leaf sprites, reused for the tree kinds |
+| `src/camera.js` | `engine.js` | Whole-pixel canvas scaling, extended to fill the window |
+
+The font in `assets/font/` is original, drawn in `tools/font.py`.
 
 No games, characters, scene layouts, images or music from Pixel Plays are included. The `.mp3` files in that
 project are not MIT licensed and were not downloaded into this repository.

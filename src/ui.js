@@ -1,7 +1,7 @@
 // The few interface elements, drawn at native resolution so text stays sharp over the pixel world.
 import { cue } from './audio.js';
 const $ = id => document.getElementById(id);
-export const ui = { objective: $('objective'), prompt: $('prompt'), box: $('dialogue'), who: $('who'), line: $('line'), next: $('next'), picture: $('picture'), pause: $('pause-menu'), end: $('end-card') };
+export const ui = { objective: $('objective'), goal: $('goal'), goalText: $('goal-text'), prompt: $('prompt'), box: $('dialogue'), who: $('who'), line: $('line'), next: $('next'), picture: $('picture'), pause: $('pause-menu'), end: $('end-card') };
 
 let queue = null, done = null, auto = false, clock = 0, openedAt = 0;
 export const talking = () => !!queue && !auto;
@@ -11,7 +11,7 @@ function show() {
   ui.box.hidden = false;
   ui.box.classList.toggle('caption', auto);
   ui.box.classList.toggle('memory', extra === 'memory');
-  ui.who.textContent = who; ui.who.hidden = !who;
+  ui.who.textContent = who; ui.who.dataset.who = who; ui.who.hidden = !who;
   ui.line.textContent = text;
   ui.next.hidden = auto;
   ui.picture.hidden = extra !== 'cuts' && extra !== 'diary';
@@ -35,17 +35,31 @@ export function advance() {
 }
 export function hush() { queue = null; done = null; ui.box.hidden = true; }
 export function tickDialogue(dt) { if (queue && auto && (clock -= dt) <= 0) { openedAt = 0; advance(); } }
-export function setObjective(text) {
-  if (ui.objective.textContent === text) return;
-  ui.objective.textContent = text;
+// small original icons, one letter per colour
+const INK = { k: '#3b2430', w: '#fffaec', s: '#d8cbb4', b: '#2f7f8c', c: '#8fd0c8', r: '#c0503a', o: '#e0a24a', g: '#8b7f78', y: '#ffd56a' };
+const ICONS = {
+  boat: ['......k......', '.....kwk.....', '....kwwsk....', '....kwwsk....', '...kwwwssk...', '...kwwwssk...', 'kkkkkkkkkkkkk', 'kwwwwwwwwwssk', '.kwwwwwwwssk.', '..kkkkkkkkk..', 'bbcbbbcbbbcbb', '.bbbcbbbcbbb.'],
+  drop: ['......k......', '.....kck.....', '.....kck.....', '....kcbbk....', '...kccbbbk...', '...kcbbbbk...', '..kccbbbbbk..', '..kcbbbbbbk..', '..kcbbbbbbk..', '..kwcbbbbbk..', '...kwcbbbk...', '....kkkkk....'],
+  stone: ['..kkkkkkkkk..', '.ksssssssssk.', 'kssskssksskgk', 'kssskssksskgk', 'ksskssksskgk.', 'ksskssksskgk.', 'kskssksskggk.', 'kskssksskggk.', 'ksssssssgggk.', '.kggggggggk..', '..kkkkkkkk...', '.............'],
+  person: ['....kkkkk....', '...kggggggk..', '..kggwwwggk..', '..kgooooogk..', '..kgokokogk..', '...kooooook..', '....kooook...', '...krrwwrrk..', '..krrwwrrrrk.', '.krrwwrrrrrk.', '.krwwrrrrrrk.', '.kkkkkkkkkkk.'],
+  trail: ['.........kkk.', '........kcbbk', '.........kkk.', '.....kkk.....', '....kcbbk....', '.....kkk.....', '..kkkk.......', '.kccbbk......', '..kkkk.......', '.....kkkkk...', '....kccbbbk..', '.....kkkkk...'],
+};
+function drawIcon(c, rows) {
+  const g = c.getContext('2d'); c.width = 13; c.height = 12;
+  rows.forEach((row, y) => [...row].forEach((k, x) => { if (k !== '.') { g.fillStyle = INK[k]; g.fillRect(x, y, 1, 1); } }));
+}
+export function setObjective(icon, text) {
+  ui.objective.hidden = !text;
+  if (!text || ui.goalText.textContent === text) { if (!text) ui.goalText.textContent = ''; return; }
+  ui.goalText.textContent = text; drawIcon(ui.goal, ICONS[icon]);
   ui.objective.classList.remove('new'); void ui.objective.offsetWidth; ui.objective.classList.add('new');
 }
 export function setPrompt(label, x, y) {
   ui.prompt.hidden = !label;
   if (!label) return;
   if (ui.prompt.dataset.label !== label) { ui.prompt.dataset.label = label; ui.prompt.lastElementChild.textContent = label; }
-  const half = ui.prompt.offsetWidth / 2 + 8;
-  ui.prompt.style.transform = `translate(-50%, -100%) translate(${Math.round(Math.max(half, Math.min(innerWidth - half, x)))}px, ${Math.round(Math.max(96, y))}px)`;
+  const half = ui.prompt.offsetWidth / 2 + 12, low = innerHeight - 20, high = ui.objective.getBoundingClientRect().bottom + ui.prompt.offsetHeight + 16;
+  ui.prompt.style.transform = `translate(-50%, -100%) translate(${Math.round(Math.max(half, Math.min(innerWidth - half, x)))}px, ${Math.round(Math.max(high, Math.min(low, y)))}px)`;
 }
 // two tiny pictures: the brushed stone, and the last page of the diary
 function drawPicture(kind) {

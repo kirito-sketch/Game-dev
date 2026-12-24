@@ -5,26 +5,30 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url))), out = resolve(process.argv[2] || 'dist/koneru.html');
-const done = new Map(), order = [];
+const done = new Map(), lives = new Map(), order = [];
 function add(file) {
   if (done.has(file)) return;
   done.set(file, null);
-  let code = readFileSync(file, 'utf8'); const names = new Set(), head = [];
+  let code = readFileSync(file, 'utf8'); const names = new Set(), live = new Set(), head = [];
   code = code.replace(/^import\s+(?:\*\s+as\s+(\w+)|\{([^}]*)\})\s+from\s+'([^']+)';$/gm, (_, star, list, from) => {
     const dep = resolve(dirname(file), from); add(dep);
+    if (!star) for (const n of list.split(',')) if (lives.get(dep).has(n.trim())) throw new Error(`${file}: ${n.trim()} changes while the game runs; import the whole module`);
     head.push(star ? `const ${star} = M[${JSON.stringify(relative(root, dep))}];` : `const {${list.replace(/ as /g, ': ')}} = M[${JSON.stringify(relative(root, dep))}];`);
     return '';
   });
   code = code.replace(/^export const \{([^}]*)\}/gm, (_, l) => { l.split(',').forEach(n => names.add(n.split(':').pop().trim())); return `const {${l}}`; });
-  code = code.replace(/^export (const|let|function) (\w+)/gm, (_, k, n) => { names.add(n); return `${k} ${n}`; });
+  // `export let a, b = 1;` names are rebound while the game runs, so they are read through the module: R.pix
+  code = code.replace(/^export let ([^;]*);/gm, (_, l) => { l.split(',').forEach(n => live.add(n.split('=')[0].trim())); return `let ${l};`; });
+  code = code.replace(/^export (const|function\*?) (\w+)/gm, (_, k, n) => { names.add(n); return `${k} ${n}`; });
   code = code.replace(/^export \{([^}]*)\};$/gm, (_, l) => { l.split(',').forEach(n => names.add(n.trim())); return ''; });
   if (/^\s*(import|export)\b/m.test(code)) throw new Error('unsupported module syntax in ' + file);
+  lives.set(file, live);
   // exports nobody caught, e.g. a second name on one `export const a = 1, b = 2`, fail loudly at start-up
-  order.push(`// ${relative(root, file)}\nM[${JSON.stringify(relative(root, file))}] = (() => {\n${head.join('\n')}\n${code}\nreturn { ${[...names].join(', ')} };\n})();`);
+  order.push(`// ${relative(root, file)}\nM[${JSON.stringify(relative(root, file))}] = (() => {\n${head.join('\n')}\n${code}\nreturn { ${[...names, ...[...live].map(n => `get ${n}() { return ${n}; }`)].join(', ')} };\n})();`);
 }
 add(resolve(root, 'src/main.js'));
 const html = readFileSync(resolve(root, 'index.html'), 'utf8')
-  .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${readFileSync(resolve(root, 'style.css'), 'utf8')}</style>`)
+  .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${readFileSync(resolve(root, 'style.css'), 'utf8').replace(/url\("([^"]+\.woff2)"\)/g, (_, f) => `url("data:font/woff2;base64,${readFileSync(resolve(root, f)).toString('base64')}")`)}</style>`)
   .replace('<script type="module" src="src/main.js"></script>', () => `<script>\n/* KONERU. Renderer adapted from Pixel Plays, Copyright (c) 2026 Amir Mushich.\n${readFileSync(resolve(root, 'THIRD_PARTY_NOTICES.md'), 'utf8').split('MIT License\n')[1].trim()}\n*/\n'use strict';\nconst M = {};\n${order.join('\n')}\n</script>`);
 mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, html);
 console.log(`${out} (${(html.length / 1024).toFixed(0)} KB)`);
