@@ -3,7 +3,7 @@
 export const VIEW = {
   W: 360, H: 280, SCALE: 10,
   originY: 13,                 // moves the ground plane down so roofs and the neem fit
-  content: { w: 344, h: 238 }, // the part that must stay on screen; the rest is blank paper
+  content: { w: 316, h: 200 }, // the part that must stay on screen; the rest is blank paper
   shadow: { x: .95, y: -.3 },
 };
 export const TIMING = { ambientFps: 8, maxStep: .05, hintAfter: 25 };

@@ -203,6 +203,8 @@ function growGrass() {
   blades = [];
   for (const [ix, iy, i] of tufts) {
     if (R.zb[i] !== R.groundZ[i] || hash(ix * 3, iy * 5) > .2) continue;
+    const g = R.unproject(ix, iy);
+    if (trailDistance(g.x, g.y).d < .7) continue; // keep the wet trail readable
     blades.push({ ix, iy, h: 1 + (hash(ix, iy * 2) * 3.4 | 0), base: hash(ix, iy * 9) * 2 | 0, phase: ix * .11 + iy * .19, green: hash(ix * 7, iy) > .8 });
   }
 }
@@ -232,7 +234,7 @@ export function drawAmbient(state, t) {
     if (wet > bayerAt(p.i % W, p.i / W | 0)) R.tint(p.i, .6, .64, .78);
   }
   for (const p of trailPixels) if (p.s < state.trail && R.zb[p.i] === R.groundZ[p.i]) {
-    R.tint(p.i, p.core ? .52 : .7, p.core ? .56 : .68, p.core ? .72 : .76);
+    R.tint(p.i, p.core ? .44 : .66, p.core ? .52 : .66, p.core ? .72 : .78);
     if (p.core && Math.sin(p.s * 3 - t * 2.4 + p.k * 2) > .8) R.pix[p.i] = rgb(...C.water[3]);
   }
   for (const p of slabPixels) {

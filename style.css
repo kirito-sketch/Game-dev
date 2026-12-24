@@ -35,5 +35,13 @@ dialog button:hover { background: var(--gold); color: var(--ink); }
 @keyframes arrive { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes nudge { 50% { transform: translateY(3px); } }
 @media (hover: none) and (pointer: coarse) { #prompt { min-height: 44px; padding: 8px 14px; } #prompt kbd { display: none; } }
-@media (max-width: 600px) and (orientation: portrait) { #stage { place-content: start center; padding-top: 14vh; } #dialogue { bottom: max(9vh, env(safe-area-inset-bottom)); } }
+/* upright phones: the village on top, everything you tap or read just below it */
+@media (max-width: 600px) and (orientation: portrait) {
+  #stage { place-content: start center; padding-top: 12vh; }
+  #dialogue, #dialogue.caption { top: calc(12vh + 286px); bottom: auto; }
+  #prompt { top: calc(12vh + 292px); left: 50%; transform: translateX(-50%) !important; font-size: 16px; padding: 10px 22px; }
+  #prompt::after { display: none; }
+}
+/* phones on their side: lift the village so talk covers less of it */
+@media (max-height: 480px) { #stage { padding-bottom: 34px; } #dialogue { bottom: 8px; min-height: 0; padding: 8px 34px 9px 14px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }

@@ -180,8 +180,8 @@ export function makeStory({ player, people, persist, onEnd }) {
   const things = [
     { id: 'kavya', at: () => [people.kavya.x, people.kavya.y, 2.75], r: 1.7, person: 'kavya', label: () => 'Talk to Kavya', act: talkKavya },
     { id: 'amma', at: () => [people.amma.x, people.amma.y, 2.6], r: 1.7, person: 'amma', label: () => 'Talk to Amma', act: talkAmma },
-    { id: 'board', at: () => [2, 5.6, 1.15], stand: [1.45, 5], r: 1.35, when: () => S.step === 'boat', label: () => 'Turn the board', act: turnBoard },
-    { id: 'choke', at: () => [CH.fork, 4.6, .75], stand: [3.7, 4.75], r: 1.45, when: () => S.step === 'boat' && S.choke, label: () => 'Clear the leaves', act: clearChoke },
+    { id: 'board', at: () => [2, 5.6, 1.15], stand: [1.25, 5.1], r: 1.35, when: () => S.step === 'boat', label: () => 'Turn the board', act: turnBoard },
+    { id: 'choke', at: () => [CH.fork, 4.6, .75], stand: [3.7, 4.75], r: 1.35, when: () => S.step === 'boat' && S.choke, label: () => 'Clear the leaves', act: clearChoke },
     { id: 'slab', at: () => [2.6, -.8, .5], stand: [2.6, -.5], r: 1.5, when: () => !S.brushed && S.step !== 'under',
       label: () => after() ? 'Brush the mud away' : 'Look at the slab', act: () => after() ? brush() : say([[V, 'An old inspection slab. The mud on it has baked hard.']]) },
     { id: 'well', at: () => [-3.6, -2.3, 1.2], stand: [-2.9, -.55], r: 2.1, label: () => 'Look into the well', act: () => { seen('well'); say(after()

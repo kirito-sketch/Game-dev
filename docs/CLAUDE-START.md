@@ -1,3 +1,5 @@
+> **Superseded, December 2026.** KONERU is now an isometric pixel-art game drawn in Canvas. Kept for history. See [CLAUDE.md](../CLAUDE.md).
+
 You are the lead game engineer on KONERU. This is a fresh session. Arun owns creative approval. ChatGPT handles game direction, story and art. Your job is to build and test one playable forest crossing so we can choose how the game should look in motion.
 
 Use https://github.com/kirito-sketch/Game-dev.git on development. Fetch the latest branch, check for local changes, fast-forward safely and report the starting commit. Preserve other work. The old kirito-sketch/koneru-gmae repo is read-only reference. Ignore earlier ZIPs and briefs.

@@ -1,3 +1,5 @@
+> **Superseded, December 2026.** KONERU is now an isometric pixel-art game drawn in Canvas. Kept for history. See [CLAUDE.md](../CLAUDE.md).
+
 # Forest crossing · Review 01
 
 **Decision for Arun** — Which rendering treatment best matches [the approved concept](reference/bridge.png) while Vinay moves? This scene tests visual direction and controls. Approval for full production is separate.

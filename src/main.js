@@ -131,7 +131,7 @@ function updatePlayer(dt) {
       if (!tap.route.length) break;
       [tx, ty] = tap.route[0]; d = Math.hypot(tx - player.x, ty - player.y);
     }
-    if (!tap.route.length || tap.thing && inReach(tap.thing) && reachOf(tap.thing) < 1.25) { const t = tap.thing; tap = null; if (t && inReach(t)) use(t); }
+    if (!tap.route.length || tap.thing && !tap.thing.stand && inReach(tap.thing) && reachOf(tap.thing) < 1.25) { const t = tap.thing; tap = null; if (t && inReach(t)) use(t); }
     else { running = tap.run; const ease = tap.route.length === 1 ? Math.min(1, d / .35 + .25) : 1; wx = (tx - player.x) / d * ease; wy = (ty - player.y) / d * ease; }
   }
   const speed = running ? MOVE.run : MOVE.walk, k = Math.min(1, dt * MOVE.accel);

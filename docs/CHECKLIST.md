@@ -1,4 +1,22 @@
-# KONERU • Technical feasibility
+# KONERU checklist
+
+## Checkpoint 08: Velaneri pixel diorama (current)
+
+- [x] Study Pixel Plays: engine, shell and game sources, with captured reference screens.
+- [x] Adapt the MIT renderer with attribution in THIRD_PARTY_NOTICES.md.
+- [x] Build the village: two tiled houses, neem, well, tea stall, bicycle, pots, washing, dog, bench, muggu, channel, tank, bus.
+- [x] Vinay, Lakshmi Amma, Kavya, and two background villagers.
+- [x] Walk, run, collision, routing, depth order, keyboard, mouse and touch.
+- [x] Arrival, water puzzle, reversal, three cuts, diary clue, end card, save and restart.
+- [x] Automated regression and performance runs. See [the review notes](VELANERI-REVIEW.md).
+- [ ] Arun: review the look and the feel of play. **Work stops here until then.**
+- [ ] Arun and ChatGPT: approve or rewrite the dialogue, and answer the open questions in the review notes.
+- [ ] Play on a real phone and a real low-end laptop.
+- [ ] Watch three new players without coaching, using the questions in OPENING.md.
+- [ ] After approval: sound, then scene two.
+
+# Historical checkpoints (discontinued Three.js direction)
+
 The first milestone is one continuous playable walk from the forest trail across the river to the lotus cave. The full plot is in STORY.md and contains ending spoilers.
 
 - [x] Choose the painterly pixel art direction and approve the original bridge concept.

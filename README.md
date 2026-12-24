@@ -1,13 +1,27 @@
-# KONERU
+# KONERU: The Hidden Trail
+
 A South Indian folklore adventure about a missing grandfather and a river that must reach the last house.
 
-![Approved concept for the forest crossing](docs/reference/bridge.png)
+![Velaneri, the first playable scene](docs/review/village.png)
 
-Work on `development`. This is a pre-production kit. The first playable scene is pending.
+## Play
 
-- [Start a fresh Claude session](docs/CLAUDE-START.md) · [Rendering comparison protocol](docs/RENDERING.md)
-- [Claude build instructions](CLAUDE.md) · [Development checklist](docs/CHECKLIST.md)
-- [Forest kit and model preview](assets/crossing/README.md) · [Opening playtest](docs/OPENING.md)
-- [Full story draft, including ending spoilers](docs/STORY.md)
+Needs [Node.js](https://nodejs.org/) to serve the files. Nothing to install.
 
-The research catalogue is a local, metadata-only adaptation of [JackChen-me’s collection](https://github.com/JackChen-me/awesome-gpt-6.3-astra-games). Links do not confer reuse rights. The two KONERU workflows are project-specific. Claude Code reads .claude/skills and Codex reads .agents/skills. Use the latest development branch for the current handoff.
+```bash
+node tools/serve.mjs
+```
+
+Open http://127.0.0.1:5173/. Any static host works too, because the game is plain files.
+
+Move with WASD, the arrow keys, a click or a tap. Hold Shift to run. E or Space interacts. Escape pauses.
+
+## Read
+
+- [Current direction, rules and code map](CLAUDE.md)
+- [Review notes for this milestone](docs/VELANERI-REVIEW.md), with a [recorded playthrough](docs/review/playthrough.mp4)
+- [Checklist](docs/CHECKLIST.md)
+- [Opening beats](docs/OPENING.md) and the [full story draft, with ending spoilers](docs/STORY.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+Older Three.js material in `docs/RENDERING.md`, `docs/archive/` and `assets/crossing/` is kept for history.

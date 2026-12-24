@@ -1,25 +1,53 @@
-# KONERU • The Hidden Trail
+# KONERU: The Hidden Trail
 
-Work on development in the new kirito-sketch/Game-dev repository. The old kirito-sketch/koneru-gmae project is read-only reference. Preserve its history, saves and assets. Never push into that project. No paid services, trials, external generation, new subscriptions, production deployment or merge to main. Use the existing free toolchain. No secrets in commits.
+A small isometric pixel-art adventure for the browser. The visual benchmark is [Pixel Plays](https://github.com/amirmushichge/pixel-plays): one handcrafted miniature place on warm off-white paper, drawn by a software rasteriser at 360 x 280.
 
-## Current decision
+Arun owns creative approval. ChatGPT works as game director, writer and story collaborator. Claude builds and tests.
 
-Technical feasibility only. The visual direction is approved, the implementation is open. Inspect docs/reference/bridge.png first. This is the visual target, not a game screenshot. Follow [the rendering brief](docs/RENDERING.md) for the three variants, test protocol and acceptance criteria. Track verified work in docs/CHECKLIST.md. This brief supersedes earlier visual or production plans. Read the three project skills in .claude/skills. They are optional workflows, not runtime dependencies.
+## Direction, approved December 2026
 
-## Story context
+The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-threejs-brief.md`, `docs/RENDERING.md`, `docs/CLAUDE-START.md`, the `koneru-rendering` skill and `assets/crossing/` are kept for history only. Do not build from them, and do not return to Three.js, GLB models, rigs, shaders or a free camera without Arun's explicit approval.
 
-The target is a standalone browser puzzle adventure of about one hour. Present-day Velaneri in rural South India faces a water shortage. Vinay returns from Hyderabad by bus. Lakshmi Amma, his grandmother, recounts a river legend. A night patrol, wet trail and cave bring him clues about his missing grandfather Raghava. The forest crossing leads to the cave in Act II. The full spoiler draft is in docs/STORY.md. Keep it outside the runtime bundle.
+## Rules
 
-Read docs/STORY.md for continuity and docs/OPENING.md for a later paper test. Treat the story as a working draft. Use assets/crossing/README.md and assets/crossing/layout.json for this trial. Run python3 tools/check_assets.py before starting. The old diary prologue, 15 levels and earlier production art are experiments. No story rewrite in this task.
+- Work on `development`. No merge to main, no production deployment, no paid services or credits, no secrets in commits.
+- `kirito-sketch/koneru-gmae` is read-only. Never push there.
+- Plain JavaScript modules and Canvas. No runtime dependencies and no build step.
+- Everything on screen comes from the same renderer. No image assets, no pixel filter over 3D.
+- The camera is fixed. One scene fits one screen.
+- Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
+- Interface: objective, contextual prompt, dialogue, pause, restart. Every visible control works.
+- Stop for Arun's review at the end of each milestone. Tests never count as visual approval.
 
-## Build one real scene
+## Story
 
-Start with a clean lightweight browser project using Three.js. Python may process assets offline. If available, inspect the old engine, post effects, camera, water, movement, hero, input and tests. Reuse useful project-owned parts selectively and record origin and licence. Do not depend on the old repo being available at runtime. If inaccessible, proceed independently. No full migration.
- 
-Build one original South Indian forest crossing with Vinay, an elevated three-quarter camera, mossy granite bridge, cool translucent river over stones, two falls, layered tropical foliage, warm light, distance haze and a faintly glowing lotus cave. Preserve clear walking space and the proportions of the approved composition. Avoid a flat backdrop. Test a low-resolution world pass with crisp scaling and a separate sharp HUD. A pixel filter alone is insufficient. Keep a switch for comparison at native resolution.
+`docs/STORY.md` is the full draft with ending spoilers, `docs/OPENING.md` the opening beats. Raghava's death is learned only in the final confrontation. Never hint at it in dialogue, saves, comments shipped to the browser, menus or file names in the runtime. Living characters speak of him in the present tense.
 
-Spawn Vinay on the left bank facing the path. Let the player immediately walk, run, stop, turn, cross both ways and reach the cave. Give him weight, stable limbs, foot contact and a restrained satchel. Test the old rig if practical. Keep the bridge deck and banks walkable, rails and obstacles solid. Support keyboard and touch, pause and reduced motion. Keep the objective “Follow the wet trail” and a contextual cave interaction ending the demo with an option to return. No dead buttons. No new levels, dialogue, voice, music, combat or inventory systems. No paid assets.
+## Map of the code
 
-## Evidence before review
+| File | Job |
+|---|---|
+| `src/config.js` | Palettes, character looks, view, speeds |
+| `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers |
+| `src/props.js` | Reusable village objects |
+| `src/characters.js` | Bodies, gait and poses |
+| `src/scenes/velaneri.js` | Layout, terrain, water pixels, ambient life, colliders |
+| `src/story.js` | Puzzle state, sequences, dialogue, interactive spots |
+| `src/movement.js` | Collision and click-to-walk routes |
+| `src/input.js`, `src/ui.js`, `src/save.js`, `src/audio.js` | Input, interface, local save, sound cues (silent for now) |
+| `src/main.js` | Loop, arrival, player, menus |
 
-Run the project and fix failures. Deliver a runnable preview or local instructions, a real-time movement recording if possible, matching comparison stills, test results and measured performance. Include cold load, frame times, triangle counts and draw calls. Test a laptop viewport and a phone layout. Mark actual device tests separately. If a tool is unavailable report the limitation. Record what is reusable and what must change. Update docs/CHECKLIST.md and stop for Arun’s review. Do not claim visual approval from automated tests.
+Three layers keep it fast: the static scene is baked once, plants, water and cloth redraw at 8 fps, and people, boat and bus draw every frame.
+
+A new scene is a file in `src/scenes/` with the same exports as `velaneri.js`, plus its story file. `src/main.js` and `src/story.js` still import Velaneri directly. Add a scene switch when scene two exists.
+
+## Commands
+
+```bash
+node tools/serve.mjs
+node tests/run.mjs
+node tests/perf.mjs
+node tools/bundle.mjs
+```
+
+The tests need Playwright with Chromium on the module path. The game itself needs nothing installed.
