@@ -55,6 +55,7 @@ const context = () => ({
   tell(id, patch) { journey.scenes[id] = { ...(journey.scenes[id] || {}), ...patch }; persist(); },
   giveJournal() { journey.journal = true; showJournalButton(true, true); persist(); },
 });
+let justIn = false; // he has only now come through a door, so it does not offer itself again until he steps away
 function enter(id, entry) {
   hush(); setPrompt(null); ready = false;
   scene = id; const def = SCENES[id], at = def.place.ENTRIES[entry] || null;
@@ -69,7 +70,7 @@ function enter(id, entry) {
     const home = Object.values(def.place.ENTRIES)[0], fine = Number.isFinite(journey.x) && Number.isFinite(journey.y) && world.free(journey.x, journey.y);
     [player.x, player.y] = fine ? [journey.x, journey.y] : [home.x, home.y];
   }
-  showJournalButton(journey.journal); camera.snap(player); control = true; ready = true;
+  justIn = entry === 'door'; showJournalButton(journey.journal); camera.snap(player); control = true; ready = true;
 }
 // through a door: dark, swap, light. If the next place still has to be built, a small card keeps it company
 function travel(id, entry) {
@@ -228,8 +229,8 @@ function update(dt) {
   if (marker && (marker.t += dt) > .5) marker = null;
   near = null;
   if (control && !talking() && !player.job && !shift) {
-    let bd = 9;
-    for (const t of story.things) if (story.available(t) && inReach(t)) { const d = reachOf(t) / t.r; if (d < bd) { bd = d; near = t; } }
+    let bd = 9; const door = justIn && story.things.find(t => t.id === 'door'); if (door && !inReach(door)) justIn = false;
+    for (const t of story.things) if (story.available(t) && inReach(t) && !(justIn && t.id === 'door')) { const d = reachOf(t) / t.r; if (d < bd) { bd = d; near = t; } }
   }
   guideNow.update(dt, { control: control && !shift, busy: talking() || !!player.job || story.busy(), moved, running: runs, near: near && near.kind, journal: journey.journal });
 }

@@ -16,6 +16,6 @@ export const CREDITS = [
   ['Created and directed by', 'Arun'],
   ['Story and game direction', 'Arun with ChatGPT'],
   ['Programming and pixel art', 'Claude'],
-  ['Lettering', 'Koneru Pixel, drawn for this game'],
-  ['Renderer', 'Adapted from Pixel Plays, © 2026 Amir Mushich, MIT License'],
+  ['Lettering', 'Koneru Pixel, drawn for this game. Telugu title traced from Ramaraja (OFL)'],
+  ['Renderer', 'Adapted from Pixel Plays, copyright 2026 Amir Mushich, MIT License'],
 ];

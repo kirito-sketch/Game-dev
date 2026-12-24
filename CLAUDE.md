@@ -14,13 +14,15 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - `kirito-sketch/koneru-gmae` is read-only. Never push there.
 - Plain JavaScript modules and Canvas. No runtime dependencies and no build step.
 - Everything on screen comes from the same renderer. No image assets, no pixel filter over 3D.
-- The camera angle is fixed. It follows Vinay with a small dead zone and moves only by whole game pixels. No rotation, no zoom.
+- The camera angle is fixed. It follows Vinay with a small dead zone and moves only by whole game pixels. No rotation, no zoom. The opening film alone is framed closer, with one size of pixel throughout.
 - The world fills every window. No paper, no floating map, no blank pixel at any reachable position. Extend the scenery, never stretch it.
 - Stop the player with things that belong there (walls, fences, water, a line of dialogue at the road's end) before an invisible edge.
 - Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
 - Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
 - The country is dry until the water returns for good. Keep green scarce so that change can be seen.
-- Interface: objective, contextual prompt, dialogue, pause, restart. Every visible control works.
+- Raghava's compass is found later, in the cave. Never put it anywhere earlier, and never hint who Nerali is.
+- Dev is liked and trusted. No music, expression or label that gives him away.
+- Interface: title menu, objective, contextual prompt, one small hint at a time, dialogue, journal once the diary is found, pause, settings. Every visible control works.
 - Stop for Arun's review at the end of each milestone. Tests never count as visual approval.
 
 ## Story
@@ -31,24 +33,39 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 
 | File | Job |
 |---|---|
-| `src/config.js` | Palettes, character looks, view, speeds |
-| `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers |
+| `src/main.js` | Title, opening and play; the list of scenes; going between them; walking and interacting; menus |
+| `src/stage.js` | A place: baked sections, sorted objects, trees, grass. Every place is made with it |
+| `src/scenes/velaneri.js`, `velaneri-story.js` | The village, and what happens there |
+| `src/scenes/house.js`, `house-story.js` | Grandfather's House, and what happens there |
+| `src/scenes/arrival.js` | The bus and the birds |
+| `src/title.js` | The stepped tank at sunset |
+| `src/film/film.js`, `places.js` | The opening's shots, and the two places only it visits |
+| `src/box.js` | The puzzle box, close up |
+| `src/journal.js`, `pictures.js` | The diary, and the small drawings used there and in dialogue |
+| `src/guide.js` | First-time hints |
+| `src/save.js` | The journey, settings, and carrying over first-build saves |
+| `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
 | `src/camera.js` | Window to view size, dead zone, following, world limits |
-| `src/props.js` | Reusable village objects, the Vardhana mark |
-| `src/countryside.js` | Reusable country: houses, sheds, trees, walls, fences, poles, rocks, animals |
+| `src/props.js`, `countryside.js`, `interior.js` | Reusable things: village, country, indoors |
 | `src/characters.js` | Bodies, gait and poses |
-| `src/scenes/velaneri.js` | Layout, terrain, water pixels, ambient life, colliders |
-| `src/story.js` | Puzzle state, sequences, interactive spots, what the camera should show |
-| `src/data/velaneri-dialogue.js` | Every spoken line, objective and prompt, for editing |
+| `src/config.js` | Palettes (dry and green), character looks, view, speeds |
 | `src/movement.js` | Collision and click-to-walk routes |
-| `src/input.js`, `src/ui.js`, `src/save.js`, `src/audio.js` | Input, interface, local save, sound cues (silent for now) |
-| `src/main.js` | Loop, arrival, player, menus |
+| `src/input.js`, `ui.js`, `calm.js`, `audio.js` | Input, interface, reduced motion, sound cues (silent for now) |
+| `src/data/` | Every word: dialogue for each scene, `opening.js` (lines and timing), `journal.js`, `interface.js` |
 
-Three layers keep it fast. The static world (800 x 520 game pixels) is baked once in small sections, nearest first, the rest in spare time after play begins. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame.
+Three layers keep it fast. A place is baked once in small sections, nearest first, the rest in spare time. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame.
 
 All drawing uses world pixels, which can be negative, so use `Math.floor` and never `| 0`. Dither and noise are anchored to world pixels so nothing shimmers when the view moves. Read `R.pix`, `R.zb`, `R.W` and the rest through the namespace each time, because they change with the layer being drawn.
 
-A new scene is a file in `src/scenes/` with the same exports as `velaneri.js`, plus its story file. `src/main.js` and `src/story.js` still import Velaneri directly. Add a scene switch when scene two exists.
+### Adding a scene
+
+1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
+2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `hint`. Add `begin` if someone speaks first. Each thing has a `kind`: talk, look or use.
+3. One line in `SCENES` in `src/main.js`, naming the scenes beside it.
+
+Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`. Saves happen by themselves.
+
+The opening's words and times live only in `src/data/opening.js`. Run `node tools/cues.mjs` after changing them.
 
 ## Commands
 
@@ -57,6 +74,7 @@ node tools/serve.mjs
 node tests/run.mjs
 node tests/perf.mjs
 node tools/bundle.mjs
+node tools/cues.mjs
 python3 tools/font.py
 ```
 

@@ -9,7 +9,7 @@ import { turnTo, stride } from '../characters.js';
 import { clamp, lerp, ease } from '../renderer.js';
 
 const REED = { x: 3.85, y: CH.y }, TAP = [VALVE.x - .95, VALVE.y - .05], passing = { auto: true };
-const DEV_IN = [[17.2, 1.9], [10.7, .7], [9.75, -2.6]], DEV_OUT = [[10.7, .7], [24, 1.8]], INDOORS = [[6.4, -3.7], [6, -4.7]];
+const DEV_IN = [[17.2, 1.9], [10.7, .7], [8.5, -1.75]], DEV_OUT = [[10.7, .7], [24, 1.8]], INDOORS = [[6.4, -3.7], [6, -4.7]];
 
 export function makeStory({ player, people, persist, learn, go: travel, onEnd }) {
   const S = {
@@ -181,7 +181,7 @@ export function makeStory({ player, people, persist, learn, go: travel, onEnd })
   const things = [
     { id: 'kavya', kind: 'talk', at: () => [people.kavya.x, people.kavya.y, 2.75], r: 1.7, person: 'kavya', label: () => PROMPTS.kavya, act: talkKavya },
     { id: 'amma', kind: 'talk', at: () => [people.amma.x, people.amma.y, 2.6], r: 1.7, person: 'amma', when: () => here('amma'), label: () => PROMPTS.amma, act: talkAmma },
-    { id: 'dev', kind: 'talk', at: () => [people.dev.x, people.dev.y, 2.8], r: 1.7, person: 'dev', when: () => S.devHere && here('dev'), label: () => PROMPTS.dev, act: talkDev },
+    { id: 'dev', kind: 'talk', at: () => [people.dev.x, people.dev.y, 2.8], stand: [7.6, -.25], r: 1.95, person: 'dev', when: () => S.devHere && here('dev'), label: () => PROMPTS.dev, act: talkDev },
     { id: 'board', kind: 'use', at: () => [2, 5.6, 1.15], stand: [1.25, 5.1], r: 1.35, when: () => S.step === 'boat', label: () => PROMPTS.board, act: () => met(turnBoard) },
     { id: 'choke', kind: 'use', at: () => [CH.fork, 4.6, .75], stand: [3.7, 4.75], r: 1.35, when: () => S.step === 'boat' && S.choke, label: () => PROMPTS.choke, act: () => met(clearChoke) },
     { id: 'boat', kind: 'look', at: () => [REED.x + .5, 5.75, .9], stand: [4.7, 5.1], r: .95, when: () => S.step === 'boat' && !!S.met.kavya && S.boat.mode === 'reed' && !S.boat.trip, label: () => PROMPTS.boat, act: () => { seen('boat'); say(T.boat); } },

@@ -314,7 +314,7 @@ const tests = [
     const p = await open(); ok(await p.evaluate(() => __koneru.people.dev.away), 'too early'); await meet(p); ok(await p.evaluate(() => __koneru.people.dev.away), 'too early');
     const q = await open({}, { save2: { scenes: { velaneri: { step: 'slab', board: 'culvert', choke: false, brushed: false, met: { kavya: 1 } } }, x: 3, y: 1 } }); await p.context().close();
     await place(q, 2.6, .9); await tapThing(q, 'slab', 4); await talk(q); await step(q, 1); let d = await q.evaluate(() => { const d = __koneru.people.dev; return [d.away, d.x]; }); ok(!d[0], 'he should be on his way'); await step(q, 9);
-    d = await q.evaluate(() => [__koneru.people.dev.x, __koneru.people.dev.y]); ok(Math.hypot(d[0] - 9.75, d[1] + 2.6) < .3, 'at the verandah: ' + d); await q.evaluate(() => __koneru.use('dev')); const first = await q.locator('#line').textContent(); ok(first.startsWith('Look who’s back'), first); await talk(q); ok(await q.evaluate(() => !!__koneru.story.S.can), 'the can'); await step(q, 14);
+    d = await q.evaluate(() => [__koneru.people.dev.x, __koneru.people.dev.y]); ok(Math.hypot(d[0] - 8.5, d[1] + 1.75) < .3, 'at the verandah: ' + d); await q.evaluate(() => __koneru.use('dev')); const first = await q.locator('#line').textContent(); ok(first.startsWith('Look who’s back'), first); await talk(q); ok(await q.evaluate(() => !!__koneru.story.S.can), 'the can'); await step(q, 14);
     const e = await q.evaluate(() => ({ dev: __koneru.people.dev.away, amma: __koneru.people.amma.away, clues: __koneru.journey.clues })); ok(e.dev && e.amma && e.clues.includes('pipe') && e.clues.includes('cuts'), JSON.stringify(e)); return q;
   }),
   test('house: every solid blocks, every spot can be reached, no way out but the door', async () => {
@@ -335,7 +335,7 @@ const tests = [
   test('house: Amma, the diary, the journal, the box with wrong tries, the well', async () => {
     const p = await open({}, { save2: { scenes: { velaneri: { step: 'house', board: 'culvert', choke: false, brushed: true, met: { kavya: 1, dev: 1 }, can: true } }, clues: ['boat', 'cuts', 'pipe'], x: 6, y: -2.6 } });
     ok(!await p.locator('#journal').isVisible(), 'no journal before the diary'); await p.keyboard.press('j'); ok(!await p.locator('#journal-view').isVisible(), 'J before the diary');
-    await tapThing(p, 'door', 4); ok(await p.evaluate(() => __koneru.at) === 'house', 'through the door'); ok((await st(p)).talking, 'Amma speaks first'); await talk(p); ok((await st(p)).step === 'diary', 'diary');
+    await tapThing(p, 'door', 4); ok(await p.evaluate(() => __koneru.at) === 'house', 'through the door'); ok((await st(p)).talking, 'Amma speaks first'); await talk(p); ok((await st(p)).step === 'diary', 'diary'); await step(p, .3); ok(!(await st(p)).near, 'the door he came in by must not cover the desk with its prompt');
     await tapThing(p, 'desk', 6); await talk(p); ok((await st(p)).step === 'box', 'box'); ok(await p.locator('#journal').isVisible(), 'journal'); await p.click('#journal'); ok(await p.locator('#journal-list li').count() === 5, 'five entries'); await p.keyboard.press('Escape'); await resumed(p, 'journal closed');
     await tapThing(p, 'box', 6); await talk(p); await p.waitForSelector('#box-view[open]');
     const lid = async () => { await p.click('#box-lid'); return p.locator('#box-note').textContent(); }, turn = async (k, n) => { for (let i = 0; i < n; i++) await p.click('#disc-' + k); };

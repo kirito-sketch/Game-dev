@@ -1,6 +1,25 @@
 # KONERU checklist
 
-## Checkpoint 09: Velaneri fills the screen (current)
+## Checkpoint 10: the opening and Grandfather's House (current, waiting for review)
+
+- [x] Title screen: stepped tank at sunset, banyan, fireflies, paper boat, KONERU and కోనేరు, four menu items.
+- [x] Opening: 54 seconds, animated, subtitled, skippable, pausable, replayable from Settings, still pictures with reduced motion.
+- [x] English recording script and timed cues. No voices generated.
+- [x] Reunion, "Help Kavya with the paper boat", longer reversal, one hint at a time for keyboard and touch.
+- [x] Dev, introduced after the water comes back.
+- [x] Scene system: entries and exits, saved state for each scene, clues, autosave, return visits, first-build saves carried over.
+- [x] Diary as journal, hidden until it is given.
+- [x] Grandfather's House, puzzle box, half a survey map, way to the old well.
+- [x] Lamp ready for Amma's story. The story itself is for the next phase.
+- [x] Regression, performance, recordings, updated notes.
+- [ ] **Arun: review the title, opening, Dev, the house and the box.**
+- [ ] A Telugu reader: check the lettering of కోనేరు.
+- [ ] Arun and ChatGPT: final pass on the working dialogue.
+- [ ] Record the English lines.
+- [ ] Physical phone, tablet and low-end laptop. Safari and Firefox.
+- [ ] Level 3 and the forest. **Not started, and not to start until Arun says so.**
+
+## Checkpoint 09: Velaneri fills the screen (approved)
 
 - [x] Remove the paper background. The world covers the whole window.
 - [x] Extend the village: fields, road, houses, sheds, trees, walls, fences, poles, dry channels, animals.
@@ -12,10 +31,9 @@
 - [x] Kavya in plain view when she closes the tap.
 - [x] Blank-pixel checks in every window shape, regression run, before and after performance.
 - [x] Arun: Velaneri approved, 24 December 2026.
-- [ ] Arun and ChatGPT: rewrite or approve the working dialogue.
 - [ ] Play on a real phone, a real tablet and a real low-end laptop. Try Safari and Firefox.
 - [ ] Watch three new players without coaching, using the questions in OPENING.md.
-- [ ] Sound, then scene two. **Neither starts until Arun says so.**
+- [ ] Sound. **Waits for Arun.**
 
 ## Checkpoint 08: Velaneri pixel diorama (style approved, presentation revised in 09)
 
