@@ -4,6 +4,8 @@ import { PAGES as WORDS } from './data/cave-dialogue.js';
 import { poly, stroke, grain, px } from './closeup.js';
 import { cue } from './audio.js';
 import { calm } from './calm.js';
+import { ladder } from './guide.js';
+import { settings } from './save.js';
 const $ = id => document.getElementById(id), view = $('pages-view'), canvas = $('pages-art'), W = 240, H = 136, RAD = Math.PI / 180;
 canvas.width = W; canvas.height = H; const ctx = canvas.getContext('2d');
 export const PIECES = { page: { centre: [70, 68], start: { x: -34, y: 24, a: 120 }, step: 30, reach: 17 }, map: { centre: [116, 76], start: { x: 30, y: -26, a: 60 }, step: 15, reach: 13 } };
@@ -42,29 +44,32 @@ function make() {
     ring(g, ...ANCHORS[0], 9, RED); px(g, 172, 88, 8, 8, PENCIL); px(g, 174, 90, 4, 4, '#e8ecd9'); ring(g, ...ANCHORS[1], 5, RED); cuts(g, ...ANCHORS[2]); cutTo(g, (x, y) => x >= 34 && x <= edge(y) && y >= 36 && y < 116);
   });
 }
-let on = null, piece = null, phase = '', drawn = 0, lifted = 0, up = false, dirty = true, running = false, last = 0, time = 0, told = 0, met = 0, drag = null, from = null;
+let on = null, piece = null, phase = '', drawn = 0, lifted = 0, up = false, dirty = true, running = false, last = 0, time = 0, help = null, glow = 0, met = 0, drag = null, from = null;
 const picture = ctx.createImageData(W, H), note = text => { $('pages-note').textContent = text; }, kind = () => phase.startsWith('page') ? PIECES.page : PIECES.map, turnOf = a => ((a + 180) % 360 + 360) % 360 - 180;
 const free = () => phase === 'page' || phase === 'map';
 export function openPages(options) {
-  make(); on = options; phase = on.stage; piece = Number.isFinite(on.at.x) ? { x: on.at.x, y: on.at.y, a: on.at.a } : { ...PIECES[phase].start }; drawn = phase === 'map' ? 1 : 0; begin();
+  make(); on = { help: {}, helped() {}, ...options }; phase = on.stage; piece = Number.isFinite(on.at.x) ? { x: on.at.x, y: on.at.y, a: on.at.a } : { ...PIECES[phase].start }; drawn = phase === 'map' ? 1 : 0; begin();
   view.showModal(); canvas.focus(); cue('paper'); last = performance.now(); if (!running) { running = true; requestAnimationFrame(frame); }
 }
-function begin() { time = 0; told = 0; met = 0; up = false; lifted = 0; dirty = true; drag = null; note(WORDS[phase]); buttons(); }
-function buttons() { const f = free(); $('pages-left').hidden = $('pages-right').hidden = !f; $('pages-lift').hidden = phase !== 'map-in'; $('pages-lift').textContent = up ? WORDS.lower : WORDS.lift; $('pages-leave').textContent = phase === 'map-in' ? WORDS.done : WORDS.leave; }
+function begin() { time = 0; glow = 0; met = 0; help = free() ? ladder(WORDS.help[phase].at, on.help[phase]) : null; up = false; lifted = 0; dirty = true; drag = null; note(WORDS[phase]); buttons(); }
+function keep() { if (help && on && free()) { on.help[phase] = { t: Math.round(help.t), level: help.level, tries: help.tries }; on.helped(on.help); } }
+function give(step) { if (!step) return; glow = step === 4 ? 14 : 3; dirty = true; if (step > 1) note(WORDS.help[phase].say[step - 2]); cue('glint'); keep(); }
+function askHelp() { if (on && free() && settings.hints) { cue('hint'); give(help.ask()); } }
+function buttons() { const f = free(); $('pages-ask').hidden = !f || !settings.hints; $('pages-left').hidden = $('pages-right').hidden = !f; $('pages-lift').hidden = phase !== 'map-in'; $('pages-lift').textContent = up ? WORDS.lower : WORDS.lift; $('pages-leave').textContent = phase === 'map-in' ? WORDS.done : WORDS.leave; }
 const where = ([x, y]) => { const c = kind().centre, r = piece.a * RAD, dx = x - c[0], dy = y - c[1]; return [c[0] + piece.x + dx * Math.cos(r) - dy * Math.sin(r), c[1] + piece.y + dx * Math.sin(r) + dy * Math.cos(r)]; };
 export const marksMet = () => phase === 'map' ? ANCHORS.map(p => { const q = where(p); return Math.hypot(q[0] - p[0], q[1] - p[1]) < 9; }) : [];
-export function nudge(dx, dy) { if (!on || !free()) return; const c = kind().centre; piece.x = Math.max(10 - c[0], Math.min(W - 10 - c[0], piece.x + dx)); piece.y = Math.max(8 - c[1], Math.min(H - 8 - c[1], piece.y + dy)); dirty = true; if (phase === 'map') { const n = marksMet().filter(Boolean).length; if (n !== met) { if (n > met) cue('mark', n); met = n; if (n) note(WORDS.marks[n]); } } }
+export function nudge(dx, dy) { if (!on || !free()) return; const c = kind().centre; piece.x = Math.max(10 - c[0], Math.min(W - 10 - c[0], piece.x + dx)); piece.y = Math.max(8 - c[1], Math.min(H - 8 - c[1], piece.y + dy)); dirty = true; if (phase === 'map') { const n = marksMet().filter(Boolean).length; if (n !== met) { if (n > met) { cue('mark', n); help.t = 0; } met = n; note(n ? WORDS.marks[n] : WORDS.map); } } }
 export function rotate(way) { if (!on || !free()) return; piece.a = turnOf(piece.a + way * kind().step); cue('paper-turn'); nudge(0, 0); rest(); }
 // let go: if it is nearly there it goes the rest of the way by itself
 export function rest() {
   if (!on || !free()) return; const k = kind(), off = Math.hypot(piece.x, piece.y);
-  if (off > k.reach || Math.abs(piece.a) > (phase === 'map' ? 15 : 1)) { on.moved({ ...piece }); return; }
+  if (off > k.reach || Math.abs(piece.a) > (phase === 'map' ? 15 : 1)) { on.moved({ ...piece }); help.tried(1.5); return; }
   from = { ...piece, t: 0 }; phase += '-in'; dirty = true; const joined = phase === 'page-in'; cue(joined ? 'page-fit' : 'align'); note(joined ? WORDS.joined : WORDS.same); buttons(); if (phase === 'map-in') $('pages-lift').focus();
 }
 function lift() { up = !up; cue('paper'); note(up ? WORDS.lifted : WORDS.same); buttons(); dirty = true; }
 function frame(now) {
   if (!on) { running = false; return; } const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
-  if (free()) { const [a, b] = [22, 50], h = WORDS.hints[phase]; if (told < 2 && time > [a, b][told]) note(h[told++]); }
+  if (free() && settings.hints && !document.hidden) give(help.tick(dt)); if (glow) { glow = Math.max(0, glow - dt); dirty = true; }
   if (from) { from.t = Math.min(1, from.t + dt * (calm.matches ? 99 : 4)); const k = 1 - from.t; piece = { x: from.x * k, y: from.y * k, a: from.a * k }; dirty = true; if (from.t >= 1) { from = null; piece = { x: 0, y: 0, a: 0 }; if (phase === 'page-in') cue('pencil'); } }
   if (phase === 'page-in' && !from) { drawn = Math.min(1, drawn + dt * (calm.matches ? 9 : .42)); dirty = true; if (drawn >= 1 && !on.joinedAt) { on.joinedAt = now; on.joined(); } if (on.joinedAt && now - on.joinedAt > 1500) { on.joinedAt = 0; phase = 'map'; piece = { ...PIECES.map.start }; cue('paper'); begin(); } }
   if (phase === 'map-in') { const to = up ? 1 : 0; lifted += Math.sign(to - lifted) * Math.min(Math.abs(to - lifted), dt * (calm.matches ? 99 : 3)); dirty = true; }
@@ -80,25 +85,27 @@ function lay(data, alpha, dx = 0, dy = 0) { // the piece, moved and turned, with
 }
 function draw(t) {
   dirty = false;
-  if (phase.startsWith('page')) { picture.data.set(art.base); lay(art.page, 1); ctx.putImageData(picture, 0, 0); if (drawn > 0) pencil(drawn); return; }
+  if (phase.startsWith('page')) { picture.data.set(art.base); lay(art.page, 1); ctx.putImageData(picture, 0, 0); if (drawn > 0) pencil(drawn); if (glow && free()) stub(); return; }
   if (!art.whole) { // the mended page and the finished drawing, which no longer change
     const now = [piece, phase, lifted, from]; piece = { x: 0, y: 0, a: 0 }; phase = 'page-in'; lifted = 0; from = null; picture.data.set(art.base); lay(art.page, 1); ctx.putImageData(picture, 0, 0); pencil(1); art.whole = ctx.getImageData(0, 0, W, H).data; [piece, phase, lifted, from] = now;
   }
   picture.data.set(art.whole); lay(art.map, phase === 'map' || from ? .72 : .8, 0, -lifted * 74); ctx.putImageData(picture, 0, 0);
-  if (phase === 'map') marks(); else if (!from) difference(t);
+  if (phase === 'map') { marks(); if (glow) { const c = help.level > 3 ? ANCHORS : [ANCHORS[0]], u = calm.matches ? 1 : 1 + Math.sin(time * 4) * .12; for (const p of c) { ring(ctx, p[0], p[1], 14 * u, '#fff0b8'); const q = where(p); if (help.level > 3) ring(ctx, q[0], q[1], 10 * u, '#a83c2a'); } } } else if (!from) difference(t);
 }
 function pencil(u) { stroke(ctx, part(CHANNEL, Math.min(1, u * 1.5)), PENCIL, 2); if (u > .5) stroke(ctx, part(BRANCH, Math.min(1, (u - .5) * 2)), PENCIL, 2); const all = part(CHANNEL, Math.min(1, u * 1.5)); for (let k = 1; k < all.length; k++) stroke(ctx, [[all[k - 1][0], all[k - 1][1] + 3], [all[k][0], all[k][1] + 3]], BLUE); if (u > .9) ring(ctx, ...ANCHORS[1], 5, RED); }
+// the ragged stub catches the light; in the end the whole place where the page goes is shown
+function stub() { const u = calm.matches ? 1 : .5 + .5 * Math.sin(time * 5); for (let y = 14; y < 122; y++) if (u > .4 || y % 2) px(ctx, tear(y) + 1, y, 2, 1, '#fff0b8'); if (help.level > 3) for (let k = 0; k < 96; k += 4) { px(ctx, 27 + k, 14, 2, 1, '#fff0b8'); px(ctx, 27 + k, 121, 2, 1, '#fff0b8'); if (k < 96) px(ctx, 27, 14 + k * 1.1, 1, 2, '#fff0b8'); } }
 function marks() { marksMet().forEach((ok, k) => { const p = ANCHORS[k], q = where(p); if (!ok) return; ring(ctx, p[0], p[1], 12, '#ffd98a'); ring(ctx, q[0], q[1], 13, '#deac46'); }); }
 function difference(t) { // his line, going through what the survey calls solid
   const u = calm.matches ? 1 : (t * .45) % 1.25, run = CHANNEL.slice(0, 4); stroke(ctx, run, up ? BLUE : '#e2f6f2', 3); stroke(ctx, run, BLUE); const p = part(run, Math.min(1, 1 - Math.min(1, u))), e = p[p.length - 1]; if (!calm.matches) { ring(ctx, e[0], e[1], 3, '#ffffff'); px(ctx, e[0] - 1, e[1] - 1, 3, 3, '#7fe0dc'); }
 }
-view.addEventListener('close', () => { const o = on; if (!o) return; on = null; const done = phase === 'map-in'; if (free()) o.moved({ ...piece }); if (phase === 'page-in' && !o.joinedAt) o.joined(); from = null; cue('paper'); o.left(done); });
-$('pages-left').addEventListener('click', () => rotate(-1)); $('pages-right').addEventListener('click', () => rotate(1)); $('pages-lift').addEventListener('click', lift); $('pages-leave').addEventListener('click', () => view.close());
+view.addEventListener('close', () => { const o = on; if (!o) return; keep(); on = null; const done = phase === 'map-in'; if (free()) o.moved({ ...piece }); if (phase === 'page-in' && !o.joinedAt) o.joined(); from = null; cue('paper'); o.left(done); });
+$('pages-left').addEventListener('click', () => rotate(-1)); $('pages-right').addEventListener('click', () => rotate(1)); $('pages-lift').addEventListener('click', lift); $('pages-leave').addEventListener('click', () => view.close()); $('pages-ask').addEventListener('click', () => { askHelp(); canvas.focus(); });
 const spot = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
 canvas.addEventListener('pointerdown', e => { if (!on || !free()) return; drag = spot(e); canvas.setPointerCapture(e.pointerId); cue('paper-turn'); });
 canvas.addEventListener('pointermove', e => { if (!drag) return; const p = spot(e); nudge(p[0] - drag[0], p[1] - drag[1]); drag = p; });
 for (const kind of ['pointerup', 'pointercancel']) canvas.addEventListener(kind, () => { if (drag) { drag = null; rest(); } });
 canvas.addEventListener('wheel', e => { e.preventDefault(); rotate(e.deltaY > 0 ? 1 : -1); }, { passive: false });
 const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
-view.addEventListener('keydown', e => { const k = KEYS[e.code]; if (k) { e.preventDefault(); nudge(k[0] * 4, k[1] * 4); } else if (e.code === 'KeyQ' || e.code === 'KeyE') { e.preventDefault(); if (!e.repeat) rotate(e.code === 'KeyQ' ? -1 : 1); } });
+view.addEventListener('keydown', e => { if (e.repeat && ['Enter', 'Space', 'NumpadEnter'].includes(e.code)) return e.preventDefault(); if (e.code === 'KeyH' && !e.repeat) return askHelp(); const k = KEYS[e.code]; if (k) { e.preventDefault(); nudge(k[0] * 4, k[1] * 4); } else if (e.code === 'KeyQ' || e.code === 'KeyE') { e.preventDefault(); if (!e.repeat) rotate(e.code === 'KeyQ' ? -1 : 1); } });
 view.addEventListener('keyup', e => { if (KEYS[e.code]) rest(); });

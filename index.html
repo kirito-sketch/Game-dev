@@ -23,6 +23,7 @@
 </section>
 <div id="objective" class="frame" role="status" aria-live="polite" hidden><canvas id="goal" aria-hidden="true"></canvas><p id="goal-text"></p></div>
 <div id="corner">
+  <button id="ask" class="frame" type="button" aria-label="Hint" title="Hint (H)" hidden>?</button>
   <button id="journal" class="frame" type="button" aria-label="Journal" title="Journal (J)" hidden><canvas id="journal-icon" width="13" height="12" aria-hidden="true"></canvas></button>
   <button id="pause" class="frame" type="button" aria-label="Pause" title="Pause"><i></i><i></i></button>
 </div>
@@ -41,7 +42,7 @@
 <button id="skip" class="frame" type="button" hidden>Skip</button>
 <dialog id="pause-menu" class="frame" aria-labelledby="pause-title">
   <h2 id="pause-title">Paused</h2>
-  <p class="keys">Move with WASD, the arrow keys or a tap. Hold Shift to run. E or Space to interact.</p>
+  <p class="keys">Move with WASD, the arrow keys or a tap. Hold Shift to run. E or Space to interact. H for a hint.</p>
   <div class="stack">
     <button id="resume" type="button" autofocus>Resume</button>
     <button id="pause-settings" type="button">Settings</button>
@@ -72,12 +73,13 @@
   <canvas id="box-art" aria-hidden="true"></canvas>
   <div id="discs"><button id="disc-0" type="button">Turn</button><button id="disc-1" type="button">Turn</button><button id="disc-2" type="button">Turn</button></div>
   <p id="box-note" aria-live="polite"></p>
-  <div class="row"><button id="box-lid" type="button">Try the lid</button><button id="box-knock" type="button">Knock</button><button id="box-leave" type="button">Put it down</button></div>
+  <div id="box-diary" hidden><canvas aria-hidden="true"></canvas><p></p></div>
+  <div class="row"><button id="box-lid" type="button">Try the lid</button><button id="box-knock" type="button">Knock</button><button id="box-read" type="button">Diary</button><button id="box-ask" type="button">Hint</button><button id="box-leave" type="button">Put it down</button></div>
 </dialog>
 <dialog id="pages-view" class="frame" aria-label="The diary, laid open">
   <canvas id="pages-art" tabindex="0"></canvas>
   <p id="pages-note" aria-live="polite"></p>
-  <div class="row"><button id="pages-left" type="button">Turn left</button><button id="pages-right" type="button">Turn right</button><button id="pages-lift" type="button" hidden>Lift the survey</button><button id="pages-leave" type="button">Put it away</button></div>
+  <div class="row"><button id="pages-left" type="button">Turn left</button><button id="pages-right" type="button">Turn right</button><button id="pages-lift" type="button" hidden>Lift the survey</button><button id="pages-ask" type="button">Hint</button><button id="pages-leave" type="button">Put it away</button></div>
 </dialog>
 <dialog id="confirm" class="frame" aria-labelledby="confirm-title"><form method="dialog">
   <h2 id="confirm-title"></h2><p id="confirm-text"></p>

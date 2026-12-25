@@ -8,8 +8,11 @@ export const HINTS = {
   look: ['E to look closer', 'Tap a thing to look closer'],
   use: ['E to use your hands', 'Tap a thing to use it'],
   run: ['Hold Shift to run', 'Tap twice to run'],
+  put: ['Stand still, then E to put it down', 'Stand still, then tap it to put it down'],
+  ask: ['H if you’d like a hint', 'Tap the question mark for a hint'],
   journal: ['J to read what you’ve found', 'Tap the diary to read what you’ve found'],
 };
+export const HINTS_OFF = 'Hints are off. You can turn them on in Settings.';
 export const NEW_JOURNEY = ['Begin again?', 'Your saved journey will be replaced.'];
 export const UNKEPT = 'This browser isn’t keeping saves. Your game will last until you close the tab.';
 export const END = { title: '“You folded it badly.”', text: 'Someone has carried Kavya’s boat a long way up the dark.', note: 'This is as far as the story goes for now.' };

@@ -69,6 +69,7 @@ export const EFFECTS = {
   'roots': { gain: .42, parts: [{ many: [16, 1, .4], ...wood(170, .07), v: .7 }, { n: { a: .2, s: .5, r: .5, low: 300, high: 2400 } }, { at: .1, v: .4, z: { f: 96, a: .2, s: .5, r: .3, shape: 2, mod: 5, slide: .02, cut: -400 } }] },
   // the lotus door, the chamber, the diary
   'hinge': { gain: .22, kinds: 2, stray: .03, parts: [{ z: { f: 1480, r: .07, shape: 1, mod: 60 } }, { at: .09, v: .5, z: { f: 2090, r: .12, shape: 1, mod: 30 } }, { at: .05, v: .3, n: { a: .02, r: .1, low: 2400, high: 6800, grit: .02 } }] },
+  'glint': { gain: .07, kinds: 2, stray: .05, parts: [{ z: { f: 1568, r: .22 } }, { at: .09, v: .6, z: { f: 2093, r: .3 } }] },
   'needle': { gain: .16, parts: [{ many: [6, 1.4, .1], even: true, z: { f: 2600, r: .05, shape: 1, mod: 40 } }, { at: 1.5, v: .8, z: { f: 1760, r: .5 } }] },
   'grind': { gain: .6, kinds: 2, parts: [{ n: { a: .12, s: .7, r: .25, low: 55, high: 460, grit: .05 } }, { v: .5, n: { a: .1, s: .6, r: .3, low: 700, high: 2600, grit: .03 } }, { v: .5, many: [26, 1.2, .6], n: { a: .001, r: .02, low: 1400, high: 6000 } }] },
   'heave': { gain: .45, parts: [{ n: { a: .25, s: .4, r: .2, low: 60, high: 380, to: 620, grit: .05 } }, { v: .4, many: [12, .9, .5], n: { a: .001, r: .02, low: 1400, high: 6000 } }] },
@@ -119,7 +120,7 @@ export const CUES = {
   door: d => d === 'fork' || d === 'valley' ? 'leaves' : d === 'cave' ? 'crawl' : 'door', unwrap: 'unwrap', disc: 'disc', knock: 'knock', lid: n => 'lid-' + n, lamp: 'lamp', 'tin-plate': 'plate',
   lantern: 'lantern', grunt: 'grunt', squeal: 'squeal', hooves: 'hooves', through: 'through',
   'rock-tap': 'rock-tap', 'rock-knock': 'rock-knock', palm: 'palm', roots: 'roots',
-  hinge: 'hinge', needle: 'needle', 'door-slide': 'grind', 'door-heave': 'heave', 'door-stop': 'stone-stop', 'door-settle': 'weight', crawl: 'crawl',
+  glint: 'glint', hint: 'ui-press', hinge: 'hinge', needle: 'needle', 'door-slide': 'grind', 'door-heave': 'heave', 'door-stop': 'stone-stop', 'door-settle': 'weight', crawl: 'crawl',
   'stone-touch': 'stone-tap', 'stone-up': 'stone-tap', 'stone-down': 'stone-set', 'stone-scrape': 'scrape', 'stone-roll': 'roll', 'wet-foot': 'wet-foot',
   fold: 'fold', paper: 'paper', 'paper-turn': 'paper', 'page-fit': 'fits', align: 'fits', mark: 'meets', pencil: 'pencil',
   sandals: 'sandals', crack: 'crack', spring: 'spring', wall: 'wall', pipe: 'pipe', 'pipe-far': 'pipe-far', 'stone-knock': 'stone-knock', rain: 'rain',

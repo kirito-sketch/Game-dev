@@ -13,7 +13,7 @@ function limb(a, t, l1, l2, pole) {
   return { mid: a.map((v, i) => v + u[i] * x + p[i] / pn * h), end: a.map((v, i) => v + d[i]) };
 }
 export const newPerson = (look, x, y, yaw) => ({
-  look, x, y, z: 0, yaw, phase: 0, move: 0, run: 0, crouch: 0, reach: 0, talk: 0, bow: 0, wave: 0, sit: 0, hold: 0, grip: 0, carry: 0, hands: [[x, y, 1.6], [x, y, 1.6]], breath: Math.abs(x * 3.1 + y) % 6,
+  look, x, y, z: 0, yaw, phase: 0, move: 0, run: 0, crouch: 0, reach: 0, talk: 0, bow: 0, wave: 0, point: 0, sit: 0, hold: 0, grip: 0, carry: 0, hands: [[x, y, 1.6], [x, y, 1.6]], breath: Math.abs(x * 3.1 + y) % 6,
 });
 export const cycleOf = run => lerp(1.55, 2.5, run);
 // advance the walk cycle by the distance covered, so planted feet never slide
@@ -113,6 +113,7 @@ export function drawPerson(p, time) {
     const to = (k, at) => { if (k) hand = hand.map((v, i) => lerp(v, at[i], ease(clamp(k, 0, 1)))); };
     if (side > 0) to(p.wave, [chest[0] + .12, .5 + Math.sin(time * 9) * .16, chest[2] + .78]);
     if (side > 0) to(p.hold, [chest[0] + .52, .22, chest[2] - .34]); // carrying something in front
+    if (side > 0 ? !p.hold : p.hold) to(p.point, [chest[0] + .86, side * .2, chest[2] + .1]); // showing somebody where
     to(p.carry, [chest[0] + .52, side * .24, chest[2] - .5]); // something heavy, in both arms
     to(p.grip, [chest[0] + .5, side * .26, chest[2] - .28 + side * .2]); // both hands on a staff
     if (p.sit && !p.reach && !p.hold && !p.talk && !p.carry) to(p.sit, [chest[0] + .42, side * .24, chest[2] - .62]);

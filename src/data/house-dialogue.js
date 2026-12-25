@@ -8,7 +8,8 @@ export const OBJECTIVES = {
   diary: ['book', 'Open the parcel on Thatha’s desk'],
   box: ['box', 'Open Thatha’s puzzle box'],
   well: ['well', 'Go to the old well'],
-  lamp: ['person', 'Sit with Amma by the lamp'],
+  dark: ['house', 'Light the lamp for Amma'],
+  lamp: ['person', 'Sit with Amma and hear her story'],
   plate: ['person', 'See what Suri is shouting about'],
 };
 
@@ -31,6 +32,7 @@ export const LINES = {
   diary: [
     ['Vinay', 'His handwriting. A paper boat, and a channel that splits in two.', 'diary'],
     ['Vinay', 'That’s our channel. That’s what the boat did.', 'diary'],
+    ['Vinay', '“First the boat. Then the fork. Then check my work.”', 'diary'],
     ['Lakshmi Amma', 'And beside it?'],
     ['Vinay', 'There’s a page missing. It’s been torn out.', 'diary'],
     ['Lakshmi Amma', 'He doesn’t tear pages. He scolds people who fold them.'],
@@ -40,6 +42,7 @@ export const LINES = {
     [['Lakshmi Amma', 'He carved that box the summer you turned eight. You cried until he let you win.']],
     [['Lakshmi Amma', 'He never makes a puzzle without leaving the answer lying about. Read what he wrote.']],
     [['Lakshmi Amma', 'What was it he used to have you check? You came home covered in mud from it.']],
+    [['Lakshmi Amma', 'Cuts in a stone, wasn’t it? Three of them. You two and your cuts.']],
   ],
   boxFirst: [['Vinay', 'Three discs. A sun, a leaf, a boat. He taught me every one of these.']],
   boxStuck: [ // offered one at a time after wrong tries
@@ -48,7 +51,7 @@ export const LINES = {
     [['Vinay', '“Check my work.” His work was always three cuts in a stone.']],
   ],
   boxAligned: [['Vinay', 'All three. And it still won’t lift. There’s a worn patch on the lid, the size of a knuckle.']],
-  boxOpened: [
+  boxOpened: [ // the knock is their old one, from the water pipe
     ['Vinay', 'I can hear you.'],
     ['Vinay', 'Half a survey map. The other half’s gone, the same as the page.', 'map'],
     ['Vinay', 'He’s marked the old well. “Listen before you look.”', 'map'],
@@ -104,5 +107,12 @@ export const BOX = {
   symbols: { boat: 'paper boat', leaf: 'neem leaf', sun: 'sun', fork: 'divided channel', cuts: 'three cuts', well: 'well' },
   pegs: ['The lid won’t move. No pegs drop.', 'One peg drops. The lid stays shut.', 'Two pegs drop. The lid stays shut.', 'All three pegs drop. Still shut.'],
   dull: 'A dull knock. Nothing moves.', knocks: ['', 'Tock.', 'Tock. Tock.', 'Tock. Tock. Tock.'],
+  read: 'Diary', unread: 'Close it', ask: 'Hint',
+  // help while the box is open. Seconds before each step; the first step is a glint on the lid, the rest are said
+  help: {
+    discs: { at: [25, 50, 85, 125], say: ['Three discs. And he wrote down three things, in order.', '“First the boat. Then the fork. Then check my work.”', 'His work is the mark he cuts in stone. Three cuts.'] },
+    lid: { at: [15, 30, 50, 75], say: ['Something dropped inside just then.', 'I should feel if the lid’s any looser.', 'Try the lid.'] },
+    knock: { at: [12, 30, 50, 75], say: ['There’s a pale patch at the bottom, worn smooth by a knuckle.', 'We used to knock on the water pipe before bed. Three from me, and three back from him.', 'Three knocks, on the pale patch.'] },
+  },
   start: 'Three carved discs, and a line of water running under them, left to right.',
 };

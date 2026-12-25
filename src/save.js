@@ -1,5 +1,5 @@
 // The journey so far, kept in this browser. Losing it is never fatal, so storage errors are ignored.
-// { v, scene, x, y, scenes: { velaneri: {...}, house: {...} }, clues: [], items: [], journal, learned: {}, opening }
+// { v, scene, x, y, scenes: { velaneri: {...}, house: {...} }, clues: [], items: [], journal, learned: {}, guide: {}, opening }
 // One journey for each browser. Where the browser keeps nothing at all, it is remembered until the tab is closed.
 const KEY = 'koneru:save:v2', FIRST = 'koneru:velaneri:v1', SETTINGS = 'koneru:settings:v1';
 const kept = {}; // what could not be put away
@@ -7,7 +7,7 @@ const read = key => { try { return JSON.parse(key in kept ? kept[key] : localSto
 const write = (key, v) => { const text = JSON.stringify(v); try { localStorage.setItem(key, text); delete kept[key]; } catch { kept[key] = text; } };
 export const keeps = () => { try { localStorage.setItem('koneru:try', '1'); localStorage.removeItem('koneru:try'); return true; } catch { return false; } };
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v), words = v => Array.isArray(v) ? v.filter(q => typeof q === 'string') : [];
-export const blank = () => ({ v: 2, scene: 'velaneri', x: null, y: null, scenes: {}, clues: [], items: [], journal: false, learned: {}, opening: false });
+export const blank = () => ({ v: 2, scene: 'velaneri', x: null, y: null, scenes: {}, clues: [], items: [], journal: false, learned: {}, guide: {}, opening: false });
 
 const LATER = { boat: 0, slab: 1, amma: 2, trail: 2, done: 2 };
 // a save from the village-only build becomes a journey; the old one is left where it is
@@ -23,7 +23,7 @@ export function load() {
     for (const id of Object.keys(s.scenes)) if (!isMap(s.scenes[id])) delete s.scenes[id]; else if (!isMap(s.scenes[id].met)) delete s.scenes[id].met;
     // journeys that stopped at the well, when the story went no further, go on from there: it is evening, and Amma is waiting
     const { velaneri, house } = s.scenes; if (velaneri && velaneri.step === 'done' && house && house.step === 'well') s.scenes.house = { ...house, step: 'lamp' };
-    return { ...blank(), ...s, clues: words(s.clues), items: words(s.items), learned: isMap(s.learned) ? s.learned : {} };
+    return { ...blank(), ...s, clues: words(s.clues), items: words(s.items), learned: isMap(s.learned) ? s.learned : {}, guide: isMap(s.guide) ? Object.fromEntries(Object.entries(s.guide).filter(([, v]) => isMap(v))) : {} };
   }
   const first = read(FIRST);
   return first && typeof first.step === 'string' ? carryOver(first) : null;

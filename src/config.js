@@ -10,7 +10,7 @@ export const VIEW = {
   max: { w: 480, h: 400 },   // very wide or tall windows zoom in rather than run out of village
 };
 export const CAMERA = { zone: { x: 14, y: 8 }, follow: 5, story: 1.8, head: 1.3, keep: { x: 26, y: 34 } };
-export const TIMING = { ambientFps: 8, maxStep: .05, hintAfter: 25 };
+export const TIMING = { ambientFps: 8, maxStep: .05 };
 export const MOVE = { walk: 3.1, run: 5.4, accel: 16, turn: 13, radius: .32, tapRun: 6 };
 
 export const PALETTE = {

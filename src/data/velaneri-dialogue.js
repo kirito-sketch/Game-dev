@@ -16,7 +16,7 @@ export const OBJECTIVES = { // [icon, text]. Icons: boat, drop, stone, person, h
   amma: ['person', 'Ask Amma about the three cuts'],
   house: ['house', 'Go into your grandfather’s house'],
   well: ['well', 'Go to the old well'],
-  done: ['house', 'Go home. Amma will be lighting the lamp'],
+  done: ['house', 'It’s getting dark. Go home to Amma'],
 };
 
 export const PROMPTS = {
@@ -27,6 +27,9 @@ export const PROMPTS = {
 
 export const LINES = {
   /* passing remarks: they show by themselves and the player keeps moving */
+  arriveSkipped: [['Vinay', '“Come home when you can. I found something of your grandfather’s.”'], ['Vinay', 'A year since he went looking for that river. And now a message from Amma.']],
+  arrive: [['Kavya', 'Vinay! Over here!', '', 'happy']],
+  wrongWay: [['Kavya', 'The tank’s on this side. That came from over there, by the big slab.']],
   boatReturns: [['Kavya', 'Round it goes. Straight back to the reed.']],
   boatStuck: [['Kavya', 'It wants to go under the road. Something’s packed in the mouth.']],
   leavesCleared: [['Vinay', 'Neem leaves and sticks. There’s a clear run under the road now.']],
@@ -61,7 +64,8 @@ export const LINES = {
   kavyaStuck: [['Kavya', 'See it nosing at those leaves? It wants to go under the road.']],
   kavyaCleared: [['Kavya', 'You’ve cleared the mouth. Now send it some water.']],
   kavyaHint: [['Kavya', 'It always turns into the basin. What if it couldn’t?'], ['Kavya', 'There’s an old way under the road. I’ve never seen it wet.']],
-  kavyaSlab: [['Kavya', 'It pushed back from under the road. And that big slab’s gone dark.']],
+  kavyaBoard: [['Kavya', 'It’s the board that turns it. Try the red handle.']],
+  kavyaSlab: [['Kavya', 'Water runs down from the tank. It’s never once run back.'], ['Kavya', 'And look at that big slab over there. It’s gone dark.']],
   kavyaCuts: [['Kavya', 'Three cuts? Show your grandmother. Go on.']],
   kavyaHose: [
     ['Kavya', 'Water left in the pipe. That’s what he said?'],
@@ -69,6 +73,9 @@ export const LINES = {
     ['Vinay', 'He probably didn’t notice.'],
     ['Kavya', 'Probably not.'],
   ],
+  kavyaWell: [['Kavya', 'The old well? That’s been dry longer than we’ve been alive.'], ['Vinay', 'He marked it on a map. “Listen before you look.”'], ['Kavya', 'Well, go on then. Listen.']],
+  kavyaTold: [['Kavya', 'You’ve got moss on your ear.'], ['Vinay', 'There’s water down there. Moving.', '', 'happy'], ['Kavya', 'Then my boat might still be going somewhere.', '', 'happy']],
+  kavyaNight: [['Kavya', 'Go and eat. Your grandmother’s been looking up the lane.']],
   kavyaAfter: [['Kavya', 'I’m folding another boat. Tell me where to put it.']],
 
   /* Lakshmi Amma */
@@ -78,6 +85,9 @@ export const LINES = {
     ['Lakshmi Amma', 'Last year you were thin.', '', 'happy'],
   ],
   ammaLater: [['Lakshmi Amma', 'I’ve something to show you. It can wait for clean hands. Go, Kavya’s calling.']],
+  ammaKavya: [['Lakshmi Amma', 'That girl’s been waving at you since the bus stopped. Go and see what she wants.']],
+  ammaWet: [['Lakshmi Amma', 'Water, with the tap shut? Then don’t stand here telling me. Go and see where it came from.']],
+  ammaWait: [['Vinay', 'Amma, there are three cuts on the slab.'], ['Lakshmi Amma', 'In a minute. That’s Dev coming, with a can.']],
   ammaWell: [['Lakshmi Amma', 'The well gave dust again this morning. Your Thatha says wells sulk.', '', 'sad']],
   ammaMuggu: [['Lakshmi Amma', 'Mind the muggu. I drew it with the last of the rice flour.']],
 
@@ -115,6 +125,7 @@ export const LINES = {
     ['Vinay, age eight', 'What do they mean, Thatha?', 'memory'],
     ['Thatha', 'That I measured here. You should check my work.', 'memory'],
     ['Vinay', 'The mud’s wet on this side. The side away from the tank.', 'cuts'],
+    ['Vinay', 'Amma will know what he was doing here. He tells her everything twice.'],
   ],
   well: [['Vinay', 'The rope stops short. They kept digging and it kept getting deeper.'], ['Vinay', 'No splash. Just a click, a long way down.']],
   wellAfter: [['Vinay', 'Still dry. But the stones on the hill side are cold.']],
@@ -126,6 +137,9 @@ export const LINES = {
   ],
   wellAgain: [['Vinay', 'Still there. Like someone walking about in another room.']],
   tea: [['Tea seller', 'Half a glass today. The tanker comes Thursday. Maybe.']],
+  teaAgain: [['Tea seller', 'Still Thursday. Still maybe.']],
+  teaDev: [['Tea seller', 'That was Dev’s van. Never drives past without filling somebody’s can.']],
+  teaNight: [['Tea seller', 'I’m shutting. Whatever you heard down that well, it’ll be there tomorrow.']],
   teaAfter: [['Tea seller', 'Water running backwards? Drink something, you’re seeing things.']],
   pots: [['Vinay', 'A queue of pots with nobody in it. They leave the pots to wait for them.']],
   tank: [['Vinay', 'Vardhana Waterworks. A drop of water in a V. They fill it twice a week, and people bless them for it.']],

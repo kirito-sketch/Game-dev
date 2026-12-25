@@ -7,12 +7,6 @@ export const PROMPTS = {
   water: 'Look at the water', falls: 'Look upstream', lotus: 'Look at the carving', cuts: 'Look at the marks', channel: 'Look at the channel', brook: 'Look at the stream', wall: 'Look at the broken wall', roots: 'Look at the roots',
   gap: 'Examine the gap', pull: 'Pull the compass', push: 'Push the door', stone: 'Examine stone', up: 'Pick up stone', down: 'Put down stone', wedge: 'Wedge the stone', take: 'Take the compass', under: 'Go under the door',
 };
-// said over his head when a player has been stuck for a while, one at a time
-export const NUDGES = [
-  [['Vinay', 'Something else could hold the weight.']],
-  [['Vinay', 'That stone needs a flat edge.']],
-  [['Vinay', 'Try the thin piece by the broken wall.']],
-];
 export const LINES = {
   turnBack: {
     back: [['Vinay', 'If I go back now, I’ll think I dreamed it.']],
@@ -45,11 +39,12 @@ export const LINES = {
   pulled: [['Vinay', 'Take that out and the whole thing comes down.']],
   pulledAgain: [['Vinay', 'No. It’s holding that up.']],
   pushed: [['Vinay', 'It moves. I can’t hold it and reach under it.']],
-  notYet: [['Vinay', 'I’m not crawling under that with a compass holding it up.']],
   // the stones
   feel: { round: [['Vinay', 'Smooth as an egg. The river had this one.']], thick: [['Vinay', 'Heavy. As thick as my leg.']], flat: [['Vinay', 'Thinner than the others, and flat both sides. A bit of the old wall.']] },
   rolled: [['Vinay', 'All right. Go home, then.']],
+  rolledAgain: [['Vinay', 'It’s round. It’s only ever going to roll.']],
   thick: [['Vinay', 'It won’t even start to go in.']],
+  thickAgain: [['Vinay', 'Still thicker than the gap.']],
   held: [['Vinay', 'There. That’s got it.', '', 'happy']],
   noFarther: [['Vinay', 'I’m not carrying this back to Velaneri.']],
   works: [['Vinay', 'Still works.', '', 'happy']],

@@ -16,11 +16,13 @@ export function makeStory({ player, people, persist, learn, go: travel, knows, d
   const go = step => { S.step = step; S.idle = 0; setObjective(...objective()); persist(); };
   const look = (id, at, r, stand, more = {}) => ({ id, kind: 'look', at: () => at, r, stand, label: () => PROMPTS[id], act: () => { S.met[id] = 1; persist(); say(T[id]); }, ...more });
   function spread() { // the diary on the table. What has been done, and where the paper was left, is kept
-    openPages({ stage: S.step === 'page' ? 'page' : 'map', at: S.pages,
+    if (S.met.compared) return compared();
+    openPages({ stage: S.step === 'page' ? 'page' : 'map', at: S.pages, help: S.met.help || {}, helped(at) { S.met.help = at; persist(); },
       moved(at) { S.pages = at; persist(); },
       joined() { S.pages = {}; learn('torn'); go('map'); },
-      left(done) { if (!done) return; S.pages = {}; learn('survey'); S.step = 'follow'; persist(); say(T.compared, stir); } });
+      left(done) { if (!done) return say(T.putAway, null, { auto: true }); S.pages = {}; S.met.compared = 1; learn('survey'); persist(); compared(); } });
   }
+  const compared = () => say(T.compared, stir); // kept as still to be said until it has been
   function stir() { // something moves up the passage: a splash, rings coming down the stream, then one wet foot after another
     S.scene = true; S.quiet = .7; jobs.add(.9, null, () => { cue('splash'); S.splash = 0; S.ripple = 0; jobs.add(1.5, null, () => { go('follow'); walkIn(); }); });
   }
@@ -41,12 +43,13 @@ export function makeStory({ player, people, persist, learn, go: travel, knows, d
   const things = [
     look('cord', [-4.6, .6, .1], 1.25, [-4.3, 1.6]), look('pipe', [-5.6, 3.4, .8], 1.2, [-4.8, 3.4]), look('channel', [.2, -3.9, 0], 1.1, [.2, -3.3]), look('lotus', [-1.9, -4.4, 1.7], 1.5, [-1.8, -3.4]), look('cuts', [2.25, -3, 1], 1.2, [2.3, -2.2], { when: () => S.step !== 'follow' }),
     look('table', [-2, .6, 1], 1.35, [-2, 1.5], { when: () => S.step === 'search' || after('follow') }), look('feet', [1, 1.9, 0], 1, [1, 2.7], { when: () => !after('follow') }),
-    { id: 'bundle', kind: 'use', at: () => [NICHE.x, NICHE.y, 1], stand: [NICHE.x + .1, -3.7], r: 1.3, when: () => S.bundle, label: () => PROMPTS.bundle, act: () => { player.job = 'reach'; cue('unwrap'); jobs.add(1.1, null, () => { player.job = null; S.bundle = false; go('page'); say([...T.bundle, ...T.edge]); }); } },
+    { id: 'bundle', kind: 'use', at: () => [NICHE.x, NICHE.y, 1], stand: [NICHE.x + .1, -3.7], r: 1.3, when: () => S.bundle, label: () => PROMPTS.bundle, act: () => { player.job = 'reach'; cue('unwrap'); jobs.add(1.1, null, () => { player.job = null; S.bundle = false; say([...T.bundle, ...T.edge], () => go('page')); }); } },
     { id: 'pages', kind: 'use', at: () => [-2.2, .5, 1.1], stand: [-2.2, 1.5], r: 1.5, when: () => S.step === 'page' || S.step === 'map', label: () => PROMPTS[S.step], act: spread },
     { id: 'door', kind: 'use', at: () => [-1, 6.9, 1], stand: [-1, 6.2], r: 1.25, label: () => PROMPTS.out, act: () => travel('valley', 'door') },
   ];
   function update(dt) {
-    S.t += dt; S.idle += dt; jobs.update(dt); player.hold = 1; S.paper = S.step === 'map' || after('follow'); if (S.splash >= 0) S.splash += dt; S.ripple += dt;
+    S.t += dt; S.idle += dt; jobs.update(dt);
+    if (S.echo >= 0) { const n = Math.floor(S.echo); S.echo += dt * 5; S.shown = Math.min(FOOT.trail.length, S.echo); if (Math.floor(S.echo) > n && n < FOOT.trail.length) cue('wet-foot', { x: FOOT.trail[n][0], y: FOOT.trail[n][1] }); if (S.echo >= FOOT.trail.length) { S.echo = -1; S.shown = FOOT.trail.length; } } player.hold = 1; S.paper = S.step === 'map' || after('follow'); if (S.splash >= 0) S.splash += dt; S.ripple += dt;
     if (S.step === 'follow' && !S.scene && !S.met.stranger && player.y < -9.4 && !talking()) meet();
   }
   return { S, things, available: t => (!t.when || !!t.when()) && !jobs.busy && !S.scene, update, objective,
@@ -58,6 +61,8 @@ export function makeStory({ player, people, persist, learn, go: travel, knows, d
     },
     snapshot: () => ({ step: S.step, met: S.met, pages: S.pages }), busy: () => S.scene || jobs.busy,
     focus: () => S.reveal || S.met.stranger && S.scene ? [SEAT.x - .4, SEAT.y + .6] : S.scene && S.ripple < 3 ? [3.6, -6] : null,
-    hint: () => ({ search: S.met.cord ? 'bundle' : 'cord', page: 'pages', map: 'pages' })[S.step],
+    clue: () => S.met.compared && S.step === 'map' || S.scene || S.step === 'met' ? null : S.step === 'search' ? S.met.cord ? 'cord' : 'look' : S.step,
+    evidence(key) { if (key !== 'follow') return false; S.echo = 0; return true; }, // the wet steps are heard again, one after another, going up the passage
+    resume: () => S.met.compared && S.step === 'map' && (compared(), true),
   };
 }
