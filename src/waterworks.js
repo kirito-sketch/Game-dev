@@ -29,6 +29,7 @@ export function makeBed(net, rect) {
     },
     brimAt: (x, y) => { const i = spot(x, y); return i < 0 || who[i] < 0 ? BRIM : brimOf(who[i]); }, // how far down the water lies here
     wet: (x, y) => { const i = spot(x, y); return i >= 0 && edge[i] < 0 && net.level[who[i]] > .2; }, cell: (x, y) => { const i = spot(x, y); return i < 0 || edge[i] > 0 ? -1 : who[i]; },
+    fresh() { px.length = 0; }, // the place is being built again
     draw(t) {
       lit = lit || TONES.map(c => rgb(...c)); glow = glow || HELD.map(c => rgb(...c)); deep = deep || DEEP.map(c => rgb(...c)); swift = swift || SWIFT.map(c => rgb(...c)); bed_ = bed_ || PEBBLES.map(c => rgb(...c));
       for (const p of px) {

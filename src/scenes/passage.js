@@ -59,6 +59,7 @@ const ROOTS = [[-6.6, .5, 7], [-5.9, .28, 3], [.9, .34, 5], [1.5, .22, 9], [7.6,
 /* ---------- the place ---------- */
 export function open() {
   const hole = (a, z) => HOLES.some(([x, h]) => Math.abs(a - x) < .3 && Math.abs(z - h) < .24) || inWay(a, z) || Math.abs(a - 6.4) < .4 && z < .62, west = (a, z) => inDoor(a, z) || Math.abs(a - 1.1) < .36 && z < .5;
+  bed.fresh();
   const stage = makeStage({ rect: RECT,
     ground: T.carved({ deep: bed.deep, max: DEPTH, near: bed.near,
       top: (stage, x, y, ix, iy, fine) => {

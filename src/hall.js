@@ -32,6 +32,7 @@ export function makeHall({ room, plan, rect = { x: -260, y: -200, w: 880, h: 660
   const hall = {
     net, bed, ford, room, sights: more.sights || [], colliders,
     open() {
+      bed.fresh();
       const stage = makeStage({ rect,
         ground: T.carved({ deep: bed.deep, max: most, near: bed.near,
           top: (stage, x, y, ix, iy, fine) => {

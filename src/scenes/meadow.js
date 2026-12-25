@@ -29,6 +29,7 @@ function paddyGround(stage, x, y, ix, iy, fine) {
 export function open(era = 'now') {
   if (era === 'after') { net.restore({ gates: { field: 1 }, springs: { lane: 1 } }); net.settle(); }
   const mine = [], green = era === 'after', season = green ? 'green' : 'dry', here = fn => (...a) => { const was = wetland; wetland = mine; try { return fn(...a); } finally { wetland = was; } };
+  bed.fresh();
   const stage = makeStage({ rect: RECT, season, ground: here(T.carved({ deep: bed.deep, max: most, near: bed.near, top: paddyGround, cut: (px, py, h, steep, onX, ix, iy, fine) => { bed.note(ix, iy, px + h * R.SINK, py + h * R.SINK, h); return T.mix(C.stone, (steep ? onX ? .46 : .64 : .5) + (fine - .5) * .1, ix, iy); } })), place(stage) {
     const h = HOUSE; stage.put(h.x0 - 1, h.y0 - 1, h.x1 + 1, h.y1 + 1, 5, () => { L.house({ ...h, wall: C.limewash, trim: C.doorBlue, seed: 3 }); R.face('y', h.y1 + .03, 10.55, 11.45, 0, .62, (a, z) => z < .56 - Math.abs(a - 11) * .3 ? rgb(24, 22, 36) : null); R.box(10.4, h.y1, .58, 11.6, h.y1 + .24, .76, C.stone, 4); });
     for (const g of net.doors) for (const w of g.ways) stage.near(w.x, w.y, w.half + .5, 1.4, () => W.gateFrame(w));

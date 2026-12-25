@@ -19,6 +19,7 @@ export function makeYard({ room, plan, wheels = {}, mouths = [], more = {}, star
   const yard = {
     net, bed, room, ford, sights: more.sights || [],
     open() {
+      bed.fresh();
       const stage = makeStage({ rect: RECT,
         ground: T.carved({ deep: bed.deep, max: most, near: bed.near,
           top: (stage, x, y, ix, iy, fine) => {
