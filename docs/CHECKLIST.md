@@ -1,6 +1,6 @@
 # KONERU checklist
 
-## Checkpoint 17: Chapter III as far as the Dry Passage (waiting for review)
+## Checkpoint 17: Chapter III as far as the Dry Passage (approved, not released)
 
 On `development` only. [What was built, films, speed and limits](DRY-PASSAGE-REVIEW.md).
 
@@ -12,9 +12,9 @@ On `development` only. [What was built, films, speed and limits](DRY-PASSAGE-REV
 - [x] The Dry Passage and the first puzzle, with four steps of help, sound and saves.
 - [x] No setting of any gate traps him. Tested from every place he can reach.
 - [x] The whole earlier regression, new tests, speed and memory.
-- [ ] **Arun: look at the passage and play it. Say how she moves, how the water reads, and whether the puzzle explains itself.**
+- [x] Arun: the Dry Passage and how she moves approved, 25 December 2026.
 - [ ] Safari, Firefox and physical devices.
-- [ ] Next: the other places of Chapter III, the water memories, the survey, the later puzzles. **Not started.**
+- [ ] Next: the other places of Chapter III, the water memories, the survey, the later puzzles. **Not started. Waits for a brief from Arun and ChatGPT.**
 
 ## Checkpoint 16: the mechanics of Chapter III (mechanics approved)
 

@@ -21,7 +21,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
 - Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
 - The country is dry until the water returns for good. Keep green scarce so that change can be seen.
-- Chapter III is built as far as "You worked it out." in the Dry Passage. Do not go past that line until Arun has reviewed it. What the directors have decided is in `docs/CHECKLIST.md`, checkpoints 16 and 17.
+- Chapter III is built as far as "You worked it out." in the Dry Passage. Arun has approved that part. What follows waits for the next brief. What the directors have decided is in `docs/CHECKLIST.md`, checkpoints 16 and 17.
 - No setting of any gate may trap Vinay. A new place with water goes into the "no way to be trapped" test.
 - Raghava's compass is found under the lotus door. Never put it anywhere earlier. Never hint who Nerali is. She is "Stranger" on screen until she says "You can call me Nerali." In code she stays the stranger: her name is only in `src/data/` and where a speaker's name is needed.
 - Help goes from the place, to what is seen, to what to try, to a mark, one step at a time. Never time a puzzle out. Show Hints off means none of it, anywhere.

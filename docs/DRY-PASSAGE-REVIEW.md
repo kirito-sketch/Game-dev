@@ -1,6 +1,6 @@
 # Review notes: the Dry Passage
 
-Chapter III as far as "You worked it out." On `development` only, waiting for Arun. Tests passing is not visual approval.
+Chapter III as far as "You worked it out." Approved by Arun on 25 December 2026. On `development` only, not released.
 
 ## Watch
 
