@@ -29,7 +29,18 @@ That is a floor. Nobody has played it for the first time yet, so the hour in `ST
 
 ## How it was tested
 
-RESULTS
+| Check | Result |
+|---|---|
+| Full regression, 25 December 2026 | 212 passed, 0 failed |
+| New Game to the credits by mouse alone, and again by keyboard alone (films skipped) | both reach the credits |
+| Every saved step of every place, closed and opened again | nothing lost |
+| Help in every later place, and Show Hints off | arrives in four steps; silent when off |
+| Wrong tries: the jam, the wrong order, being seen in the yard, bouts lost before they are won | all recover |
+| Every setting of every gate in the passage, gallery, divide, pool, court and gate | no way to be trapped |
+| Eleven later places at 1440 x 900 | 60 frames a second, drawing work 9 to 11 ms at the 95th percentile |
+| Memory over the whole game | 13 MB at the start, 27 MB at the end |
+
+The village and field gates are opened by the story and close nothing off.
 
 All of this was done in Chromium on one Linux machine. Tests say that it works. They do not say that it looks, sounds or feels right.
 

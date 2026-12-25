@@ -12,7 +12,7 @@ Brief of 25 December 2026: finish the whole campaign on `development`, from "You
 | 2 | Chapter IV, The Stolen River | `stand`, `yard`, `lesson` | built |
 | 3 | Chapter V, The Last Gate | `court`, `gate` | built |
 | 4 | Chapter VI, The Last House, ending, credits | `village`, `meadow`, `home`, film `ending`, `restored` | built |
-| 5 | Final review: whole walkthrough, saves, performance, documents | | under way |
+| 5 | Final review: whole walkthrough, saves, performance, documents | | done, waiting for Arun |
 
 To resume: `git log`, this table, then the "Left to do" list at the end.
 
@@ -60,4 +60,10 @@ To resume: `git log`, this table, then the "Left to do" list at the end.
 
 ## Left to do
 
-See the table. Each milestone also needs: help and recap lines, sound, journal, saves, the "no way to be trapped" test for places with water, and the walkthrough extended.
+Nothing is left to build. What waits:
+
+- Arun plays New Game to the credits and approves, or sends changes. See [CAMPAIGN-REVIEW.md](CAMPAIGN-REVIEW.md).
+- First-time players with `#playtest`, then changes to difficulty and words.
+- Safari, Firefox and real devices.
+- A listen from start to end, for the mix and the new heard lines.
+- Release to `main`, only on Arun's word.
