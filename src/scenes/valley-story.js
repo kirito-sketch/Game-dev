@@ -57,7 +57,7 @@ export function makeStory({ player, persist, learn, go: travel, has, take }) {
         jobs.add(.9, u => { S.drop = .035 * Math.min(1, u * 2); S.tug = .25 * u; }, () => { done(); persist(); say(T.held, null, { auto: true }); }); });
     });
   }
-  function free() { busyWith('reach'); cue('hinge'); jobs.add(.8, u => { S.tug = .25 + u * .75; }, () => { S.has = false; done(); take('compass'); showNeedle(); cue('needle'); S.quiet = .6; go('open'); say(T.works, () => { closeup(null); S.quiet = 0; }); }); }
+  function free() { busyWith('reach'); cue('hinge'); jobs.add(.8, u => { S.tug = .25 + u * .75; }, () => { S.has = false; done(); take('compass'); showNeedle(); cue('needle'); S.quiet = .6; go('open'); S.breath = .9; say(T.works, () => { closeup(null); S.quiet = 0; }); }); }
   function under() { S.met.under = 1; busyWith('crouch'); cue('crawl'); const { x, y } = player; jobs.add(.9, u => { player.x = lerp(x, -.5, Math.min(1, u * 2)); player.y = lerp(y, FRONT + .45, u); }, () => { done(); travel('cave', 'door'); }); }
 
   const look = (id, at, r, words, more = {}) => ({ id, kind: 'look', at: () => at, r, label: () => PROMPTS[id], act: () => say(T[words || id]), ...more }), over = () => beyond(player.x, player.y);
@@ -66,7 +66,7 @@ export function makeStory({ player, persist, learn, go: travel, has, take }) {
     look('falls', [-7, 3.4, .5], 1.9, null, { stand: [-6.6, 4.8], act: () => { S.looking = 3.5; say(T.falls); } }),
     { id: 'gap', kind: 'use', at: () => front(1.3), stand: [0, -8.62], r: 1.3, when: () => S.step === 'door' || S.step === 'compass', label: () => PROMPTS[S.step === 'door' ? 'gap' : S.held ? 'take' : S.hands ? 'wedge' : 'pull'], act: () => S.step === 'door' ? examine() : sidle(0, S.held ? free : S.hands ? wedge : pull) },
     { id: 'slab', kind: 'use', at: () => [-.75, FRONT + .1, 1.9], stand: [-.9, -8.62], r: 1.15, when: () => S.step === 'compass' && !S.hands && !S.held, label: () => PROMPTS.push, act: () => sidle(-.9, push) },
-    { id: 'door', kind: 'use', at: () => [-.3, FRONT + .1, 1.4], stand: [-.4, -8.62], r: 1.4, when: () => S.step === 'open' && !S.hands, label: () => PROMPTS.under, act: under },
+    { id: 'door', kind: 'use', at: () => [-.3, FRONT + .1, 1.4], stand: [-.4, -8.62], r: 1.4, when: () => S.step === 'open' && !S.hands && !(S.breath > 0), label: () => PROMPTS.under, act: under },
     ...IDS.map(id => ({ id, kind: 'use', at: () => [...lying(id), .6], r: 1.35, when: () => over() && !S.hands && !(id === 'flat' && S.held), label: () => PROMPTS[S.met['felt-' + id] ? 'up' : 'stone'], act: () => { if (S.met['felt-' + id]) return lift(id); S.met['felt-' + id] = 1; persist(); cue('stone-touch', id); say(T.feel[id], null, { auto: true }); } })),
     { id: 'put', kind: 'use', at: () => [player.x + Math.cos(player.yaw) * .9, player.y + Math.sin(player.yaw) * .9, 1.2], r: .95, when: () => S.hands && player.move < .1 && over(), label: () => PROMPTS.down, act: () => { busyWith('crouch'); jobs.add(.4, null, () => { putDown(); done(); }); } },
     look('lotus', [-1.7, FRONT + .2, 3.4], 1.3, null, { stand: [-1.7, -8.55], when: () => !S.hands, act: () => { S.looking = 2.5; say(T.lotus); } }),
@@ -78,7 +78,7 @@ export function makeStory({ player, persist, learn, go: travel, has, take }) {
     player.z = level(player.x, player.y); if (!jobs.busy) S.atDoor = false; S.belt = !!S.hands || !!S.atDoor; player.hold = S.belt ? 0 : 1; player.carry = S.hands ? 1 : 0; // the lantern goes on his belt when he needs both hands
     if (S.step === 'bridge' && player.y < .4 && !speaker()) { learn('river'); go('cross'); say(T.bridge, null, { auto: true }); S.looking = 3; }
     if (S.step === 'cross' && player.y < -2.4 && (!talking() || speaker())) { S.up = 4.5; go('door'); say(T.crossing, null, { auto: true }); }
-    S.up = Math.max(0, (S.up || 0) - dt);
+    S.up = Math.max(0, (S.up || 0) - dt); if (S.breath > 0 && !talking()) S.breath -= dt; // a press too many at the end of a line must not send him under the door
     if (S.hands && player.y > -5 && !jobs.busy) { putDown(spotNear(player.x, -6, S.hands)); say(T.noFarther, null, { auto: true }); }
     if (trying() && !talking() && !jobs.busy) { S.stuck += dt; if (S.told < NUDGES.length && S.stuck > [40, 85, 130][S.told]) { say(NUDGES[S.told++], null, { auto: true }); persist(); } }
   }

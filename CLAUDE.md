@@ -21,7 +21,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
 - Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
 - The country is dry until the water returns for good. Keep green scarce so that change can be seen.
-- Raghava's compass is found later, in the cave. Never put it anywhere earlier, and never hint who Nerali is.
+- Raghava's compass is found under the lotus door. Never put it anywhere earlier. Never hint who Nerali is: in the game, its files and its code she is only the stranger.
 - Dev is liked and trusted. No music, expression or label that gives him away.
 - Interface: title menu, objective, contextual prompt, one small hint at a time, dialogue, journal once the diary is found, pause, settings. Every visible control works.
 - Sound is made in code, from sources that are CC0, MIT, Apache 2.0 or Unlicense only. Every third-party thing goes in `CREDITS.md`. Never use Arun's local sound package or Pixel Plays' music. Spoken lines only for the films and Raghava's remembered words.
@@ -42,6 +42,9 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/scenes/arrival.js` | The bus and the birds |
 | `src/title.js` | The stepped tank at sunset |
 | `src/scenes/field.js`, `fork.js`, `valley.js`, each with a `-story.js` | Chapter II: Suri's field at night, the fork in the hill, the hidden river |
+| `src/scenes/cave.js`, `cave-story.js` | Under the lotus door: the chamber, the page, the stranger |
+| `src/pages.js` | The torn page and the survey, laid out by hand |
+| `src/closeup.js`, `jobs.js` | Small pictures over the scene (the boat, the compass); actions that take a moment |
 | `src/film/film.js`, `cast.js` | Plays any reel of shots; the people in them |
 | `src/film/opening.js`, `places.js` | The opening's shots, and the two places only it visits |
 | `src/film/folklore.js`, `old-places.js` | Amma's story of the king and the banyan, and its two places |
@@ -73,7 +76,7 @@ All drawing uses world pixels, which can be negative, so use `Math.floor` and ne
 3. Its sound: an entry in `PLACES` in `src/sound/places.js`, one in `CUES` for each new cue, one in `VOICES` for each new person. The tests fail without them.
 4. One line in `SCENES` in `src/main.js`, naming the scenes beside it.
 
-Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`, `watch(then)` for Amma's story, `chapter(card)`. Saves happen by themselves.
+Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`, `watch(then)` for Amma's story, `chapter(card)`, `take(item)` and `has(item)` for what he carries, `knows(scene)` for what another place has saved. A story may add `solids()` for things that move. Saves happen by themselves. There is one journey for each browser: no slots, accounts or servers.
 
 A film's words and times live only in `src/data/opening.js` and `src/data/story.js`. Run `node tools/cues.mjs` after changing them, and `tools/voices.py` for the lines that changed. A dialogue line may name its mood in its fourth place: happy, sad, surprised or angry.
 

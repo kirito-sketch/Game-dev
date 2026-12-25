@@ -1,5 +1,21 @@
 # KONERU checklist
 
+## Checkpoint 13: the lotus door (waiting for review)
+
+- [x] One journey per browser, as before. Storage that refuses, is full or is missing never stops the game, and the title says so.
+- [x] Kavya's boat: a pale blue Vardhana receipt, her star, his crooked last fold. The same boat in the channel, the diary and the stranger's hands.
+- [x] The far bank, wetter and greener, with its edges made of rock, a fallen wall and a stream.
+- [x] Raghava's compass, first seen here. The door, three stones, the weight going over. It stays in the bag.
+- [x] The chamber under the door, with a way back out.
+- [x] The torn page fitted to the diary, then the survey laid over it. Mouse or keyboard.
+- [x] Wet footprints, the barefoot stranger, "You folded it badly." The game stops there.
+- [x] Four diary entries, new sounds, one remembered line in Raghava's approved voice.
+- [x] Regression, performance, memory, recordings, [review notes](LOTUS-DOOR-REVIEW.md).
+- [ ] **Arun: review the far bank, the door, the chamber, the two drawings and the stranger.**
+- [ ] Arun and ChatGPT: the drafted lines listed at the end of the review notes, and the title on the Chapter II card.
+- [ ] Safari, Firefox and physical devices.
+- [ ] Next: the conversation with the stranger. **Not started.**
+
 ## Checkpoint 12: smooth movement, the bus, a longer opening, sound (approved)
 
 - [x] The world, Vinay and the bus move between pixels. Measured evenly at three desktop sizes.
@@ -10,7 +26,7 @@
 - [x] CREDITS.md. Regression, performance, recordings with sound, [review notes](SOUND-REVIEW.md).
 - [x] Arun: milestone approved, 24 December 2026.
 - [ ] Safari and Firefox.
-- [ ] Next, when Arun says go: across the bridge, the lotus door, the compass and the torn page. **Not started.**
+- [x] Next: across the bridge. See checkpoint 13.
 
 ## Checkpoint 11: Amma's story and the night patrol (waiting for review)
 
@@ -23,7 +39,7 @@
 - [x] Regression, performance, recordings, [review notes](NIGHT-PATROL-REVIEW.md).
 - [ ] **Arun: review the effects, Amma's story, the field, the fork and the valley.**
 - [ ] Arun and ChatGPT: final pass on the drafted lines, and the names Lali and Chinna.
-- [ ] Next: across the bridge, the lotus door, the compass and the torn page. **Not started.**
+- [x] Next: across the bridge. See checkpoint 13.
 
 ## Checkpoint 10: the opening and Grandfather's House
 
