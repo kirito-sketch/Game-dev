@@ -12,7 +12,7 @@ For Arun, and for ChatGPT as director. On `development` only. The live site has 
 | [hints.mp4](review/guidance/hints.mp4) | The four steps, asked for with H, at the knocking rock. Then a wrong crack |
 | [people.mp4](review/guidance/people.mp4) | Kavya and Amma before, during and after the water |
 
-In all four recordings a script presses the keys.
+In all four recordings a script presses the keys. The full take was made just before one small change: the Diary button inside the box said "Close it" while the diary was open, and now always says "Diary".
 
 ## Tests
 

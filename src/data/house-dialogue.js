@@ -107,7 +107,7 @@ export const BOX = {
   symbols: { boat: 'paper boat', leaf: 'neem leaf', sun: 'sun', fork: 'divided channel', cuts: 'three cuts', well: 'well' },
   pegs: ['The lid won’t move. No pegs drop.', 'One peg drops. The lid stays shut.', 'Two pegs drop. The lid stays shut.', 'All three pegs drop. Still shut.'],
   dull: 'A dull knock. Nothing moves.', knocks: ['', 'Tock.', 'Tock. Tock.', 'Tock. Tock. Tock.'],
-  read: 'Diary', unread: 'Close it', ask: 'Hint',
+  read: 'Diary', ask: 'Hint',
   // help while the box is open. Seconds before each step; the first step is a glint on the lid, the rest are said
   help: {
     discs: { at: [25, 50, 85, 125], say: ['Three discs. And he wrote down three things, in order.', '“First the boat. Then the fork. Then check my work.”', 'His work is the mark he cuts in stone. Three cuts.'] },

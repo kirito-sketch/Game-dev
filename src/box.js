@@ -22,7 +22,7 @@ const note = text => { $('box-note').textContent = text; };
 function label() { [0, 1, 2].forEach(k => { const b = $('disc-' + k); b.setAttribute('aria-label', `${BOX.turn} ${k + 1}, now ${BOX.symbols[SYMBOLS[on.discs[k]]]}`); }); }
 export function openBox(options) {
   on = { help: {}, helped() {}, ...options }; on.discs = on.discs.slice(); shown = on.discs.slice(); spin = [0, 0, 0]; lift = 0; knocks = 0; thud = 0;
-  stage = ''; glow = 0; mark = false; $('box-diary').hidden = true; $('box-read').textContent = BOX.read; $('box-ask').hidden = !settings.hints; aim();
+  stage = ''; glow = 0; mark = false; $('box-diary').hidden = true; $('box-read').textContent = BOX.read; $('box-read').setAttribute('aria-expanded', false); $('box-ask').hidden = !settings.hints; aim();
   note(BOX.start); label(); $('box-view').showModal(); $('disc-0').focus();
   last = performance.now(); if (!running) { running = true; requestAnimationFrame(frame); }
 }
@@ -37,7 +37,7 @@ function give(step) {
   if (step > 1) note(h.say[step - 2]); cue('glint'); keep();
 }
 function askHelp() { if (on && !lift && settings.hints) { cue('hint'); give(help.ask()); } }
-function read() { const d = $('box-diary'), show = d.hidden; d.hidden = !show; $('box-read').textContent = show ? BOX.unread : BOX.read; if (show) { drawPicture(d.querySelector('canvas'), CLUES.diary[0]); d.querySelector('p').textContent = CLUES.diary[2]; } cue('paper'); }
+function read() { const d = $('box-diary'), show = d.hidden; d.hidden = !show; $('box-read').setAttribute('aria-expanded', show); if (show) { drawPicture(d.querySelector('canvas'), CLUES.diary[0]); d.querySelector('p').textContent = CLUES.diary[2]; } cue('paper'); }
 export function turn(k) {
   if (!on || lift) return;
   on.discs[k] = (on.discs[k] + 1) % 6; spin[k] = calm.matches ? 0 : 1; if (calm.matches) shown[k] = on.discs[k]; knocks = 0;
