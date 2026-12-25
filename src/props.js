@@ -206,17 +206,19 @@ export function lantern(x, y, z, lit) {
   drum(x, y, .1, z - .42, z - .36, C.dark); sphere(x, y, z - .26, .11, lit ? [255, 214, 110] : C.steel, 'solid'); drum(x, y, .08, z - .16, z - .1, C.dark); line([x, y, z - .1], [x, y, z], shade(C.dark, 2));
   return [x, y, z - .26];
 }
-export function paperBoat(x, y, z, yaw, roll) {
-  const cx = Math.cos(yaw), sy = Math.sin(yaw), at = (u, w, h, lv) => plot(x + cx * u - sy * w, y + sy * u + cx * w, z + h + w * roll, lv);
-  const lit = rampOf(C.paperBoat);
+// Kavya's is folded from a pale blue receipt: her star on one side of the peak, a trace of the Vardhana mark, and Vinay's crooked last fold
+export function paperBoat(x, y, z, yaw, roll, kavyas = false, k = 1) { // k: its size, smaller in someone's hands
+  const cx = Math.cos(yaw) * k, sy = Math.sin(yaw) * k, at = (u, w, h, lv) => plot(x + cx * u - sy * w, y + sy * u + cx * w, z + (h + w * roll) * k, lv);
+  const lit = rampOf(kavyas ? k < 1 ? C.receiptLamp : C.receipt : C.paperBoat), lean = kavyas ? .2 : 0;
   for (let u = -.62; u <= .62; u += .035) {
     const half = .3 * (1 - (u / .66) ** 2), rim = .22 + u * u * .42;
     for (const s of [-1, 1]) for (let h = 0; h <= rim; h += .035) {
-      const w = s * half * (.45 + .55 * h / rim), toward = (cx * w * 0 + -sy * w) + cx * w; // how much this side faces the camera
-      at(u, w, h, h > rim - .07 ? lit[4] : lit[toward > 0 ? (sy * s < 0 ? 2 : 3) : 1]);
+      const w = s * half * (.45 + .55 * h / rim); // how much this side faces the camera
+      at(u, w, h, h > rim - .07 ? lit[4] : lit[(cx - sy) * w > 0 ? (sy * s < 0 ? 2 : 3) : 1]);
     }
-    if (Math.abs(u) < .34) for (let h = .16; h <= .98 * (1 - Math.abs(u) / .34); h += .035) at(u, 0, h, lit[h < .3 ? 1 : u < 0 ? 4 : 2]); // the folded peak
+    if (Math.abs(u) < .34) for (let h = .16; h <= .98 * (1 - Math.abs(u) / .34); h += .035) at(u + lean * h * h, 0, h, lit[h < .3 ? 1 : u < 0 ? 4 : 2]); // the folded peak
   }
+  if (kavyas) { const red = shade(C.star, 3), faint = shade(C.band, 3); for (const s of [-.03, .03, ...(k < 1 ? [.12] : [])]) { for (const [u, h] of [[-.06, .5], [.04, .5], [-.01, .6], [-.01, .4], [-.01, .5]]) for (const q of k < 1 ? [0, .07] : [0]) at(u + q, s, h, red); for (const [u, h] of [[-.42, .16], [-.36, .1], [-.3, .16]]) if (Math.abs(s) < .1) at(u, s * 9, h, faint); } }
 }
 // the village bus, its nose at x = 0 and pointing towards -x. The door is a real opening on the near side
 // Built round the people in it: the floor is a metre up, there is headroom inside, and the front door has two steps down

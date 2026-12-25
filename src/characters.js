@@ -13,7 +13,7 @@ function limb(a, t, l1, l2, pole) {
   return { mid: a.map((v, i) => v + u[i] * x + p[i] / pn * h), end: a.map((v, i) => v + d[i]) };
 }
 export const newPerson = (look, x, y, yaw) => ({
-  look, x, y, z: 0, yaw, phase: 0, move: 0, run: 0, crouch: 0, reach: 0, talk: 0, bow: 0, wave: 0, sit: 0, hold: 0, grip: 0, hands: [[x, y, 1.6], [x, y, 1.6]], breath: Math.abs(x * 3.1 + y) % 6,
+  look, x, y, z: 0, yaw, phase: 0, move: 0, run: 0, crouch: 0, reach: 0, talk: 0, bow: 0, wave: 0, sit: 0, hold: 0, grip: 0, carry: 0, hands: [[x, y, 1.6], [x, y, 1.6]], breath: Math.abs(x * 3.1 + y) % 6,
 });
 export const cycleOf = run => lerp(1.55, 2.5, run);
 // advance the walk cycle by the distance covered, so planted feet never slide
@@ -80,6 +80,7 @@ export function drawPerson(p, time) {
   if (t.knot) hair(-.06, 0, .33, .1);
   if (t.loose) { // long wet hair, down the back
     bone([head[0] - .2, 0, head[2] + .02], [head[0] - .3 - p.move * .06, swing * .06, head[2] - .95], .16, .07, t.hair);
+    if (p.sit) for (const side of [1, -1]) { hair(-.06, side * .13, .12, .16); bone([head[0] - .06, side * .24, head[2] + .02], [chest[0] + .1, side * .38, chest[2] - .55], .12, .07, t.hair); } // and forward over the shoulders when she sits
   } else if (gown && !t.short) { // a bun
     hair(-.3, 0, .02, .13);
   } else if (t.scarf) { // a long plait that lags the turn of the body
@@ -112,8 +113,9 @@ export function drawPerson(p, time) {
     const to = (k, at) => { if (k) hand = hand.map((v, i) => lerp(v, at[i], ease(clamp(k, 0, 1)))); };
     if (side > 0) to(p.wave, [chest[0] + .12, .5 + Math.sin(time * 9) * .16, chest[2] + .78]);
     if (side > 0) to(p.hold, [chest[0] + .52, .22, chest[2] - .34]); // carrying something in front
+    to(p.carry, [chest[0] + .52, side * .24, chest[2] - .5]); // something heavy, in both arms
     to(p.grip, [chest[0] + .5, side * .26, chest[2] - .28 + side * .2]); // both hands on a staff
-    if (p.sit && !p.reach && !p.hold && !p.talk) to(p.sit, [chest[0] + .42, side * .24, chest[2] - .62]);
+    if (p.sit && !p.reach && !p.hold && !p.talk && !p.carry) to(p.sit, [chest[0] + .42, side * .24, chest[2] - .62]);
     const a = limb(sh, hand, UPPER, FORE, [-1, side * .3, -.3]);
     bone(sh, a.mid, .125, .105, t.shirt);
     bone(a.mid, a.end, .09, .085, t.skin);

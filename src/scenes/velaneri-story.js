@@ -5,6 +5,7 @@ import { LINES as T, OBJECTIVES, PROMPTS } from '../data/velaneri-dialogue.js';
 import { say, setObjective } from '../ui.js';
 import { cue } from '../audio.js';
 import { calm } from '../calm.js';
+import { closeup, showBoat } from '../closeup.js';
 import { turnTo, stride } from '../characters.js';
 import { clamp, lerp, ease } from '../renderer.js';
 
@@ -17,7 +18,7 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
     // drawn state
     angle: 0, chokeLeft: 1, valve: 0, tapOn: true, t: 0, idle: 0, dusk: 0, burst: null,
     view: { water: { main: { from: 0, to: LEN.main, flow: 1 }, basin: { from: 0, to: LEN.basin, flow: 1 }, culvert: { from: 9, to: 9, flow: 0 } }, capSouth: 0, capNorth: 0, trail: 0, brushed: 0 }, can: null,
-    boat: { x: REED.x, y: REED.y, yaw: Math.PI, spin: 0, seen: true, mode: 'reed', t: 0 },
+    boat: { x: REED.x, y: REED.y, yaw: Math.PI, spin: 0, seen: false, mode: 'reed', t: 0 }, // Kavya has it in her hands until he has finished it
   };
   const objective = () => OBJECTIVES[S.step === 'boat' && !S.met.kavya ? 'meet' : S.step];
   const go = step => { S.step = step; setObjective(...objective()); S.idle = 0; persist(); };
@@ -39,7 +40,7 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
     S.step = d.step === 'trail' ? 'amma' : OBJECTIVES[d.step] && d.step !== 'meet' ? d.step : 'boat';
     if (S.step !== 'boat') S.met.kavya = S.met.kavya || 1; // nobody gets this far without having met her
     S.angle = S.board === 'culvert' ? 1 : 0; S.chokeLeft = S.choke ? 1 : 0;
-    const w = S.view.water;
+    const w = S.view.water; S.boat.seen = S.step === 'boat' && !!S.met.kavya;
     if (S.step === 'boat') {
       if (S.board === 'culvert') { w.basin.flow = 0; w.culvert = { from: 0, to: S.choke ? .75 : LEN.culvert, flow: S.choke ? 0 : 1 }; }
     } else {
@@ -65,7 +66,12 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
 
   /* ---------- the puzzle ---------- */
   // someone who goes straight to the water is caught up with first
-  const met = then => { if (S.met.kavya) return then(); S.met.kavya = 1; people.kavya.face = Math.atan2(player.y - people.kavya.y, player.x - people.kavya.x); say(T.reunion, () => { go('boat'); then(); }); };
+  const launch = () => { const b = S.boat; Object.assign(b, { x: 5.7, y: CH.y, yaw: Math.PI, seen: true }); sail('basin', [[REED.x, REED.y]], 1.5, () => { b.mode = 'reed'; }); };
+  function fold(then) { // the last fold is his, and it comes out a little crooked
+    player.job = 'reach'; cue('fold'); showBoat(true);
+    job(1.5, () => {}, () => { player.job = null; S.met.fold = 1; launch(); say(T.folded, () => { closeup(null); go('boat'); then(); }); });
+  }
+  const met = then => { if (S.met.kavya) return then(); S.met.kavya = 1; people.kavya.face = Math.atan2(player.y - people.kavya.y, player.x - people.kavya.x); showBoat(false); say(T.reunion, () => fold(then)); };
   function turnBoard() {
     S.board = S.board === 'basin' ? 'culvert' : 'basin';
     cue('board', S.board);

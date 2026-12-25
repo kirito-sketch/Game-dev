@@ -23,6 +23,7 @@ export const PLACES = {
   house: { song: 'house', beds: { room: 1, leaves: .2 }, life: [['sparrow', 9, 22], ['tile', 14, 36], ['koel', 22, 50], ['drip', 12, 30]], indoors: true }, evening: { song: 'house', level: .8, beds: { room: 1, crickets: .4 }, life: [['owl', 24, 50], ['tile', 18, 44], ['drip', 12, 30]], indoors: true },
   field: { song: 'night', beds: { wind: .6, crickets: 1, leaves: .5 }, life: DARK },
   fork: { song: 'hill', beds: { wind: .5, crickets: .6, leaves: .5 }, life: [['owl', 14, 34], ['drip', 4, 11]] },
+  cave: { song: 'hill', level: .55, beds: { stream: .4, falls: .1, room: .8 }, life: [['drip', 1.6, 5], ['drip', 3, 8]], indoors: true },
   valley: { song: 'river', level: .85, beds: { river: 1, falls: .4, crickets: .35 }, life: [['frog', 6, 15], ['owl', 26, 60], ['drip', 5, 13]] },
 };
 // the films, shot by shot. A song name carries on until another one comes; null lets it fade away

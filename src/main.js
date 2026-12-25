@@ -7,12 +7,14 @@ import * as house from './scenes/house.js';
 import * as field from './scenes/field.js';
 import * as fork from './scenes/fork.js';
 import * as valley from './scenes/valley.js';
+import * as cave from './scenes/cave.js';
 import * as FX from './effects.js';
 import { makeStory as velaneriStory } from './scenes/velaneri-story.js';
 import { makeStory as houseStory } from './scenes/house-story.js';
 import { makeStory as fieldStory } from './scenes/field-story.js';
 import { makeStory as forkStory } from './scenes/fork-story.js';
 import { makeStory as valleyStory } from './scenes/valley-story.js';
+import { makeStory as caveStory } from './scenes/cave-story.js';
 import { makeBus, makeBirds, updateBirds } from './scenes/arrival.js';
 import { heroAt, visible } from './stage.js';
 import * as title from './title.js';
@@ -23,7 +25,7 @@ import { lantern } from './props.js';
 import { newPerson, drawPerson, stride, turnTo } from './characters.js';
 import { makeWorld } from './movement.js';
 import { makeInput } from './input.js';
-import { blank, load, save, clear, settings, saveSettings } from './save.js';
+import { blank, load, save, clear, keeps, settings, saveSettings } from './save.js';
 import { calm } from './calm.js';
 import { makeGuide } from './guide.js';
 import { showJournalButton, openJournal } from './journal.js';
@@ -33,7 +35,7 @@ import { sound, direct, mute } from './sound/index.js';
 import { makeCamera, viewFor } from './camera.js';
 import { LINES, SPEAKERS } from './data/velaneri-dialogue.js';
 import { CHAPTER } from './data/opening.js';
-import { PLACES, NEW_JOURNEY } from './data/interface.js';
+import { PLACES, NEW_JOURNEY, UNKEPT } from './data/interface.js';
 
 /* ---------- the scenes of the game ----------
    place: layout, colliders, people and drawing. story: what happens there and what is saved.
@@ -44,7 +46,8 @@ const SCENES = {
   house: { place: house, story: houseStory, beside: ['velaneri'] },
   field: { place: field, story: fieldStory, beside: ['fork'] },
   fork: { place: fork, story: forkStory, beside: ['valley'] },
-  valley: { place: valley, story: valleyStory, beside: [] },
+  valley: { place: valley, story: valleyStory, beside: ['cave'] },
+  cave: { place: cave, story: caveStory, beside: ['valley'] },
 };
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), testing = query.has('test');
@@ -69,6 +72,8 @@ const context = () => ({
   learn(id) { if (!journey.clues.includes(id)) { journey.clues.push(id); showJournalButton(journey.journal, true); cue('clue', id); persist(); } },
   tell(id, patch) { journey.scenes[id] = { ...(journey.scenes[id] || {}), ...patch }; persist(); },
   watch: watchStory, chapter(c) { chapterCard(c); cue('chapter'); },
+  has: id => journey.items.includes(id), take(id) { if (!journey.items.includes(id)) { journey.items.push(id); showJournalButton(journey.journal, true); } }, // things he keeps for good
+  knows: id => journey.scenes[id] || {}, dark(k) { veil = k; }, // what was saved about another place; how dark the picture is
   giveJournal() { journey.journal = true; showJournalButton(true, true); persist(); },
 });
 let justIn = false; // he has only now come through a door, so it does not offer itself again until he steps away
@@ -80,7 +85,7 @@ function enter(id, entry) {
   people = def.place.people(); FX.clearPuffs(); world = makeWorld(def.place); birds = id === 'velaneri' ? makeBirds() : []; bus = null;
   tap = marker = near = null; time = 0; ambientClock = 1; idle = 0; turned = -9; vx = vy = 0;
   story = def.story(context());
-  if (journey.scenes[id]) story.restore(journey.scenes[id]);
+  if (journey.scenes[id]) { try { story.restore(journey.scenes[id]); } catch { journey.scenes[id] = undefined; story = def.story(context()); setObjective(...story.objective()); } } // a damaged place begins again; the rest is kept
   else setObjective(...story.objective());
   if (!at) { // carrying on from a save
     const home = Object.values(def.place.ENTRIES)[0], fine = Number.isFinite(journey.x) && Number.isFinite(journey.y) && world.free(journey.x, journey.y);
@@ -91,7 +96,7 @@ function enter(id, entry) {
 // through a door: dark, swap, light. If the next place still has to be built, a small card keeps it company
 function travel(id, entry) {
   if (shift) return;
-  persist(); control = false; tap = null; cue('door', id);
+  persist(); control = false; tap = null; cue('door', id === 'valley' && entry === 'door' ? 'cave' : id);
   shift = { t: 0, id, entry, half: false };
 }
 function updateShift(dt) {
@@ -114,7 +119,7 @@ function showTitle() {
   persist(); mode = 'title'; frameUp(); ready = false; film = null; story = null; paused = false; veil = 1; time = 0;
   hush(); setPrompt(null); setObjective(); subtitle(null); chapterCard(null); guideNow.hide(); hideHud(true); showJournalButton(false);
   titlePlace = titlePlace || title.open(); titlePlace.stage.enter(); ambientClock = 1;
-  const saved = load(); $('continue').disabled = !saved; ui.title.hidden = false; document.body.dataset.mode = 'title';
+  const saved = load(); $('continue').disabled = !saved; $('unkept').hidden = keeps(); $('unkept').textContent = UNKEPT; ui.title.hidden = false; document.body.dataset.mode = 'title';
   (saved ? $('continue') : $('new')).focus({ preventScroll: true });
 }
 function startFilm(again) {
@@ -224,13 +229,13 @@ function updatePlayer(dt) {
   else if (player.face != null) turnTo(player, player.face, dt * MOVE.turn);
   if (stride(player, moved, dt, going, runs)) {
     const surface = place().underfoot ? place().underfoot(player.x, player.y) : player.y > .4 && player.y < 4 ? 'road' : 'earth';
-    cue('footstep', { running, surface }); if (runs && surface !== 'stone' && surface !== 'floor') FX.puff(player.x, player.y, player.yaw, 1, place().DUST);
+    cue('footstep', { running, surface }); if (runs && !['stone', 'floor', 'wet'].includes(surface)) FX.puff(player.x, player.y, player.yaw, 1, place().DUST);
   }
   if (going || wx || wy) idle = 0;
 }
 function pose(p, dt) {
   const go = (key, to, rate) => { p[key] += (to - p[key]) * Math.min(1, dt * rate); if (Math.abs(p[key]) < .004) p[key] = 0; };
-  go('crouch', p.job === 'crouch' ? 1 : p.stoop || 0, 9); go('reach', p.job ? 1 : p.stoop ? .9 : 0, 10);
+  go('crouch', p.job === 'crouch' ? 1 : p.stoop || 0, 9); go('reach', p.job && p.job !== 'still' ? 1 : p.stoop ? .9 : 0, 10);
 }
 const everyone = () => Object.entries(people).filter(([, p]) => !p.away);
 function update(dt) {
@@ -242,6 +247,7 @@ function update(dt) {
   world.extra.length = 0;
   if (bus && bus.solid) world.extra.push(bus.solid);
   for (const [id, p] of everyone()) if (id !== 'teaSeller' && !p.path && !(p.z > .5)) world.extra.push({ x: p.x, y: p.y, r: .22 });
+  if (story.solids) world.extra.push(...story.solids());
   updatePlayer(dt); story.update(dt); tickDialogue(dt); chapterCard.tick(dt);
   camera.update(dt, player, story.focus(), talking() ? ui.box.offsetHeight / unit : 0);
   const said = speaker();
@@ -283,7 +289,7 @@ function draw(dt) {
     place().drawActors(S, t, calm.matches);
     for (const b of birds) if (!b.gone) velaneri.drawBird(b, t);
   });
-  const aboard = bus && !bus.down, me = () => { drawPerson(player, t); if (S.lantern) S.flame = lantern(...player.hands[0], true); };
+  const aboard = bus && !bus.down, me = () => { drawPerson(player, t); if (S.lantern) S.flame = lantern(...(S.belt ? [player.x - Math.sin(player.yaw) * .46, player.y + Math.cos(player.yaw) * .46, player.z + 1.3] : player.hands[0]), true); if (place().carry) place().carry(S, player); };
   R.shadowsOf(() => { if (bus) velaneri.busShadow(bus); if (!aboard || bus.phase === 'stop') me(); });
   R.endActors();
   // the bus and Vinay ride above the picture, each at its exact place. Aboard, he is part of the bus
@@ -349,14 +355,14 @@ function fit() {
 /* ---------- menus ---------- */
 function openDialog(d) { if (d === ui.pause) cue('pause'); paused = true; input.release(); if (!d.open) d.showModal(); }
 function setPaused(on) { if (!on) return ui.pause.close(); if (paused) return; openDialog(ui.pause); }
-function showJournal() { if (mode !== 'play' || paused || talking() || !journey.journal || !control) return; guideNow.did('journal'); cue('journal'); paused = true; input.release(); openJournal(journey.clues); }
+function showJournal() { if (mode !== 'play' || paused || talking() || !journey.journal || !control) return; guideNow.did('journal'); cue('journal'); paused = true; input.release(); openJournal(journey.clues, journey.items); }
 const SWITCHES = ['hints', 'calm', 'large', 'sound'], FADERS = ['music', 'effects', 'voices'];
 function showSettings() { for (const k of SWITCHES) $('set-' + k).checked = settings[k]; for (const k of FADERS) $('set-' + k).value = Math.round(settings[k] * 10); openDialog(ui.settings); }
 async function newJourney() { if (load() && !await ask(...NEW_JOURNEY)) return; clear(); cue('start'); startFilm(false); }
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('pause', () => setPaused(true)); on('resume', () => ui.pause.close());
 on('restart', async () => { if (!await ask(...NEW_JOURNEY)) return; ui.pause.close(); clear(); shift = null; begin(); paused = false; canvas.focus(); });
-on('to-title', () => { ui.pause.close(); showTitle(); }); on('stay', () => ui.end.close()); on('again', () => { ui.end.close(); showTitle(); });
+on('to-title', () => { ui.pause.close(); showTitle(); }); on('stay', () => { ui.end.close(); veil = 1; }); on('again', () => { ui.end.close(); showTitle(); });
 on('new', newJourney); on('continue', carryOn); on('settings', showSettings); on('credits', () => openDialog(ui.credits)); on('pause-settings', showSettings);
 on('watch', () => { ui.settings.close(); startFilm(true); }); on('journal', showJournal);
 on('skip', () => { if (film) film.end(); });
@@ -368,7 +374,7 @@ for (const b of document.querySelectorAll('dialog [data-close]')) b.addEventList
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('close', () => { if (document.querySelector('dialog[open]')) return; paused = false; if (mode !== 'title') canvas.focus({ preventScroll: true }); });
 }
-new MutationObserver(() => { if ($('box-view').open) paused = true; }).observe($('box-view'), { attributes: true });
+for (const id of ['box-view', 'pages-view']) new MutationObserver(() => { if ($(id).open) { paused = true; input.release(); } }).observe($(id), { attributes: true });
 $('title-menu').addEventListener('keydown', e => { // up and down through the menu
   const step = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code]; if (!step) return;
   const list = [...$('title-menu').querySelectorAll('button:not(:disabled)')], k = list.indexOf(document.activeElement);
@@ -394,7 +400,7 @@ function bakeAhead(ms) {
     if (bus || moved) return true; // the next place can wait until he stands still
     const ahead = story.ahead ? story.ahead() : null;
     if (ahead === 'story') { lend('home', open('house')); return prepare(FOLKLORE, 0, ms); }
-    return (ahead || SCENES[scene].beside).some(id => { const e = Object.values(SCENES[id].place.ENTRIES).pop(), p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
+    return (ahead || SCENES[scene].beside).some(id => { const all = Object.values(SCENES[id].place.ENTRIES), order = Object.keys(SCENES), e = order.indexOf(id) > order.indexOf(scene) ? all[0] : all[all.length - 1], p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
   }
   const p = R.project(velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y, 0), stop = () => { lend('dry', open('velaneri')); return opened.velaneri.stage.bakeMore(p.sx, p.sy, ms); };
   if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lend('dry', open('velaneri')); return prepare(OPENING, 0, ms); }

@@ -16,7 +16,7 @@ for (const [name, opts, slow] of [['laptop 1440x900', { viewport: { width: 1440,
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow });
   if (args.includes('night')) { // the evening's places, one after another, walking about in each
     await p.goto('http://127.0.0.1:5198/?test=title');
-    for (const [scene, step, x, y, keys] of [['house', 'lamp', 5, 6, 'w'], ['field', 'boars', 1, 2, 'a'], ['fork', 'listen', .2, 8, 'w'], ['valley', 'bridge', 0, 8, 'w'], ['valley', 'seen', 0, 1, 's']]) {
+    for (const [scene, step, x, y, keys] of [['house', 'lamp', 5, 6, 'w'], ['field', 'boars', 1, 2, 'a'], ['fork', 'listen', .2, 8, 'w'], ['valley', 'bridge', 0, 8, 'w'], ['valley', other ? 'seen' : 'compass', 0, other ? 1 : -6.6, 's'], ...(other ? [] : [['cave', 'search', -.6, 3, 'w'], ['cave', 'follow', 3.4, -6, 's']])]) {
       await p.evaluate(([scene, step, x, y]) => localStorage.setItem('koneru:save:v2', JSON.stringify({ v: 2, scene, x, y, scenes: { [scene]: { step, lamp: true, met: { came: 1, home: 1 } } }, clues: [], learned: {}, journal: true })), [scene, step, x, y]);
       await p.goto('http://127.0.0.1:5198/?test'); await p.waitForSelector('[data-ready]'); await p.waitForFunction(() => __koneru.stats.whole, null, { timeout: 8000 }).catch(() => 0); const b = await p.evaluate(() => { const s = __koneru.stats; s.on = true; s.frames = []; s.work = []; return [s.ready, s.bake, s.whole || NaN]; });
       for (const k of [keys, 'd', 'a', 's', 'w']) { await p.keyboard.down(k); await p.waitForTimeout(900); await p.keyboard.up(k); } await p.waitForTimeout(900);

@@ -49,8 +49,14 @@ export const LINES = {
     ['Kavya', 'Vinay? Is that really you?', '', 'surprised'],
     ['Vinay', 'You’ve forgotten my face already?'],
     ['Kavya', 'Hard to recognise you without mud all over it.', '', 'happy'],
-    ['Kavya', 'Here. Make yourself useful.'],
-    ['Kavya', 'It keeps going round and round. I want to know where the water goes when it doesn’t.'],
+    ['Vinay', 'Still making boats?', 'receipt'],
+    ['Kavya', 'Still making better ones than you.', 'receipt'],
+    ['Kavya', 'Here. Make yourself useful.', 'receipt'],
+    ['Kavya', 'Go on. Finish it.', 'receipt'],
+  ],
+  folded: [ // he makes the last fold, and it comes out crooked
+    ['Kavya', 'Some things never change.', '', 'happy'],
+    ['Kavya', 'They only go round and round. I want to know where the water goes when it doesn’t.'],
   ],
   kavyaStuck: [['Kavya', 'See it nosing at those leaves? It wants to go under the road.']],
   kavyaCleared: [['Kavya', 'You’ve cleared the mouth. Now send it some water.']],
@@ -102,7 +108,7 @@ export const LINES = {
   ],
 
   /* things to look at */
-  boat: [['Vinay', 'She folds them the way Thatha does. It’s caught on a reed.'], ['Vinay', 'That board with the red handle decides which way the water turns.']],
+  boat: [['Vinay', 'She folds them the way Thatha does. This one’s a Vardhana receipt, with her star on it.', 'boat'], ['Vinay', 'And my crooked fold. It’s caught on a reed.', 'boat'], ['Vinay', 'That board with the red handle decides which way the water turns.']],
   slabDry: [['Vinay', 'An old inspection slab. The mud on it has baked hard.']],
   slabBrushed: [
     ['Vinay', 'Three cuts, side by side.', 'cuts'],
