@@ -7,7 +7,7 @@ import { VOICES, PLAIN, MOODS, SPOKEN } from './voices.js';
 import { KNOCKS, ASKING } from '../data/opening.js';
 import * as E from './engine.js';
 
-const FILMS = { opening: [...FILM_CUES.opening, ...KNOCKS.map((t, k) => [t, k < 3 ? 'pipe' : 'pipe-far']), ...ASKING.map(t => [t, 'stone-knock'])], folklore: FILM_CUES.folklore };
+const FILMS = { opening: [...FILM_CUES.opening, ...KNOCKS.map((t, k) => [t, k < 3 ? 'pipe' : 'pipe-far']), ...ASKING.map(t => [t, 'stone-knock'])], folklore: FILM_CUES.folklore, ending: FILM_CUES.ending };
 const NEXT = { title: 'childhood', velaneri: 'house', dusk: 'night', house: 'village', evening: 'night', field: 'hill', fork: 'river', valley: null };
 const ear = { x: 0, y: 0 }; let spokenLine = false, here = null, lifeAt = {}, filmAt = 0, filmWas = null, clock = 0;
 export const sound = { ...E, FILMS, get on() { return !!E.state.ctx; } };

@@ -17,7 +17,7 @@ import { makeStory as forkStory } from './scenes/fork-story.js';
 import { makeStory as valleyStory } from './scenes/valley-story.js';
 import { makeStory as caveStory } from './scenes/cave-story.js';
 import { makeStory as passageStory } from './scenes/passage-story.js';
-import { need, later } from './chapters/index.js';
+import { need, later, theEnd } from './chapters/index.js';
 import { goesWith } from './companion.js';
 import { makeBus, makeBirds, updateBirds } from './scenes/arrival.js';
 import { heroAt, visible } from './stage.js';
@@ -82,7 +82,7 @@ function persist() {
 let moving = false; // on the way out of a place, when where she is has been settled already
 const context = () => ({
   company: () => journey.company,
-  player, people, persist, go: travel, onEnd: () => { noted('reached'); openDialog(ui.end); },
+  player, people, persist, go: travel, finish: endIt,
   learn(id) { if (!journey.clues.includes(id)) { journey.clues.push(id); guideNow.progress(); noted('further'); showJournalButton(journey.journal, true); cue('clue', id); persist(); } },
   tell(id, patch) { journey.scenes[id] = { ...(journey.scenes[id] || {}), ...patch }; persist(); },
   watch: watchStory, chapter(c) { chapterCard(c); cue('chapter'); },
@@ -111,7 +111,7 @@ function enter(id, entry) {
 // through a door: dark, swap, light. If the next place still has to be built, a small card keeps it company
 function travel(id, entry) {
   if (shift) return;
-  if (!SCENES[id]) { control = false; tap = null; need(SCENES, id).then(() => { control = true; if (SCENES[id]) travel(id, entry); else openDialog(ui.end); }, () => { control = true; say([['', UNFETCHED]], null, { auto: true }); }); return; }
+  if (!SCENES[id]) { control = false; tap = null; need(SCENES, id).then(() => { control = true; travel(id, entry); }, () => { control = true; say([['', UNFETCHED]], null, { auto: true }); }); return; }
   const there = SCENES[id].place, goes = story.companion ? goesWith(story.companion, scene, id, entry, there.HERS, player) : null;
   persist(); if (goes) { journey.company = goes; moving = true; persist(); } control = false; tap = null; cue('door', id === 'valley' && entry === 'door' ? 'cave' : id);
   shift = { t: 0, id, entry, half: false };
@@ -136,7 +136,7 @@ function showTitle() {
   persist(); mode = 'title'; frameUp(); ready = false; film = null; story = null; paused = false; veil = 1; time = 0;
   help = null; hush(); setPrompt(null); setObjective(); subtitle(null); chapterCard(null); guideNow.hide(); hideHud(true); showJournalButton(false);
   titlePlace = titlePlace || title.open(); titlePlace.stage.enter(); ambientClock = 1;
-  const saved = load(); $('continue').disabled = !saved; $('unkept').hidden = keeps(); $('unkept').textContent = UNKEPT; ui.title.hidden = false; document.body.dataset.mode = 'title';
+  const saved = load(); $('continue').disabled = !saved; $('ending').hidden = !(saved && saved.done); $('unkept').hidden = keeps(); $('unkept').textContent = UNKEPT; ui.title.hidden = false; document.body.dataset.mode = 'title';
   (saved ? $('continue') : $('new')).focus({ preventScroll: true });
 }
 function startFilm(again) {
@@ -156,6 +156,21 @@ function watchStory(then) {
   });
   $('skip').hidden = false; canvas.focus({ preventScroll: true });
 }
+// the last pictures, then the names over the evening tank. The journey is finished from here on, and Continue leads to the village after the rains
+let ending = false;
+const endIt = () => { ending = ending || 'soon'; }; // told in the middle of a moment; it begins with the next one
+function endNow() {
+  ending = 'now'; noted('reached'); persist(); journey.done = true; Object.assign(journey, { scene: 'restored', x: null, y: null, company: null }); save(journey); playEnding();
+}
+function playEnding() {
+  const reel = theEnd().ENDING; story = null; ready = false; mode = 'film'; frameUp(); ui.title.hidden = true; hideHud(true); document.body.dataset.mode = 'film'; paused = false; hush(); setPrompt(null); setObjective(); tap = marker = near = help = null; control = false; veil = 0;
+  lend('green', open('restored')); film = makeFilm(reel, () => { filmed('ending', reel); subtitle(null); release(); showFinale(); }); $('skip').hidden = false; canvas.focus({ preventScroll: true });
+}
+function showFinale(credits = false) {
+  ending = false; showTitle(); ui.title.hidden = true; $('skip').hidden = true;
+  theEnd().openFinale({ menu: showTitle, again: playEnding, restored() { if (journey.done && load()) carryOn(); else showTitle(); } }, { credits });
+}
+const lastPart = then => need(SCENES, 'restored').then(then, () => { $('unkept').hidden = false; $('unkept').textContent = UNFETCHED; });
 // the bus pulls in while the chapter card is still on the screen
 function begin() {
   noted('begun'); mode = 'play'; frameUp(); film = null; titlePlace = null; document.body.dataset.mode = 'play'; $('skip').hidden = true; ui.title.hidden = true; hideHud(false); veil = testing ? 0 : 1;
@@ -302,7 +317,7 @@ function update(dt) {
   time += dt;
   if (shift) updateShift(dt); else if (veil) veil = Math.max(0, veil - dt * 1.4);
   if (mode === 'film') { film.update(dt); if (film) subtitle(film.line()); return; }
-  if (mode !== 'play') return;
+  if (mode !== 'play') return; if (ending === 'soon') return endNow();
   if (bus) { bus.update(dt); if (bus.gone) bus = null; }
   world.extra.length = 0;
   if (bus && bus.solid) world.extra.push(bus.solid);
@@ -440,8 +455,9 @@ async function newJourney() { if (load() && !await ask(...NEW_JOURNEY)) return; 
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('pause', () => setPaused(true)); on('resume', () => ui.pause.close());
 on('restart', async () => { if (!await ask(...NEW_JOURNEY)) return; ui.pause.close(); clear(); shift = null; skipped = true; begin(); paused = false; canvas.focus(); });
-on('to-title', () => { ui.pause.close(); showTitle(); }); on('stay', () => { ui.end.close(); veil = 1; }); on('again', () => { ui.end.close(); showTitle(); });
+on('to-title', () => { ui.pause.close(); showTitle(); });
 on('new', newJourney); on('continue', carryOn); on('settings', showSettings); on('credits', () => openDialog(ui.credits)); on('pause-settings', showSettings);
+on('ending', () => lastPart(() => { journey = load(); playEnding(); }));
 on('watch', () => { ui.settings.close(); startFilm(true); }); on('journal', showJournal); on('ask', () => { askForHelp(); canvas.focus({ preventScroll: true }); });
 on('skip', () => { if (!film) return; skipped = film.reel === OPENING && film.now < 129; cut = true; film.end(); });
 for (const k of SWITCHES) $('set-' + k).addEventListener('change', e => { settings[k] = e.target.checked; saveSettings(); dress(); sound.levels(); cue('ui-toggle', settings[k]); });
@@ -468,7 +484,7 @@ addEventListener('resize', fit);
 const seenNow = () => {
   const play = mode === 'play' && story, field = play && scene === 'field' ? story.S : null, key = play && ready ? story.clue() : null, goal = play && ready && !bus && story.objective();
   return { mode, scene, paused, objective: goal ? goal[1] : null, key: key ? scene + '/' + key : null, free: control && !shift && !!play && !story.busy() && !player.job, talking: talking(),
-    puzzle: $('box-view').open || $('pages-view').open || $('desk-view').open, journal: $('journal-view').open, film: film && mode === 'film' ? { name: film.reel === OPENING ? 'opening' : 'story', at: film.now, of: film.reel.length } : null, suri: field && field.met.helping ? 'asked' : field && field.step === 'boars' && (field.met.offer || field.met.suri > 1) ? 'offered' : 'no' };
+    puzzle: $('box-view').open || $('pages-view').open || $('desk-view').open, journal: $('journal-view').open, film: film && mode === 'film' ? { name: film.reel === FOLKLORE ? 'story' : film.reel.name, at: film.now, of: film.reel.length } : null, suri: field && field.met.helping ? 'asked' : field && field.step === 'boars' && (field.met.offer || field.met.suri > 1) ? 'offered' : 'no' };
 };
 if (watched) import('./playtest.js').then(m => { playtest = m.startPlaytest({ state: seenNow, show: d => { d.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) paused = false; }, { once: true }); openDialog(d); }, title: () => { shift = null; bus = null; showTitle(); }, fresh: () => { for (const k of SWITCHES) $('set-' + k).checked = settings[k]; dress(); sound.levels(); showTitle(); }, ask }); });
 
@@ -487,11 +503,12 @@ function bakeAhead(ms) {
     if (bus || moved) return true; // the next place can wait until he stands still
     const ahead = story.ahead ? story.ahead() : null;
     if (ahead === 'story') { lend('home', open('house')); return prepare(FOLKLORE, 0, ms); }
+    if (ahead === 'ending') { lend('green', open('restored')); return prepare(theEnd().ENDING, 0, ms); }
     return (ahead || SCENES[scene].beside).some(id => { if (!SCENES[id]) { need(SCENES, id).catch(() => {}); return false; } const all = Object.values(SCENES[id].place.ENTRIES), order = Object.keys(SCENES), e = order.indexOf(id) > order.indexOf(scene) ? all[0] : all[all.length - 1], p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
   }
   const p = R.project(velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y, 0), stop = () => { lend('dry', open('velaneri')); return opened.velaneri.stage.bakeMore(p.sx, p.sy, ms); };
   if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lend('dry', open('velaneri')); return prepare(OPENING, 0, ms); }
-  if (film.reel === FOLKLORE) return prepare(FOLKLORE, film.now, ms);
+  if (film.reel !== OPENING) return prepare(film.reel, film.now, ms);
   return prepare(OPENING, film.now, ms) || stop();
 }
 const listen = dt => direct(dt, { mode, scene, S: story && story.S, player: mode === 'play' ? player : null, bus, film: mode === 'film' ? film : null, paused, talking: mode === 'play' && !!speaker() });

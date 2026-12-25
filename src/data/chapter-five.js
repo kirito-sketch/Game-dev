@@ -8,3 +8,5 @@ export const CLUES = {
   ten: ['photo', 'Ten minutes', 'Dev uncle is going to tell everybody himself. I’m still angry. I’m glad I caught him.'],
 };
 export const ITEMS = {}, SPEAKERS = { elder: 'Thatha', devThen: 'Dev' };
+// the remembered lines that are heard: what is said, and its file in assets/audio/voice
+export const SPOKEN = { 'Dev! Stop the pumps! It’s going to split under the houses!': 'me-08', 'It hasn’t got ten minutes!': 'me-09', 'Then I’ll hold it.': 'me-10', 'It’s dropping. Good. That’s the houses.': 'me-11' };

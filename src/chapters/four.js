@@ -8,7 +8,7 @@ import * as yardWords from '../data/yard-dialogue.js';
 import * as lesson from '../scenes/lesson.js';
 import { makeStory as lessonStory } from '../scenes/lesson-story.js';
 import * as lessonWords from '../data/lesson-dialogue.js';
-import { PLACES, CLUES, ITEMS, SPEAKERS } from '../data/chapter-four.js';
+import { PLACES, CLUES, ITEMS, SPEAKERS, SPOKEN } from '../data/chapter-four.js';
 
 export const SCENES = {
   stand: { place: stand, story: standStory, beside: ['yard'], words: standWords },
@@ -22,4 +22,4 @@ export const PICTURES = {
   permit({ px, path, ink, red }) { px(10, 2, 36, 32, '#efe2c2'); px(14, 6, 14, 2, '#3a6ca8'); for (let k = 0; k < 4; k++) px(14, 11 + k * 3, 26 - k * 3, 1, ink); path([[24, 27], [26, 23], [29, 27], [31, 24], [34, 28], [40, 26]], ink); path([[22, 30], [42, 30]], red); },
   staffs({ px, path }) { path([[8, 32], [44, 4]], '#c89a4e', 3); path([[12, 4], [48, 32]], '#a8763a', 3); px(25, 15, 6, 6, '#f4e2ba'); },
 };
-export const NAMES = { PLACES, CLUES, ITEMS, SPEAKERS };
+export const NAMES = { PLACES, CLUES, ITEMS, SPEAKERS, SPOKEN };

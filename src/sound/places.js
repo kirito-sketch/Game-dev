@@ -33,6 +33,9 @@ export const PLACES = {
   lesson: { song: 'childhood', beds: { wind: .4, leaves: .8, stream: .5 }, life: DAY },
   court: { song: 'title', level: .55, beds: { stream: .3, room: .9, engine: .4 }, life: [['drip', 3, 8]], indoors: true },
   gate: { song: null, level: 0, beds: { stream: .4, room: .8, engine: .5 }, life: [['drip', 3, 8]], indoors: true },
+  village: { song: 'village', beds: { wind: .5, leaves: .6, stream: .5 }, life: DAY }, restored: { song: 'childhood', beds: { leaves: .7, stream: .6 }, life: DAY },
+  meadow: { song: 'river', level: .7, beds: { wind: .4, leaves: .6, stream: .5 }, life: [['frog', 5, 12], ...DAY] },
+  home: { song: 'house', level: .7, beds: { room: 1, crickets: .5, stream: .25 }, life: [['frog', 8, 20]], indoors: true },
   valley: { song: 'river', level: .85, beds: { river: 1, falls: .4, crickets: .35 }, life: [['frog', 6, 15], ['owl', 26, 60], ['drip', 5, 13]] },
 };
 // the films, shot by shot. A song name carries on until another one comes; null lets it fade away
@@ -41,9 +44,10 @@ export const SHOTS = {
   dusk: { song: 'title', level: .8, beds: { crickets: .7, stream: .4, wind: .3 }, life: [['frog', 5, 9]] }, dust: { song: 'tale', beds: { dust: 1 } }, deep: { song: 'tale', beds: { deep: 1 }, life: [['bubbles', 2, 5]] }, ask: { song: 'tale', level: .6, beds: { dust: .45 } }, stir: { song: 'tale', level: .8, beds: { deep: 1 }, life: [['bubbles', .4, 1.4]] },
   rise: { song: 'river', level: .8, beds: { stream: .6, dust: .3 } }, walk: { song: 'river', beds: { stream: .9 } }, doors: { song: 'river', beds: { stream: 1, leaves: .5 }, life: [['myna', 1, 3], ['sparrow', 1, 3]] }, dusk2: { song: 'title', level: .7, beds: { crickets: .7, stream: .4 }, life: [['frog', 3, 6]] },
   night: { song: null, beds: { room: 1, crickets: .4 } }, rains: { song: 'dry', beds: { leaves: .6 } }, drought: { song: 'dry', beds: { dust: 1 } }, map: { song: 'dry', beds: { room: 1, wind: .4 } }, forest: { song: 'dry', beds: { leaves: .7, cicadas: .6, wind: .5 } }, black: { song: null, beds: {} }, wake: { song: null, beds: { engine: 1, wind: .4 } },
+  'en-rain': { song: 'house', level: .8, beds: { leaves: .8, stream: .8 }, life: [['frog', 3, 7]] }, 'en-lane': { song: 'childhood', beds: { leaves: .6, stream: 1 }, life: DAY }, 'en-house': { song: 'childhood', beds: { leaves: .7, stream: .7 }, life: DAY }, 'en-out': { song: 'title', beds: { stream: .4, crickets: .3 }, life: [['frog', 3, 8]] },
   // Amma's story
   lamp: { song: 'tale', level: .7, beds: { room: 1, fire: 1, crickets: .4 } }, wells: { song: 'tale', beds: { dust: .9 } }, sandals: { song: 'tale', beds: { dust: .9 } }, sage: { song: 'tale', beds: { wind: .6, leaves: .4 } }, kneel: { song: 'tale', level: .7, beds: { wind: .6, leaves: .5 } },
   'rise-old': { song: 'river', level: .8, beds: { stream: .8, leaves: .3 } }, promise: { song: 'river', level: .6, beds: { stream: .7 } }, steps: { song: 'river', beds: { stream: 1, leaves: .5 }, life: [['myna', 2, 4]] }, wall: { song: 'dry', beds: { wind: .7, stream: .25 } }, down: { song: 'dry', beds: { stream: .35, wind: .5 } }, last: { song: 'dry', level: .7, beds: { room: 1, fire: 1, crickets: .4 } },
 };
 // small sounds pinned to a moment of a film: [seconds from its first frame, announced name]. The knocks come from its data
-export const FILM_CUES = { opening: [[12.6, 'splash'], [23.8, 'interact'], [27.2, 'disc'], [60.8, 'crack'], [63.4, 'spring'], [95.5, 'rain'], [114.6, 'horn'], [117.7, 'jolt']], folklore: [[10.6, 'sandals'], [12.4, 'sandals'], [14.2, 'sandals'], [20.6, 'sandals'], [30.6, 'crack'], [33.4, 'spring'], [59.4, 'wall'], [66.4, 'splash']] };
+export const FILM_CUES = { ending: [[.4, 'rain'], [10, 'boat-return']], opening: [[12.6, 'splash'], [23.8, 'interact'], [27.2, 'disc'], [60.8, 'crack'], [63.4, 'spring'], [95.5, 'rain'], [114.6, 'horn'], [117.7, 'jolt']], folklore: [[10.6, 'sandals'], [12.4, 'sandals'], [14.2, 'sandals'], [20.6, 'sandals'], [30.6, 'crack'], [33.4, 'spring'], [59.4, 'wall'], [66.4, 'splash']] };

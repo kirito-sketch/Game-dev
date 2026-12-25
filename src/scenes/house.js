@@ -16,6 +16,7 @@ export const TABLE = [4.5, 3.3, 5.7, 4.3];
 export const LAMP = { x: 5.1, y: .75 };
 export const HOLE = { x: 2, y: 6.5 };
 export const PIPE = { y: .1, z: 1 };
+export const SPOUT = { x: .52, y: 5.9 };
 export const COT = [10.7, .45, 13.1, 1.75];
 export const TRUNK = [8.35, 2.6, 9.2, 4.1];
 const SHELF = [6.1, 8.3, .1], WINDOW = { y0: 2.4, y1: 4.2, z0: 1.35, z1: 2.55 };
@@ -92,9 +93,13 @@ function furnish(stage, era) {
   put(...TABLE, .5, () => I.lowTable(...TABLE, .45));
   put(TRUNK[0], TRUNK[1], TRUNK[2], TRUNK[3], 1.2, () => I.trunk(...TRUNK)); near(8.95, .4, .6, 2.6, () => I.staffs(8.75, .15));
   put(...COT, .9, () => I.cot(...COT));
-  put(.3, 7, 1.5, 7.8, .9, () => { P.pot(.65, 7.35, 0, .34, C.brass, 'gloss'); P.pot(1.3, 7.5, 0, .24, C.clay); });
+  put(.3, 7, 1.5, 7.8, .9, () => { if (era !== 'home') P.pot(.65, 7.35, 0, .34, C.brass, 'gloss'); P.pot(1.3, 7.5, 0, .24, C.clay); });
   near(13.4, 3.4, .5, .8, () => { R.box(13.1, 2.9, 0, 13.9, 3.8, .6, C.wood, 5); I.calendar(12.9, .03); R.sphere(13.4, 3.4, .75, .15, [186, 66, 52], 'solid'); });
   near(11.6, 7.2, .5, 1.6, () => { R.capsule([11.2, 7.5, .1], [11.75, 7.5, .2], .09, .12, C.thatch, 'solid'); R.capsule([11.75, 7.5, .2], [12.05, 7.5, .24], .05, .05, C.dark, 'solid'); }); // a cricket bat
+  if (era === 'home') put(0, SPOUT.y - .6, .9, SPOUT.y + .6, 1.6, () => { // the old stone spout, and the basin under it. It had been plastered over
+    const y = SPOUT.y; R.face('x', .04, y - .55, y + .55, .5, 1.5, (a, z) => Math.hypot((a - y) / .55, (z - 1) / .5) < 1 - (hash(Math.floor(a * 9), Math.floor(z * 9)) - .5) * .2 ? shade(C.granite, noise(a * 5, z * 5) > .5 ? 2 : 3) : null);
+    R.box(0, y - .17, .92, .52, y + .17, 1.04, C.granite, 3); for (const s of [-1, 1]) R.box(0, y + s * .17 - .05, 1.04, .52, y + s * .17 + .05, 1.16, C.granite, 4); R.box(.05, y - .5, 0, 1, y + .5, .07, C.granite, 5);
+  });
   if (now) { near(HOLE.x, HOLE.y, .9, .6, () => I.rubble(HOLE.x, HOLE.y)); near(7.6, 7.3, .5, .6, () => I.tileStack(7.4, 7)); } // new tiles, bought and waiting for him
 }
 // what the window looks out on: the neem, the lane and the well

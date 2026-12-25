@@ -5,7 +5,7 @@ import * as courtWords from '../data/court-dialogue.js';
 import * as gate from '../scenes/gate.js';
 import { makeStory as gateStory } from '../scenes/gate-story.js';
 import * as gateWords from '../data/gate-dialogue.js';
-import { PLACES, CLUES, ITEMS, SPEAKERS } from '../data/chapter-five.js';
+import { PLACES, CLUES, ITEMS, SPEAKERS, SPOKEN } from '../data/chapter-five.js';
 
 export const SCENES = {
   court: { place: court, story: courtStory, beside: ['gate'], words: courtWords },
@@ -17,4 +17,4 @@ export const PICTURES = {
   carved({ px, path, ink }) { px(8, 2, 40, 33, '#b8aea6'); for (let a = 0; a < 6.283; a += .05) px(Math.round(28 + Math.cos(a) * 15), Math.round(18 + Math.sin(a) * 15), 1, 1, '#7a7068'); px(25, 7, 7, 7, '#efe8dc'); px(23, 6, 3, 9, '#7a7068'); px(23, 14, 11, 9, '#e0d8cc'); path([[22, 24], [35, 27], [22, 29]], '#efe8dc', 2); path([[30, 21], [33, 24], [38, 24], [41, 21], [30, 21]], ink); },
   gateheld({ px, path, ink, blue }) { px(2, 28, 52, 5, blue); for (let a = 0; a < 6.283; a += .05) px(Math.round(36 + Math.cos(a) * 11), Math.round(16 + Math.sin(a) * 11), 1, 1, ink); path([[36, 5], [36, 27]], ink); path([[25, 16], [47, 16]], ink); path([[12, 12], [20, 14], [26, 13]], '#a8743e', 2); path([[12, 18], [20, 18], [26, 17]], '#a8743e', 2); px(8, 11, 4, 9, '#b89e68'); },
 };
-export const NAMES = { PLACES, CLUES, ITEMS, SPEAKERS };
+export const NAMES = { PLACES, CLUES, ITEMS, SPEAKERS, SPOKEN };

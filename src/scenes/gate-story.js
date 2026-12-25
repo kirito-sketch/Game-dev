@@ -45,7 +45,7 @@ export function makeStory(ctx) {
     use('relief', [RELIEF[0] + .7, RELIEF[1] + .4, 1.2], 1.7, [RELIEF[0] + .4, RELIEF[1] + 1.2], relief, { when: () => S.step === 'relief' && !S.held }), use('latch2', [...LATCH[1], 1.1], 1.8, [LATCH[1][0], LATCH[1][1] + 1], latch2, { when: () => S.step === 'pin' }),
     use('catch', [6.3, 4.7, .4], 2.4, EDGE, catches, { when: () => S.step === 'fall' }),
     { id: 'kavya', person: 'kavya', kind: 'talk', at: () => [kavya.x, kavya.y, 1.5], r: 1.7, label: () => P.kavya, when: () => after('after') && !kavya.path, act: () => S.step === 'after' ? talkKavya() : say(T.kavya) }, { id: 'devAfter', person: 'dev', kind: 'talk', at: () => [dev.x, dev.y, 1], r: 1.4, label: () => P.talkDev, when: () => S.step === 'out', act: () => say(T.devAfter) },
-    tale.talkTo(() => [T.her], () => S.step === 'out'), use('out', [-9.4, -1.8, 1], 1.4, [-8.7, -1.8], () => travel('meadow', 'hill'), { when: () => S.step === 'out' }),
+    tale.talkTo(() => [T.her], () => S.step === 'out'), use('out', [-9.4, -1.8, 1], 1.4, [-8.7, -1.8], () => travel('village', 'hill'), { when: () => S.step === 'out' }),
   ];
   // while he holds the wheel there is one thing to do. Nothing goes wrong if he waits
   const story = tale.story({}), letting = { id: 'letgo', kind: 'use', at: () => [RELIEF[0] + .7, RELIEF[1] + .4, 1.8], r: 3, label: () => P.letgo, act: letgo, when: () => S.held }; things.push(letting);
@@ -61,5 +61,5 @@ export function makeStory(ctx) {
     if (S.step === 'first' || S.step === 'third') [player.x, player.y] = [-3.6, -1.4]; S.met.holding = 0;
   }
   const find = () => tale.find(HERS.arch); find();
-  return Object.assign(story, { things, update, available: t => t === letting ? !!S.held && !talking() : (!t.when || !!t.when()) && !jobs.busy && !S.scene && !S.held, ahead: () => after('after') ? ['meadow'] : [], focus: () => S.spar ? [(dev.x + player.x) / 2, (dev.y + player.y) / 2] : S.mem > .2 ? [4, .4] : null, restore(d) { tale.back(d); settle(); find(); }, clue: () => S.scene || S.step === 'memory' ? null : S.held ? null : S.step, snapshot: () => ({ step: S.step, met: S.met }) });
+  return Object.assign(story, { things, update, available: t => t === letting ? !!S.held && !talking() : (!t.when || !!t.when()) && !jobs.busy && !S.scene && !S.held, ahead: () => after('after') ? ['village'] : [], focus: () => S.spar ? [(dev.x + player.x) / 2, (dev.y + player.y) / 2] : S.mem > .2 ? [4, .4] : null, restore(d) { tale.back(d); settle(); find(); }, clue: () => S.scene || S.step === 'memory' ? null : S.held ? null : S.step, snapshot: () => ({ step: S.step, met: S.met }) });
 }

@@ -16,7 +16,6 @@ export const HINTS_OFF = 'Hints are off. You can turn them on in Settings.';
 export const NEW_JOURNEY = ['Begin again?', 'Your saved journey will be replaced.'];
 export const UNKEPT = 'This browser isn’t keeping saves. Your game will last until you close the tab.';
 export const UNFETCHED = 'The next place didn’t load. Check your connection and try again.';
-export const END = { title: '“You worked it out.”', text: 'There is water in the old channel again, and two of them on the far side of the arch.', note: 'This is as far as the story goes for now.' };
 export const CREDITS = [
   ['Created and directed by', 'Arun'],
   ['Story and game direction', 'Arun with ChatGPT'],

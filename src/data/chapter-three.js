@@ -9,3 +9,5 @@ export const CLUES = {
   register: ['receipt', 'Not on anything', 'Kavya keeps the delivery books. She says there’s no such pipe.'],
 };
 export const ITEMS = {}, SPEAKERS = { thenRaghava: 'Thatha', thenDev: 'Dev', manA: 'Workman' };
+// the remembered lines that are heard: what is said, and its file in assets/audio/voice
+export const SPOKEN = { 'Thirty-one. You’re standing on the tape.': 'me-04', 'Look down, Dev.': 'me-05', 'Thirty-one. Write it down before you stand on that too.': 'me-06' };

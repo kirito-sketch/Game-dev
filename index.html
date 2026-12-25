@@ -17,6 +17,7 @@
     <button id="new" type="button">New Game</button>
     <button id="continue" type="button" disabled>Continue</button>
     <button id="settings" type="button">Settings</button>
+    <button id="ending" type="button" hidden>The ending</button>
     <button id="credits" type="button">Credits</button>
   </nav>
   <p id="unkept" hidden></p>
@@ -91,11 +92,6 @@
   <h2 id="confirm-title"></h2><p id="confirm-text"></p>
   <div class="row"><button id="confirm-no" value="no">Keep it</button><button id="confirm-yes" value="yes">Begin again</button></div>
 </form></dialog>
-<dialog id="end-card" class="frame" aria-labelledby="end-title">
-  <h2 id="end-title"></h2><p id="end-text"></p><p id="end-note" class="keys"></p>
-  <button id="stay" type="button" autofocus>Look around a little longer</button>
-  <button id="again" type="button">Main menu</button>
-</dialog>
 <noscript>KONERU needs JavaScript to draw the village.</noscript>
 <script type="module" src="src/main.js"></script>
 </body>

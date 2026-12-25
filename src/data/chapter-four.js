@@ -9,3 +9,5 @@ export const CLUES = {
   feet: ['staffs', 'Keep your feet', 'Watch his feet, not the stick. Guard the wide one. Step out of the straight one.'],
 };
 export const ITEMS = {}, SPEAKERS = { basha: 'Basha', guard: 'Watchman', radio: 'Radio', thatha: 'Thatha' };
+// the remembered line that is heard, and its file in assets/audio/voice
+export const SPOKEN = { 'Then you’ve won. Keep your feet. Let me do the falling.': 'me-07' };

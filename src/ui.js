@@ -4,10 +4,10 @@ import { calm } from './calm.js';
 import { closeup, lookingClose } from './closeup.js';
 import { VOICES, PLAIN, MOODS, SPOKEN, moodOf } from './sound/voices.js';
 import { drawPicture } from './pictures.js';
-import { END, CREDITS } from './data/interface.js';
+import { CREDITS } from './data/interface.js';
 import { NAME_TE } from './data/lettering.js';
 const $ = id => document.getElementById(id);
-export const ui = { objective: $('objective'), goal: $('goal'), goalText: $('goal-text'), prompt: $('prompt'), box: $('dialogue'), who: $('who'), line: $('line'), next: $('next'), picture: $('picture'), pause: $('pause-menu'), end: $('end-card'), title: $('title'), settings: $('settings-view'), credits: $('credits-view') };
+export const ui = { objective: $('objective'), goal: $('goal'), goalText: $('goal-text'), prompt: $('prompt'), box: $('dialogue'), who: $('who'), line: $('line'), next: $('next'), picture: $('picture'), pause: $('pause-menu'), title: $('title'), settings: $('settings-view'), credits: $('credits-view') };
 
 let queue = null, done = null, auto = false, clock = 0, openedAt = 0;
 export const talking = () => !!queue && !auto;
@@ -118,7 +118,6 @@ export function ask(title, text) {
   const d = $('confirm'); $('confirm-title').textContent = title; $('confirm-text').textContent = text; d.returnValue = 'no'; d.showModal(); $('confirm-no').focus();
   return new Promise(done => { d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }); });
 }
-$('end-title').textContent = END.title; $('end-text').textContent = END.text; $('end-note').textContent = END.note;
 for (const [role, who] of CREDITS) { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = role; b.textContent = who; $('credits-list').append(a, b); }
 drawIcon($('journal-icon'), ICONS.book);
 for (const c of [$('telugu')]) { // drawn with the same dark edge as the English name

@@ -117,3 +117,13 @@ dialog #discs button, dialog .row button:first-of-type { background: var(--paper
 @keyframes arrive-up { from { transform: translate(-50%, 40px); opacity: 0; } }
 @keyframes card { 0%, 100% { opacity: 0; } 14%, 84% { opacity: 1; } }
 @media (max-width: 480px) { #box-view .row button { flex: 1 1 auto; } #discs { margin-left: 2%; margin-right: 2%; } }
+/* after the last picture: the name, the names, and the way out */
+#finale { --outline: 0 3px 0 #2c1a28, 3px 0 0 #2c1a28, -3px 0 0 #2c1a28, 0 -3px 0 #2c1a28; position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; text-align: center; color: #fff1cf; background: rgba(30, 18, 34, .34); text-shadow: var(--outline); }
+#finale > * { grid-area: 1 / 1; } #finale h2, #finale h3, #finale p { margin: 0; font-weight: 400; }
+#finale .name { opacity: 0; transition: opacity 1.2s; } #finale[data-at="name"] .name { opacity: 1; } #finale .name h2 { font-size: 100px; line-height: .9; } #finale .name p { font-size: 30px; color: #ffd98a; margin: 10px 0 34px; } #finale .name strong { font-size: 30px; font-weight: 400; }
+#finale .roll { width: min(640px, calc(100vw - 40px)); height: 100dvh; overflow: hidden; visibility: hidden; outline: none; } #finale[data-at="roll"] .roll { visibility: visible; } #finale .list section { margin-bottom: 44px; } #finale .list h3 { font-size: 20px; color: #ffd98a; margin-bottom: 8px; } #finale .list p { font-size: 30px; line-height: 1.25; }
+#finale[data-at="roll"]:not(.still) .list { animation: names 48s linear both; } @keyframes names { from { transform: translateY(100dvh); } to { transform: translateY(-100%); } }
+#finale.still .roll { overflow: auto; height: calc(100dvh - 300px); align-self: start; margin-top: 24px; } #finale.still nav { align-self: end; margin-bottom: 20px; } #finale.still .name { transition: none; }
+#finale nav { display: grid; gap: 2px; } #finale nav[hidden] { display: none; } #finale nav button { min-height: 44px; padding: 6px 26px; border: 0; background: none; color: inherit; font-size: 30px; line-height: 1; text-shadow: inherit; } #finale nav button:is(:hover, :focus-visible) { color: var(--gold); outline: none; text-decoration: underline; text-underline-offset: 6px; }
+#finale #finale-skip { place-self: end; margin: 18px; text-shadow: none; } #finale #finale-skip[hidden] { display: none; }
+@media (max-width: 600px) { #finale .name h2 { font-size: 80px; } #finale .list p { font-size: 20px; } }
