@@ -55,7 +55,7 @@ function where(g) {
   if (S.silent) { for (const n of Object.keys(beds)) beds[n] *= .1; level = 0.0001; }
   return { key, ...p, level, beds, layer };
 }
-const WALLS = { house: .16, evening: .16, fork: .3, valley: .34, cave: .5, passage: .56, gallery: .56, divide: .56, pool: .6, film: .1 };
+const WALLS = { house: .16, evening: .16, fork: .3, valley: .34, cave: .5, passage: .56, gallery: .56, divide: .56, pool: .6, court: .6, gate: .5, film: .1 };
 let lastSong = null;
 export function direct(dt, g) { // once a frame, paused or not
   if (!E.state.ctx) return; if (g.player) { ear.x = g.player.x; ear.y = g.player.y; }

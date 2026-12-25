@@ -31,6 +31,8 @@ export const PLACES = {
   stand: { song: 'village', level: .8, beds: { wind: .7, leaves: .4, cicadas: .3 }, life: DAY },
   yard: { song: 'night', level: .6, beds: { wind: .5, crickets: .7, engine: .5 }, life: DARK },
   lesson: { song: 'childhood', beds: { wind: .4, leaves: .8, stream: .5 }, life: DAY },
+  court: { song: 'title', level: .55, beds: { stream: .3, room: .9, engine: .4 }, life: [['drip', 3, 8]], indoors: true },
+  gate: { song: null, level: 0, beds: { stream: .4, room: .8, engine: .5 }, life: [['drip', 3, 8]], indoors: true },
   valley: { song: 'river', level: .85, beds: { river: 1, falls: .4, crickets: .35 }, life: [['frog', 6, 15], ['owl', 26, 60], ['drip', 5, 13]] },
 };
 // the films, shot by shot. A song name carries on until another one comes; null lets it fade away
