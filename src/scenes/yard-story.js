@@ -11,7 +11,7 @@ import { makePatrol } from '../patrol.js';
 import { makeSpar } from '../spar.js';
 import { makeTale } from '../tale.js';
 const ORDER = ['gates', 'hut', 'send', 'door', 'spar', 'shutter', 'radio', 'down'], P = words.PROMPTS;
-const ROUNDS = { first: [[11.2, 1.9], [11.2, 6.9], [-12, 6.9], [-12, 1.9]], second: [[.4, 1.9], [11, 2.2], [8.2, -3.6], [-7.2, -3.4], [.2, -3.4]] };
+const ROUNDS = { first: [[11.2, 1.9], [11.2, 6.9], [-5.2, 6.9], [-5.2, 1.9]], second: [[.4, 1.9], [11, 2.2], [8.2, -3.6], [-7.2, -3.4], [.2, -3.4]] };
 export function makeStory(ctx) {
   const { player, people, go: travel, learn, tried, dark } = ctx, foe = people.guard, tale = makeTale(ctx, { scene: 'yard', place, words, order: ORDER, state: { turn: { works: 1, village: 1 }, needle: { works: .92, village: .08 }, shutter: 0, spar: null, staff: false, radio: 0, doorOpen: 0, guard: null, open: { works: 1, village: 1 } } }), { S, jobs, T, look, use, after } = tale;
   const guard = S.guard = makePatrol(foe, { cover: COVER, route: ROUNDS.first }), world = makeWorld(place); guard.set(ROUNDS.first, 0); let safe = [-11, 7.6], turning = null, back = false;

@@ -95,7 +95,7 @@ let justIn = false; // he has only now come through a door, so it does not offer
 function enter(id, entry) {
   hush(); setPrompt(null); ready = false;
   scene = id; const def = SCENES[id], at = def.place.ENTRIES[entry] || null;
-  open(id).stage.enter();
+  open(id).stage.enter(); for (const k in opened) if (k !== id && !def.beside.includes(k) && !(SCENES[k] && SCENES[k].beside.includes(id))) delete opened[k]; // only this place and the ones next to it stay built
   player = newPerson(PEOPLE[def.place.WHO || 'vinay'], at ? at.x : 0, at ? at.y : 0, at ? at.yaw : Math.PI / 4);
   people = def.place.people(); FX.clearPuffs(); world = makeWorld(def.place); birds = id === 'velaneri' ? makeBirds() : []; bus = null;
   tap = marker = near = help = null; time = 0; ambientClock = 1; turned = -9; vx = vy = 0;

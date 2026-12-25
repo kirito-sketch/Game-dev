@@ -1,5 +1,21 @@
 # KONERU checklist
 
+## Checkpoint 18: the whole campaign, New Game to the credits (waiting for review, not released)
+
+On `development` only. [What was built, how it was tested, playtime and limits](CAMPAIGN-REVIEW.md). [Decisions and how to resume](PRODUCTION.md).
+
+- [x] Chapter III, the rest: the turning gallery, the divided channel, the memory pool and Thatha's survey.
+- [x] Chapter IV: the bus stand and the delivery books, the pump yard after dark, the lesson he remembers, the bout.
+- [x] Chapter V: the court under the pumps, the carving, the last gate in saved steps.
+- [x] Chapter VI: the board shared, the field gate, goodbye, the last bend, home.
+- [x] The ending, the name, the credits, walking through the village after the rains, watching it again.
+- [x] Help, recap, diary, sound, saves and Reduced Motion in every new place.
+- [x] A pretend player goes from New Game to the credits by keyboard alone, and another by mouse alone.
+- [ ] Arun: play it through and approve, or send changes. **Release needs a separate word.**
+- [ ] Real first-time players, with `#playtest`.
+- [ ] Safari, Firefox and physical devices.
+- [ ] Sound judged by ear, start to end.
+
 ## Checkpoint 17: Chapter III as far as the Dry Passage (approved, not released)
 
 On `development` only. [What was built, films, speed and limits](DRY-PASSAGE-REVIEW.md).
@@ -14,7 +30,7 @@ On `development` only. [What was built, films, speed and limits](DRY-PASSAGE-REV
 - [x] The whole earlier regression, new tests, speed and memory.
 - [x] Arun: the Dry Passage and how she moves approved, 25 December 2026.
 - [ ] Safari, Firefox and physical devices.
-- [ ] Next: the other places of Chapter III, the water memories, the survey, the later puzzles. **Not started. Waits for a brief from Arun and ChatGPT.**
+- [x] Next: the other places of Chapter III, the water memories, the survey, the later puzzles. See checkpoint 18.
 
 ## Checkpoint 16: the mechanics of Chapter III (mechanics approved)
 

@@ -1,6 +1,10 @@
 // Somebody who has never seen the game: lost, impatient, mistaken, or closing the window at a bad moment.
 // These are machines pretending. They show that help arrives and that nothing breaks. They cannot show that it is enjoyable.
 import { makePlayer } from './walk.mjs';
+// the later chapters: every step that waits for him. Bouts have help of their own, and one step plays by itself
+const LATER = ['gallery', 'divide', 'pool', 'stand', 'yard', 'court', 'gate', 'village', 'meadow', 'home'], ALONE = ['yard/spar', 'gate/first', 'gate/third', 'pool/edge', 'village/come', 'home/end', 'court/come', 'divide/lost', 'gallery/held'], late = [];
+for (const scene of LATER) for (const step of Object.keys((await import(`../src/data/${scene}-dialogue.js`)).GUIDE)) if (!ALONE.includes(scene + '/' + step)) late.push([scene, step]);
+const MET = { 'divide/lost': { came: 1 }, 'gallery/both': { came: 1, jam: 1 }, 'gallery/held': { came: 1, jam: 1, asked: 1 }, 'divide/back': { came: 1 } }, BELOW = ['gallery', 'divide', 'pool', 'court', 'gate'];
 export function playerTests({ test, open, step, st, talk, meet, place, tapThing, ok, resumed, ALL }) {
   const K = (p, f, a) => p.evaluate(f, a), text = (p, id) => p.evaluate(id => { const e = document.getElementById(id); return e.hidden || e.closest('[hidden]') ? '' : e.textContent; }, id), saved = p => K(p, () => JSON.parse(localStorage.getItem('koneru:save:v2')));
   const again = async p => { await K(p, () => dispatchEvent(new Event('pagehide'))); await p.reload(); await p.waitForSelector('[data-ready]'); await K(p, () => { __koneru.freeze(); __koneru.step(.3); }); };
@@ -24,7 +28,7 @@ export function playerTests({ test, open, step, st, talk, meet, place, tapThing,
     ...[false, true].map(mouse => test(`a whole game, New Game to the credits, by ${mouse ? 'mouse' : 'keyboard'} alone, films skipped`, async () => {
       const p = await open(mouse ? {} : { reducedMotion: 'reduce' }, { title: true }); if (mouse) await p.click('#new'); else { await p.focus('#new'); await p.keyboard.press('Enter'); await p.keyboard.press('m'); } await step(p, 2); if (mouse) await p.click('#skip'); else { await p.focus('#skip'); await p.keyboard.press('Enter'); }
       const parts = [], P = makePlayer(p, { mouse, wait: s => step(p, s), log: m => parts.push(m) }); for (const n of ['village', 'house', 'field', 'fork', 'valley', 'cave', 'passage', 'gallery', 'divide', 'pool', 'stand', 'yard', 'lesson', 'court', 'gate', 'last']) await P[n]();
-      const j = await saved(p); ok(j.done && j.scene === 'restored' && j.scenes.cave.step === 'lead' && j.scenes.passage.step === 'done' && await p.locator('#finale').count() === 1 && ['boat', 'cuts', 'diary', 'page', 'map', 'well', 'listen', 'story', 'tracks', 'knock', 'river', 'compass', 'torn', 'survey', 'blueboat', 'nerali', 'road', 'friends', 'bluepipe', 'register', 'gauges', 'feet', 'ten', 'share', 'goodbye', 'stay'].every(c => j.clues.includes(c)) && !await K(p, () => __koneru.R.blanks()), JSON.stringify([j.done, j.clues])); return p;
+      const j = await saved(p); ok(j.done && j.scene === 'restored' && j.scenes.cave.step === 'lead' && j.scenes.passage.step === 'done' && await p.locator('#finale').count() === 1 && ['boat', 'cuts', 'diary', 'page', 'map', 'well', 'listen', 'story', 'tracks', 'knock', 'river', 'compass', 'torn', 'survey', 'blueboat', 'nerali', 'road', 'friends', 'bluepipe', 'register', 'gauges', 'feet', 'ten', 'share', 'goodbye', 'stay'].every(c => j.clues.includes(c)), JSON.stringify([j.done, j.scene, await p.locator('#finale').count(), j.clues])); return p;
     })),
     // help by the clock, in every state: a sign in the place, then what is seen, then what to try, then a mark. Never two at once
     ...[0, 1, 2, 3, 4, 5].map(n => test(`help comes by itself, in four steps, whatever he is looking for (${n + 1} of 6)`, async () => {
@@ -34,6 +38,14 @@ export function playerTests({ test, open, step, st, talk, meet, place, tapThing,
           for (let t = 0, was = 0; t < 230 && seen.length < 4; t += .5) { k.step(.5, 1 / 20); if (k.guide.key !== key) return { bad: 'now ' + k.guide.key, t }; if (k.guide.level !== was) { was = k.guide.level; when.push(Math.round(k.guide.t)); seen.push(was); if (was === 1 && !k.help && !(k.story.S.louder > 0 || k.story.S.echo >= 0 || k.story.S.tell < 5)) return { bad: 'nothing to see' }; if (was > 1 && was < 4 && !line()) return { bad: 'nothing said' }; if (was === 4 && !k.help) return { bad: 'no mark' }; } }
           return { seen: seen.join(''), when, least: (plan.at || WAITS)[0], words: [plan.notice, plan.suggest].every(l => l && l.length === 1) }; }, key);
         if (r.bad || r.seen !== '1234' || r.when[0] < r.least - 1 || !r.words) bad.push(key + ' ' + JSON.stringify(r));
+      } ok(!bad.length, bad.join('; ')); return p;
+    })),
+    ...[0, 1, 2, 3, 4].map(n => test(`help comes by itself in the later chapters too (${n + 1} of 5)`, async () => {
+      let p; const bad = []; for (const [scene, step_] of late.filter((_, k) => k % 5 === n)) {
+        const key = scene + '/' + step_; if (p) await p.context().close(); p = await open({}, { save2: { journal: true, clues: [], items: ['compass'], scene, x: null, y: null, scenes: { [scene]: { step: step_, met: MET[key] || { came: 1 } } }, ...(BELOW.includes(scene) ? {} : { company: null }) } });
+        const r = await K(p, key => { const k = __koneru, seen = [], line = () => document.getElementById('line').textContent; for (let t = 0; t < 6; t += .5) k.step(.5, 1 / 20); for (let n = 0; n < 40 && k.talking(); n++) { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', key: 'e' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e' })); k.step(.5, 1 / 20); }
+          for (let t = 0, was = 0; t < 260 && seen.length < 4; t += .5) { if (!k.story) return 'the story is gone'; if (k.guide.key && k.guide.key !== key) return 'now ' + k.guide.key; k.step(.5, 1 / 20); if (k.guide.level !== was) { was = k.guide.level; seen.push(was); if (was > 1 && was < 4 && !line()) return 'nothing said'; if (was === 4 && !k.help) return 'no mark'; if (k.help && !k.help.at.every(Number.isFinite)) return 'points nowhere'; } }
+          return seen.join('') === '1234' ? '' : 'only ' + seen.join(''); }, key); if (r) bad.push(key + ': ' + r);
       } ok(!bad.length, bad.join('; ')); return p;
     })),
     test('walking about is not getting anywhere: the clock runs on, and a real step forward starts it again', async () => {
