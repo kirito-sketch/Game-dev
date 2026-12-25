@@ -8,11 +8,11 @@ Brief of 25 December 2026: finish the whole campaign on `development`, from "You
 
 | # | Milestone | Scenes | State |
 |---|---|---|---|
-| 1 | Chapter III, the rest | `gallery`, `divide`, `pool` | building |
-| 2 | Chapter IV, The Stolen River | `stand`, `yard`, `lesson` | to do |
-| 3 | Chapter V, The Last Gate | `court`, `gate` | to do |
-| 4 | Chapter VI, The Last House, ending, credits | `fields`, `village`, `home`, film `ending` | to do |
-| 5 | Final review: whole walkthrough, saves, performance, documents | | to do |
+| 1 | Chapter III, the rest | `gallery`, `divide`, `pool` | built |
+| 2 | Chapter IV, The Stolen River | `stand`, `yard`, `lesson` | built |
+| 3 | Chapter V, The Last Gate | `court`, `gate` | built |
+| 4 | Chapter VI, The Last House, ending, credits | `village`, `meadow`, `home`, film `ending`, `restored` | built |
+| 5 | Final review: whole walkthrough, saves, performance, documents | | under way |
 
 To resume: `git log`, this table, then the "Left to do" list at the end.
 
@@ -34,7 +34,13 @@ To resume: `git log`, this table, then the "Left to do" list at the end.
 
 **The relief gallery** (`gate`). The confrontation, in saved steps: words, first exchange and first latch, what the water kept, the silence, second exchange with her holding the current, last latch, the power going, the fall.
 
-**The fields**, **the village**, **home**. The water comes back. The board and the boat again, Suri's gate, Kavya's slate, the boundary, the last bend, the compass, the pot, three taps.
+**The village** (`village`). The water runs in from the hill and reaches the well. The first puzzle again, with enough this time: the board has a middle notch that was no use while the channel was dry. Kavya writes the households on a slate.
+
+**The fields** (`meadow`). Suri's field gate, goodbye at the boundary stone, the paper boat and the last bend.
+
+**Home** (`home`), that evening. The compass, the brass pot under the old spout, three taps and three back.
+
+**The ending** (`src/film/ending.js`), some weeks later in green. Then the name, the credits, and the choice to walk through the village, watch again or go to the menu. Continue leads to the village from then on (`restored`).
 
 ## Decisions taken without asking
 
@@ -42,6 +48,15 @@ To resume: `git log`, this table, then the "Left to do" list at the end.
 - Defence uses the action key and walking. No new controls. A mark on the ground shows every swing before it comes. A miss costs only ground, each miss gives longer to answer, and Settings has a switch for more time.
 - Nobody has health. Nobody is killed or badly hurt by Vinay.
 - What cannot be known yet is never in a file that is loaded earlier: the last chapters' words and code are fetched only when the story gets there.
+
+- The compass only ever gives north.
+- Nerali stays at the memory pool while he is above ground, and is waiting in the court. Dry land is not hers.
+- Basha and the drivers cut the power from outside. The watchman is locked in the store, unharmed, and complains about it.
+- Water comes to the village before the fields, because the channel does. So Chapter VI goes gate, village, fields, home.
+- The spout in the house had been plastered over in the dry year. Amma opened it that afternoon.
+- The journey is marked finished before the last pictures start, so closing the browser during them loses nothing.
+- A journey that is finished shows "The ending" in the main menu. Nobody else sees it.
+- Heard lines: only Raghava's remembered ones, and three in the last film.
 
 ## Left to do
 

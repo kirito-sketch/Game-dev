@@ -205,7 +205,7 @@ function walkTo(sx, sy) {
   if (talking()) return advance();
   if (!control || player.job) return;
   // a tap on or near something interactive walks up to it and uses it
-  let best = null, bd = 17;
+  let best = null, bd = story.S.spar ? 9 : 17; // in a bout a click beside somebody means the ground, so that he can step aside
   for (const t of story.things) {
     if (!story.available(t)) continue;
     const [x, y, z] = t.at(), p = R.project(x, y, z * .45), d = Math.hypot(sx - p.sx, (sy - p.sy) * .9);

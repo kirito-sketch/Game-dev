@@ -15,11 +15,11 @@ const ROUNDS = { first: [[11.2, 1.9], [11.2, 6.9], [-12, 6.9], [-12, 1.9]], seco
 export function makeStory(ctx) {
   const { player, people, go: travel, learn, tried, dark } = ctx, foe = people.guard, tale = makeTale(ctx, { scene: 'yard', place, words, order: ORDER, state: { turn: { works: 1, village: 1 }, needle: { works: .92, village: .08 }, shutter: 0, spar: null, staff: false, radio: 0, doorOpen: 0, guard: null, open: { works: 1, village: 1 } } }), { S, jobs, T, look, use, after } = tale;
   const guard = S.guard = makePatrol(foe, { cover: COVER, route: ROUNDS.first }), world = makeWorld(place); guard.set(ROUNDS.first, 0); let safe = [-11, 7.6], turning = null, back = false;
-  const ease_ = () => { guard.pace = Math.max(.95, 1.35 - (S.met.caught || 0) * .12); guard.reach = Math.max(3.8, 5.2 - (S.met.caught || 0) * .35); };
+  const ease_ = () => { const n = S.met.caught || 0; guard.pace = Math.max(.75, 1.35 - n * .12); guard.reach = Math.max(3.2, 5.2 - n * .35); guard.sure = Math.min(2.2, .85 + n * .15); guard.halt = Math.min(6, 1.3 + n * .7); }; // every time he is caught the watchman gets a little more tired
   // seen: he is walked back to where he was last out of sight. It costs a few steps
   function caught() {
     const n = S.met.caught || 0; tale.mark('caught', n + 1); tried(8); ease_(); cue('lantern');
-    tale.play([() => { tale.face(foe, player); tale.face(player, foe); }, .3, T.seen[Math.min(n, T.seen.length - 1)], tale.over(.4, u => dark(u)), () => { [player.x, player.y] = safe; player.yaw = player.face = -1; guard.set(guard.route, 0); }, .2, tale.over(.5, u => dark(1 - u))]);
+    tale.play([() => { tale.face(foe, player); tale.face(player, foe); }, .3, T.seen[Math.min(n, T.seen.length - 1)], tale.over(.4, u => dark(u)), () => { [player.x, player.y] = safe; player.yaw = player.face = -1; guard.set(guard.route, guard.route.reduce((best, q, k, all) => Math.hypot(q[0] - safe[0], q[1] - safe[1]) > Math.hypot(all[best][0] - safe[0], all[best][1] - safe[1]) ? k : best, 0)); }, .2, tale.over(.5, u => dark(1 - u))]);
   }
   function turn(id) {
     const to = S.open[id] ? 0 : 1; player.job = 'reach'; cue('door-heave', { loud: .35 });

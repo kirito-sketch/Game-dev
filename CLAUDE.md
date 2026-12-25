@@ -21,9 +21,11 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
 - Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
 - The country is dry until the water returns for good. Keep green scarce so that change can be seen.
-- Chapter III is built as far as "You worked it out." in the Dry Passage. Arun has approved that part. What follows waits for the next brief. What the directors have decided is in `docs/CHECKLIST.md`, checkpoints 16 and 17.
+- The whole campaign is built, from the opening to the credits, and waits on `development` for Arun's review. Read `docs/PRODUCTION.md` before touching it: it holds what was decided and what is left. Do not release part of it.
+- Fighting is guard, step aside, push. One key and walking, no health, no game over. A miss costs ground and earns more time to answer. Nobody dies in it.
+- What cannot be known yet must not be readable yet. Each later chapter, words included, is fetched only when the story comes near it (`src/chapters/`). Nothing shared may name what happens in the last ones.
 - No setting of any gate may trap Vinay. A new place with water goes into the "no way to be trapped" test.
-- Raghava's compass is found under the lotus door. Never put it anywhere earlier. Never hint who Nerali is. She is "Stranger" on screen until she says "You can call me Nerali." In code she stays the stranger: her name is only in `src/data/` and where a speaker's name is needed.
+- Raghava's compass is found under the lotus door. Never put it anywhere earlier. Never hint who Nerali is before the carving in Chapter V. She is "Stranger" on screen until she says "You can call me Nerali." In code she stays the stranger: her name is only in `src/data/` and where a speaker's name is needed.
 - Help goes from the place, to what is seen, to what to try, to a mark, one step at a time. Never time a puzzle out. Show Hints off means none of it, anywhere.
 - Dev is liked and trusted. No music, expression or label that gives him away.
 - Interface: title menu, objective, contextual prompt, one small hint at a time, dialogue, journal once the diary is found, pause, settings. Every visible control works.
@@ -61,6 +63,17 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/water.js`, `waterworks.js` | Water that runs through channels and gates: the rules, and the look |
 | `src/companion.js` | Somebody who goes along with Vinay, wherever her water reaches, and from place to place |
 | `src/alongside.js` | Puts her, her reflection and her sounds into a place. Used by every story she is in |
+| `src/chapters/` | Chapters III to VI: their scenes, diary pictures and names, fetched as the story nears them |
+| `src/tale.js` | What every later story shares: steps, saved state, scenes told beat by beat, asking her for help |
+| `src/hall.js`, `granite.js`, `carving.js`, `depot.js` | Stone halls cut into the hill; dressed stone; the signs, pillars and shrine; pumps, tankers and yard things |
+| `src/desk.js`, `books.js`, `permit.js`, `survey.js` | Papers close up: the frame, the delivery books, the order in the drawer, the survey and the compass |
+| `src/patrol.js`, `spar.js` | A watchman with a torch; guard, step aside and push |
+| `src/share.js` | The village board once there is water for both sides, and paper boats that sail by themselves |
+| `src/scenes/gallery.js`, `divide.js`, `pool.js` | Chapter III after the passage: the turning gallery, the divided channel, the memory pool |
+| `src/scenes/stand.js`, `yard.js`, `lesson.js` | Chapter IV: the bus stand, the pump yard after dark, a lesson he remembers |
+| `src/scenes/court.js`, `gate.js` | Chapter V: the court under the pumps, the last gate |
+| `src/scenes/village.js`, `meadow.js`, `home.js` | Chapter VI: Velaneri again (and after the rains), the fields, the last house |
+| `src/film/ending.js`, `src/finale.js`, `src/data/ending.js` | The last pictures; the name, the credits and where to go from there; their words |
 | `src/lab/`, `src/data/lab.js` | `#waterlab`, `#riverlab`, `#companionlab`, `#togetherlab`: rooms for trying those. Fetched only when asked for, own save. See `docs/CHAPTER-3-PROTOTYPES.md` |
 | `src/save.js` | The journey, settings, and carrying over first-build saves |
 | `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
@@ -72,7 +85,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/input.js`, `ui.js`, `calm.js`, `audio.js` | Input, interface, reduced motion, the cues that announce what happens |
 | `src/sound/` | What is heard. `index.js` decides, `engine.js` plays, `synth.js` makes, and `music.js`, `places.js`, `effects.js`, `voices.js` hold the settings. See `docs/AUDIO.md` |
 | `assets/audio/voice/` | The spoken lines, made by `tools/voices.py` |
-| `src/data/` | Every word: dialogue for each scene, `guidance.js` (help, its waits, and the lines on Continue), `opening.js` and `story.js` (lines and timing), `journal.js`, `interface.js` |
+| `src/data/` | Every word: dialogue for each scene, `guidance.js` (help, its waits, and the lines on Continue), `opening.js` and `story.js` (lines and timing), `journal.js`, `interface.js`. `chapter-*.js` hold the later names, diary entries and heard lines |
 
 Three layers keep it fast. A place is baked once in small sections, nearest first, the rest in spare time. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame.
 
@@ -83,11 +96,11 @@ All drawing uses world pixels, which can be negative, so use `Math.floor` and ne
 1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight and `over` for small effects before it. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
 2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `clue`. `clue()` names what he is looking for, as a key in `src/data/guidance.js`, or null while anything plays. Add `begin` if someone speaks first, `turnBack` for its own lines at the edges, `ahead` if the next place depends on the step, `spot(key)` if the help points somewhere special, `evidence(key)` if the place itself can show the way (return true if that replaces the glint), and `arrive(skipped)` or `resume()` for what is said on coming in or on Continue. Each thing has a `kind`: talk, look or use. If she can be there, the place also exports `HERS` (where she steps in, for each entry) and `sights` (what may catch her eye), and the story returns `companion` and `company()`. `helped(step, key)` is called when a step of help is given.
 3. Its sound: an entry in `PLACES` in `src/sound/places.js`, one in `CUES` for each new cue, one in `VOICES` for each new person. The tests fail without them.
-4. One line in `SCENES` in `src/main.js`, naming the scenes beside it.
+4. One line in `SCENES` in `src/main.js`, naming the scenes beside it, or for Chapters III to VI in that chapter's file in `src/chapters/`. Later stories start from `makeTale`.
 
-Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`, `watch(then)` for Amma's story, `chapter(card)`, `take(item)` and `has(item)` for what he carries, `tried(secs)` when he gets it wrong, `struggle()` for how far the help has got, `point(person, place, wait)` for an arm held out, `knows(scene)` for what another place has saved. A clue is learned and a step moves on only after the last line about it, or closing the game would skip it. A story may add `solids()` for things that move. Saves happen by themselves. There is one journey for each browser: no slots, accounts or servers.
+Stories reach the rest of the game only through what they are given: `finish()` for the end of everything, `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`, `watch(then)` for Amma's story, `chapter(card)`, `take(item)` and `has(item)` for what he carries, `tried(secs)` when he gets it wrong, `struggle()` for how far the help has got, `point(person, place, wait)` for an arm held out, `knows(scene)` for what another place has saved. A clue is learned and a step moves on only after the last line about it, or closing the game would skip it. A story may add `solids()` for things that move. Saves happen by themselves. There is one journey for each browser: no slots, accounts or servers.
 
-A film's words and times live only in `src/data/opening.js` and `src/data/story.js`. Run `node tools/cues.mjs` after changing them, and `tools/voices.py` for the lines that changed. A dialogue line may name its mood in its fourth place: happy, sad, surprised or angry.
+A film's words and times live only in `src/data/opening.js`, `story.js` and `ending.js`. Run `node tools/cues.mjs` after changing them, and `tools/voices.py` for the lines that changed. A dialogue line may name its mood in its fourth place: happy, sad, surprised or angry.
 
 ## Commands
 

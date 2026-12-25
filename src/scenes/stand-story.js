@@ -14,7 +14,7 @@ export function makeStory(ctx) {
   const books = () => openBooks({ found: S.found, book: S.met.help, booked: h => { S.met.help = h; }, marked(l) { S.found = l; ctx.persist(); }, solved() { S.met.solved = 1; }, left() { if (S.met.solved && !after('tell')) { learn('loads'); tale.go('tell'); } } });
   const person = (id, lines, more = {}) => ({ id, person: id, kind: 'talk', at: () => [people[id].x, people[id].y, 1.5], r: 1.5, label: () => P[id], act() { tale.face(people[id], player); const l = lines(); if (typeof l === 'function') l(); else say(l); }, ...more });
   const things = [
-    person('kavya', () => S.step === 'meet' ? () => tale.play([T.meet, () => tale.go('numbers')]) : S.step === 'tell' ? () => tale.play([T.tell, () => { learn('yard'); tale.go('leave'); }]) : T.kavya[S.step]),
+    person('kavya', () => S.step === 'meet' ? () => tale.play([T.meet, () => tale.go('numbers')]) : S.step === 'tell' ? () => tale.play([T.tell, () => { learn('yard'); tale.go('leave'); }]) : T.kavya[S.step], { r: 2.2 }),
     person('suri', () => T.suri[S.step] || T.suri.again), person('basha', () => { tale.mark('basha'); return T.basha[S.step] || T.basha.numbers; }), person('potWoman', () => T.potWoman),
     ...['t2214', 't4490'].map(id => look(id, spot(id), 1.5, stand(id), { act: () => read(id), when: () => S.step === 'numbers' && !S.met[id] })),
     use('t3071', spot('t3071'), 1.5, stand('t3071'), () => { player.job = 'reach'; cue('brush'); jobs.add(1.4, u => { S.wiped = u; player.reach = 1; }, () => { player.job = null; read('t3071'); }); }, { when: () => S.step === 'numbers' && !S.met.t3071 }),

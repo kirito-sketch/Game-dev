@@ -4,7 +4,7 @@ import * as FX from '../effects.js';
 import { PALETTE as C, PEOPLE } from '../config.js';
 import * as P from '../props.js';
 import * as V from '../scenes/velaneri.js';
-import * as M from '../scenes/meadow.js';
+import * as Fields from '../scenes/meadow.js';
 import * as W from '../waterworks.js';
 import { slate } from '../scenes/village.js';
 import { makeShare } from '../share.js';
@@ -28,9 +28,9 @@ const SHOTS = [
       pose('kavya', 6.7, 4.35, 2.7, { wave: between(u, 5.2, 8.6) ? 1 : 0, talk: between(u, 5.4, 9) ? .7 : 0 }); pose('potWoman', 8.9, 7.4, -2.2, { hold: 1 }); pose('teaSeller', -7.2, 5.4, .2); travel('kid', v => { const [x] = along(RUN, clamp((v - 1.4) / 12, 0, 1)); return [Math.max(-1.4, x) + 1.4, 4.7]; }, u, 1); travel('chinna', v => { const [x] = along(RUN, clamp((v - 2) / 12, 0, 1)); return [Math.max(-1.6, x) + .4, 4.95]; }, u, 1, { wave: u > 11 ? 1 : 0 }); draw(t, 'kavya', 'potWoman', 'teaSeller', 'kid', 'chinna'); },
     over(u, t) { const [x, y] = along(RUN, clamp((u - 1) / 12, 0, 1)); FX.rings(x, y, -.18, t, .5, { on: V.wet, reach: .6 }); }, light() { R.grade([1.03, 1, .94], []); } },
   { id: 'en-house', at: 25, place: 'paddy', state: { fill: 2 }, join: ['dissolve', 1.6], still: 6, eye: u => { const [x, y] = along(FIELD, u / 12); return [clamp(x, -4, 9.4), lerp(y, 1.4, .6)]; },
-    draw(u, t) { for (const g of M.net.doors) for (const w of g.ways) W.gateBoard(w, 1); boat(along(FIELD, u / 12), t, -.1); pose('now', 8.7, .75, .9, { sit: .7, z: -.2 }); pose('vinay', 9.7, .8, 1.5, { sit: .7, z: -.2, wave: between(u, 8.4, 10.6) ? .8 : 0 }); pose('suri', -3.4, 6.2, -.9, { crouch: .5, bow: .5, reach: 1 }); draw(t, 'now', 'vinay', 'suri'); },
-    over(u, t) { const [x, y] = along(FIELD, u / 12); FX.rings(x, y, -.09, t, .5, { on: M.wet, reach: .5, light: W.TONES }); }, light() { M.light(); } },
+    draw(u, t) { for (const g of Fields.net.doors) for (const w of g.ways) W.gateBoard(w, 1); boat(along(FIELD, u / 12), t, -.1); pose('now', 8.7, .75, .9, { sit: .7, z: -.2 }); pose('vinay', 9.7, .8, 1.5, { sit: .7, z: -.2, wave: between(u, 8.4, 10.6) ? .8 : 0 }); pose('suri', -3.4, 6.2, -.9, { crouch: .5, bow: .5, reach: 1 }); draw(t, 'now', 'vinay', 'suri'); },
+    over(u, t) { const [x, y] = along(FIELD, u / 12); FX.rings(x, y, -.09, t, .5, { on: Fields.wet, reach: .5, light: W.TONES }); }, light() { Fields.light(); } },
   { id: 'en-out', at: 36.4, place: 'paddy', state: { fill: 2 }, join: ['dissolve', 1.2], still: 5, eye: u => { const [x, y] = along(OUT, u / 13); return [x, y]; },
     draw(u, t) { boat(along(OUT, u / 13), t, .02); }, over(u, t) { const [x, y] = along(OUT, u / 13); FX.rings(x, y, 0, t, 1, { reach: .8 }); for (let k = 0; k < 7; k++) { const at = 3 + k * .62, [a, b, q] = along(OUT, at / 13); if (u > at) FX.ring(a - Math.sin(q) * (1 + (k % 2) * .3), b + Math.cos(q) * (1 + (k % 2) * .3), 0, u - at, { life: 1.8, reach: .7 }); } }, light(u) { const k = span(u, 2, 9); R.grade([1.08, .97 - k * .12, .84 + k * .02], []); } },
 ];
-export const ENDING = { name: 'ending', shots: SHOTS, cues: CUES, length: LENGTH, open: { green: () => V.open('after'), paddy: () => M.open('after') } };
+export const ENDING = { name: 'ending', shots: SHOTS, cues: CUES, length: LENGTH, open: { green: () => V.open('after'), paddy: () => Fields.open('after') } };

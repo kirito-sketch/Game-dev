@@ -21,10 +21,10 @@ export function playerTests({ test, open, step, st, talk, meet, place, tapThing,
   const keys = Object.keys(STATES);
 
   return [
-    ...[false, true].map(mouse => test(`a whole game, New Game to the last line, by ${mouse ? 'mouse' : 'keyboard'} alone, films skipped`, async () => {
+    ...[false, true].map(mouse => test(`a whole game, New Game to the credits, by ${mouse ? 'mouse' : 'keyboard'} alone, films skipped`, async () => {
       const p = await open(mouse ? {} : { reducedMotion: 'reduce' }, { title: true }); if (mouse) await p.click('#new'); else { await p.focus('#new'); await p.keyboard.press('Enter'); await p.keyboard.press('m'); } await step(p, 2); if (mouse) await p.click('#skip'); else { await p.focus('#skip'); await p.keyboard.press('Enter'); }
-      const parts = [], P = makePlayer(p, { mouse, wait: s => step(p, s), log: m => parts.push(m) }); for (const n of ['village', 'house', 'field', 'fork', 'valley', 'cave', 'passage']) await P[n]();
-      const j = await saved(p); ok(j.scenes.cave.step === 'lead' && j.scenes.passage.step === 'done' && j.company.scene === 'passage' && ['boat', 'cuts', 'diary', 'page', 'map', 'well', 'listen', 'story', 'tracks', 'knock', 'river', 'compass', 'torn', 'survey', 'blueboat', 'nerali', 'road'].every(c => j.clues.includes(c)) && !await K(p, () => __koneru.R.blanks()), JSON.stringify(j.clues)); return p;
+      const parts = [], P = makePlayer(p, { mouse, wait: s => step(p, s), log: m => parts.push(m) }); for (const n of ['village', 'house', 'field', 'fork', 'valley', 'cave', 'passage', 'gallery', 'divide', 'pool', 'stand', 'yard', 'lesson', 'court', 'gate', 'last']) await P[n]();
+      const j = await saved(p); ok(j.done && j.scene === 'restored' && j.scenes.cave.step === 'lead' && j.scenes.passage.step === 'done' && await p.locator('#finale').count() === 1 && ['boat', 'cuts', 'diary', 'page', 'map', 'well', 'listen', 'story', 'tracks', 'knock', 'river', 'compass', 'torn', 'survey', 'blueboat', 'nerali', 'road', 'friends', 'bluepipe', 'register', 'gauges', 'feet', 'ten', 'share', 'goodbye', 'stay'].every(c => j.clues.includes(c)) && !await K(p, () => __koneru.R.blanks()), JSON.stringify([j.done, j.clues])); return p;
     })),
     // help by the clock, in every state: a sign in the place, then what is seen, then what to try, then a mark. Never two at once
     ...[0, 1, 2, 3, 4, 5].map(n => test(`help comes by itself, in four steps, whatever he is looking for (${n + 1} of 6)`, async () => {

@@ -11,7 +11,12 @@ export function makeStory(ctx) {
   const { player, go: travel, tried, learn } = ctx, tale = makeTale(ctx, { scene: 'gallery', place, words, order: ORDER, state: { turn: 0, spin: 0, bar: 0, door: 0, shake: 0, tell: 9, wheels: { turn: 1 } } }), { S, jobs, c, party, T, look, use } = tale;
   net.restore({ gates: { turn: 1 }, springs: { hill: 1 } }); let ran = 0, kept = 0, stuck = false;
   const full = () => net.level[middle] > .55, power = () => net.level[beside] > .5 && net.flow[beside] > .3, open = () => S.met.open;
+  // he does not take the water out from under her: she comes round to the other side first, and then the board swings
   function wheel() {
+    if (!net.gate('turn').to || !party.here || net.holding || tale.her.x < -2.2) return swing(); player.job = 'still'; c.go([-2.7, 1.4], {}); let left = 5;
+    const wait = () => { left -= .25; if (left > 0 && tale.her.x > -2.2) return jobs.add(.25, null, wait); c.done(); swing(); }; jobs.add(.25, null, wait);
+  }
+  function swing() {
     const to = net.gate('turn').to ? 0 : 1; player.job = 'reach'; cue('door-heave', { loud: .5 }); if (party.here && !net.holding) c.attend(WHEEL);
     jobs.add(1, u => { S.wheels.turn = to ? u : 1 - u; if (u > .4 && net.gate('turn').to !== to) net.set('turn', to); }, () => { player.job = null; cue('water', 1); S.marks.push({ x: to ? -1.4 : -2.6, y: to ? 2.6 : 1.4, t: S.t, size: .8 }); });
   }

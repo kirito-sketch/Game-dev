@@ -9,8 +9,9 @@ import * as home from '../scenes/home.js';
 import { makeStory as homeStory } from '../scenes/home-story.js';
 import * as homeWords from '../data/home-dialogue.js';
 import { PLACES, CLUES, ITEMS, SPEAKERS } from '../data/chapter-six.js';
-export { ENDING } from '../film/ending.js';
-export { openFinale, closeFinale } from '../finale.js';
+import { ENDING } from '../film/ending.js';
+import { openFinale } from '../finale.js';
+export { ENDING, openFinale };
 
 export const SCENES = {
   village: { place: village, story: villageStory, beside: ['meadow'], words: villageWords },

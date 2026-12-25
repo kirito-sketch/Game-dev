@@ -21,7 +21,7 @@ export function makeStory(ctx) {
   const done = () => { tale.play([T.both, () => { S.rows = 5; tale.face(people.kavya, [5.3, 4.4]); people.kavya.reach = 1; cue('pencil'); }, 1.2, T.follow, () => { people.kavya.reach = 0; learn('share'); tale.go('lane'); off(); }]); };
   const off = () => { for (const [id, path, v] of [['suri', [[-4, 4.4], [-13, 4.2], [-16.2, 4.4]], 3.4], ['lali', [[-1.6, 4.6], [-12.6, 3.6], [-15.6, 4.2]], 3], ['chinna', [[-2.4, 4.4], [-12, 3.9], [-15.4, 3.7]], 2.7]]) tale.walk(people[id], path, v, true)(() => { people[id].away = true; }); };
   const things = [
-    use('board', [2, 5.6, 1.15], 1.5, [1.25, 5.1], turn, { when: () => S.step === 'share' && !both }), look('notch', [...NOTCH, .4], 1.3, [.9, 5], { lines: () => after('lane') ? T.notchAfter : T.notch, when: () => S.step === 'lane' || !S.met.notch && S.step === 'share' && !both, r: 2.2 }),
+    use('board', [2, 5.6, 1.15], 1.8, [1.25, 5.1], turn, { when: () => S.step === 'share' && !both }), look('notch', [...NOTCH, .4], 1.3, [.9, 5], { lines: () => after('lane') ? T.notchAfter : T.notch, when: () => S.step === 'lane' || !S.met.notch && S.step === 'share' && !both, r: 1 }),
     who('kavya', () => T.kavya[S.step === 'lane' && S.met.kavya ? 'again' : S.step] || T.kavya.share, { act() { tale.face(people.kavya, player); say(T.kavya[S.step === 'lane' && S.met.toldKavya ? 'again' : S.step] || T.kavya.share, () => { if (S.step === 'lane') tale.mark('toldKavya'); }); } }),
     who('suri', () => T.suri[S.step] || T.suri.share), ...['lali', 'chinna', 'teaSeller', 'potWoman', 'neighbour', 'farmer'].map(id => who(id, () => T[id])), look('well', [...WELL, 1.2], 2.1, [-2.9, -.55]), look('slate', [5.3, SLATE[3], 1.3], 1.4, [5.3, 5], { when: () => after('lane') }), look('tank', [11, 5.4, 2.4], 1.5, [10.35, 4.28]),
     look('door', [6, -4.75, 2.6], 1.3, [6, -3.7]), use('lane', [GATE[0], GATE[1], 1], 1.9, [GATE[0], 4.2], () => travel('meadow', 'lane'), { when: () => S.step === 'lane' }),
@@ -30,7 +30,7 @@ export function makeStory(ctx) {
     const free = tale.update(dt); share.update(dt, S.angle, S.on); sailing(S.boat, dt); S.beds.stream = S.on ? .5 : 0;
     if (S.step === 'come' && free) { chapter(words.CHAPTER); return arrives(); }
     if (S.step === 'share' && !S.scene && share.at.basin > .95 && share.at.main > .95) { if ((both += dt) > .8) { both = 0; done(); } }
-    ran += dt; if (S.step === 'share' && !calm.matches && !S.scene) for (const [id, k] of [['chinna', 0], ['lali', 1.4]]) { const p = people[id]; if (!p.path && Math.floor((ran + k) / 6) !== Math.floor((ran - dt + k) / 6)) tale.walk(p, p.x < 2 ? [[1.4, 4.4 - k * .2]] : [[p.x - 1.4, 4.6]], 2.4, true)(() => tale.face(p, [1, CH.y])); }
+    ran += dt; if (S.step === 'share' && !calm.matches && !S.scene) for (const [id, k] of [['chinna', 0], ['lali', 1.4]]) { const p = people[id]; if (!p.path && Math.floor((ran + k) / 6) !== Math.floor((ran - dt + k) / 6)) tale.walk(p, p.x < -3 ? [[-1.2 - k * .7, 4.7 - k * .1]] : [[-3.6 - k * .6, 4.6]], 2.4, true)(() => tale.face(p, [1, CH.y])); }
   }
   return tale.story({ things, update, ahead: () => after('lane') ? ['meadow'] : [], snapshot: () => ({ step: S.step, met: S.met, board: S.angle }), focus: () => S.scene && S.step === 'share' ? [2, 4.8] : null,
     restore(d) { tale.back(d); S.on = after('share'); S.angle = after('lane') ? .5 : PLACES.includes(d.board) ? d.board : 1; if (S.on) share.settle(S.angle); if (after('lane')) { S.rows = 5; for (const id of ['suri', 'lali', 'chinna']) people[id].away = true; } } });
