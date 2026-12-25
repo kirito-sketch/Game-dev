@@ -20,6 +20,8 @@ export const CLUES = {
   torn: ['torn', 'The missing page', 'The torn edge fits his diary. He drew a channel between the valley and our old well.'],
   survey: ['survey', 'The survey', 'One drawing shows water. The other shows solid rock. They cannot both be right.'],
   blueboat: ['blueboat', 'The paper boat', 'Blue paper. Kavya’s little star. My crooked fold. How did it get all the way up here?'],
+  nerali: ['nerali', 'Nerali', 'She knows Thatha, and she knows his compass. She says she’s waiting for someone who can open a gate.'],
+  road: ['passage', 'The dry passage', 'She wouldn’t cross while the old channel was dry. I opened the feeder, and she walked through beside the water.'],
 };
 // what he carries for good, shown above the entries: [picture, name]
 export const ITEMS = { compass: ['compass', 'Thatha’s compass'] };

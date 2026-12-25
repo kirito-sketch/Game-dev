@@ -6,21 +6,21 @@ import * as N from '../night.js';
 import * as FX from '../effects.js';
 import * as W from '../waterworks.js';
 import { makeStage } from '../stage.js';
-import { makeWater, BRIM, DEPTH } from '../water.js';
+import { makeWater, makeFord, KINDS, BRIM } from '../water.js';
 import { newPerson } from '../characters.js';
 import { print } from '../scenes/cave.js';
 const { noise, clamp } = R, STONE = [150, 142, 146], MOSS = [52, 100, 70], RECT = { x: -240, y: -170, w: 860, h: 640 };
 
 // room: [x0, y0, x1, y1]. wheels: { gate: [x, y] }. mouths: where springs come out of the far wall. more: { baked(stage), solid: [], draw(S, t) }
 export function makeYard({ room, plan, wheels = {}, mouths = [], more = {}, start, her = null }) {
-  const [x0, y0, x1, y1] = room, net = makeWater(plan), bed = W.makeBed(net, RECT), inside = (x, y) => x > x0 && x < x1 && y > y0 && y < y1;
+  const [x0, y0, x1, y1] = room, net = makeWater(plan), bed = W.makeBed(net, RECT), ford = makeFord(net, more.crossings || []), most = Math.max(...net.cells.map(c => KINDS[c.kind].depth)), inside = (x, y) => x > x0 && x < x1 && y > y0 && y < y1;
   const light = R.rgb, circle = (x, y, r, id) => ({ x, y, r, id });
-  const colliders = [...Object.entries(wheels).map(([id, [x, y]]) => circle(x, y, .22, id)), ...net.doors.flatMap(g => g.ways.flatMap(w => { const r = w.half + .16, on = Math.abs(w.dx) > Math.abs(w.dy); return [-1, 1].map(s => circle(on ? w.x : w.x + s * r, on ? w.y + s * r : w.y, .2, 'post')).concat(on ? { x0: w.x - .04, x1: w.x + .04, y0: w.y - r, y1: w.y + r, id: 'gate' } : { x0: w.x - r, x1: w.x + r, y0: w.y - .04, y1: w.y + .04, id: 'gate' }); })), ...(more.solid || [])];
+  const colliders = [...Object.entries(wheels).map(([id, [x, y]]) => circle(x, y, .22, id)), ...net.doors.flatMap(g => g.ways.flatMap(w => { const r = w.half + .16, on = Math.abs(w.dx) > Math.abs(w.dy); return (w.z > 0 ? [] : [-1, 1]).map(s => circle(on ? w.x : w.x + s * r, on ? w.y + s * r : w.y, .2, 'post')).concat(w.z > 0 ? [] : on ? { x0: w.x - .04, x1: w.x + .04, y0: w.y - r, y1: w.y + r, id: 'gate' } : { x0: w.x - r, x1: w.x + r, y0: w.y - .04, y1: w.y + .04, id: 'gate' }); })), ...(more.solid || [])];
   const yard = {
-    net, bed, room,
+    net, bed, room, ford, sights: more.sights || [],
     open() {
       const stage = makeStage({ rect: RECT,
-        ground: T.carved({ deep: bed.deep, max: DEPTH, near: bed.near,
+        ground: T.carved({ deep: bed.deep, max: most, near: bed.near,
           top: (stage, x, y, ix, iy, fine) => {
             if (!inside(x, y)) return T.mix([52, 46, 62], .85 + noise(x * .6, y * .6) * .3 + (fine - .5) * .14, ix, iy);
             bed.note(ix, iy, x, y, 0); const row = Math.floor(y / 1.2), u = x / 1.7 + row % 2 * .5, seam = Math.abs(y / 1.2 - Math.round(y / 1.2)) < .04 || Math.abs(u - Math.round(u)) < .028, e = bed.off(x, y);
@@ -42,8 +42,9 @@ export function makeYard({ room, plan, wheels = {}, mouths = [], more = {}, star
       return { stage, drawAmbient(view, t) { R.beginAmbient(); bed.draw(t); if (more.ambient) more.ambient(t); R.endAmbient(); } };
     },
     people: () => her ? { stranger: newPerson(PEOPLE.stranger, ...her) } : {},
-    drawActors(S, t) { for (const g of net.doors) g.ways.forEach((w, k) => W.gateBoard(w, g.ways.length > 1 ? k ? g.at : 1 - g.at : g.at)); for (const id in wheels) W.ironWheel(...wheels[id], net.gate(id).at, id === 'turn'); if (more.draw) more.draw(S, t); },
+    drawActors(S, t) { for (const g of net.doors) g.ways.forEach((w, k) => g.grate ? W.grate(w, g.at) : W.gateBoard(w, g.ways.length > 1 ? k ? g.at : 1 - g.at : g.at)); for (const id in wheels) W.ironWheel(...wheels[id], net.gate(id).at, id === 'turn'); if (more.draw) more.draw(S, t); },
     over(S, t, v) {
+      for (const d of net.drops) if (net.cells[d.a].z !== net.cells[d.b].z) W.pour(net, d.id, net.pours(d.id), t);
       mouths.forEach(([x, z, id], k) => W.spring(x, y0 + .7, z, net.spring(id).on, t, k * 3));
       W.shimmer(net, y0 - .35, x0, x1, 1.6, t); const on = { on: bed.wet, light: W.TONES }; for (const q of S.marks) FX.splash(q.x, q.y, -BRIM, t - q.t, q.size, on); for (const q of S.rings) FX.ring(q.x, q.y, -BRIM, t - q.t, { life: 1.1, reach: .5, force: 1, seed: q.t, ...on });
       for (const q of S.prints) print([q.x, q.y, q.yaw], q.n, t, clamp((9 - (t - q.t)) / 5, 0, .8));
@@ -56,7 +57,7 @@ export function makeYard({ room, plan, wheels = {}, mouths = [], more = {}, star
       R.grade([.6, .64, .82], [...N.carried(S, t, 78), ...mouths.map(([x]) => at(x, y0 + .8, .6, 52, [.74, .98, 1.06])), ...Object.values(wheels).map(([x, y]) => at(x, y, .8, 34, [1, .94, .82])), ...(S.her ? [at(S.her.p.x, S.her.p.y, .9, 25, [.8, .98, 1.08])] : []), ...(more.lamps || []).map(l => at(...l))]); N.lanternFlame(S, t);
     },
     DUST: [150, 146, 156], underfoot: (x, y) => bed.wet(x, y) ? 'wet' : 'stone', colliders,
-    inBounds: (x, y) => x > x0 + .55 && x < x1 - .1 && y > y0 + .6 && y < y1 - .1 || !!more.way && more.way(x, y), turnBack: () => 'end',
+    inBounds: (x, y) => !ford.bars(x, y) && (x > x0 + .55 && x < x1 - .1 && y > y0 + .6 && y < y1 - .1 || !!more.way && more.way(x, y)), turnBack: () => 'end',
     GRID: { x: Math.floor(x0), y: Math.floor(y0) - 2, nx: Math.ceil(x1 - x0 + 2) * 4, ny: Math.ceil(y1 - y0 + 4) * 4 }, ENTRIES: { door: start },
   };
   // for whoever is testing: the ground open to her, the way she means to go

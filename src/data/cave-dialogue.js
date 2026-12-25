@@ -1,8 +1,9 @@
 // Every word the player reads in the chamber under the lotus door. Edit freely: nothing here is code. WORKING DRAFT for Arun and ChatGPT.
-export const OBJECTIVES = { search: ['stone', 'Search the chamber'], page: ['book', 'Reconstruct the missing page'], map: ['book', 'Compare it with the survey'], follow: ['drop', 'Follow the wet footprints'], met: ['drop', 'Look around the chamber'] };
-export const PROMPTS = { cord: 'Look at the cord', pipe: 'Look at the pipe', channel: 'Look at the channel', lotus: 'Look at the carving', table: 'Look at the table', feet: 'Look at the footprints', cuts: 'Look at the marks', bundle: 'Open the bundle', page: 'Lay the pages out', map: 'Open the diary', out: 'Go back outside' };
+export const OBJECTIVES = { search: ['stone', 'Search the chamber'], page: ['book', 'Reconstruct the missing page'], map: ['book', 'Compare it with the survey'], follow: ['drop', 'Follow the wet footprints'], met: ['person', 'Go back to the stranger'], lead: ['person', 'Follow Nerali'], back: ['drop', 'Go on through the arch'] };
+export const PROMPTS = { cord: 'Look at the cord', pipe: 'Look at the pipe', channel: 'Look at the channel', lotus: 'Look at the carving', table: 'Look at the table', feet: 'Look at the footprints', cuts: 'Look at the marks', bundle: 'Open the bundle', page: 'Lay the pages out', map: 'Open the diary', out: 'Go back outside', arch: 'Go through the arch', her: 'Talk to Nerali' };
+export const CHAPTER = { over: 'Chapter III', title: 'The woman at the steps', seconds: 4 };
 export const LINES = {
-  turnBack: { deep: [['Vinay', 'It goes on up there. I want to finish looking here first.']], after: [['Vinay', 'I need a minute before I go back up there.']], stream: [['Vinay', 'It’s fast. And I can’t see the bottom.']] },
+  turnBack: { deep: [['Vinay', 'It goes on up there. I want to finish looking here first.']], after: [['Vinay', 'She went in through the arch.']], stream: [['Vinay', 'It’s fast. And I can’t see the bottom.']] },
   cord: [['Vinay', 'Thatha ties his knots like that.'], ['Vinay', 'One end’s on the table leg. The other goes off to the back wall.']],
   pipe: [['Vinay', 'This runs back towards the village.']],
   channel: [['Vinay', 'Someone cut this by hand.']],
@@ -17,6 +18,15 @@ export const LINES = {
   boat: [['Vinay', 'That’s Kavya’s boat.', '', 'surprised']],
   recall: [['Vinay', 'Blue receipt. Her star in the corner. And that fold’s mine.', 'blueboat']], // only for journeys that began before he folded it on screen
   stranger: [['Stranger', 'You folded it badly.', '', 'happy']],
+  // the conversation that opens Chapter III, in the pieces it is played in
+  again: [['Stranger', 'Oh, you’re back. It’s still badly folded.', '', 'happy']], // only for whoever comes back to her after closing the game
+  named: [['Nerali', 'There you are.', '', 'happy']], // the same, if he already has her name
+  taught: [['Vinay', 'My grandfather taught me.'], ['Stranger', 'I told him too.', '', 'happy'], ['Vinay', 'You know my grandfather?', '', 'surprised'], ['Stranger', 'Does he still carry that ridiculous little compass?', '', 'happy'], ['Vinay', 'Where is he?']],
+  found: [['Stranger', 'Where did you find that?', '', 'surprised'], ['Vinay', 'Under the door.'], ['Stranger', 'He could have used a stone.'], ['Vinay', 'That’s what I used.']],
+  name: [['Vinay', 'Who are you?'], ['Stranger', 'You can call me Nerali.']],
+  waiting: [['Vinay', 'And what are you doing down here?'], ['Nerali', 'Waiting.'], ['Vinay', 'For what?'], ['Nerali', 'Someone who knows how to open a gate.', '', 'happy']],
+  stays: { first: [['Nerali', 'Go up if you like. I’m staying down here.']], wet: [['Nerali', 'I won’t come up there. It’s all dust past that door.']] }, // when he goes out to the valley and she does not
+  chat: [['Nerali', 'He measured that table twice. Then he measured it again.', '', 'happy']],
 };
 // the diary, laid open on the table
 export const PAGES = {

@@ -8,6 +8,7 @@ import * as field from './scenes/field.js';
 import * as fork from './scenes/fork.js';
 import * as valley from './scenes/valley.js';
 import * as cave from './scenes/cave.js';
+import * as passage from './scenes/passage.js';
 import * as FX from './effects.js';
 import { makeStory as velaneriStory } from './scenes/velaneri-story.js';
 import { makeStory as houseStory } from './scenes/house-story.js';
@@ -15,6 +16,8 @@ import { makeStory as fieldStory } from './scenes/field-story.js';
 import { makeStory as forkStory } from './scenes/fork-story.js';
 import { makeStory as valleyStory } from './scenes/valley-story.js';
 import { makeStory as caveStory } from './scenes/cave-story.js';
+import { makeStory as passageStory } from './scenes/passage-story.js';
+import { goesWith } from './companion.js';
 import { makeBus, makeBirds, updateBirds } from './scenes/arrival.js';
 import { heroAt, visible } from './stage.js';
 import * as title from './title.js';
@@ -49,12 +52,13 @@ const SCENES = {
   field: { place: field, story: fieldStory, beside: ['fork'] },
   fork: { place: fork, story: forkStory, beside: ['valley'] },
   valley: { place: valley, story: valleyStory, beside: ['cave'] },
-  cave: { place: cave, story: caveStory, beside: ['valley'] },
+  cave: { place: cave, story: caveStory, beside: ['valley', 'passage'] },
+  passage: { place: passage, story: passageStory, beside: ['cave'] },
 };
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), testing = query.has('test');
 const watched = location.hash === '#playtest'; let playtest = null; if (watched) setApart(); // somebody is watching a first-time player. See docs/PLAYTEST.md
-const labs = /^#(water|companion|together)lab$/, inLab = labs.test(location.hash); let panel = null; if (inLab) setApart('koneru:lab:'); // rooms for trying new mechanics. See docs/CHAPTER-3-PROTOTYPES.md
+const labs = /^#(water|river|companion|together)lab$/, inLab = labs.test(location.hash); let panel = null; if (inLab) setApart('koneru:lab:'); // rooms for trying new mechanics. See docs/CHAPTER-3-PROTOTYPES.md
 addEventListener('hashchange', () => { if (watched || inLab || location.hash === '#playtest' || labs.test(location.hash)) location.reload(); });
 
 let mode = 'title', journey = blank(), scene = 'velaneri', opened = {}, titlePlace = null, film = null, replaying = false;
@@ -71,9 +75,12 @@ let guideNow = makeGuide(journey.learned, () => {});
 function persist() {
   if (mode !== 'play' || !story || !ready) return;
   journey.scene = scene; journey.x = player.x; journey.y = player.y; journey.scenes[scene] = story.snapshot(); guideNow.keep();
+  const with_ = !moving && story.company && story.company(); if (with_) journey.company = with_; // where she is, if she is here
   save(journey);
 }
+let moving = false; // on the way out of a place, when where she is has been settled already
 const context = () => ({
+  company: () => journey.company,
   player, people, persist, go: travel, onEnd: () => { noted('reached'); openDialog(ui.end); },
   learn(id) { if (!journey.clues.includes(id)) { journey.clues.push(id); guideNow.progress(); noted('further'); showJournalButton(journey.journal, true); cue('clue', id); persist(); } },
   tell(id, patch) { journey.scenes[id] = { ...(journey.scenes[id] || {}), ...patch }; persist(); },
@@ -98,12 +105,13 @@ function enter(id, entry) {
     const home = Object.values(def.place.ENTRIES)[0], fine = Number.isFinite(journey.x) && Number.isFinite(journey.y) && world.free(journey.x, journey.y);
     [player.x, player.y] = fine ? [journey.x, journey.y] : [home.x, home.y];
   }
-  justIn = entry === 'door'; showJournalButton(journey.journal); camera.snap(player); control = true; ready = true;
+  justIn = entry === 'door' || entry === 'arch' ? entry : false; showJournalButton(journey.journal); camera.snap(player); control = true; ready = true;
 }
 // through a door: dark, swap, light. If the next place still has to be built, a small card keeps it company
 function travel(id, entry) {
   if (shift) return;
-  persist(); control = false; tap = null; cue('door', id === 'valley' && entry === 'door' ? 'cave' : id);
+  const there = SCENES[id].place, goes = story.companion ? goesWith(story.companion, scene, id, entry, there.HERS, player) : null;
+  persist(); if (goes) { journey.company = goes; moving = true; persist(); } control = false; tap = null; cue('door', id === 'valley' && entry === 'door' ? 'cave' : id);
   shift = { t: 0, id, entry, half: false };
 }
 function updateShift(dt) {
@@ -113,7 +121,7 @@ function updateShift(dt) {
     if (veil < 1) return;
     const stage = open(shift.id).stage, at = SCENES[shift.id].place.ENTRIES[shift.entry], p = R.project(at.x, at.y, 0), w = R.view.w * .75, h = R.view.h * .75;
     if (!stage.covers(p.sx - w, p.sy - h, p.sx + w, p.sy + h)) { travelCard(PLACES[shift.id], shift.t); stage.bakeMore(p.sx, p.sy, 12); return; }
-    travelCard(null); enter(shift.id, shift.entry); shift.half = true; shift.t = 0; control = false; persist();
+    travelCard(null); moving = false; enter(shift.id, shift.entry); shift.half = true; shift.t = 0; control = false; persist();
     if (story.begin) shift.begin = true;
   } else {
     veil = Math.max(0, 1 - shift.t / secs);
@@ -156,7 +164,7 @@ function begin() {
 }
 function carryOn() {
   const saved = load(); if (!saved) return showTitle();
-  journey = saved; if (!SCENES[journey.scene]) journey.scene = 'velaneri';
+  journey = saved; if (!SCENES[journey.scene]) journey.scene = 'velaneri'; if (journey.company && journey.company.was && journey.company.was.scene === journey.scene) journey.company = journey.company.was; // closed half way through a door
   mode = 'play'; frameUp(); titlePlace = null; document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; hideHud(false); veil = testing ? 0 : 1; paused = false;
   guideNow = makeGuide(journey.learned, persist, journey.guide);
   enter(journey.scene, null); recap = 1.2; canvas.focus({ preventScroll: true });
@@ -218,7 +226,7 @@ function giveHelp(step, asked) {
   const plan = guideNow.plan(), at = plan && whereIs(plan); if (!at) return;
   if (step === 1 && asked && !inPicture(at)) step = guideNow.ask(); // a glint nobody can see is no answer
   const thing = story.things.find(q => q.id === plan.show), who = thing && thing.person;
-  noted('hint', { asked }); help = { step, at, left: step === 1 ? 3.2 : step === 4 ? 14 : 0, glint: false };
+  if (story.helped) story.helped(step, story.clue()); noted('hint', { asked }); help = { step, at, left: step === 1 ? 3.2 : step === 4 ? 14 : 0, glint: false };
   if (step === 1) { if (who) { people[who].beckon = 2.4; cue('glint'); } else if (!(story.evidence && story.evidence(story.clue()))) { help.glint = true; cue('glint'); } persist(); return; }
   const lines = step === 2 ? plan.notice : step === 3 ? plan.suggest : plan.last; if (step === 4) cue('glint');
   if (lines) { say(lines, null, { auto: true }); const id = Object.keys(people).find(k => SPEAKERS[k] === lines[0][0]); if (id && id !== who) point(id, at, .2); }
@@ -303,7 +311,7 @@ function update(dt) {
   camera.update(dt, player, story.focus() || lean || null, talking() ? ui.box.offsetHeight / unit : 0);
   const said = speaker();
   for (const [id, p] of everyone()) {
-    if (p.own) { p.talk += ((said === 'Stranger' ? .7 : 0) - p.talk) * Math.min(1, dt * 8); continue; } // somebody who goes along with him moves by herself: companion.js
+    if (p.own) { p.talk += ((said === 'Stranger' || said === 'Nerali' ? .7 : 0) - p.talk) * Math.min(1, dt * 8); continue; } // somebody who goes along with him moves by herself: companion.js
     manner(id, p, dt); if (!(id === 'kavya' && scene === 'velaneri') && p.face != null && !p.path) turnTo(p, p.face, dt * 6);
     p.talk += ((said === SPEAKERS[id] ? 1 : 0) - p.talk) * Math.min(1, dt * 8);
     pose(p, dt);
@@ -316,8 +324,8 @@ function update(dt) {
   if (marker && (marker.t += dt) > .5) marker = null;
   near = null;
   if (control && !talking() && !player.job && !shift) {
-    let bd = 9; const door = justIn && story.things.find(t => t.id === 'door'); if (door && !inReach(door)) justIn = false;
-    for (const t of story.things) if (story.available(t) && inReach(t) && !(justIn && t.id === 'door')) { const d = reachOf(t) / t.r; if (d < bd) { bd = d; near = t; } }
+    let bd = 9; const door = justIn && story.things.find(t => t.id === justIn); if (door && !inReach(door)) justIn = false;
+    for (const t of story.things) if (story.available(t) && inReach(t) && t.id !== justIn) { const d = reachOf(t) / t.r; if (d < bd) { bd = d; near = t; } }
   }
   if (!ready || shift) return;
   const key = story.clue(); if (guideNow.at(key ? scene + '/' + key : null)) help = null;

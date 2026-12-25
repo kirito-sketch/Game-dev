@@ -11,6 +11,17 @@ export const VIEW = {
 };
 export const CAMERA = { zone: { x: 14, y: 8 }, follow: 5, story: 1.8, head: 1.3, keep: { x: 26, y: 34 } };
 export const TIMING = { ambientFps: 8, maxStep: .05 };
+// Whoever goes along with him. Distances in steps, times in seconds. Starting values: change them here and nowhere else
+export const COMPANION = {
+  reach: 1.6,                    // how far from her water she can go
+  fade: 9, back: 1.6,            // how long her reflection takes to go, and to come back
+  behind: .8, beside: 1.15,      // where she walks: so far back, so far to the side. About 1.7 from him in practice
+  level: [5, 9, 4.5],            // after so long walking she comes up level with him; how long between; how long for
+  lag: 1.9,                      // how far she drops back when he runs
+  file: 1.35,                    // how far behind in a narrow place, straight after him
+  glances: [5, 9], notice: 3.4,  // the shortest and longest wait between things she does while standing; how near a carving has to be to catch her eye
+  greet: 1.5,                    // the moment she takes when her water comes back
+};
 export const MOVE = { walk: 3.1, run: 5.4, accel: 16, turn: 13, radius: .32, tapRun: 6 };
 
 export const PALETTE = {

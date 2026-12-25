@@ -9,6 +9,7 @@ import * as FX from '../effects.js';
 import * as P from '../props.js';
 import { newPerson } from '../characters.js';
 import { makeStage } from '../stage.js';
+import { makeWater } from '../water.js';
 const { noise, hash, shade, clamp } = R;
 
 const BACK = -5.6, SIDE = -6.8, CORNER = 1.3, END = -15.6, LOW = .22;
@@ -17,6 +18,11 @@ export const NICHE = { x: -5, y: -4.42 };
 export const SEAT = { x: 4.3, y: -12.5 };
 const mid = y => 5.45 + Math.sin(y * .5) * .3, stream = (x, y) => Math.abs(x - mid(y)) < .85 && y > END, RUN = -3.95;
 const runnel = (x, y) => Math.abs(y - RUN) < .2 && x > -5.6 && x < 5.2;
+// an arch in the far wall of the passage, and the old channel that came through it: dry now, all the way to the stream
+export const ARCH = { x0: 2.75, x1: 4.2, h: 2.3 };
+const old = (x, y) => y > END - .6 && y < -10.9 - noise(x * 5, 2) * .3 && Math.abs(x - 2.98) < .24 || Math.abs(y + 13.45) < .2 && x > 2.8 && x < 4.9;
+// where the water is, for whoever keeps to it
+export const net = makeWater({ channels: { stream: { path: Array.from({ length: 24 }, (_, k) => [mid(-15.4 + k), -15.4 + k]), width: 1.7 }, runnel: { path: [[-5.5, RUN], [4.7, RUN]], width: .4 } }, springs: [{ id: 'on', on: ['stream', 0] }], outlets: [['stream', 30]] }).settle();
 const wetAt = (x, y) => stream(x, y) || runnel(x, y), inside = (x, y) => { const e = (noise(x * .7, y * .7) - .5) * 1.4; return x > SIDE && x < 8.4 + e && y > BACK && y < 7.4 + e || x > CORNER && x < 8.4 + e && y > END && y <= BACK; };
 const TONES = [[14, 44, 62], [20, 70, 86], [40, 118, 126], [112, 196, 190], [214, 246, 234]], ROCK = [138, 130, 140], MOSS = [44, 92, 62], RUST = [150, 80, 54];
 const LOTUS = ['..........a..........', '.........aba.........', '....aa..aabaa..aa....', '....aba.abbba.aba....', '.aa.abbaabbbaabba.aa.', '.abaabbaabbbaabbaaba.', '.abbaabbabbbabbaabba.', '..abbabbabbbabbabba..', '...aabbaabbbaabbaa...', '.....aaabbbbbaaa.....', '........aaaaa........'];
@@ -27,7 +33,7 @@ const ROCKS = [[-5.4, 5.7, .7, 2], [2.9, 6.6, .6, 3], [7.7, 3.2, .8, 4], [7.9, -
 
 export function open() {
   const water = [], small = [], stage = makeStage({ rect: { x: -180, y: -160, w: 700, h: 570 },
-    ground: T.carved({ deep: (x, y) => stream(x, y) ? Math.min(.62, .24 + (.85 - Math.abs(x - mid(y))) * .9) : runnel(x, y) ? .32 : 0, max: .62, near: (x, y) => x > 4.2 && x < 7.8 || y > -4.6 && y < -3.2 && x < 6, surface: LOW, wet: wetAt, water: { push: p => (stream(p.x, p.y) ? water : small).push(p) },
+    ground: T.carved({ deep: (x, y) => stream(x, y) ? Math.min(.62, .24 + (.85 - Math.abs(x - mid(y))) * .9) : runnel(x, y) ? .32 : old(x, y) ? .24 : 0, max: .62, near: (x, y) => x > 4.2 && x < 7.8 || y > -4.6 && y < -3.2 && x < 6 || y < -10.4 && x > 2.4 && x < 6, surface: LOW, wet: wetAt, water: { push: p => (stream(p.x, p.y) ? water : small).push(p) },
       top: (stage, x, y, ix, iy, fine) => {
         if (!inside(x, y)) return T.mix([46, 40, 58], .8 + noise(x * .6, y * .6) * .35 + (fine - .5) * .14, ix, iy);
         const u = x / 1.5 + Math.floor(y / 1.1) % 2 * .5, seam = y > -3.4 && y < 6 && x < 4.2 && x > -6 && (Math.abs(y / 1.1 - Math.floor(y / 1.1)) < .05 || Math.abs(u - Math.floor(u)) < .035) && noise(x, y) > .35, near = Math.min(Math.abs(x - mid(y)) - .85, Math.abs(y - RUN) - .2 + (x > 5.2 ? 9 : 0));
@@ -39,7 +45,8 @@ export function open() {
       for (let a = -12.6; a < CORNER; a += 2) { const e = Math.min(CORNER + 1, a + 1.95 + (a + 2 >= CORNER ? 1 : 0)); stage.put(a, BACK - 9, e, BACK + 1.4, 6, () => T.rockFace('y', BACK, a, e, 4.8, 21, { c: ROCK, back: 9, hole: slot, moss: .3 })); }
       for (let b = -6.4; b < 8; b += 2) stage.put(SIDE - 8, b, SIDE + 1.4, b + 2, 6, () => T.rockFace('x', SIDE, b, b + 1.95, 4.4, 31, { c: ROCK, back: 7, moss: .2 }));
       for (let b = END; b < BACK; b += 2) { const e = Math.min(BACK, b + 1.95); stage.put(CORNER - 9, b, CORNER + 1.4, e, 6, () => T.rockFace('x', CORNER, b, e, 4.8, 41, { c: ROCK, back: 9, moss: .36 })); }
-      for (let a = CORNER; a < 17; a += 2) stage.put(a, END - 8, a + 2, END + 1.4, 7, () => T.rockFace('y', END, a, a + 1.95, 5.2, 51, { c: ROCK, back: 8, moss: .4 }));
+      for (let a = CORNER; a < 17; a += 2) stage.put(a, END - 8, a + 2, END + 1.4, 7, () => T.rockFace('y', END, a, a + 1.95, 5.2, 51, { c: ROCK, back: 8, moss: .4, hole: (q, z) => q > ARCH.x0 - .2 && q < ARCH.x1 + .2 && z < ARCH.h + .2 }));
+      stage.put(ARCH.x0 - .5, END - 1.2, ARCH.x1 + .5, END + 1.3, 2.8, archway);
       stage.put(NICHE.x - .8, BACK, NICHE.x + .8, -4.2, 1.9, () => { for (let a = -.6; a <= .6; a += .045) for (let z = .44; z < 1.42; z += .045) R.plot(NICHE.x + a, NICHE.y - .5, z, R.rgb(20, 17, 30)); R.box(NICHE.x - .72, NICHE.y - .3, .36, NICHE.x + .72, NICHE.y + .02, .52, C.granite, 5); R.box(NICHE.x - .72, NICHE.y - .3, 1.34, NICHE.x + .72, NICHE.y, 1.56, C.granite, 6); });
       stage.put(-3.7, BACK, -.9, -4.1, 3, () => { // a dressed panel with the same flower as the door
         R.box(-3.6, -4.9, .3, -1, -4.42, 2.5, C.granite, 14); LOTUS.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') for (const q of [.2, .7]) for (const w of [.2, .7]) R.plot(-2.3 + (i + q - 10.5) * .112, -4.4, 2.2 - (j + w) * .112, shade(C.granite, c === 'a' ? 4 : 0)); }));
@@ -56,6 +63,11 @@ export function open() {
     R.beginAmbient(); T.drawWater(water, t, { flow: [0, 1.3], tones: TONES, glint: .74, along: 'y' }); T.drawWater(small, t, { flow: [.7, 0], tones: TONES, glint: .8 }); R.endAmbient();
     FX.mist(t, { colour: [92, 128, 150], amount: .42, top: .8, where: (ix, iy) => { const g = R.unproject(ix, iy); return clamp(1.6 - Math.abs(g.x - 5.4) * .55, 0, 1); } });
   } };
+}
+function archway() { // dressed stone set into the rock, and the dark beyond it
+  const { x0, x1, h } = ARCH, m = (x0 + x1) / 2, r = (x1 - x0) / 2, y = END + .95, hole = (a, z) => a > x0 && a < x1 && (z < h - r || Math.hypot(a - m, z - h + r) < r);
+  for (let a = x0 - .4; a <= x1 + .4; a += .045) for (let z = 0; z < h + .4; z += .045) { if (hole(a, z)) { R.plot(a, y - 1, z, R.rgb(18, 16, 28)); continue; } const d = z < h - r ? Math.abs(a - m) - r : Math.hypot(a - m, z - h + r) - r; if (d > .38) continue; const t = z < h - r ? z / .5 : Math.atan2(z - h + r, a - m) * 3; R.plot(a, y, z, shade(C.granite, d < .07 ? 4 : t - Math.floor(t) < .1 ? 0 : 3)); }
+  for (let q = -1; q < 0; q += .045) for (let z = 0; z < h - r; z += .045) R.plot(x0, y + q, z, shade(C.granite, 1));
 }
 function table() { // it was one slab. Its far end has broken off and lies against the stump
   const { x0, y0, x1, y1, z } = TABLE;
@@ -86,8 +98,11 @@ export function over(S, t) {
   for (let k = 0; k < 90; k++) { const a = -.8 + (k % 18) * .11, z = .6 + Math.floor(k / 18) * .4, w = noise(a * 2 + t * .3, z * 2.2 + t * .25); if (Math.abs(w - .5) < .05) FX.mote(a, -4.4, z, TONES[2], .5); }
   FX.splash(mid(-9) - .1, -9, -LOW, S.splash, 1.2, { on: stream, light: TONES }); if (S.ripple < 3) for (let k = 0; k < 7; k++) FX.ring(mid(-9 + k * 1.5), -9 + k * 1.5, -LOW, S.ripple - k * .3, { life: 1.5, reach: 1, force: 1.4, seed: k, on: stream, light: TONES });
   S.old && S.old.forEach((q, n) => print(q, n, t, .55)); for (let n = 0; n < S.shown; n++) print(S.trail[n], n, t, 1, Math.min(1, (S.shown - n) * 2));
+  for (const q of S.prints || []) print([q.x, q.y, q.yaw], q.n, t, clamp((9 - (t - q.t)) / 5, 0, .8));
   if (S.boat) FX.rings(SEAT.x + .62, SEAT.y, -LOW, t, 1.6, { on: stream, reach: .6, light: TONES });
 }
+// the compass, open in his other hand, when he holds it out
+export function carry(S, p) { if (!S.shows) return; const [x, y, z] = p.hands[1]; R.sphere(x, y, z + .06, .13, C.brass, 'solid'); R.plot(x + .04, y + .05, z + .2, shade(C.cream, 4)); }
 // one bare foot, wet on dry stone: heel, sole and toes, with a little light in it
 export function print([x, y, yaw], n, t, much, grow = 1) {
   const s = n % 2 ? 1 : -1, c = Math.cos(yaw), q = Math.sin(yaw), at = (a, b) => [x + c * a - q * (b + s * .13), y + q * a + c * (b + s * .13)];
@@ -105,7 +120,7 @@ function dusk(k, flame) {
 }
 export function light(S, t) {
   const at = (x, y, z, r, mul) => { const p = R.project(x, y, z); return { x: p.sx, y: p.sy, r, mul }; }, w = [.36, .66, .74], k = S.reveal || 0;
-  const lamps = [...N.carried(S, t, 84), at(-1, 6.6, .2, 46, [.62, .74, .96]), at(mid(1), 1, 0, 54, w), at(mid(-5), -5, 0, 62, w), at(-3.4, -4.2, 1.4, 58, [.5, .56, .68])]; if (k > 0) lamps.push(at(SEAT.x + .3, SEAT.y, .8, 30 + 34 * k, [.34 + .3 * k, .42 + .3 * k, .5 + .28 * k]));
+  const lamps = [...N.carried(S, t, 84), at(-1, 6.6, .2, 46, [.62, .74, .96]), at(mid(1), 1, 0, 54, w), at(mid(-5), -5, 0, 62, w), at(-3.4, -4.2, 1.4, 58, [.5, .56, .68])]; if (S.her && !S.her.p.away) lamps.push(at(S.her.p.x, S.her.p.y, .9, 30, [.62, .7, .78])); if (S.lead) lamps.push(at(3.5, END + 1.6, .7, 40, [.5, .62, .74])); if (k > 0) lamps.push(at(SEAT.x + .3, SEAT.y, .8, 30 + 34 * k, [.34 + .3 * k, .42 + .3 * k, .5 + .28 * k]));
   R.grade([.29, .34, .56], lamps);
   dusk(k, S.flame);
   N.lanternFlame(S, t);
@@ -114,8 +129,9 @@ export const DUST = [120, 116, 130];
 export const underfoot = (x, y) => x > mid(y) - 1.5 || Math.abs(y - RUN) < .5 || y < -5 ? 'wet' : 'stone';
 const circle = (x, y, r, id) => ({ x, y, r, id });
 export const colliders = [{ x0: TABLE.x0, y0: TABLE.y0, x1: TABLE.x1 + .3, y1: TABLE.y1, id: 'table' }, { x0: TABLE.x1 + .3, y0: TABLE.y0 + .1, x1: TABLE.x1 + 1.4, y1: TABLE.y1 - .05, id: 'table' }, { x0: -5.9, y0: -3.3, x1: -5.35, y1: -.4, id: 'pipe' }, { x0: -5.9, y0: 0, x1: -5.35, y1: 5.9, id: 'pipe' }, { x0: 1.9, y0: -3.5, x1: 2.6, y1: -3, id: 'mark' }, circle(-5.4, 5.7, .9, 'rock'), circle(2.9, 6.6, .8, 'rock'), circle(1.7, -4.5, .7, 'rock')];
-export const inBounds = (x, y) => x > -5.4 && x < mid(y) - 1.12 && y > -4.05 && y < 6.6 || x > 2.75 && x < mid(y) - 1.12 && y > -13.6 && y <= -4;
+export const inBounds = (x, y) => x > -5.4 && x < mid(y) - 1.12 && y > -4.05 && y < 6.6 || x > 2.75 && x < mid(y) - 1.12 && y > -13.9 && y <= -4 || x > ARCH.x0 + .25 && x < ARCH.x1 - .2 && y > -14.4 && y <= -13.6;
 export const turnBack = (x, y) => y < -5 ? 'deep' : x > 3.4 ? 'stream' : null;
-export const GRID = { x: -6, y: -14, nx: 48, ny: 84 };
-export const ENTRIES = { door: { x: -1, y: 5.6, yaw: -Math.PI / 2 } };
+export const GRID = { x: -6, y: -15, nx: 48, ny: 88 };
+export const ENTRIES = { door: { x: -1, y: 5.6, yaw: -Math.PI / 2 }, arch: { x: 3.4, y: -13.3, yaw: Math.PI / 2 } }, HERS = { arch: { x: 3.9, y: -13.7, yaw: Math.PI / 2 } };
+export const sights = [[-2.3, -4.4], [3.4, END + 1]];
 export const FOOT = { old: N.trail([[3.7, 1.8], [2.4, 1.6], [1, 1.9], [-.6, 1.7], [-1.9, 1.4]], .7), trail: N.trail([[.6, -1.4], [2, -2.2], [3.2, -4.4], [3.4, -7], [3.3, -9], [3.6, -11.2]], .78) };

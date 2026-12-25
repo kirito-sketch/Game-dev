@@ -25,7 +25,7 @@ kbd { font: inherit; padding: 3px 5px 3px 7px; background: var(--ink); color: va
 #dialogue p { grid-column: 2; margin: 0; text-wrap: pretty; }
 /* the speaker's name sits on its own small tab on the top edge */
 #who { position: absolute; left: 16px; top: -15px; padding: 5px 9px 6px 10px; font-weight: 400; line-height: 1; background: var(--rust); color: var(--light); box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink); }
-#who[data-who="Kavya"] { background: #1f7378; } #who[data-who="Vinay"] { background: #5d6a2c; } #who[data-who="Lakshmi Amma"] { background: #a03350; } #who[data-who="Tea seller"] { background: #44588f; } #who[data-who="Dev"] { background: #56606e; } #who[data-who="Stranger"] { background: #1d5a60; }
+#who[data-who="Kavya"] { background: #1f7378; } #who[data-who="Vinay"] { background: #5d6a2c; } #who[data-who="Lakshmi Amma"] { background: #a03350; } #who[data-who="Tea seller"] { background: #44588f; } #who[data-who="Dev"] { background: #56606e; } #who[data-who="Stranger"], #who[data-who="Nerali"] { background: #1d5a60; }
 #dialogue.memory { background: #e6d3b2; } #dialogue.memory #who { background: var(--soft); }
 #dialogue.caption { width: max-content; max-width: min(640px, calc(100vw - 30px)); min-height: 0; padding: 18px 18px 11px; pointer-events: none; }
 #next { position: absolute; right: 14px; bottom: 15px; width: 12px; height: 3px; background: var(--rust); box-shadow: 3px 3px 0 0 var(--paper), 0 0 0 0 var(--rust); animation: nudge 1s steps(2) infinite; }

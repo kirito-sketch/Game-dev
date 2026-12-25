@@ -1,6 +1,22 @@
 # KONERU checklist
 
-## Checkpoint 16: the mechanics of Chapter III (waiting for review)
+## Checkpoint 17: Chapter III as far as the Dry Passage (waiting for review)
+
+On `development` only. [What was built, films, speed and limits](DRY-PASSAGE-REVIEW.md).
+
+- [x] Her manner: level with him now and then, behind when he runs, single file where it is narrow, small things of her own when he stands, attention on the wheel he is using, waiting and greeting.
+- [x] Water: shallow, deep and current; sealed boards part her water, bars do not; water falls between two levels. `#riverlab`
+- [x] She goes with him between places. Where she is and how she is are kept.
+- [x] Chapter II runs into Chapter III. Older finished saves go on without starting again.
+- [x] The first conversation, in the approved words.
+- [x] The Dry Passage and the first puzzle, with four steps of help, sound and saves.
+- [x] No setting of any gate traps him. Tested from every place he can reach.
+- [x] The whole earlier regression, new tests, speed and memory.
+- [ ] **Arun: look at the passage and play it. Say how she moves, how the water reads, and whether the puzzle explains itself.**
+- [ ] Safari, Firefox and physical devices.
+- [ ] Next: the other places of Chapter III, the water memories, the survey, the later puzzles. **Not started.**
+
+## Checkpoint 16: the mechanics of Chapter III (mechanics approved)
 
 Prototypes only, on `development`. No story, no final places, nothing on the live site. [How to open them, how they work, limits and speed](CHAPTER-3-PROTOTYPES.md).
 
@@ -9,10 +25,9 @@ Prototypes only, on `development`. No story, no final places, nothing on the liv
 - [x] The eleven moments of the brief in one small room. No way to fail. `#togetherlab`
 - [x] The three rooms are fetched only when asked for and keep their own save.
 - [x] Tests for the rules and the rooms, the whole earlier regression, speed and memory.
-- [ ] **Arun: play all three, and say how she feels to walk with.**
-- [ ] Arun and ChatGPT: the words, places and puzzles of Chapter III.
+- [x] Arun and ChatGPT: the mechanics approved for further work, 25 December 2026. How it looks and moves is judged in checkpoint 17.
+- [x] Arun and ChatGPT: the words, place and puzzle of the first part.
 - [ ] Safari, Firefox and physical devices.
-- [ ] Next: Chapter III itself. **Not started.**
 
 ### Decided by the directors for Chapter III
 

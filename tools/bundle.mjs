@@ -5,25 +5,26 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url))), out = resolve(process.argv[2] || 'dist/koneru.html');
-const done = new Map(), lives = new Map(), order = [];
+const done = new Map(), lives = new Map(), has = new Map(), order = [];
 function add(file) {
   if (done.has(file)) return;
   done.set(file, null);
   let code = readFileSync(file, 'utf8'); const names = new Set(), live = new Set(), head = [];
   code = code.replace(/^import\s+(?:\*\s+as\s+(\w+)|\{([^}]*)\})\s+from\s+'([^']+)';$/gm, (_, star, list, from) => {
     const dep = resolve(dirname(file), from); add(dep);
-    if (!star) for (const n of list.split(',')) if (lives.get(dep).has(n.trim())) throw new Error(`${file}: ${n.trim()} changes while the game runs; import the whole module`);
+    if (!star) for (const n of list.split(',')) if (lives.get(dep).has(n.trim())) throw new Error(`${file}: ${n.trim()} changes while the game runs; import the whole module`); else if (!has.get(dep).has(n.split(' as ')[0].trim())) throw new Error(`${file}: ${from} does not export ${n.trim()}`);
     head.push(star ? `const ${star} = M[${JSON.stringify(relative(root, dep))}];` : `const {${list.replace(/ as /g, ': ')}} = M[${JSON.stringify(relative(root, dep))}];`);
     return '';
   });
   code = code.replace(/^export const \{([^}]*)\}/gm, (_, l) => { l.split(',').forEach(n => names.add(n.split(':').pop().trim())); return `const {${l}}`; });
   // `export let a, b = 1;` names are rebound while the game runs, so they are read through the module: R.pix
   code = code.replace(/^export let ([^;]*);/gm, (_, l) => { l.split(',').forEach(n => live.add(n.split('=')[0].trim())); return `let ${l};`; });
+  // `export const a = 1, b = 2;` gives both: every `, name =` that is not inside brackets or a string, up to the end of the statement
+  for (const m of code.matchAll(/^export const \w+ = /gm)) { let deep = 0, quote = ''; for (let i = m.index + m[0].length; i < code.length; i++) { const c = code[i]; if (quote) { if (c === '\\') i++; else if (c === quote) quote = ''; } else if ('\'"`'.includes(c)) quote = c; else if ('([{'.includes(c)) deep++; else if (')]}'.includes(c)) deep--; else if (!deep && (c === ';' || c === '\n')) break; else if (!deep && c === ',') { const n = code.slice(i).match(/^,\s*(\w+) = /); if (n) names.add(n[1]); } } }
   code = code.replace(/^export (const|function\*?) (\w+)/gm, (_, k, n) => { names.add(n); return `${k} ${n}`; });
   code = code.replace(/^export \{([^}]*)\};$/gm, (_, l) => { l.split(',').forEach(n => names.add(n.trim())); return ''; });
   if (/(^|;)[ \t]*(import|export)\s+[\w{*]/m.test(code)) throw new Error('unsupported module syntax in ' + file);
-  lives.set(file, live);
-  // exports nobody caught, e.g. a second name on one `export const a = 1, b = 2`, fail loudly at start-up
+  lives.set(file, live); has.set(file, new Set([...names, ...live]));
   order.push(`// ${relative(root, file)}\nM[${JSON.stringify(relative(root, file))}] = (() => {\n${head.join('\n')}\n${code}\nreturn { ${[...names, ...[...live].map(n => `get ${n}() { return ${n}; }`)].join(', ')} };\n})();`);
 }
 // every licence text in the notices travels with the file

@@ -21,8 +21,9 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
 - Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
 - The country is dry until the water returns for good. Keep green scarce so that change can be seen.
-- Chapter III is at the prototype stage. Do not build its places, words or puzzles until Arun approves the mechanics. What the directors have decided is in `docs/CHECKLIST.md`, checkpoint 16.
-- Raghava's compass is found under the lotus door. Never put it anywhere earlier. Never hint who Nerali is: in the game, its files and its code she is only the stranger, until the approved conversation in which she gives her name.
+- Chapter III is built as far as "You worked it out." in the Dry Passage. Do not go past that line until Arun has reviewed it. What the directors have decided is in `docs/CHECKLIST.md`, checkpoints 16 and 17.
+- No setting of any gate may trap Vinay. A new place with water goes into the "no way to be trapped" test.
+- Raghava's compass is found under the lotus door. Never put it anywhere earlier. Never hint who Nerali is. She is "Stranger" on screen until she says "You can call me Nerali." In code she stays the stranger: her name is only in `src/data/` and where a speaker's name is needed.
 - Help goes from the place, to what is seen, to what to try, to a mark, one step at a time. Never time a puzzle out. Show Hints off means none of it, anywhere.
 - Dev is liked and trusted. No music, expression or label that gives him away.
 - Interface: title menu, objective, contextual prompt, one small hint at a time, dialogue, journal once the diary is found, pause, settings. Every visible control works.
@@ -45,6 +46,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/title.js` | The stepped tank at sunset |
 | `src/scenes/field.js`, `fork.js`, `valley.js`, each with a `-story.js` | Chapter II: Suri's field at night, the fork in the hill, the hidden river |
 | `src/scenes/cave.js`, `cave-story.js` | Under the lotus door: the chamber, the page, the stranger |
+| `src/scenes/passage.js`, `passage-story.js` | Chapter III: the Dry Passage, and the first puzzle |
 | `src/pages.js` | The torn page and the survey, laid out by hand |
 | `src/closeup.js`, `jobs.js` | Small pictures over the scene (the boat, the compass); actions that take a moment |
 | `src/film/film.js`, `cast.js` | Plays any reel of shots; the people in them |
@@ -56,9 +58,10 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/journal.js`, `pictures.js` | The diary, and the small drawings used there and in dialogue |
 | `src/guide.js` | Help: the four steps, whether he is getting anywhere, notes about the controls |
 | `src/playtest.js`, `playtest-count.js`, `notes.js` | `#playtest`, for watching first-time players. Fetched only when asked for, local only. See `docs/PLAYTEST.md` |
-| `src/water.js`, `waterworks.js` | Water that runs through channels and gates: the rules, and the look. Prototype for Chapter III |
-| `src/companion.js` | Somebody who goes along with Vinay, wherever her water reaches. Prototype for Chapter III |
-| `src/lab/`, `src/data/lab.js` | `#waterlab`, `#companionlab`, `#togetherlab`: rooms for trying those. Fetched only when asked for, own save. See `docs/CHAPTER-3-PROTOTYPES.md` |
+| `src/water.js`, `waterworks.js` | Water that runs through channels and gates: the rules, and the look |
+| `src/companion.js` | Somebody who goes along with Vinay, wherever her water reaches, and from place to place |
+| `src/alongside.js` | Puts her, her reflection and her sounds into a place. Used by every story she is in |
+| `src/lab/`, `src/data/lab.js` | `#waterlab`, `#riverlab`, `#companionlab`, `#togetherlab`: rooms for trying those. Fetched only when asked for, own save. See `docs/CHAPTER-3-PROTOTYPES.md` |
 | `src/save.js` | The journey, settings, and carrying over first-build saves |
 | `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
 | `src/camera.js` | Window to view size, dead zone, following, world limits |
@@ -78,7 +81,7 @@ All drawing uses world pixels, which can be negative, so use `Math.floor` and ne
 ### Adding a scene
 
 1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight and `over` for small effects before it. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
-2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `clue`. `clue()` names what he is looking for, as a key in `src/data/guidance.js`, or null while anything plays. Add `begin` if someone speaks first, `turnBack` for its own lines at the edges, `ahead` if the next place depends on the step, `spot(key)` if the help points somewhere special, `evidence(key)` if the place itself can show the way (return true if that replaces the glint), and `arrive(skipped)` or `resume()` for what is said on coming in or on Continue. Each thing has a `kind`: talk, look or use.
+2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `clue`. `clue()` names what he is looking for, as a key in `src/data/guidance.js`, or null while anything plays. Add `begin` if someone speaks first, `turnBack` for its own lines at the edges, `ahead` if the next place depends on the step, `spot(key)` if the help points somewhere special, `evidence(key)` if the place itself can show the way (return true if that replaces the glint), and `arrive(skipped)` or `resume()` for what is said on coming in or on Continue. Each thing has a `kind`: talk, look or use. If she can be there, the place also exports `HERS` (where she steps in, for each entry) and `sights` (what may catch her eye), and the story returns `companion` and `company()`. `helped(step, key)` is called when a step of help is given.
 3. Its sound: an entry in `PLACES` in `src/sound/places.js`, one in `CUES` for each new cue, one in `VOICES` for each new person. The tests fail without them.
 4. One line in `SCENES` in `src/main.js`, naming the scenes beside it.
 

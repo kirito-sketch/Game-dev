@@ -71,8 +71,13 @@ export function makePlayer(p, { mouse = false, wait, read = async () => {}, log 
       await p.waitForFunction(() => __koneru.story.S.step === 'map' && document.querySelector('#pages-note').textContent.startsWith('Now'), null, { timeout: 12000 }); await p.waitForTimeout(400);
       if (mouse) { for (let k = 0; k < 4; k++) await p.click('#pages-left'); await drag(120, 60, -26, 22); } else { await keys('q', 4); await keys('a', 7); await keys('s', 6); }
       await p.waitForSelector('#pages-lift', { state: 'visible', timeout: 6000 }); await read(3); await press('#pages-lift'); await read(3); await press('#pages-leave'); await shut(); await wait(.4); await talk(); await until('footprints', () => __koneru.story.S.step === 'follow' && !__koneru.story.busy(), 20);
-      log('the stranger'); await walk(3.4, -11, .4, () => S('scene')); await until('her', () => __koneru.talking(), 14); await talk(); for (let n = 0; n < 60 && await S('step') !== 'met'; n++) { await wait(.3); await talk(); }
-      await p.waitForSelector('#end-card[open]', { timeout: 500 }).catch(async () => { await until('the end card', () => document.getElementById('end-card').open, 14); }); log('end');
+      log('the stranger'); await walk(3.4, -11, .4, () => S('scene')); await until('her', () => __koneru.talking(), 14); await talk(); for (let n = 0; n < 200 && !await S('waits'); n++) { await wait(.3); await talk(); }
+      await wait(1.5); await use('arch'); await until('the passage', () => __koneru.at === 'passage' && __koneru.control, 12);
+    },
+    async passage() {
+      log('passage'); await wait(2); await walk(-3.6, -1.1, .4, async () => await S('step') !== 'follow' || await S('scene')); await until('the edge', () => __koneru.talking() || __koneru.story.S.step === 'road', 14); await step('road'); await wait(1.5);
+      await use('channel'); await talk(); await wait(.6); await use('carving'); await talk(); await wait(.6); await use('wheel'); await talk(); await wait(.6); await use('wheel'); log('the feeder'); await until('the water', () => __koneru.story.S.met.joined, 30);
+      await until('her across', () => __koneru.talking() || __koneru.story.S.step === 'done', 30); await step('done'); await until('the end card', () => document.getElementById('end-card').open, 14); log('end');
     },
   };
   async function walkBit(to) { // a second or so of walking in the open, without stopping for anything
