@@ -167,17 +167,17 @@ export function leaves(x0, y0, x1, y1, high, n, t, seed = 0) {
     mote(x, y, z, c, fade); if (flat) mote(x + .1, y - .1, z, c, fade); else mote(x, y, z + .1, c, fade);
   }
 }
-// a shaft of sun from a hole in a roof, made of slow bands with dust turning in them. from and to: [x, y, z]
-export function shaft(from, to, wide, t) {
+// a shaft of light, the sun's unless told otherwise, from a hole in a roof, made of slow bands with dust turning in them. from and to: [x, y, z]
+export function shaft(from, to, wide, t, warm = [1.25, 1, .5], dust = [255, 240, 200]) {
   const a = R.project(...from), b = R.project(...to), n = Math.ceil(Math.abs(b.sy - a.sy));
   for (let k = 0; k <= n; k++) {
     const u = k / n, sx = lerp(a.sx, b.sx, u), sy = lerp(a.sy, b.sy, u), w = wide * (1 + u * .5);
     for (let q = -w; q <= w; q++) {
       const ix = Math.floor(sx + q), iy = Math.floor(sy), i = R.at(ix, iy); if (i < 0) continue;
-      const band = noise(q / w * 2.6 + 5, t * .22) * .8 + .35 - Math.abs(q / w) * .5, v = Math.floor(band * (.35 + u * .65) * 3 + bayerAt(ix, iy)) * .07; if (v > 0) R.tint(i, 1 + v * 1.25, 1 + v, 1 + v * .5);
+      const band = noise(q / w * 2.6 + 5, t * .22) * .8 + .35 - Math.abs(q / w) * .5, v = Math.floor(band * (.35 + u * .65) * 3 + bayerAt(ix, iy)) * .07; if (v > 0) R.tint(i, 1 + v * warm[0], 1 + v * warm[1], 1 + v * warm[2]);
     }
   }
-  for (let k = 0; k < 9; k++) { const u = frac(t * .06 + hash(k, 1)), q = (hash(k, 2) - .5) * wide * 1.6 + Math.sin(t * .7 + k) * 1.5; if (Math.sin(t * .9 + k * 2) > -.1) spark(lerp(a.sx, b.sx, u) + q, lerp(a.sy, b.sy, u), [255, 240, 200]); }
+  for (let k = 0; k < 9; k++) { const u = frac(t * .06 + hash(k, 1)), q = (hash(k, 2) - .5) * wide * 1.6 + Math.sin(t * .7 + k) * 1.5; if (Math.sin(t * .9 + k * 2) > -.1) spark(lerp(a.sx, b.sx, u) + q, lerp(a.sy, b.sy, u), dust); }
 }
 // a knock heard in stone: rings along a rock face, centred on where it comes from. side as in R.face
 export function knock(side, at, a, z, age, reach = 1.1, colour = [255, 232, 178]) {

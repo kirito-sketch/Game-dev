@@ -1,5 +1,5 @@
 // Menus, hints and credits. Edit freely: nothing here is code.
-export const PLACES = { velaneri: 'Velaneri', house: 'Grandfather’s house', field: 'Suri’s field', fork: 'The hill', valley: 'Behind the roots', cave: 'Under the lotus door' }; // shown only if a place needs a moment to load
+export const PLACES = { velaneri: 'Velaneri', house: 'Grandfather’s house', field: 'Suri’s field', fork: 'The hill', valley: 'Behind the roots', cave: 'Under the lotus door', passage: 'The dry passage' }; // shown only if a place needs a moment to load
 
 // First-time hints. Each goes away for good once it has been done. [keyboard and mouse, touch]
 export const HINTS = {
@@ -15,7 +15,7 @@ export const HINTS = {
 export const HINTS_OFF = 'Hints are off. You can turn them on in Settings.';
 export const NEW_JOURNEY = ['Begin again?', 'Your saved journey will be replaced.'];
 export const UNKEPT = 'This browser isn’t keeping saves. Your game will last until you close the tab.';
-export const END = { title: '“You folded it badly.”', text: 'Someone has carried Kavya’s boat a long way up the dark.', note: 'This is as far as the story goes for now.' };
+export const UNFETCHED = 'The next place didn’t load. Check your connection and try again.';
 export const CREDITS = [
   ['Created and directed by', 'Arun'],
   ['Story and game direction', 'Arun with ChatGPT'],

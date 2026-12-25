@@ -7,7 +7,7 @@ import { VOICES, PLAIN, MOODS, SPOKEN } from './voices.js';
 import { KNOCKS, ASKING } from '../data/opening.js';
 import * as E from './engine.js';
 
-const FILMS = { opening: [...FILM_CUES.opening, ...KNOCKS.map((t, k) => [t, k < 3 ? 'pipe' : 'pipe-far']), ...ASKING.map(t => [t, 'stone-knock'])], folklore: FILM_CUES.folklore };
+const FILMS = { opening: [...FILM_CUES.opening, ...KNOCKS.map((t, k) => [t, k < 3 ? 'pipe' : 'pipe-far']), ...ASKING.map(t => [t, 'stone-knock'])], folklore: FILM_CUES.folklore, ending: FILM_CUES.ending };
 const NEXT = { title: 'childhood', velaneri: 'house', dusk: 'night', house: 'village', evening: 'night', field: 'hill', fork: 'river', valley: null };
 const ear = { x: 0, y: 0 }; let spokenLine = false, here = null, lifeAt = {}, filmAt = 0, filmWas = null, clock = 0;
 export const sound = { ...E, FILMS, get on() { return !!E.state.ctx; } };
@@ -50,11 +50,12 @@ function where(g) {
   if (g.scene === 'field') layer = S.step === 'boars' ? 1 : 0;
   if (g.scene === 'cave') { beds.stream = .25 + .75 * near(Math.max(0, 5.4 - ear.x), 3); beds.falls = .1 + .25 * near(Math.max(0, ear.y + 14), 7); }
   if (g.scene === 'valley') { beds.river = .45 + .6 * near(ear.y, 5); beds.falls = .2 + .9 * near(Math.hypot(ear.x + 7, ear.y - 1), 5); }
+  if (S.beds) Object.assign(beds, S.beds); // a story that knows better how near its water is
   let level = p.level; if (S.quiet) { for (const n of Object.keys(beds)) beds[n] *= 1 - .8 * S.quiet; level = (level || 1) * (1 - .75 * S.quiet); } // a story can ask for hush
   if (S.silent) { for (const n of Object.keys(beds)) beds[n] *= .1; level = 0.0001; }
   return { key, ...p, level, beds, layer };
 }
-const WALLS = { house: .16, evening: .16, fork: .3, valley: .34, cave: .5, film: .1 };
+const WALLS = { house: .16, evening: .16, fork: .3, valley: .34, cave: .5, passage: .56, gallery: .56, divide: .56, pool: .6, court: .6, gate: .5, film: .1 };
 let lastSong = null;
 export function direct(dt, g) { // once a frame, paused or not
   if (!E.state.ctx) return; if (g.player) { ear.x = g.player.x; ear.y = g.player.y; }

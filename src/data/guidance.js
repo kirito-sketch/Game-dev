@@ -61,6 +61,15 @@ export const GUIDE = {
     page: { show: 'pages', notice: [['Vinay', 'I’ve got the page. And I’ve got what it was torn from.']], suggest: [['Vinay', 'I need somewhere flat. His table will do.']] },
     map: { show: 'pages', notice: [['Vinay', 'There’s still that half a survey, from his box.']], suggest: [['Vinay', 'Same valley, same well. Put one on top of the other.']] },
     follow: { at: [15, 35, 60, 90], show: [3.4, -5.4, .2], notice: [['Vinay', 'Someone’s just walked through here. Barefoot.']], suggest: [['Vinay', 'They go up beside the water.']] },
+    met: { at: [12, 30, 55, 85], show: [3.6, -10.4, .2], notice: [['Vinay', 'She’s still up there, by the water.']], suggest: [['Vinay', 'Up beside the stream. That’s where she was sitting.']] },
+    lead: { at: [15, 35, 60, 90], show: 'arch', notice: [['Vinay', 'She’s gone on ahead.']], suggest: [['Vinay', 'There’s an arch at the end, past where she was sitting.']] },
+  },
+  passage: {
+    follow: { at: [12, 30, 55, 85], show: [-2.4, .2, .2], notice: [['Vinay', 'She’s stopped, up ahead.']], suggest: [['Vinay', 'She’s by the end of that dry channel. I should see why.']] },
+    // first the old stain catches the light; then Nerali looks along the channel; then he says what the carving shows; then the wheel is marked
+    road: { at: [30, 60, 95, 135], show: 'wheel', notice: [['Vinay', 'She keeps looking along that channel.']], suggest: [['Vinay', 'In the carving, there’s water all the way through here.']], last: [['Vinay', 'That wheel, past the arch. It must have been for something.']] },
+    cross: { at: [15, 35, 60, 90], show: [4.6, 0, .2], notice: [['Vinay', 'It’s wet all the way through now.']], suggest: [['Vinay', 'She can come through the arch. I’ll go on, and see if she does.']] },
+    done: { at: [20, 45, 75, 105], show: 'on', notice: [['Vinay', 'There’s another arch, on this side.']], suggest: [['Vinay', 'The channel goes on through the wall, beside that arch. So can we.']] },
   },
 };
 // On Continue: one line, so that it is clear where things stand. Nothing is said where there is nothing to recall.
@@ -74,5 +83,6 @@ export const RECAP = {
   field: { boars: [['Vinay', 'Three boars. Walk them out past Kavya.']], one: [['Vinay', 'One out. Two to go.']], two: [['Vinay', 'Just the one left.']], tracks: [['Vinay', 'The boars are out. Kavya’s found something.']], hill: [['Vinay', 'Water in the boars’ tracks. They came down from up there.']] },
   fork: { up: [['Vinay', 'Wet tracks, on a dry hill. I want to see where they start.']], leaf: [['Vinay', 'A green leaf, coming out of bare rock.']], listen: [['Vinay', 'Something’s knocking, inside the hill.']], tap: [['Vinay', 'This is where it’s clearest. I know that knock.']], roots: [['Vinay', 'Three back. And cold air, from behind the roots.']] },
   valley: { bridge: [['Vinay', 'A river. Up here, all this time.']], cross: [['Vinay', 'There’s a door on the far side.']], door: [['Vinay', 'That door’s propped open on something.']], pull: [['Vinay', 'Thatha’s compass. It’s holding up the door.']], stones: [['Vinay', 'The compass is holding that door up. I need something to take its place.']], take: [['Vinay', 'The stone’s holding. I can take his compass.']], open: [['Vinay', 'I’ve got his compass. And he went in under there.']] },
-  cave: { look: [['Vinay', 'He was in here. He must have left something.']], cord: [['Vinay', 'His cord, and his marks. What was he measuring?']], page: [['Vinay', 'The missing page. I should lay it out on his table.']], map: [['Vinay', 'The page fits. Now the survey, on top of it.']], follow: [['Vinay', 'There’s somebody else in here.']] },
+  cave: { look: [['Vinay', 'He was in here. He must have left something.']], cord: [['Vinay', 'His cord, and his marks. What was he measuring?']], page: [['Vinay', 'The missing page. I should lay it out on his table.']], map: [['Vinay', 'The page fits. Now the survey, on top of it.']], follow: [['Vinay', 'There’s somebody else in here.']], met: [['Vinay', 'She said I’d folded it badly. She’s still up there.']], lead: [['Vinay', 'Nerali. She knows Thatha. And she went through that arch.']] },
+  passage: { follow: [['Vinay', 'Nerali’s gone on ahead.']], road: [['Vinay', 'I can walk across. She can’t. She says she needs a road.']], cross: [['Vinay', 'There’s water all the way through now.']], done: [['Vinay', 'We’re both across. The passage goes on.']] },
 };

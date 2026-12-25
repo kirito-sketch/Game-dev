@@ -1,6 +1,6 @@
 // Scene 01, Velaneri. The village and the dry country round it: layout, terrain, ambient life and colliders.
 // Story logic lives in velaneri-story.js. open('now') is the village of the game; open('then') is the same place
-// years ago, when it was green, which only the opening shows.
+// years ago, when it was green, for the opening. open('after') is the green one again, to walk about in.
 import { PALETTE as C, PEOPLE, VIEW } from '../config.js';
 import * as R from '../renderer.js';
 import * as P from '../props.js';
@@ -131,7 +131,7 @@ function fieldTone(f, x, y, ix, iy, fine) {
   return toneOf(C.regur, .5 + (patch - .5) * .8 + (fine - .5) * .2 + (crack < .2 ? .15 : 0), ix, iy);
 }
 function openGround(x, y, ix, iy, fine, edge) {
-  const green = now.era === 'then';
+  const green = now.era !== 'now';
   if (edge > .98) for (const f of FIELDS) if (x > f[0] && x < f[2] && y > f[1] && y < f[3]) return fieldTone(f, x, y, ix, iy, fine);
   // capstones over the culvert, crossing the road from the channel to the inspection slab
   if (Math.abs(x - CH.fork) < .48 && y > SLAB.y1 && y < CH.mouth) {
@@ -301,7 +301,7 @@ let busOpen, busShut;
 export function open(era = 'now') {
   const me = { era, water: [], cap: [], slab: [], trail: [] }, withMe = fn => (...a) => { const was = now; now = me; fn(...a); now = was; };
   me.stage = makeStage({
-    rect: era === 'now' ? VIEW.world : GREEN_RECT, season: era === 'now' ? 'dry' : 'green',
+    rect: era === 'then' ? GREEN_RECT : VIEW.world, season: era === 'now' ? 'dry' : 'green',
     ground: withMe((stage, ...box) => { me.stage = stage; bakeGround(stage, ...box); }),
     place: withMe(stage => { me.stage = stage; placeVillage(); placeCountry(); }),
     around: withMe(fn => fn()),

@@ -1,5 +1,6 @@
 // The puzzle box, held close. Three carved discs, a lid that is felt rather than seen, and a worn patch to knock on.
 // Drawn in game pixels like everything else. Works with a pointer, touch or the keyboard. Nothing here can be failed.
+import { noted } from './notes.js';
 import { drawSymbol } from './pictures.js';
 import { BOX } from './data/house-dialogue.js';
 import { cue } from './audio.js';
@@ -32,11 +33,11 @@ function aim() {
   keep(); stage = s; mark = false; help = ladder(BOX.help[s].at, on.help[s]);
 }
 function keep() { if (help && on) { on.help[stage] = { t: Math.round(help.t), level: help.level, tries: help.tries }; on.helped(on.help); } }
-function give(step) {
-  if (!step) return; const h = BOX.help[stage]; mark = step === 4; glow = 3;
+function give(step, asked) {
+  if (!step) return; noted('hint', { asked }); const h = BOX.help[stage]; mark = step === 4; glow = 3;
   if (step > 1) note(h.say[step - 2]); cue('glint'); keep();
 }
-function askHelp() { if (on && !lift && settings.hints) { cue('hint'); give(help.ask()); } }
+function askHelp() { if (on && !lift && settings.hints) { cue('hint'); give(help.ask(), true); } }
 function read() { const d = $('box-diary'), show = d.hidden; d.hidden = !show; $('box-read').setAttribute('aria-expanded', show); if (show) { drawPicture(d.querySelector('canvas'), CLUES.diary[0]); d.querySelector('p').textContent = CLUES.diary[2]; } cue('paper'); }
 export function turn(k) {
   if (!on || lift) return;
@@ -45,12 +46,12 @@ export function turn(k) {
 }
 export function tryLid() {
   if (!on || lift) return;
-  knocks = 0; thud = 1; const n = pegs(); cue('lid', n); note(BOX.pegs[n]); if (n < 3) { on.tries = on.tried(); help.tried(5); } else on.felt = true; aim();
+  knocks = 0; thud = 1; const n = pegs(); cue('lid', n); note(BOX.pegs[n]); if (n < 3) { on.tries = on.tried(); help.tried(5); } else { if (!on.felt) noted('further'); on.felt = true; } aim();
 }
 export function knock() {
   if (!on || lift) return;
   thud = 1; cue('knock', knocks + 1);
-  if (!aligned()) { help.tried(4); return note(BOX.dull); }
+  if (!aligned()) { help.tried(4); noted('try'); return note(BOX.dull); }
   on.felt = true; aim(); knocks++; note(BOX.knocks[Math.min(3, knocks)]);
   if (knocks >= 3) { lift = .01; cue('lid', 'open'); }
 }

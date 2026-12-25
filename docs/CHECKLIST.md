@@ -1,6 +1,71 @@
 # KONERU checklist
 
-## Checkpoint 14: guidance and play (waiting for review)
+## Checkpoint 18: the whole campaign, New Game to the credits (released to `main` on Arun's word, 25 December 2026)
+
+[What was built, how it was tested, playtime and limits](CAMPAIGN-REVIEW.md). [Decisions and how to resume](PRODUCTION.md).
+
+- [x] Chapter III, the rest: the turning gallery, the divided channel, the memory pool and Thatha's survey.
+- [x] Chapter IV: the bus stand and the delivery books, the pump yard after dark, the lesson he remembers, the bout.
+- [x] Chapter V: the court under the pumps, the carving, the last gate in saved steps.
+- [x] Chapter VI: the board shared, the field gate, goodbye, the last bend, home.
+- [x] The ending, the name, the credits, walking through the village after the rains, watching it again.
+- [x] Help, recap, diary, sound, saves and Reduced Motion in every new place.
+- [x] A pretend player goes from New Game to the credits by keyboard alone, and another by mouse alone.
+- [x] Arun asked for the release to `main`.
+- [ ] Real first-time players, with `#playtest`.
+- [ ] Safari, Firefox and physical devices.
+- [ ] Sound judged by ear, start to end.
+
+## Checkpoint 17: Chapter III as far as the Dry Passage (approved, not released)
+
+On `development` only. [What was built, films, speed and limits](DRY-PASSAGE-REVIEW.md).
+
+- [x] Her manner: level with him now and then, behind when he runs, single file where it is narrow, small things of her own when he stands, attention on the wheel he is using, waiting and greeting.
+- [x] Water: shallow, deep and current; sealed boards part her water, bars do not; water falls between two levels. `#riverlab`
+- [x] She goes with him between places. Where she is and how she is are kept.
+- [x] Chapter II runs into Chapter III. Older finished saves go on without starting again.
+- [x] The first conversation, in the approved words.
+- [x] The Dry Passage and the first puzzle, with four steps of help, sound and saves.
+- [x] No setting of any gate traps him. Tested from every place he can reach.
+- [x] The whole earlier regression, new tests, speed and memory.
+- [x] Arun: the Dry Passage and how she moves approved, 25 December 2026.
+- [ ] Safari, Firefox and physical devices.
+- [x] Next: the other places of Chapter III, the water memories, the survey, the later puzzles. See checkpoint 18.
+
+## Checkpoint 16: the mechanics of Chapter III (mechanics approved)
+
+Prototypes only, on `development`. No story, no final places, nothing on the live site. [How to open them, how they work, limits and speed](CHAPTER-3-PROTOTYPES.md).
+
+- [x] Water that fills, empties, branches, is turned, runs backwards, is cut off, comes back from either end, and can be held. `#waterlab`
+- [x] The stranger goes along with Vinay: beside him, out of his way, only where her water joins. `#companionlab`
+- [x] The eleven moments of the brief in one small room. No way to fail. `#togetherlab`
+- [x] The three rooms are fetched only when asked for and keep their own save.
+- [x] Tests for the rules and the rooms, the whole earlier regression, speed and memory.
+- [x] Arun and ChatGPT: the mechanics approved for further work, 25 December 2026. How it looks and moves is judged in checkpoint 17.
+- [x] Arun and ChatGPT: the words, place and puzzle of the first part.
+- [ ] Safari, Firefox and physical devices.
+
+### Decided by the directors for Chapter III
+
+- She can go with him wherever connected water runs, he may leave her behind for a while, and her way can always be restored.
+- She gives her name in their first proper conversation, and only then does the label change.
+- Water can replay what it saw: first Raghava and Dev surveying together, later and separately a pipe with a blue band being put in. Dev's part is not shown.
+- The compass becomes ordinary brass help for reading the survey. It detects nothing.
+- She carries part of a survey drawing by Raghava.
+- Vinay notices that she is strange and may ask. Nothing is confirmed before Chapter V.
+- Three small places that connect, three main puzzles (open a way, ask her to hold a current, restore a broken way), about 10 to 12 minutes.
+- Her help is asked for with the control that already exists.
+
+## Checkpoint 15: release, playtests, and looking ahead (approved)
+
+- [x] Checkpoint 14 released on 25 December 2026. [What was checked, and how to go back](RELEASES.md).
+- [x] `#playtest` for watching first-time players, on `development` only. [How to run one](PLAYTEST.md).
+- [x] [What Chapter III would need](CHAPTER-3-FEASIBILITY.md). Nothing of it is built.
+- [x] Arun: `#playtest` approved, 25 December 2026.
+- [ ] **Arun: playtests with people who have never seen the game.**
+- [x] Arun and ChatGPT: the questions at the end of the Chapter III document. Answers are under checkpoint 16.
+
+## Checkpoint 14: guidance and play (approved and released)
 
 - [x] Every step audited for somebody who knows nothing: [the audit](GAMEPLAY-AUDIT.md), with 21 faults and what was done.
 - [x] One system of help in every scene and puzzle. Four steps, by progress and not by the clock on the wall. H, or the question mark, asks.
@@ -11,7 +76,7 @@
 - [x] One line about where things stood on Continue.
 - [x] Pretend players: whole game by keyboard alone and by mouse alone, lost, mistaken, muted, hints off, closed at bad moments.
 - [x] Regression, performance, memory, recordings, [review notes](GUIDANCE-REVIEW.md).
-- [ ] **Arun: play it from New Game, and review the help, the new lines and the boars.**
+- [x] Arun: approved for release, 25 December 2026.
 - [ ] **Somebody who has never seen it plays it, with nobody helping.** No test replaces this.
 - [ ] Safari, Firefox and physical devices.
 - [ ] Next: the conversation with the stranger. **Not started.**

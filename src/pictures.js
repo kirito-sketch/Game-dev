@@ -13,6 +13,8 @@ export function drawSymbol(g, name, x, y, ink, glow, k = 1) {
   const rows = SIGNS[name];
   for (const [dx, dy, c] of [[1, 1, glow], [0, 0, ink]]) { g.fillStyle = c; rows.forEach((r, j) => [...r].forEach((q, i) => { if (q === '#') g.fillRect(x + i * k + dx, y + j * k + dy, k, k); })); }
 }
+// pictures that belong to a later chapter come with it: name -> (g) => …
+export const MORE = {};
 export function drawPicture(c, kind) {
   const W = c.width = 56, H = c.height = 36, g = c.getContext('2d');
   const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, ink = '#4a3a5c';
@@ -41,11 +43,13 @@ export function drawPicture(c, kind) {
   } else if (kind === 'page') { // a ragged stub in the binding
     px(0, 0, W, H, '#8a5a3c'); px(28, 2, 26, 32, '#efe2c2'); for (let y = 2; y < 34; y++) px(28 - 5 - (n(2, y) * 6 | 0), y, 5 + (n(2, y) * 6 | 0), 1, '#cfc0a0'); px(27, 1, 2, 34, '#5c3626'); for (let k = 0; k < 6; k++) px(33, 7 + k * 4, 16 - (k * 5) % 7, 1, '#8b7a90');
   } else {
-    paper();
+    paper(); if (MORE[kind]) return MORE[kind]({ px, path, boat, cuts, paper, n, W, H, ink, blue: '#2f7f8c', red: '#a83c2a' });
     if (kind === 'boat') { boat(8, 12, true); path([[4, 20], [22, 20]], '#2f7f8c', 1); path([[30, 16], [48, 16], [43, 12]], '#a83c2a', 1); path([[48, 16], [43, 20]], '#a83c2a', 1); path([[48, 24], [30, 24], [35, 20]], ink, 1); path([[30, 24], [35, 28]], ink, 1); }
     if (kind === 'tracks') for (const [x, y] of [[8, 27], [16, 20], [25, 24], [33, 16], [42, 19], [48, 9]]) { px(x, y, 2, 4, ink); px(x + 3, y - 1, 2, 4, ink); px(x, y + 2, 2, 1, '#2f7f8c'); px(x + 3, y + 1, 2, 1, '#2f7f8c'); }
     if (kind === 'knock') { path([[4, 26], [18, 26]], ink, 2); path([[4, 30], [18, 30]], ink, 2); px(18, 24, 3, 9, ink); for (const [k, r] of [[0, 5], [1, 10], [2, 15]]) for (let a = -.75; a < .75; a += .06) px(Math.round(23 + k * 2 + Math.cos(a) * r), Math.round(24 + Math.sin(a) * r - r * .35), 1, 1, k ? '#a83c2a' : ink); for (let k = 0; k < 3; k++) px(5 + k * 5, 19, 2, 3, '#a83c2a'); }
     if (kind === 'story') { for (const [x, y, r] of [[27, 9, 7], [17, 11, 5], [38, 11, 5]]) for (let a = 0; a < 6.283; a += .08) px(Math.round(x + Math.cos(a) * r * 1.3), Math.round(y + Math.sin(a) * r * .7), 1, 1, ink); path([[26, 14], [26, 24]], ink, 3); for (const x of [15, 20, 35, 40]) path([[x, 14], [x, 23]], ink, 1); for (let k = 0; k < 3; k++) path([[10 + k * 4, 27 + k * 3], [44 - k * 4, 27 + k * 3]], '#2f7f8c', 1); }
+    if (kind === 'passage') { px(0, 0, W, H, '#a9a2a4'); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (n(x >> 1, y >> 1) > .86) px(x, y, 1, 1, '#97909a'); for (let a = 0; a < 3.15; a += .03) { px(Math.round(24 - Math.cos(a) * 13), Math.round(21 - Math.sin(a) * 14), 2, 2, ink); px(Math.round(24 - Math.cos(a) * 13) + 1, Math.round(21 - Math.sin(a) * 14) + 1, 1, 1, '#d8d2cc'); } px(11, 21, 2, 6, ink); px(37, 21, 2, 6, ink); for (let a = 0; a < 6.3; a += .12) px(Math.round(47 + Math.cos(a) * 4), Math.round(14 + Math.sin(a) * 4), 1, 1, ink); px(47, 11, 1, 7, ink); px(44, 14, 7, 1, ink); px(47, 18, 1, 8, ink); for (let j = 0; j < 3; j++) for (let x = 2; x < 54; x++) px(x, 26 + j * 3 + Math.round(Math.sin(x * .55 + j * 2) * 1), 1, 1, j === 1 ? '#5fa6a8' : '#2f7f8c'); }
+    if (kind === 'nerali') { path([[6, 28], [50, 28]], '#2f7f8c', 1); path([[10, 31], [46, 31]], '#5fa6a8', 1); px(26, 7, 6, 6, '#8a5a42'); px(25, 5, 8, 4, '#2c2840'); px(24, 7, 3, 14, '#2c2840'); px(25, 13, 8, 8, '#1d6f76'); px(24, 21, 10, 6, '#186a70'); px(23, 26, 12, 1, '#0f4c54'); px(33, 15, 3, 2, '#8a5a42'); boat(36, 21); }
     if (kind === 'river') { for (const y of [20, 25, 30]) for (let x = 4; x < 52; x++) px(x, y + Math.round(Math.sin(x * .5 + y) * 1), 1, 1, '#2f7f8c'); px(12, 15, 32, 3, ink); for (const x of [15, 27, 39]) px(x, 18, 3, 8, ink); }
     if (kind === 'lotus') { const lobe = (cx, w, h, lean) => { for (let q = 0; q <= 1; q += .03) { const s = Math.sin(q * 3.1416) * w, x = cx + lean * q, y = 26 - q * h; px(Math.round(x - s), Math.round(y), 1, 1, ink); px(Math.round(x + s), Math.round(y), 1, 1, ink); } }; lobe(28, 5, 20, 0); lobe(24, 5, 17, -8); lobe(32, 5, 17, 8); lobe(21, 4, 11, -14); lobe(35, 4, 11, 14); for (let x = 10; x < 46; x++) px(x, 30 + Math.round(Math.sin(x * .7)), 1, 1, '#2f7f8c'); }
     if (kind === 'fork') { boat(21, 3); path([[27, 10], [27, 18], [17, 30]], ink, 2); path([[28, 18], [38, 30]], ink, 2); }

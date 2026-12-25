@@ -1,11 +1,17 @@
 // Somebody who has never seen the game: lost, impatient, mistaken, or closing the window at a bad moment.
 // These are machines pretending. They show that help arrives and that nothing breaks. They cannot show that it is enjoyable.
 import { makePlayer } from './walk.mjs';
+// the later chapters: every step that waits for him. Bouts have help of their own, and one step plays by itself
+const LATER = ['gallery', 'divide', 'pool', 'stand', 'yard', 'court', 'gate', 'village', 'meadow', 'home'], ALONE = ['yard/spar', 'gate/first', 'gate/third', 'pool/edge', 'village/come', 'home/end', 'court/come', 'divide/lost', 'gallery/held'], late = [];
+for (const scene of LATER) for (const step of Object.keys((await import(`../src/data/${scene}-dialogue.js`)).GUIDE)) if (!ALONE.includes(scene + '/' + step)) late.push([scene, step]);
+const MET = { 'divide/lost': { came: 1 }, 'gallery/both': { came: 1, jam: 1 }, 'gallery/held': { came: 1, jam: 1, asked: 1 }, 'divide/back': { came: 1 } }, BELOW = ['gallery', 'divide', 'pool', 'court', 'gate'];
+const seedOf = key => { const [scene, step] = key.split('/'); return { clues: [], items: ['compass'], scene, x: null, y: null, scenes: { [scene]: { step, met: MET[key] || { came: 1 } } }, ...(BELOW.includes(scene) ? {} : { company: null }) }; };
 export function playerTests({ test, open, step, st, talk, meet, place, tapThing, ok, resumed, ALL }) {
   const K = (p, f, a) => p.evaluate(f, a), text = (p, id) => p.evaluate(id => { const e = document.getElementById(id); return e.hidden || e.closest('[hidden]') ? '' : e.textContent; }, id), saved = p => K(p, () => JSON.parse(localStorage.getItem('koneru:save:v2')));
   const again = async p => { await K(p, () => dispatchEvent(new Event('pagehide'))); await p.reload(); await p.waitForSelector('[data-ready]'); await K(p, () => { __koneru.freeze(); __koneru.step(.3); }); };
   // every place where somebody may be looking for the way on
   const V = { board: 'basin', choke: true, met: { kavya: 1, fold: 1 } }, L = { board: 'culvert', choke: false, met: { kavya: 1, dev: 1 }, can: true }, at = (scene, x, y, s) => ({ scene, x, y, scenes: { [scene]: { met: { came: 1, home: 1 }, ...s } } });
+  const HER = { scene: 'passage', x: -2.55, y: -.25, yaw: 0, mode: 'follow' };
   const STATES = {
     'velaneri/meet': at('velaneri', 0, 2.2, { step: 'boat' }), 'velaneri/basin': at('velaneri', 0, 2.2, { step: 'boat', ...V }), 'velaneri/stuck': at('velaneri', 0, 2.2, { step: 'boat', ...V, board: 'culvert' }), 'velaneri/clear': at('velaneri', 0, 2.2, { step: 'boat', ...V, choke: false }),
     'velaneri/slab': at('velaneri', 0, 2.2, { step: 'slab', ...L }), 'velaneri/amma': at('velaneri', 0, 2.2, { step: 'amma', ...L, met: { kavya: 1 }, brushed: true, can: false }), 'velaneri/house': at('velaneri', 0, 2.2, { step: 'house', ...L }), 'velaneri/well': at('velaneri', 0, 2.2, { step: 'well', ...L }), 'velaneri/done': at('velaneri', 0, 2.2, { step: 'done', ...L }),
@@ -13,29 +19,38 @@ export function playerTests({ test, open, step, st, talk, meet, place, tapThing,
     'field/suri': at('field', 6, 6.4, { step: 'suri' }), 'field/boars': at('field', 6, 6.4, { step: 'boars' }), 'field/one': at('field', 6, 6.4, { step: 'boars', out: [true, false, false] }), 'field/two': at('field', 6, 6.4, { step: 'boars', out: [true, false, true] }), 'field/tracks': at('field', -3, -4, { step: 'tracks' }), 'field/hill': at('field', -3, -9.4, { step: 'hill' }),
     'fork/up': at('fork', .2, 10, { step: 'up' }), 'fork/leaf': at('fork', .2, 1, { step: 'leaf' }), 'fork/listen': at('fork', 3, -1, { step: 'listen' }), 'fork/tap': at('fork', 3, -1, { step: 'tap' }), 'fork/roots': at('fork', 3, -1, { step: 'roots' }),
     'valley/bridge': at('valley', 0, 8.6, { step: 'bridge' }), 'valley/cross': at('valley', 0, -.4, { step: 'cross' }), 'valley/door': at('valley', 0, -6, { step: 'door' }), 'valley/pull': at('valley', 0, -7, { step: 'compass' }), 'valley/stones': at('valley', 0, -7, { step: 'compass', met: { came: 1, pull: 1 } }), 'valley/take': at('valley', 0, -7, { step: 'compass', held: true }), 'valley/open': at('valley', 0, -7, { step: 'open' }),
-    'cave/look': at('cave', -.6, 4, { step: 'search' }), 'cave/cord': at('cave', -.6, 4, { step: 'search', met: { cord: 1 } }), 'cave/page': at('cave', -.6, 4, { step: 'page' }), 'cave/map': at('cave', -.6, 4, { step: 'map' }), 'cave/follow': at('cave', -.6, 4, { step: 'follow' }),
+    'cave/look': at('cave', -.6, 4, { step: 'search' }), 'cave/cord': at('cave', -.6, 4, { step: 'search', met: { cord: 1 } }), 'cave/page': at('cave', -.6, 4, { step: 'page' }), 'cave/map': at('cave', -.6, 4, { step: 'map' }), 'cave/follow': at('cave', -.6, 4, { step: 'follow' }), 'cave/met': at('cave', -.6, 4, { step: 'met' }), 'cave/lead': at('cave', -.6, 4, { step: 'lead' }),
+    'passage/follow': { ...at('passage', -7.4, -2.6, { step: 'follow' }), company: HER }, 'passage/road': { ...at('passage', -1, -1.6, { step: 'road' }), company: HER }, 'passage/cross': { ...at('passage', -1, -1.6, { step: 'fill', met: { came: 1, joined: 1 } }), company: { ...HER, mode: 'wait' } },
   };
-  const begin = (key, more = {}) => open(more.ctx || {}, { save2: { journal: true, ...STATES[key], ...more } });
+  const begin = (key, more = {}) => open(more.ctx || {}, { save2: { journal: true, ...(STATES[key] || seedOf(key)), ...more } });
   const keys = Object.keys(STATES);
 
   return [
-    ...[false, true].map(mouse => test(`a whole game, New Game to the last line, by ${mouse ? 'mouse' : 'keyboard'} alone, films skipped`, async () => {
+    ...[false, true].map(mouse => test(`a whole game, New Game to the credits, by ${mouse ? 'mouse' : 'keyboard'} alone, films skipped`, async () => {
       const p = await open(mouse ? {} : { reducedMotion: 'reduce' }, { title: true }); if (mouse) await p.click('#new'); else { await p.focus('#new'); await p.keyboard.press('Enter'); await p.keyboard.press('m'); } await step(p, 2); if (mouse) await p.click('#skip'); else { await p.focus('#skip'); await p.keyboard.press('Enter'); }
-      const parts = [], P = makePlayer(p, { mouse, wait: s => step(p, s), log: m => parts.push(m) }); for (const n of ['village', 'house', 'field', 'fork', 'valley', 'cave']) await P[n]();
-      const j = await saved(p); ok(j.scenes.cave.step === 'met' && ['boat', 'cuts', 'diary', 'page', 'map', 'well', 'listen', 'story', 'tracks', 'knock', 'river', 'compass', 'torn', 'survey', 'blueboat'].every(c => j.clues.includes(c)) && !await K(p, () => __koneru.R.blanks()), JSON.stringify(j.clues)); return p;
+      const parts = [], P = makePlayer(p, { mouse, wait: s => step(p, s), log: m => parts.push(m) }); for (const n of ['village', 'house', 'field', 'fork', 'valley', 'cave', 'passage', 'gallery', 'divide', 'pool', 'stand', 'yard', 'lesson', 'court', 'gate', 'last']) await P[n]();
+      const j = await saved(p); ok(j.done && j.scene === 'restored' && j.scenes.cave.step === 'lead' && j.scenes.passage.step === 'done' && await p.locator('#finale').count() === 1 && ['boat', 'cuts', 'diary', 'page', 'map', 'well', 'listen', 'story', 'tracks', 'knock', 'river', 'compass', 'torn', 'survey', 'blueboat', 'nerali', 'road', 'friends', 'bluepipe', 'register', 'gauges', 'feet', 'ten', 'share', 'goodbye', 'stay'].every(c => j.clues.includes(c)), JSON.stringify([j.done, j.scene, await p.locator('#finale').count(), j.clues])); return p;
     })),
     // help by the clock, in every state: a sign in the place, then what is seen, then what to try, then a mark. Never two at once
     ...[0, 1, 2, 3, 4, 5].map(n => test(`help comes by itself, in four steps, whatever he is looking for (${n + 1} of 6)`, async () => {
       let p; const bad = []; for (const key of keys.filter((_, k) => k % 6 === n)) {
         if (p) await p.context().close(); p = await begin(key);
         const r = await K(p, async key => { const k = __koneru, { GUIDE, WAITS } = await import('/src/data/guidance.js'), [scene, id] = key.split('/'), plan = GUIDE[scene][id], line = () => document.getElementById('line').textContent, seen = [], when = []; if (!plan) return { bad: 'no plan' };
-          for (let t = 0, was = 0; t < 230 && seen.length < 4; t += .5) { k.step(.5, 1 / 20); if (k.guide.key !== key) return { bad: 'now ' + k.guide.key, t }; if (k.guide.level !== was) { was = k.guide.level; when.push(Math.round(k.guide.t)); seen.push(was); if (was === 1 && !k.help && !(k.story.S.louder > 0 || k.story.S.echo >= 0)) return { bad: 'nothing to see' }; if (was > 1 && was < 4 && !line()) return { bad: 'nothing said' }; if (was === 4 && !k.help) return { bad: 'no mark' }; } }
+          for (let t = 0, was = 0; t < 230 && seen.length < 4; t += .5) { k.step(.5, 1 / 20); if (k.guide.key !== key) return { bad: 'now ' + k.guide.key, t }; if (k.guide.level !== was) { was = k.guide.level; when.push(Math.round(k.guide.t)); seen.push(was); if (was === 1 && !k.help && !(k.story.S.louder > 0 || k.story.S.echo >= 0 || k.story.S.tell < 5)) return { bad: 'nothing to see' }; if (was > 1 && was < 4 && !line()) return { bad: 'nothing said' }; if (was === 4 && !k.help) return { bad: 'no mark' }; } }
           return { seen: seen.join(''), when, least: (plan.at || WAITS)[0], words: [plan.notice, plan.suggest].every(l => l && l.length === 1) }; }, key);
         if (r.bad || r.seen !== '1234' || r.when[0] < r.least - 1 || !r.words) bad.push(key + ' ' + JSON.stringify(r));
       } ok(!bad.length, bad.join('; ')); return p;
     })),
+    ...[0, 1, 2, 3, 4].map(n => test(`help comes by itself in the later chapters too (${n + 1} of 5)`, async () => {
+      let p; const bad = []; for (const [scene, step_] of late.filter((_, k) => k % 5 === n)) {
+        const key = scene + '/' + step_; if (p) await p.context().close(); p = await open({}, { save2: { journal: true, ...seedOf(key) } });
+        const r = await K(p, key => { const k = __koneru, seen = [], line = () => document.getElementById('line').textContent; for (let t = 0; t < 6; t += .5) k.step(.5, 1 / 20); for (let n = 0; n < 40 && k.talking(); n++) { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', key: 'e' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e' })); k.step(.5, 1 / 20); }
+          for (let t = 0, was = 0; t < 260 && seen.length < 4; t += .5) { if (!k.story) return 'the story is gone'; if (k.guide.key && k.guide.key !== key) return 'now ' + k.guide.key; k.step(.5, 1 / 20); if (k.guide.level !== was) { was = k.guide.level; seen.push(was); if (was > 1 && was < 4 && !line()) return 'nothing said'; if (was === 4 && !k.help) return 'no mark'; if (k.help && !k.help.at.every(Number.isFinite)) return 'points nowhere'; } }
+          return seen.join('') === '1234' ? '' : 'only ' + seen.join(''); }, key); if (r) bad.push(key + ': ' + r);
+      } ok(!bad.length, bad.join('; ')); return p;
+    })),
     test('walking about is not getting anywhere: the clock runs on, and a real step forward starts it again', async () => {
-      const p = await begin('velaneri/basin'); for (let n = 0; n < 11; n++) { const k = 'dasw'[n % 4]; await p.keyboard.down(k); await step(p, 2.2); await p.keyboard.up(k); } ok(await K(p, () => __koneru.guide.level) >= 1, 'help for somebody who keeps walking: ' + await K(p, () => __koneru.guide.t));
+      const p = await begin('velaneri/basin'); for (let n = 0; n < 14; n++) { const k = 'dasw'[n % 4]; await p.keyboard.down(k); await step(p, 2.2); await p.keyboard.up(k); } ok(await K(p, () => __koneru.guide.level) >= 1, 'help for somebody who keeps walking: ' + await K(p, () => __koneru.guide.t));
       await tapThing(p, 'board', 6); await step(p, 3); const g = await K(p, () => [__koneru.guide.key, __koneru.guide.level]); ok(g.join() === 'velaneri/stuck,0', g.join()); return p;
     }),
     test('the clock stops for talk, the pause menu, the journal, a letter and anything that plays by itself', async () => {
@@ -48,7 +63,7 @@ export function playerTests({ test, open, step, st, talk, meet, place, tapThing,
       for (let n = 1; n <= 4; n++) { if (n % 2) await p.keyboard.press('h'); else await p.click('#ask'); await step(p, .4); ok(await level() === n, `step ${n}: ${await level()}`); said.push(await text(p, 'line')); if (n < 4) ok(!await K(p, () => __koneru.help && __koneru.help.step === 4), 'marked too soon'); await p.keyboard.press('h'); await step(p, .1); ok(await level() === n, 'mashing the key does not hurry it'); await step(p, 14); }
       ok(!said.slice(0, 3).join(' ').includes('loudest') && said[3].includes('loudest'), said.join(' | ')); return p;
     }),
-    ...[['velaneri/basin', 'house/box', 'field/boars'], ['fork/listen', 'valley/stones', 'cave/follow']].map(where => test(`Show Hints off: nothing helps unasked, for minutes (${where.map(k => k.split('/')[0]).join(', ')})`, async () => {
+    ...[['velaneri/basin', 'house/box', 'field/boars'], ['fork/listen', 'valley/stones', 'cave/follow'], ['passage/road', 'passage/cross'], ['gallery/try', 'divide/cross'], ['pool/survey', 'stand/numbers'], ['yard/gates', 'court/turn'], ['village/share', 'meadow/follow', 'home/pot']].map(where => test(`Show Hints off: nothing helps unasked, for minutes (${where.map(k => k.split('/')[0]).join(', ')})`, async () => {
       const bad = []; let p; for (const key of where) { if (p) await p.context().close(); p = await begin(key); await K(p, () => { localStorage.setItem('koneru:settings:v1', JSON.stringify({ hints: false })); }); await p.reload(); await p.waitForSelector('[data-ready]'); await K(p, () => __koneru.freeze()); await step(p, 4);
         const r = await K(p, () => { const k = __koneru, out = []; for (let t = 0; t < 170; t++) { k.step(1, 1 / 20); if (k.help || k.guide.level) out.push('helped at ' + t); if (!document.getElementById('hint').hidden) out.push('note at ' + t); } return out[0]; }); if (r) bad.push(key + ' ' + r); if (await p.locator('#ask').isVisible()) bad.push(key + ' button'); await p.keyboard.press('h'); await step(p, .4); if (!(await text(p, 'line')).startsWith('Hints are off') || await K(p, () => __koneru.guide.level)) bad.push(key + ' H'); }
       ok(!bad.length, bad.join('; ')); return p;

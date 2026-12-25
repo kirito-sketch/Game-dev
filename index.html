@@ -17,6 +17,7 @@
     <button id="new" type="button">New Game</button>
     <button id="continue" type="button" disabled>Continue</button>
     <button id="settings" type="button">Settings</button>
+    <button id="ending" type="button" hidden>The ending</button>
     <button id="credits" type="button">Credits</button>
   </nav>
   <p id="unkept" hidden></p>
@@ -55,6 +56,7 @@
   <label><input type="checkbox" id="set-hints"><i></i><span>Show hints</span></label>
   <label><input type="checkbox" id="set-large"><i></i><span>Larger text</span></label>
   <label><input type="checkbox" id="set-calm"><i></i><span>Reduced motion</span></label>
+  <label><input type="checkbox" id="set-gentle"><i></i><span>Slower staff practice</span></label>
   <label><input type="checkbox" id="set-sound"><i></i><span>Sound (M)</span></label>
   <label class="fader"><span>Music</span><input type="range" id="set-music" min="0" max="10" step="1"></label>
   <label class="fader"><span>Effects</span><input type="range" id="set-effects" min="0" max="10" step="1"></label>
@@ -81,15 +83,15 @@
   <p id="pages-note" aria-live="polite"></p>
   <div class="row"><button id="pages-left" type="button">Turn left</button><button id="pages-right" type="button">Turn right</button><button id="pages-lift" type="button" hidden>Lift the survey</button><button id="pages-ask" type="button">Hint</button><button id="pages-leave" type="button">Put it away</button></div>
 </dialog>
+<dialog id="desk-view" class="frame" aria-label="Papers, close up">
+  <canvas id="desk-art" tabindex="0"></canvas>
+  <p id="desk-note" aria-live="polite"></p>
+  <div class="row" id="desk-row"></div>
+</dialog>
 <dialog id="confirm" class="frame" aria-labelledby="confirm-title"><form method="dialog">
   <h2 id="confirm-title"></h2><p id="confirm-text"></p>
   <div class="row"><button id="confirm-no" value="no">Keep it</button><button id="confirm-yes" value="yes">Begin again</button></div>
 </form></dialog>
-<dialog id="end-card" class="frame" aria-labelledby="end-title">
-  <h2 id="end-title"></h2><p id="end-text"></p><p id="end-note" class="keys"></p>
-  <button id="stay" type="button" autofocus>Look around a little longer</button>
-  <button id="again" type="button">Main menu</button>
-</dialog>
 <noscript>KONERU needs JavaScript to draw the village.</noscript>
 <script type="module" src="src/main.js"></script>
 </body>

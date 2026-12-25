@@ -5,7 +5,7 @@
   get kokoro-v1.0.onnx and voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx/releases
   v/bin/python tools/voices.py path/to/kokoro [id pattern]
 
-The words come from src/data/opening.js, story.js and src/sound/voices.js, so change them there and run this again.
+The words come from src/data/opening.js, story.js, ending.js, chapter-*.js and src/sound/voices.js, so change them there and run this again.
 Needs node and ffmpeg. The voices here are Kokoro's stock voices, alone or blended. Nobody real is imitated."""
 import json, os, re, subprocess, sys, tempfile
 import numpy as np, soundfile as sf
@@ -13,8 +13,9 @@ from kokoro_onnx import Kokoro
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); KIT, ONLY = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ''
 OUT = os.path.join(ROOT, 'assets/audio/voice'); os.makedirs(OUT, exist_ok=True)
 WORDS = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f"""
-const o = await import('{ROOT}/src/data/opening.js'), s = await import('{ROOT}/src/data/story.js'), v = await import('{ROOT}/src/sound/voices.js');
-console.log(JSON.stringify([...o.CUES, ...s.CUES].map(c => [c.id, c.voice, c.text]).concat(Object.entries(v.SPOKEN).map(([t, id]) => [id, id === 'me-01' ? 'Young Vinay' : 'Raghava', t]))));"""]))
+const o = await import('{ROOT}/src/data/opening.js'), s = await import('{ROOT}/src/data/story.js'), v = await import('{ROOT}/src/sound/voices.js'), e = await import('{ROOT}/src/data/ending.js');
+const more = await Promise.all(['three', 'four', 'five'].map(n => import('{ROOT}/src/data/chapter-' + n + '.js')));
+console.log(JSON.stringify([...o.CUES, ...s.CUES, ...e.CUES].map(c => [c.id, c.voice, c.text]).concat(Object.entries(Object.assign({{}}, v.SPOKEN, ...more.map(m => m.SPOKEN))).map(([t, id]) => [id, id === 'me-01' ? 'Young Vinay' : 'Raghava', t]))));"""]))
 k = Kokoro(f'{KIT}/kokoro-v1.0.onnx', f'{KIT}/voices-v1.0.bin')
 mix = lambda **w: sum(k.get_voice_style(n) * x for n, x in w.items()).astype(np.float32)
 ROOM = 'aecho=0.9:0.5:23|37|53:0.16|0.12|0.08'
@@ -25,6 +26,8 @@ CAST = {
     'Young Vinay': (mix(hf_beta=.5, af_bella=.5), .96, 3.2, 'highpass=160,lowpass=8200,' + ROOM),
     'Conductor': (mix(hm_omega=.3, am_fenrir=.7), 1.08, .6, 'highpass=300,lowpass=4200,aecho=0.8:0.5:60:0.2'),
     'Lakshmi Amma': (mix(hf_alpha=.65, bf_emma=.35), .86, -1.1, 'highpass=100,lowpass=8200,' + ROOM),
+    'Kavya': (mix(af_bella=.6, hf_beta=.4), 1.02, .4, 'highpass=140,lowpass=8200,' + ROOM),
+    'Chinna': (mix(hf_beta=.4, af_bella=.6), 1.1, 3.6, 'highpass=180,lowpass=8400,' + ROOM),
     'The woman in the water': (mix(hf_beta=.4, bf_isabella=.6), .8, 0, 'highpass=110,lowpass=8400,aecho=0.9:0.7:110|230|410:0.22|0.17|0.11'),
 }
 SAY = {'Velaneri': 'Vela-neri', 'Aadhirai': 'Aadhi-rye', 'Vinay': 'Vinnay', 'Thatha': 'Tahtha', 'And then?': 'And... then?', '’': "'", '“': '', '”': ''}

@@ -113,6 +113,7 @@ export const EFFECTS = {
 };
 // what each announced moment sounds like. A function may choose by its detail; an array plays together
 export const CUES = {
+  'drip': 'drip',
   footstep: d => 'step-' + (d.surface || 'earth'), interact: 'interact',
   'ui-move': 'ui-move', 'ui-press': 'ui-press', 'ui-back': 'ui-back', 'ui-toggle': on => on ? 'ui-on' : 'ui-off', next: 'ui-next', pause: 'ui-pause', journal: 'page', goal: 'goal', start: 'start',
   board: 'board', leaves: 'leaves', 'tap-off': 'tap-off', water: n => n > .5 ? 'gush' : 'trickle', 'boat-return': 'boat', splash: 'splash', brush: 'brush',
