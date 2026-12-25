@@ -7,12 +7,14 @@ import * as house from './scenes/house.js';
 import * as field from './scenes/field.js';
 import * as fork from './scenes/fork.js';
 import * as valley from './scenes/valley.js';
+import * as cave from './scenes/cave.js';
 import * as FX from './effects.js';
 import { makeStory as velaneriStory } from './scenes/velaneri-story.js';
 import { makeStory as houseStory } from './scenes/house-story.js';
 import { makeStory as fieldStory } from './scenes/field-story.js';
 import { makeStory as forkStory } from './scenes/fork-story.js';
 import { makeStory as valleyStory } from './scenes/valley-story.js';
+import { makeStory as caveStory } from './scenes/cave-story.js';
 import { makeBus, makeBirds, updateBirds } from './scenes/arrival.js';
 import { heroAt, visible } from './stage.js';
 import * as title from './title.js';
@@ -23,7 +25,7 @@ import { lantern } from './props.js';
 import { newPerson, drawPerson, stride, turnTo } from './characters.js';
 import { makeWorld } from './movement.js';
 import { makeInput } from './input.js';
-import { blank, load, save, clear, settings, saveSettings } from './save.js';
+import { blank, load, save, clear, keeps, settings, saveSettings } from './save.js';
 import { calm } from './calm.js';
 import { makeGuide } from './guide.js';
 import { showJournalButton, openJournal } from './journal.js';
@@ -33,7 +35,8 @@ import { sound, direct, mute } from './sound/index.js';
 import { makeCamera, viewFor } from './camera.js';
 import { LINES, SPEAKERS } from './data/velaneri-dialogue.js';
 import { CHAPTER } from './data/opening.js';
-import { PLACES, NEW_JOURNEY } from './data/interface.js';
+import { RECAP } from './data/guidance.js';
+import { PLACES, NEW_JOURNEY, UNKEPT, HINTS_OFF } from './data/interface.js';
 
 /* ---------- the scenes of the game ----------
    place: layout, colliders, people and drawing. story: what happens there and what is saved.
@@ -44,13 +47,15 @@ const SCENES = {
   house: { place: house, story: houseStory, beside: ['velaneri'] },
   field: { place: field, story: fieldStory, beside: ['fork'] },
   fork: { place: fork, story: forkStory, beside: ['valley'] },
-  valley: { place: valley, story: valleyStory, beside: [] },
+  valley: { place: valley, story: valleyStory, beside: ['cave'] },
+  cave: { place: cave, story: caveStory, beside: ['valley'] },
 };
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), testing = query.has('test');
 
 let mode = 'title', journey = blank(), scene = 'velaneri', opened = {}, titlePlace = null, film = null, replaying = false;
-let player, people, story, world, bus = null, birds = [], time = 0, ambientClock = 1, tap = null, marker = null, near = null, control = false, idle = 0, turned = -9, ready = false;
+let player, people, story, world, bus = null, birds = [], time = 0, ambientClock = 1, tap = null, marker = null, near = null, control = false, turned = -9, ready = false;
+let help = null, recap = 0, skipped = false; // the help being given just now; a word on Continue, still to come; whether the opening was skipped
 let paused = false, started = false, veil = 0, shift = null; // veil: how dark the picture is while going from one place to another
 let unit = 4, left = 0; // css pixels per game pixel
 const camera = makeCamera(calm), stats = { frames: [], work: [], bake: 0 };
@@ -61,14 +66,17 @@ let guideNow = makeGuide(journey.learned, () => {});
 /* ---------- progress ---------- */
 function persist() {
   if (mode !== 'play' || !story || !ready) return;
-  journey.scene = scene; journey.x = player.x; journey.y = player.y; journey.scenes[scene] = story.snapshot();
+  journey.scene = scene; journey.x = player.x; journey.y = player.y; journey.scenes[scene] = story.snapshot(); guideNow.keep();
   save(journey);
 }
 const context = () => ({
   player, people, persist, go: travel, onEnd: () => { openDialog(ui.end); },
-  learn(id) { if (!journey.clues.includes(id)) { journey.clues.push(id); showJournalButton(journey.journal, true); cue('clue', id); persist(); } },
+  learn(id) { if (!journey.clues.includes(id)) { journey.clues.push(id); guideNow.progress(); showJournalButton(journey.journal, true); cue('clue', id); persist(); } },
   tell(id, patch) { journey.scenes[id] = { ...(journey.scenes[id] || {}), ...patch }; persist(); },
   watch: watchStory, chapter(c) { chapterCard(c); cue('chapter'); },
+  has: id => journey.items.includes(id), take(id) { if (!journey.items.includes(id)) { journey.items.push(id); showJournalButton(journey.journal, true); } }, // things he keeps for good
+  knows: id => journey.scenes[id] || {}, dark(k) { veil = k; }, // what was saved about another place; how dark the picture is
+  tried: secs => guideNow.tried(secs), struggle: () => guideNow.level, point, // a try that did not work; how much help he has had; somebody shows him where
   giveJournal() { journey.journal = true; showJournalButton(true, true); persist(); },
 });
 let justIn = false; // he has only now come through a door, so it does not offer itself again until he steps away
@@ -78,9 +86,9 @@ function enter(id, entry) {
   open(id).stage.enter();
   player = newPerson(PEOPLE.vinay, at ? at.x : 0, at ? at.y : 0, at ? at.yaw : Math.PI / 4);
   people = def.place.people(); FX.clearPuffs(); world = makeWorld(def.place); birds = id === 'velaneri' ? makeBirds() : []; bus = null;
-  tap = marker = near = null; time = 0; ambientClock = 1; idle = 0; turned = -9; vx = vy = 0;
+  tap = marker = near = help = null; time = 0; ambientClock = 1; turned = -9; vx = vy = 0;
   story = def.story(context());
-  if (journey.scenes[id]) story.restore(journey.scenes[id]);
+  if (journey.scenes[id]) { try { story.restore(journey.scenes[id]); } catch { journey.scenes[id] = undefined; story = def.story(context()); setObjective(...story.objective()); } } // a damaged place begins again; the rest is kept
   else setObjective(...story.objective());
   if (!at) { // carrying on from a save
     const home = Object.values(def.place.ENTRIES)[0], fine = Number.isFinite(journey.x) && Number.isFinite(journey.y) && world.free(journey.x, journey.y);
@@ -91,7 +99,7 @@ function enter(id, entry) {
 // through a door: dark, swap, light. If the next place still has to be built, a small card keeps it company
 function travel(id, entry) {
   if (shift) return;
-  persist(); control = false; tap = null; cue('door', id);
+  persist(); control = false; tap = null; cue('door', id === 'valley' && entry === 'door' ? 'cave' : id);
   shift = { t: 0, id, entry, half: false };
 }
 function updateShift(dt) {
@@ -112,20 +120,20 @@ function updateShift(dt) {
 /* ---------- title, opening, play ---------- */
 function showTitle() {
   persist(); mode = 'title'; frameUp(); ready = false; film = null; story = null; paused = false; veil = 1; time = 0;
-  hush(); setPrompt(null); setObjective(); subtitle(null); chapterCard(null); guideNow.hide(); hideHud(true); showJournalButton(false);
+  help = null; hush(); setPrompt(null); setObjective(); subtitle(null); chapterCard(null); guideNow.hide(); hideHud(true); showJournalButton(false);
   titlePlace = titlePlace || title.open(); titlePlace.stage.enter(); ambientClock = 1;
-  const saved = load(); $('continue').disabled = !saved; ui.title.hidden = false; document.body.dataset.mode = 'title';
+  const saved = load(); $('continue').disabled = !saved; $('unkept').hidden = keeps(); $('unkept').textContent = UNKEPT; ui.title.hidden = false; document.body.dataset.mode = 'title';
   (saved ? $('continue') : $('new')).focus({ preventScroll: true });
 }
 function startFilm(again) {
-  replaying = again; mode = 'film'; frameUp(); ui.title.hidden = true; hideHud(true); document.body.dataset.mode = 'film'; paused = false; veil = 0;
+  replaying = again; skipped = false; mode = 'film'; frameUp(); ui.title.hidden = true; hideHud(true); document.body.dataset.mode = 'film'; paused = false; veil = 0;
   hush(); setPrompt(null); setObjective(); lend('dry', open('velaneri'));
   film = makeFilm(OPENING, () => { subtitle(null); release(); if (replaying) showTitle(); else begin(); });
   $('skip').hidden = false; canvas.focus({ preventScroll: true });
 }
 // Amma's story, told in the middle of play. When it ends he is where he was, and the scene goes on
 function watchStory(then) {
-  persist(); mode = 'film'; frameUp(); hideHud(true); document.body.dataset.mode = 'film'; hush(); setPrompt(null); tap = marker = near = null; vx = vy = 0; control = false;
+  persist(); mode = 'film'; frameUp(); hideHud(true); document.body.dataset.mode = 'film'; hush(); setPrompt(null); tap = marker = near = help = null; vx = vy = 0; control = false;
   lend('home', open('house'));
   film = makeFilm(FOLKLORE, () => {
     subtitle(null); release(); film = null; mode = 'play'; frameUp(); document.body.dataset.mode = 'play'; $('skip').hidden = true; hideHud(false); veil = 1;
@@ -136,17 +144,17 @@ function watchStory(then) {
 // the bus pulls in while the chapter card is still on the screen
 function begin() {
   mode = 'play'; frameUp(); film = null; titlePlace = null; document.body.dataset.mode = 'play'; $('skip').hidden = true; ui.title.hidden = true; hideHud(false); veil = testing ? 0 : 1;
-  journey = blank(); journey.opening = true; guideNow = makeGuide(journey.learned, persist);
+  journey = blank(); journey.opening = true; guideNow = makeGuide(journey.learned, persist, journey.guide); recap = 0;
   enter('velaneri', 'bus'); control = false; setObjective();
-  bus = makeBus(player, () => { control = true; setObjective(...story.objective()); persist(); });
+  bus = makeBus(player, () => { control = true; setObjective(...story.objective()); if (story.arrive) story.arrive(skipped); persist(); });
   chapterCard(CHAPTER); cue('chapter');
 }
 function carryOn() {
   const saved = load(); if (!saved) return showTitle();
   journey = saved; if (!SCENES[journey.scene]) journey.scene = 'velaneri';
   mode = 'play'; frameUp(); titlePlace = null; document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; hideHud(false); veil = testing ? 0 : 1; paused = false;
-  guideNow = makeGuide(journey.learned, persist);
-  enter(journey.scene, null); canvas.focus({ preventScroll: true });
+  guideNow = makeGuide(journey.learned, persist, journey.guide);
+  enter(journey.scene, null); recap = 1.2; canvas.focus({ preventScroll: true });
 }
 
 /* ---------- walking and interacting ---------- */
@@ -178,19 +186,40 @@ const reachOf = t => { const [x, y] = t.at(); return Math.hypot(player.x - x, pl
 const inReach = t => reachOf(t) < t.r + .05;
 function use(t) {
   if (player.job || !story.available(t)) return;
-  story.S.idle = 0; guideNow.did(t.kind);
+  story.S.idle = 0; guideNow.did(t.kind); if (t.id === 'put') guideNow.did('put'); guideNow.touched(t.id); if (help && help.step === 4) help = null;
   const [x, y] = t.at();
   player.face = Math.atan2(y - player.y, x - player.x);
-  if (t.person) { const p = people[t.person]; if (!p.goal && !p.path) p.face = Math.atan2(player.y - p.y, player.x - p.x); }
+  if (t.person) { const p = people[t.person]; if (p.back == null) p.home = p.yaw; p.back = 1.4; p.aim = null; if (!p.goal && !p.path) p.face = Math.atan2(player.y - p.y, player.x - p.x); }
   cue('talk', t.id); if (t.kind !== 'use') cue('interact');
   t.act();
+}
+/* ---------- help ---------- */
+// somebody turns and shows him where: the arm goes out, and comes back
+function point(id, at, wait = .6) { const p = people[id]; if (!p || p.away || p.path || p.goal) return; if (p.back == null) p.home = p.yaw; p.back = 1.4; p.aim = { at, wait, left: 2.6 }; }
+const whereIs = plan => { const own = story.spot && story.spot(story.clue()); if (own) return own; if (Array.isArray(plan.show)) return plan.show; const t = story.things.find(q => q.id === plan.show); return t ? t.at() : null; };
+const inPicture = ([x, y, z = 0], rim = 14) => { const p = R.project(x, y, z), v = R.view; return p.sx > v.x + rim && p.sx < v.x + v.w - rim && p.sy > v.y + rim && p.sy < v.y + v.h - rim; };
+function giveHelp(step, asked) {
+  const plan = guideNow.plan(), at = plan && whereIs(plan); if (!at) return;
+  if (step === 1 && asked && !inPicture(at)) step = guideNow.ask(); // a glint nobody can see is no answer
+  const thing = story.things.find(q => q.id === plan.show), who = thing && thing.person;
+  help = { step, at, left: step === 1 ? 3.2 : step === 4 ? 14 : 0, glint: false };
+  if (step === 1) { if (who) { people[who].beckon = 2.4; cue('glint'); } else if (!(story.evidence && story.evidence(story.clue()))) { help.glint = true; cue('glint'); } persist(); return; }
+  const lines = step === 2 ? plan.notice : step === 3 ? plan.suggest : plan.last; if (step === 4) cue('glint');
+  if (lines) { say(lines, null, { auto: true }); const id = Object.keys(people).find(k => SPEAKERS[k] === lines[0][0]); if (id && id !== who) point(id, at, .2); }
+  persist();
+}
+function askForHelp() {
+  if (paused || mode !== 'play' || !control || shift || talking() || player.job || story.busy()) return;
+  if (!settings.hints) return say([['', HINTS_OFF]], null, { auto: true });
+  if (help && (help.left > (help.step === 4 ? 12 : 1.8) || speaker()) || recap > 0) return; // one at a time
+  cue('hint'); const step = guideNow.ask(); if (step) giveHelp(step, true);
 }
 function act() {
   if (paused || mode !== 'play') return;
   if (talking()) return advance();
   if (control && near) use(near);
 }
-const input = makeInput(canvas, { onAct: act, onPause: () => { if (mode !== 'title') setPaused(true); }, onTap: (px, py) => walkTo(px + R.view.x, py + R.view.y), onJournal: showJournal });
+const input = makeInput(canvas, { onAct: act, onPause: () => { if (mode !== 'title') setPaused(true); }, onTap: (px, py) => walkTo(px + R.view.x, py + R.view.y), onJournal: showJournal, onHelp: askForHelp });
 
 let vx = 0, vy = 0, moved = 0, runs = false;
 function updatePlayer(dt) {
@@ -224,17 +253,25 @@ function updatePlayer(dt) {
   else if (player.face != null) turnTo(player, player.face, dt * MOVE.turn);
   if (stride(player, moved, dt, going, runs)) {
     const surface = place().underfoot ? place().underfoot(player.x, player.y) : player.y > .4 && player.y < 4 ? 'road' : 'earth';
-    cue('footstep', { running, surface }); if (runs && surface !== 'stone' && surface !== 'floor') FX.puff(player.x, player.y, player.yaw, 1, place().DUST);
+    cue('footstep', { running, surface }); if (runs && !['stone', 'floor', 'wet'].includes(surface)) FX.puff(player.x, player.y, player.yaw, 1, place().DUST);
   }
-  if (going || wx || wy) idle = 0;
 }
 function pose(p, dt) {
   const go = (key, to, rate) => { p[key] += (to - p[key]) * Math.min(1, dt * rate); if (Math.abs(p[key]) < .004) p[key] = 0; };
-  go('crouch', p.job === 'crouch' ? 1 : p.stoop || 0, 9); go('reach', p.job ? 1 : p.stoop ? .9 : 0, 10);
+  go('crouch', p.job === 'crouch' ? 1 : p.stoop || 0, 9); go('reach', p.job && p.job !== 'still' ? 1 : p.stoop ? .9 : 0, 10);
+}
+// people who were spoken to go back to what they were doing. One who is showing the way looks where he points
+function manner(id, p, dt) {
+  if (p.aim) { if ((p.aim.wait -= dt) < 0) { if (!p.aim.shown) { p.aim.shown = true; if (settings.hints && !help) help = { step: 1, at: [p.aim.at[0], p.aim.at[1], p.aim.at[2] ?? .4], left: 3.2, glint: true, by: id }; } p.aim.left -= dt; p.face = Math.atan2(p.aim.at[1] - p.y, p.aim.at[0] - p.x); } if (p.aim.left < 0) p.aim = null; }
+  p.point += ((p.aim && p.aim.wait < 0 ? 1 : 0) - p.point) * Math.min(1, dt * 7); if (p.point < .004) p.point = 0;
+  if (p.beckon > 0) { p.beckon -= dt; if (!p.path && !p.goal) { if (p.back == null) p.home = p.yaw; p.back = 1.4; p.face = Math.atan2(player.y - p.y, player.x - p.x); } }
+  if (!(scene === 'velaneri' && id === 'kavya')) { p.wave += ((p.beckon > 0 ? 1 : 0) - p.wave) * Math.min(1, dt * 7); if (p.wave < .004) p.wave = 0; }
+  if (p.back == null) return; if (p.path || p.goal) { p.back = null; return; }
+  if (!p.aim && !(p.beckon > 0) && !speaker() && (p.back -= dt) < 0) { p.back = null; p.face = p.rest != null ? null : p.home; }
 }
 const everyone = () => Object.entries(people).filter(([, p]) => !p.away);
 function update(dt) {
-  time += dt; idle += dt;
+  time += dt;
   if (shift) updateShift(dt); else if (veil) veil = Math.max(0, veil - dt * 1.4);
   if (mode === 'film') { film.update(dt); if (film) subtitle(film.line()); return; }
   if (mode !== 'play') return;
@@ -242,11 +279,15 @@ function update(dt) {
   world.extra.length = 0;
   if (bus && bus.solid) world.extra.push(bus.solid);
   for (const [id, p] of everyone()) if (id !== 'teaSeller' && !p.path && !(p.z > .5)) world.extra.push({ x: p.x, y: p.y, r: .22 });
+  if (story.solids) world.extra.push(...story.solids());
   updatePlayer(dt); story.update(dt); tickDialogue(dt); chapterCard.tick(dt);
-  camera.update(dt, player, story.focus(), talking() ? ui.box.offsetHeight / unit : 0);
+  if (recap > 0 && control && !shift && !speaker() && (recap -= dt) <= 0 && !(story.resume && story.resume())) { const l = settings.hints && (RECAP[scene] || {})[story.clue()]; if (l) say(l, null, { auto: true }); }
+  // while help is given the view leans that way, but he stays in it
+  const lean = help && !calm.matches && player.move < .05 && (help.step === 1 || help.step === 4 && help.left > 11.6) && (() => { const [x, y] = help.at, d = Math.hypot(x - player.x, y - player.y), k = Math.min(1, 7 / (d || 1)) * .7; return [player.x + (x - player.x) * k, player.y + (y - player.y) * k]; })();
+  camera.update(dt, player, story.focus() || lean || null, talking() ? ui.box.offsetHeight / unit : 0);
   const said = speaker();
   for (const [id, p] of everyone()) {
-    if (id !== 'kavya' && p.face != null && !p.path) turnTo(p, p.face, dt * 6);
+    manner(id, p, dt); if (!(id === 'kavya' && scene === 'velaneri') && p.face != null && !p.path) turnTo(p, p.face, dt * 6);
     p.talk += ((said === SPEAKERS[id] ? 1 : 0) - p.talk) * Math.min(1, dt * 8);
     pose(p, dt);
   }
@@ -261,7 +302,12 @@ function update(dt) {
     let bd = 9; const door = justIn && story.things.find(t => t.id === 'door'); if (door && !inReach(door)) justIn = false;
     for (const t of story.things) if (story.available(t) && inReach(t) && !(justIn && t.id === 'door')) { const d = reachOf(t) / t.r; if (d < bd) { bd = d; near = t; } }
   }
-  guideNow.update(dt, { control: control && !shift, busy: talking() || !!player.job || story.busy(), moved, running: runs, near: near && near.kind, journal: journey.journal });
+  if (!ready || shift) return;
+  const key = story.clue(); if (guideNow.at(key ? scene + '/' + key : null)) help = null;
+  const step = guideNow.update(dt, { control: control && !shift, busy: talking() || !!player.job || story.busy() || recap > 0, speaking: !!speaker(), moved, running: runs, near: near && near.kind, journal: journey.journal, carrying: !!story.S.hands, helping: !!help });
+  if (step) giveHelp(step); if (help && help.step > 1 && help.step < 4 && !speaker()) help = null;
+  if (help && help.step === 4) help.at = whereIs(guideNow.plan()) || help.at; // boars do not stand still
+  if (help && help.left && (help.left -= dt) <= 0) help = null;
 }
 
 /* ---------- drawing ---------- */
@@ -283,7 +329,7 @@ function draw(dt) {
     place().drawActors(S, t, calm.matches);
     for (const b of birds) if (!b.gone) velaneri.drawBird(b, t);
   });
-  const aboard = bus && !bus.down, me = () => { drawPerson(player, t); if (S.lantern) S.flame = lantern(...player.hands[0], true); };
+  const aboard = bus && !bus.down, me = () => { drawPerson(player, t); if (S.lantern) S.flame = lantern(...(S.belt ? [player.x - Math.sin(player.yaw) * .46, player.y + Math.cos(player.yaw) * .46, player.z + 1.3] : player.hands[0]), true); if (place().carry) place().carry(S, player); };
   R.shadowsOf(() => { if (bus) velaneri.busShadow(bus); if (!aboard || bus.phase === 'stop') me(); });
   R.endActors();
   // the bus and Vinay ride above the picture, each at its exact place. Aboard, he is part of the bus
@@ -298,9 +344,7 @@ function draw(dt) {
     const p = R.project(marker.x, marker.y, 0), r = 6 - marker.t * 7;
     for (let a = 0; a < 6.283; a += .2) R.dot(p.sx + Math.cos(a) * r, p.sy + Math.sin(a) * r * .5, CREAM);
   }
-  // after a quiet spell, one small sign over the thing worth trying
-  const hint = settings.hints && control && !talking() && !story.busy() && idle > TIMING.hintAfter && story.things.find(q => q.id === story.hint());
-  if (hint && hint !== near) sign(hint);
+  if (help && settings.hints) { if (help.glint) glint(help.at, 3.2 - help.left); else if (help.step === 4 && !talking()) sign(help.at); }
   cover(); show();
   if (near && !paused) { // above the object, and above Vinay's head too when the label would reach across it
     const [x, y, z] = near.at(), p = R.project(x, y, z), head = R.project(player.x, player.y, 3.8), half = ui.promptHalf / unit + 7;
@@ -326,8 +370,17 @@ function drawTitle(dt) {
   if (camera.aim(Math.round(cx), Math.round(cy)) || ambientClock >= 1 / TIMING.ambientFps) { ambientClock = 0; titlePlace.stage.ensure(...around(v)); titlePlace.drawAmbient(t); }
   R.beginActors(); R.asActor(1, () => title.drawActors(t, still)); R.endActors(); title.light(t, still); cover(); show();
 }
-function sign(t) {
-  const [x, y, z] = t.at(), p = R.project(x, y, z + .3), by = calm.matches ? 0 : Math.floor(time * 2.5) % 2;
+// the light catching on something: three or four small stars, one after another
+function glint([x, y, z = 0], t) {
+  const p = R.project(x, y, z * .6); for (let k = 0; k < 4; k++) {
+    const u = calm.matches ? .5 : (t - k * .45) / 1.1; if (u < 0 || u > 1) continue; const r = Math.round(Math.sin(u * Math.PI) * 3), a = p.sx + [-5, 6, 0, -8][k], b = p.sy + [-2, 1, -8, 4][k];
+    R.dot(a, b, CREAM); for (let q = 1; q <= r; q++) for (const [i, j] of [[q, 0], [-q, 0], [0, q], [0, -q]]) R.dot(a + i, b + j, q === r ? GOLD : CREAM);
+  }
+}
+// a mark over the place itself. If that is outside the picture it waits at the edge, on that side
+function sign([x, y, z = 0]) {
+  const p = R.project(x, y, z + .3), v = R.view, by = calm.matches ? 0 : Math.floor(time * 2.5) % 2;
+  p.sx = R.clamp(p.sx, v.x + 10, v.x + v.w - 10); p.sy = R.clamp(p.sy, v.y + 34, v.y + v.h - 12);
   ['...#...', '..#o#..', '.#ooo#.', '#ooooo#', '.#ooo#.', '..#o#..', '...#...'].forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') R.dot(p.sx - 3 + i, p.sy - 8 + j - by, c === '#' ? INK : GOLD); }));
 }
 // the opening is framed closer than play, so that faces and hands can be read. One size of pixel throughout
@@ -349,26 +402,26 @@ function fit() {
 /* ---------- menus ---------- */
 function openDialog(d) { if (d === ui.pause) cue('pause'); paused = true; input.release(); if (!d.open) d.showModal(); }
 function setPaused(on) { if (!on) return ui.pause.close(); if (paused) return; openDialog(ui.pause); }
-function showJournal() { if (mode !== 'play' || paused || talking() || !journey.journal || !control) return; guideNow.did('journal'); cue('journal'); paused = true; input.release(); openJournal(journey.clues); }
+function showJournal() { if (mode !== 'play' || paused || talking() || !journey.journal || !control) return; guideNow.did('journal'); cue('journal'); paused = true; input.release(); openJournal(journey.clues, journey.items); }
 const SWITCHES = ['hints', 'calm', 'large', 'sound'], FADERS = ['music', 'effects', 'voices'];
 function showSettings() { for (const k of SWITCHES) $('set-' + k).checked = settings[k]; for (const k of FADERS) $('set-' + k).value = Math.round(settings[k] * 10); openDialog(ui.settings); }
 async function newJourney() { if (load() && !await ask(...NEW_JOURNEY)) return; clear(); cue('start'); startFilm(false); }
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('pause', () => setPaused(true)); on('resume', () => ui.pause.close());
-on('restart', async () => { if (!await ask(...NEW_JOURNEY)) return; ui.pause.close(); clear(); shift = null; begin(); paused = false; canvas.focus(); });
-on('to-title', () => { ui.pause.close(); showTitle(); }); on('stay', () => ui.end.close()); on('again', () => { ui.end.close(); showTitle(); });
+on('restart', async () => { if (!await ask(...NEW_JOURNEY)) return; ui.pause.close(); clear(); shift = null; skipped = true; begin(); paused = false; canvas.focus(); });
+on('to-title', () => { ui.pause.close(); showTitle(); }); on('stay', () => { ui.end.close(); veil = 1; }); on('again', () => { ui.end.close(); showTitle(); });
 on('new', newJourney); on('continue', carryOn); on('settings', showSettings); on('credits', () => openDialog(ui.credits)); on('pause-settings', showSettings);
-on('watch', () => { ui.settings.close(); startFilm(true); }); on('journal', showJournal);
-on('skip', () => { if (film) film.end(); });
+on('watch', () => { ui.settings.close(); startFilm(true); }); on('journal', showJournal); on('ask', () => { askForHelp(); canvas.focus({ preventScroll: true }); });
+on('skip', () => { if (!film) return; skipped = film.reel === OPENING && film.now < 129; film.end(); });
 for (const k of SWITCHES) $('set-' + k).addEventListener('change', e => { settings[k] = e.target.checked; saveSettings(); dress(); sound.levels(); cue('ui-toggle', settings[k]); });
 for (const k of FADERS) $('set-' + k).addEventListener('input', e => { settings[k] = e.target.value / 10; saveSettings(); sound.levels(); if (k === 'voices') cue('typed', { who: 'Lakshmi Amma', letter: 'aeo'[e.target.value % 3], through: 0, mood: 'plain' }); else if (k === 'effects') cue('knock', 1); });
 addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey) { mute(); $('set-sound').checked = settings.sound; } });
-function dress() { document.body.classList.toggle('large', settings.large); document.body.classList.toggle('calm', calm.matches); if (!settings.hints) guideNow.hide(); }
+function dress() { document.body.classList.toggle('large', settings.large); document.body.classList.toggle('calm', calm.matches); if (!settings.hints) { guideNow.hide(); help = null; } }
 for (const b of document.querySelectorAll('dialog [data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('close', () => { if (document.querySelector('dialog[open]')) return; paused = false; if (mode !== 'title') canvas.focus({ preventScroll: true }); });
 }
-new MutationObserver(() => { if ($('box-view').open) paused = true; }).observe($('box-view'), { attributes: true });
+for (const id of ['box-view', 'pages-view']) new MutationObserver(() => { if ($(id).open) { paused = true; input.release(); } }).observe($(id), { attributes: true });
 $('title-menu').addEventListener('keydown', e => { // up and down through the menu
   const step = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code]; if (!step) return;
   const list = [...$('title-menu').querySelectorAll('button:not(:disabled)')], k = list.indexOf(document.activeElement);
@@ -394,7 +447,7 @@ function bakeAhead(ms) {
     if (bus || moved) return true; // the next place can wait until he stands still
     const ahead = story.ahead ? story.ahead() : null;
     if (ahead === 'story') { lend('home', open('house')); return prepare(FOLKLORE, 0, ms); }
-    return (ahead || SCENES[scene].beside).some(id => { const e = Object.values(SCENES[id].place.ENTRIES).pop(), p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
+    return (ahead || SCENES[scene].beside).some(id => { const all = Object.values(SCENES[id].place.ENTRIES), order = Object.keys(SCENES), e = order.indexOf(id) > order.indexOf(scene) ? all[0] : all[all.length - 1], p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
   }
   const p = R.project(velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y, 0), stop = () => { lend('dry', open('velaneri')); return opened.velaneri.stage.bakeMore(p.sx, p.sy, ms); };
   if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lend('dry', open('velaneri')); return prepare(OPENING, 0, ms); }
@@ -419,7 +472,7 @@ document.documentElement.dataset.ready = '1';
 // a handle for the automated tests, only with ?test in the address
 if (testing) window.__koneru = {
   sound, stats, R, camera, get scene() { return { ...place(), ...open(scene), ...open(scene).stage }; }, get at() { return scene; }, get mode() { return mode; }, get baking() { return baking; }, use: id => use(story.things.find(t => t.id === id)),
-  get player() { return player; }, get story() { return story; }, get people() { return people; }, get world() { return world; }, get bus() { return bus; }, get near() { return near && near.id; }, get control() { return control; }, get paused() { return paused; }, get journey() { return journey; }, get film() { return film; }, talking, advance,
+  get player() { return player; }, get story() { return story; }, get people() { return people; }, get world() { return world; }, get bus() { return bus; }, get near() { return near && near.id; }, get guide() { return guideNow; }, get going() { return !!tap; }, get help() { return help; }, askForHelp, get control() { return control; }, get paused() { return paused; }, get journey() { return journey; }, get film() { return film; }, talking, advance,
   freeze(on = true) { frozen = on; last = performance.now(); },
   step(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) if (!paused) update(dt); ambientClock = 1; draw(dt); },
   listen, redraw() { ambientClock = 1; draw(0); },

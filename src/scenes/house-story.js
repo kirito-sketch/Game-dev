@@ -9,19 +9,19 @@ import { ease } from '../renderer.js';
 import { openBox, START, SOLVED } from '../box.js';
 
 const LATE = ['well', 'lamp', 'plate'], SEAT = [6.35, 1.75];
-export function makeStory({ player, people, persist, learn, go: travel, tell, giveJournal, watch }) {
+export function makeStory({ player, people, persist, learn, go: travel, tell, giveJournal, watch, tried }) {
   const S = {
     step: 'enter', met: {}, discs: START.slice(), tries: 0, lamp: false, t: 0, idle: 0,
     parcel: 'tied', boxOpen: false, evening: false, view: { sun: true },
   };
-  const objective = () => OBJECTIVES[S.step];
+  const objective = () => OBJECTIVES[S.step === 'lamp' && !S.lamp ? 'dark' : S.step];
   const go = step => { S.step = step; setObjective(...objective()); S.idle = 0; persist(); };
   const jobs = [], job = (secs, tick, then) => jobs.push({ secs, tick, then, t: 0 });
   const seen = id => { const n = S.met[id] || 0; S.met[id] = n + 1; persist(); return n; };
   const snapshot = () => ({ step: S.step, met: S.met, discs: S.discs, tries: S.tries, lamp: S.lamp });
   const settle = () => { S.parcel = S.step === 'enter' || S.step === 'diary' ? 'tied' : 'open'; S.boxOpen = LATE.includes(S.step); S.evening = S.step === 'lamp' || S.step === 'plate'; S.view.sun = !S.evening; if (S.evening) { const a = people.amma; [a.x, a.y] = SEAT; a.yaw = a.rest = 1.1; } };
   function restore(d) {
-    S.step = OBJECTIVES[d.step] ? d.step : 'enter'; S.met = d.met || {}; S.lamp = !!d.lamp; S.tries = d.tries || 0;
+    S.step = OBJECTIVES[d.step] && d.step !== 'dark' ? d.step : 'enter'; S.met = d.met || {}; S.lamp = !!d.lamp; S.tries = d.tries || 0;
     if (Array.isArray(d.discs) && d.discs.length === 3 && d.discs.every(n => n >= 0 && n < 6)) S.discs = d.discs.slice();
     settle(); setObjective(...objective());
   }
@@ -31,7 +31,7 @@ export function makeStory({ player, people, persist, learn, go: travel, tell, gi
     if (S.step === 'diary') return say(T.ammaDiary);
     if (S.step === 'lamp') return S.lamp ? listen() : say(T.ammaLamp);
     if (S.step === 'plate') return say(T.ammaPlate);
-    if (S.step === 'box') return say(T.ammaBox[Math.min(2, seen('ammaBox'))]);
+    if (S.step === 'box') { const n = seen('ammaBox'); return say(T.ammaBox[S.tries > 5 && n > 1 ? 3 : Math.min(2, n)]); }
     say(T.ammaAfter);
   }
   function openDiary() {
@@ -41,14 +41,15 @@ export function makeStory({ player, people, persist, learn, go: travel, tell, gi
       say(T.diary, () => { giveJournal(); learn('diary'); learn('page'); go('box'); });
     });
   }
+  function opened() { S.boxOpen = true; say(T.boxOpened, () => { learn('map'); learn('well'); tell('velaneri', { step: 'well' }); go('well'); }); }
   function studyBox() {
+    if (S.met.opened) return opened(); // it came open just as the game was closed
     const look = () => openBox({
-      discs: S.discs, tries: S.tries,
+      discs: S.discs, tries: S.tries, help: S.met.help || {}, helped(at) { S.met.help = at; },
       changed(discs) { S.discs = discs.slice(); persist(); },
-      tried() { S.tries++; persist(); return S.tries; },
+      tried() { S.tries++; tried(4); persist(); return S.tries; },
       solved() {
-        S.boxOpen = true; cue('box-open');
-        say(T.boxOpened, () => { learn('map'); learn('well'); tell('velaneri', { step: 'well' }); go('well'); });
+        cue('box-open'); S.met.opened = 1; opened(); persist();
       },
       left(tries, aligned) { // back on his feet, he may have a thought about it
         if (aligned && !S.met.aligned) { S.met.aligned = 1; persist(); return say(T.boxAligned); }
@@ -77,7 +78,7 @@ export function makeStory({ player, people, persist, learn, go: travel, tell, gi
   function lightLamp() {
     if (S.lamp) return S.step === 'lamp' ? listen() : say(T.lampLit);
     player.job = 'reach'; cue('lamp');
-    job(.8, () => {}, () => { player.job = null; S.lamp = true; persist(); if (S.step === 'lamp') say(T.lampTonight, listen); else say(T.lamp); });
+    job(.8, () => {}, () => { player.job = null; S.lamp = true; if (S.step === 'lamp') setObjective(...objective()); persist(); if (S.step === 'lamp') say(T.lampTonight, listen); else say(T.lamp); });
   }
   const available = t => !t.when || t.when();
   function update(dt) {
@@ -88,7 +89,7 @@ export function makeStory({ player, people, persist, learn, go: travel, tell, gi
     stride(a, 0, dt, false, false);
   }
   return { S, things, available, update, restore, snapshot, objective, busy: () => jobs.length > 0, focus: () => null,
-    hint: () => ({ enter: 'amma', diary: 'desk', box: 'box', well: 'door', lamp: S.lamp ? 'amma' : 'lamp', plate: 'door' })[S.step],
+    clue: () => S.step === 'lamp' && !S.lamp ? 'dark' : S.step,
     ahead: () => S.step === 'lamp' ? 'story' : S.step === 'plate' ? ['field'] : ['velaneri'],
     begin() { if (S.step === 'enter') { people.amma.face = Math.atan2(player.y - people.amma.y, player.x - people.amma.x); say(T.welcome, () => go('diary')); } else if (S.step === 'lamp' && !S.met.home) { seen('home'); say(S.lamp ? T.homeLit : T.home); } }, // she speaks first when he comes in
     solution: SOLVED,

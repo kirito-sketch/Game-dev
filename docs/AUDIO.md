@@ -67,7 +67,7 @@ One tune, which starts with the three knocks. Each place plays it in its own rag
 | village | Velaneri by day | Shuddha Saveri | 90 | 220 | 96 |
 | house | The house, evening in the village | Hamsadhwani | 70 | 208 | 64 |
 | night | Suri's field | Dhanyasi | 84 | 185 | 64 |
-| hill | The fork | Revati | 50 | 185 | 40 |
+| hill | The fork, the chamber under the lotus door | Revati | 50 | 185 | 40 |
 
 Played on synth veena, flute, reed, bell, soft pads, a drone and a hand drum. Every loop ends where it starts, tails included.
 A second layer joins the village once the water runs, and the field while the boars are in it.
@@ -86,17 +86,23 @@ Beds loop underneath, and small lives come and go at random. **Built.**
 | Field | crickets, wind, millet | owl, frog, dog |
 | Fork | wind, crickets, leaves | owl, drip |
 | Valley | river and falls by distance, crickets | frog, owl, drip |
+| Under the lotus door | the stream and the falls by distance, the room, a longer echo, wet steps by the water | single drops |
 | Stepwell, inside | **planned** with that scene: `deep`, `drip`, a longer echo | |
+
+A story can ask for hush with `S.quiet` (0 to 1) and `S.silent`. The places and the music sink, and single sounds stay as loud as they were. The compass, and the meeting by the stream, use it.
 
 ## Effects
 
-74 kinds, up to four takes each, in `src/sound/effects.js`. All ZzFX notes and shaped noise, all original settings. **Built.**
+92 kinds, up to four takes each, in `src/sound/effects.js`. All ZzFX notes and shaped noise, all original settings. **Built.**
 
 | Moment | Sounds |
 |---|---|
 | Interface | ui-move, ui-press, ui-back, ui-on, ui-off, ui-next, ui-pause, page, goal, start, interact |
 | Feet | step-earth, step-road, step-stone, step-floor, step-crop, step-metal |
 | Bus | bus-pull, horn, bus-stop, door-open, door-shut, bus-go, jolt |
+| Lotus door | hinge, grind, heave, stone-stop, weight, stone-tap, stone-set, scrape, roll, needle, crawl |
+| Paper | fold, paper, pencil, fits, meets |
+| Footprints | wet-foot, step-wet |
 | Channel puzzle | board, leaves, tap-off, gush, trickle, boat, brush |
 | House and box | door, unwrap, disc, lid-open, knock, lamp, plate, cloth |
 | Boars | lantern, hooves, grunt, squeal, through |
@@ -104,7 +110,7 @@ Beds loop underneath, and small lives come and go at random. **Built.**
 | Films | sandals, crack, spring, wall, pipe, pipe-far, stone-knock, splash, rain, bubbles |
 
 At the fork the crack the knocking comes from is the louder one, so it can be found by ear as well as by eye. Saving is silent, because it happens all the time by itself.
-**Planned**, with their scenes: compass, lotus door, danger underground, the goddess in the present day, the endings. The pieces they need are already here
+**Planned**, with their scenes: danger underground, the goddess in the present day, the endings. The pieces they need are already here
 (`rock-knock`, `deep`, `roots`, `spring`, the `river` tune).
 
 ## The opening, beat by beat
@@ -148,7 +154,7 @@ Record it from the game. "Cinetic" was named in the brief as the editor. I have 
 - Four pieces of music are kept at a time. The next place's piece is made ahead. Voices load when their film does.
 - Settings: Sound on or off (M), Music, Effects, Voices. Kept with the other settings.
 
-Size: 34 voice files, 624 KB. Sound code, 66 KB plain or 22 KB zipped. Everything else is made while playing, so it weighs nothing to download.
+Size: 35 voice files, 648 KB. Sound code, 66 KB plain or 22 KB zipped. Everything else is made while playing, so it weighs nothing to download.
 
 ## Adding a sound
 

@@ -1,6 +1,7 @@
 // The few interface elements, drawn at native resolution so text stays sharp over the pixel world.
 import { cue } from './audio.js';
 import { calm } from './calm.js';
+import { closeup, lookingClose } from './closeup.js';
 import { VOICES, PLAIN, MOODS, SPOKEN, moodOf } from './sound/voices.js';
 import { drawPicture } from './pictures.js';
 import { END, CREDITS } from './data/interface.js';
@@ -18,7 +19,7 @@ function show() {
   ui.box.classList.toggle('memory', extra === 'memory');
   ui.who.textContent = who; ui.who.dataset.who = who; ui.who.hidden = !who;
   ui.picture.hidden = !extra || extra === 'memory';
-  if (!ui.picture.hidden) drawPicture(ui.picture, extra);
+  if (!ui.picture.hidden && !lookingClose()) drawPicture(ui.picture, extra); else ui.picture.hidden = true;
   clock = 1.5 + text.length * .045;
   cue('line', { who, text, extra });
   mood = moodOf(text, said); const v = VOICES[who] || PLAIN; pace = v.pace * MOODS[mood].pace * (extra === 'memory' && SPOKEN[text] ? .5 : 1); shown = 0; typing = true; since = 9; letters(calm.matches ? text.length : 0);
@@ -49,7 +50,7 @@ export function advance() {
   queue = null; done = null; ui.box.hidden = true; cue('voice-stop');
   if (fn) fn();
 }
-export function hush() { typing = false; if (queue) cue('voice-stop'); queue = null; done = null; ui.box.hidden = true; }
+export function hush() { typing = false; closeup(null); if (queue) cue('voice-stop'); queue = null; done = null; ui.box.hidden = true; }
 export function tickDialogue(dt) { type(dt); if (queue && auto && (clock -= dt) <= 0) { openedAt = 0; advance(); } }
 // small original icons, one letter per colour
 const INK = { k: '#3b2430', w: '#fffaec', s: '#d8cbb4', b: '#2f7f8c', c: '#8fd0c8', r: '#c0503a', o: '#e0a24a', g: '#8b7f78', y: '#ffd56a' };

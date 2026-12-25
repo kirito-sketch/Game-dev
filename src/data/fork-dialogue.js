@@ -12,6 +12,7 @@ export const LINES = {
   turnBack: { down: [['Vinay', 'Kavya’s with the little ones. I can go on a bit.']], left: [['Vinay', 'It’s only the hill after this. Dry as a biscuit.']] },
   fork: [['Vinay', 'The tracks go left.'], ['Vinay', 'So why’s that leaf coming from the right? There’s nothing on the right. It’s rock.']],
   wallow: [['Vinay', 'So this is where they drink.'], ['Vinay', 'It’s only a puddle. But it’s full to the brim, and it hasn’t rained in months.']],
+  wallowLeaf: [['Vinay', 'That’s as far as the tracks go. But a green leaf didn’t come out of a pig wallow.']],
   leafEarly: [['Vinay', 'The rock’s wet here.']],
   leaf: [
     ['Vinay', 'It came out of the rock. You couldn’t post a letter through there.'],

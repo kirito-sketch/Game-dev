@@ -48,10 +48,13 @@ function where(g) {
   }
   if (g.scene === 'house') { if (S.lamp) beds.fire = near(Math.hypot(ear.x - 5.1, ear.y - .75), 3); }
   if (g.scene === 'field') layer = S.step === 'boars' ? 1 : 0;
+  if (g.scene === 'cave') { beds.stream = .25 + .75 * near(Math.max(0, 5.4 - ear.x), 3); beds.falls = .1 + .25 * near(Math.max(0, ear.y + 14), 7); }
   if (g.scene === 'valley') { beds.river = .45 + .6 * near(ear.y, 5); beds.falls = .2 + .9 * near(Math.hypot(ear.x + 7, ear.y - 1), 5); }
-  return { key, ...p, beds, layer };
+  let level = p.level; if (S.quiet) { for (const n of Object.keys(beds)) beds[n] *= 1 - .8 * S.quiet; level = (level || 1) * (1 - .75 * S.quiet); } // a story can ask for hush
+  if (S.silent) { for (const n of Object.keys(beds)) beds[n] *= .1; level = 0.0001; }
+  return { key, ...p, level, beds, layer };
 }
-const WALLS = { house: .16, evening: .16, fork: .3, valley: .34, film: .1 };
+const WALLS = { house: .16, evening: .16, fork: .3, valley: .34, cave: .5, film: .1 };
 let lastSong = null;
 export function direct(dt, g) { // once a frame, paused or not
   if (!E.state.ctx) return; if (g.player) { ear.x = g.player.x; ear.y = g.player.y; }

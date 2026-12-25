@@ -10,6 +10,7 @@ export const VOICES = {
   'Lali': { f: 494, shape: 1, curve: .7, r: .045, pace: 56, wander: 6 },
   'Chinna': { f: 587, shape: 0, curve: .7, r: .045, pace: 60, wander: 7 },
   'Thatha': { f: 123, shape: 1, curve: 1, r: .11, pace: 32, wander: 2 },
+  'Stranger': { f: 330, shape: 1, curve: .9, r: .08, pace: 38, wander: 3 },
   'Vinay, age eight': { f: 440, shape: 1, curve: .8, r: .05, pace: 50, wander: 5 },
 };
 export const PLAIN = { f: 240, shape: 1, curve: 1, r: .06, pace: 46, wander: 3 };
@@ -22,4 +23,4 @@ export const MOODS = {
 // a line may name its mood in its fourth place; otherwise it is read from how the line ends
 export const moodOf = (text, said) => MOODS[said] ? said : /!["”’]?$/.test(text) ? 'surprised' : /\?["”’]?$/.test(text) ? 'asks' : /(…|\.\.\.)["”’]?$/.test(text) ? 'sad' : 'plain';
 // remembered lines that are spoken aloud: their words, and the file in assets/audio/voice
-export const SPOKEN = { 'What do they mean, Thatha?': 'me-01', 'That I measured here. You should check my work.': 'me-02' };
+export const SPOKEN = { 'What do they mean, Thatha?': 'me-01', 'That I measured here. You should check my work.': 'me-02', 'A little crooked, Vinay. It’ll hold.': 'me-03' };

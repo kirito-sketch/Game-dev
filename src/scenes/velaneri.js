@@ -424,7 +424,7 @@ export function drawActors(S, t, calm) {
   if (S.chokeLeft < .5) drawClearedLeaves();
   if (S.tapOn) drawSpout(t);
   if (S.can) drawCan(S.can[0], S.can[1], S.can[2]);
-  if (S.boat.seen) { const b = S.boat, still = calm ? 0 : Math.sin(t * 3); P.paperBoat(b.x, b.y, -.17 + still * .025 - (b.mode === 'sink' ? b.t * .25 : 0), b.yaw + (b.mode === 'reed' ? still * .12 : 0), still * .1); }
+  if (S.boat.seen) { const b = S.boat, still = calm ? 0 : Math.sin(t * 3); P.paperBoat(b.x, b.y, -.17 + still * .025 - (b.mode === 'sink' ? b.t * .25 : 0), b.yaw + (b.mode === 'reed' ? still * .12 : 0), still * .1, true); }
 }
 // rings where the leak lands, round the boat, and drips when the tap is shut. Then the evening, once it has come
 export const wet = (x, y) => { const c = channelAt(x, y); return !!c && c.path !== 'dry' && Math.abs(c.d) < .5; };

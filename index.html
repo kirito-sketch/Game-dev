@@ -14,14 +14,16 @@
   <h1 id="game-name">KONERU <small>The Hidden Trail</small></h1>
   <canvas id="telugu" role="img" aria-label="కోనేరు"></canvas>
   <nav id="title-menu" aria-label="Main menu">
-    <button id="new" type="button">New Journey</button>
+    <button id="new" type="button">New Game</button>
     <button id="continue" type="button" disabled>Continue</button>
     <button id="settings" type="button">Settings</button>
     <button id="credits" type="button">Credits</button>
   </nav>
+  <p id="unkept" hidden></p>
 </section>
 <div id="objective" class="frame" role="status" aria-live="polite" hidden><canvas id="goal" aria-hidden="true"></canvas><p id="goal-text"></p></div>
 <div id="corner">
+  <button id="ask" class="frame" type="button" aria-label="Hint" title="Hint (H)" hidden>?</button>
   <button id="journal" class="frame" type="button" aria-label="Journal" title="Journal (J)" hidden><canvas id="journal-icon" width="13" height="12" aria-hidden="true"></canvas></button>
   <button id="pause" class="frame" type="button" aria-label="Pause" title="Pause"><i></i><i></i></button>
 </div>
@@ -32,6 +34,7 @@
   <b id="who"></b><p id="line"></p>
   <span id="next" aria-hidden="true"></span>
 </section>
+<canvas id="closeup" class="frame" aria-hidden="true" hidden></canvas>
 <div id="subtitle" aria-live="polite" hidden><b id="sub-who"></b><p id="sub-text"></p></div>
 <section id="letter" class="frame" aria-live="polite" hidden><b id="letter-who"></b><p id="letter-text"></p></section>
 <div id="chapter" role="status" hidden><p id="chapter-over"></p><h2 id="chapter-title"></h2></div>
@@ -39,7 +42,7 @@
 <button id="skip" class="frame" type="button" hidden>Skip</button>
 <dialog id="pause-menu" class="frame" aria-labelledby="pause-title">
   <h2 id="pause-title">Paused</h2>
-  <p class="keys">Move with WASD, the arrow keys or a tap. Hold Shift to run. E or Space to interact.</p>
+  <p class="keys">Move with WASD, the arrow keys or a tap. Hold Shift to run. E or Space to interact. H for a hint.</p>
   <div class="stack">
     <button id="resume" type="button" autofocus>Resume</button>
     <button id="pause-settings" type="button">Settings</button>
@@ -63,14 +66,20 @@
   <button type="button" data-close autofocus>Done</button>
 </dialog>
 <dialog id="journal-view" class="frame" aria-labelledby="journal-title">
-  <h2 id="journal-title"></h2><ul id="journal-list"></ul>
+  <h2 id="journal-title"></h2><div id="journal-bag" hidden></div><ul id="journal-list"></ul>
   <button type="button" data-close autofocus>Close</button>
 </dialog>
 <dialog id="box-view" class="frame" aria-label="Puzzle box">
   <canvas id="box-art" aria-hidden="true"></canvas>
   <div id="discs"><button id="disc-0" type="button">Turn</button><button id="disc-1" type="button">Turn</button><button id="disc-2" type="button">Turn</button></div>
   <p id="box-note" aria-live="polite"></p>
-  <div class="row"><button id="box-lid" type="button">Try the lid</button><button id="box-knock" type="button">Knock</button><button id="box-leave" type="button">Put it down</button></div>
+  <div id="box-diary" hidden><canvas aria-hidden="true"></canvas><p></p></div>
+  <div class="row"><button id="box-lid" type="button">Try the lid</button><button id="box-knock" type="button">Knock</button><button id="box-read" type="button">Diary</button><button id="box-ask" type="button">Hint</button><button id="box-leave" type="button">Put it down</button></div>
+</dialog>
+<dialog id="pages-view" class="frame" aria-label="The diary, laid open">
+  <canvas id="pages-art" tabindex="0"></canvas>
+  <p id="pages-note" aria-live="polite"></p>
+  <div class="row"><button id="pages-left" type="button">Turn left</button><button id="pages-right" type="button">Turn right</button><button id="pages-lift" type="button" hidden>Lift the survey</button><button id="pages-ask" type="button">Hint</button><button id="pages-leave" type="button">Put it away</button></div>
 </dialog>
 <dialog id="confirm" class="frame" aria-labelledby="confirm-title"><form method="dialog">
   <h2 id="confirm-title"></h2><p id="confirm-text"></p>
@@ -78,7 +87,7 @@
 </form></dialog>
 <dialog id="end-card" class="frame" aria-labelledby="end-title">
   <h2 id="end-title"></h2><p id="end-text"></p><p id="end-note" class="keys"></p>
-  <button id="stay" type="button" autofocus>Stay by the river</button>
+  <button id="stay" type="button" autofocus>Look around a little longer</button>
   <button id="again" type="button">Main menu</button>
 </dialog>
 <noscript>KONERU needs JavaScript to draw the village.</noscript>

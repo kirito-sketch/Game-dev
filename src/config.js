@@ -10,7 +10,7 @@ export const VIEW = {
   max: { w: 480, h: 400 },   // very wide or tall windows zoom in rather than run out of village
 };
 export const CAMERA = { zone: { x: 14, y: 8 }, follow: 5, story: 1.8, head: 1.3, keep: { x: 26, y: 34 } };
-export const TIMING = { ambientFps: 8, maxStep: .05, hintAfter: 25 };
+export const TIMING = { ambientFps: 8, maxStep: .05 };
 export const MOVE = { walk: 3.1, run: 5.4, accel: 16, turn: 13, radius: .32, tapRun: 6 };
 
 export const PALETTE = {
@@ -32,7 +32,7 @@ export const PALETTE = {
   stubble: [[158, 116, 78], [176, 134, 88], [192, 152, 102], [206, 170, 118]], bund: [[150, 100, 70], [172, 120, 82], [190, 138, 94], [204, 154, 106]],
   tamarind: [[78, 78, 54], [112, 112, 64], [146, 140, 80], [170, 148, 88]], palm: [[82, 98, 60], [122, 130, 70], [166, 162, 96]], palmBark: [104, 90, 84],
   straw: [218, 184, 104], thatchOld: [164, 136, 98], laterite: [170, 104, 78], boulder: [184, 158, 146], concrete: [176, 170, 164], buffalo: [78, 68, 80],
-  thatch: [194, 160, 98], tarp: [58, 116, 166], dog: [206, 158, 100], paperBoat: [250, 248, 240], mud: [150, 78, 54],
+  thatch: [194, 160, 98], tarp: [58, 116, 166], dog: [206, 158, 100], paperBoat: [250, 248, 240], receiptLamp: [112, 176, 250], receipt: [164, 204, 240], star: [186, 44, 58], mud: [150, 78, 54],
 };
 // The same country after good rain. Only Vinay's memories use it for now; the ending will
 const GREEN = {
@@ -74,6 +74,8 @@ export const PEOPLE = {
   water: { scale: 1, shirt: [38, 96, 118], sari: [58, 142, 156], border: [206, 234, 224], hair: [34, 34, 52], loose: true, skin: [156, 104, 82], shoe: [156, 104, 82] },
   builder: { scale: .98, shirt: [96, 70, 110], sari: [206, 150, 76], border: [120, 62, 70], hair: [52, 42, 46], skin: [146, 94, 68], shoe: [120, 80, 60], short: true },
   prince: { scale: 1.02, shirt: [96, 62, 122], sari: [244, 232, 206], border: [230, 180, 76], hair: [40, 32, 38], crown: [246, 214, 120], skin: [178, 120, 86], shoe: [196, 120, 60], short: true },
+  // someone sitting by the water under the hill
+  stranger: { scale: .96, shirt: [18, 78, 84], sari: [24, 104, 110], border: [16, 84, 92], hair: [50, 44, 68], loose: true, skin: [156, 102, 74], shoe: [156, 102, 74] },
   // people seen across the fields. Red and white borders after the cotton sarees of Narayanpet
   farmer: { scale: 1, shirt: [232, 222, 200], sari: [238, 230, 212], border: [178, 70, 60], hair: [200, 84, 62], skin: [140, 90, 66], shoe: [110, 74, 56], short: true },
   neighbour: { scale: .94, shirt: [60, 104, 92], sari: [204, 82, 66], border: [246, 238, 222], hair: [40, 32, 36], skin: [160, 106, 76], shoe: [140, 92, 68] },

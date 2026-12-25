@@ -5,19 +5,20 @@ import { LINES as T, OBJECTIVES, PROMPTS } from '../data/velaneri-dialogue.js';
 import { say, setObjective } from '../ui.js';
 import { cue } from '../audio.js';
 import { calm } from '../calm.js';
+import { closeup, showBoat } from '../closeup.js';
 import { turnTo, stride } from '../characters.js';
 import { clamp, lerp, ease } from '../renderer.js';
 
 const REED = { x: 3.85, y: CH.y }, TAP = [VALVE.x - .95, VALVE.y - .05], passing = { auto: true };
 const DEV_IN = [[17.2, 1.9], [10.7, .7], [8.5, -1.75]], DEV_OUT = [[10.7, .7], [24, 1.8]], INDOORS = [[6.4, -3.7], [6, -4.7]];
 
-export function makeStory({ player, people, persist, learn, go: travel, tell }) {
+export function makeStory({ player, people, persist, learn, go: travel, tell, knows, tried, point }) {
   const S = {
     step: 'boat', board: 'basin', choke: true, brushed: false, met: {},
     // drawn state
     angle: 0, chokeLeft: 1, valve: 0, tapOn: true, t: 0, idle: 0, dusk: 0, burst: null,
     view: { water: { main: { from: 0, to: LEN.main, flow: 1 }, basin: { from: 0, to: LEN.basin, flow: 1 }, culvert: { from: 9, to: 9, flow: 0 } }, capSouth: 0, capNorth: 0, trail: 0, brushed: 0 }, can: null,
-    boat: { x: REED.x, y: REED.y, yaw: Math.PI, spin: 0, seen: true, mode: 'reed', t: 0 },
+    boat: { x: REED.x, y: REED.y, yaw: Math.PI, spin: 0, seen: false, mode: 'reed', t: 0 }, // Kavya has it in her hands until he has finished it
   };
   const objective = () => OBJECTIVES[S.step === 'boat' && !S.met.kavya ? 'meet' : S.step];
   const go = step => { S.step = step; setObjective(...objective()); S.idle = 0; persist(); };
@@ -30,16 +31,18 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
   const jobs = [];
   const job = (secs, tick, then) => jobs.push({ secs, tick, then, t: 0 });
 
+  // what has not been seen to its end is not saved as seen: he meets her again, turns the board again, brushes the slab again
   function snapshot() {
-    return { step: S.step === 'under' ? 'slab' : S.step, board: S.board, choke: S.choke, brushed: S.brushed, met: S.met, can: !!S.can };
+    const early = S.step === 'under' && !S.turned, met = { ...S.met }; if (S.meeting) { delete met.kavya; delete met.fold; }
+    return { step: early ? 'boat' : S.step === 'under' ? 'slab' : S.step, board: early ? 'basin' : S.board, choke: S.choke, brushed: S.step !== 'slab' && S.brushed, met, can: !!S.can };
   }
   function restore(d) {
-    S.board = d.board === 'culvert' ? 'culvert' : 'basin'; S.choke = d.choke !== false; S.brushed = !!d.brushed; S.met = d.met || {};
+    S.board = d.board === 'culvert' ? 'culvert' : 'basin'; S.choke = d.choke !== false; S.brushed = !!d.brushed && d.step !== 'slab'; S.met = d.met || {};
     // the first review build ended on a hill trail; those saves pick up at Amma, where the story now turns
     S.step = d.step === 'trail' ? 'amma' : OBJECTIVES[d.step] && d.step !== 'meet' ? d.step : 'boat';
     if (S.step !== 'boat') S.met.kavya = S.met.kavya || 1; // nobody gets this far without having met her
     S.angle = S.board === 'culvert' ? 1 : 0; S.chokeLeft = S.choke ? 1 : 0;
-    const w = S.view.water;
+    const w = S.view.water; S.boat.seen = S.step === 'boat' && !!S.met.kavya;
     if (S.step === 'boat') {
       if (S.board === 'culvert') { w.basin.flow = 0; w.culvert = { from: 0, to: S.choke ? .75 : LEN.culvert, flow: S.choke ? 0 : 1 }; }
     } else {
@@ -65,8 +68,14 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
 
   /* ---------- the puzzle ---------- */
   // someone who goes straight to the water is caught up with first
-  const met = then => { if (S.met.kavya) return then(); S.met.kavya = 1; people.kavya.face = Math.atan2(player.y - people.kavya.y, player.x - people.kavya.x); say(T.reunion, () => { go('boat'); then(); }); };
+  const launch = () => { const b = S.boat; Object.assign(b, { x: 5.7, y: CH.y, yaw: Math.PI, seen: true }); sail('basin', [[REED.x, REED.y]], 1.5, () => { b.mode = 'reed'; }); };
+  function fold(then) { // the last fold is his, and it comes out a little crooked
+    player.job = 'reach'; cue('fold'); showBoat(true);
+    job(1.5, () => {}, () => { player.job = null; S.met.fold = 1; launch(); say(T.folded, () => { closeup(null); S.meeting = false; go('boat'); then(); }); });
+  }
+  const met = then => { if (S.met.kavya) return then(); S.met.kavya = 1; S.meeting = true; people.kavya.face = Math.atan2(player.y - people.kavya.y, player.x - people.kavya.x); showBoat(false); say(T.reunion, () => fold(then)); };
   function turnBoard() {
+    if (S.choke && S.met.stuck) tried(8); // he knows it sticks
     S.board = S.board === 'basin' ? 'culvert' : 'basin';
     cue('board', S.board);
     const to = S.board === 'culvert' ? 1 : 0, from = 1 - to;
@@ -88,7 +97,7 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
       const stop = S.choke ? .75 : LEN.culvert;
       w.culvert = { from: 0, to: 0, flow: 1, damp: true };
       job(.9, u => { w.culvert.to = stop * u; }, () => { if (S.choke) w.culvert.flow = 0; });
-      if (S.choke) sail('choke', [[2.7, CH.y], [CH.fork, 5.35]], 1.8, () => say(T.boatStuck, null, passing));
+      if (S.choke) sail('choke', [[2.7, CH.y], [CH.fork, 5.35]], 1.8, () => { S.met.stuck = 1; say(T.boatStuck, null, passing); });
       else under();
     }
   }
@@ -135,9 +144,9 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
         sail('return', [[CH.fork, 5.5], [3.1, CH.y], [5.65, CH.y]], 3.4, () => { S.boat.mode = 'spin'; });
         kav.face = Math.PI * .8; player.face = Math.atan2(CH.y - player.y, 3.6 - player.x);
       }],
-      [3.2, () => { kav.face = Math.atan2(player.y - kav.y, player.x - kav.x); say(T.comingBack, null, passing); learn('boat'); }],
+      [3.2, () => { kav.face = Math.atan2(player.y - kav.y, player.x - kav.x); S.turned = true; say(T.comingBack, null, passing); learn('boat'); }],
       [8.4, () => { S.boat.mode = 'sink'; S.boat.t = 0; say(T.boatLost, null, passing); }],
-      [1.6, () => { S.boat.seen = false; afterReversal(w); v.capNorth = 9; go('slab'); }],
+      [1.6, () => { S.boat.seen = false; afterReversal(w); v.capNorth = 9; go('slab'); say(T.wrongWay, null, passing); point('kavya', [2.6, -.8], 2.6); }],
     ]);
   }
   function brush() {
@@ -154,14 +163,18 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
   function talkKavya() {
     if (!S.met.kavya) return met(() => {});
     const n = seen('kavya');
-    if (S.step === 'boat') return say(S.board === 'culvert' ? T.kavyaStuck : !S.choke ? T.kavyaCleared : T.kavyaHint);
-    if (S.step === 'slab' || S.step === 'amma') return say(S.step === 'slab' ? T.kavyaSlab : T.kavyaCuts);
+    if (S.step === 'boat') { point('kavya', S.board === 'culvert' ? [CH.fork, 4.6] : [2, 5.6]); return say(S.board === 'culvert' ? T.kavyaStuck : !S.choke ? T.kavyaCleared : n > 1 ? T.kavyaBoard : T.kavyaHint); }
+    if (S.step === 'slab') { point('kavya', [2.6, -.8]); return say(T.kavyaSlab); }
+    if (S.step === 'amma') { point('kavya', [people.amma.x, people.amma.y]); return say(T.kavyaCuts); }
     if (!S.met.hose) return say(T.kavyaHose, () => { S.met.hose = 1; learn('hose'); persist(); });
+    if (S.step === 'done') { const first = !S.met.told; S.met.told = 1; return say(first ? T.kavyaTold : T.kavyaNight); }
+    if (S.step === 'well') { point('kavya', [-3.6, -2.3]); return say(T.kavyaWell); }
     say(T.kavyaAfter);
   }
   function talkAmma() {
-    if (S.step === 'amma') return S.devHere ? talkDev() : say(T.ammaMuggu);
-    const n = seen('amma');
+    if (S.step === 'amma') return S.devHere ? talkDev() : say(T.ammaWait);
+    const n = seen('amma'); if (after()) return say(n ? T.ammaWet : T.ammaFirst.concat(T.ammaWet));
+    if (n && !S.met.kavya) { point('amma', [people.kavya.x, people.kavya.y]); return say(T.ammaKavya); }
     say(!n ? T.ammaFirst.concat(after() ? [] : T.ammaLater) : n % 2 ? T.ammaWell : T.ammaMuggu);
   }
   function talkDev() {
@@ -189,7 +202,7 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
     { id: 'slab', kind: 'look', at: () => [2.6, -.8, .5], stand: [2.6, -.5], r: 1.5, when: () => !S.brushed && S.step !== 'under',
       label: () => after() ? PROMPTS.slabWet : PROMPTS.slab, act: () => after() ? brush() : say(T.slabDry) },
     { id: 'well', kind: 'look', at: () => [-3.6, -2.3, 1.2], stand: [-2.9, -.55], r: 2.1, label: () => S.step === 'well' || S.step === 'done' ? PROMPTS.wellNow : PROMPTS.well, act: lookInWell },
-    { id: 'tea', kind: 'talk', at: () => [-10.4, 6.6, 3.4], stand: [-9, 7.4], r: 1.9, person: 'teaSeller', label: () => PROMPTS.tea, act: () => { seen('tea'); say(after() ? T.teaAfter : T.tea); } },
+    { id: 'tea', kind: 'talk', at: () => [-10.4, 6.6, 3.4], stand: [-9, 7.4], r: 1.9, person: 'teaSeller', label: () => PROMPTS.tea, act: () => { const n = seen('tea'); say(S.step === 'done' ? T.teaNight : S.met.dev ? T.teaDev : after() ? T.teaAfter : n ? T.teaAgain : T.tea); } },
     { id: 'pots', kind: 'look', at: () => [9.1, 7.7, .9], stand: [8.9, 8.75], r: 1.2, label: () => PROMPTS.pots, act: () => say(T.pots) },
     { id: 'tank', kind: 'look', at: () => [11, 5.4, 2.4], stand: [10.35, 4.28], r: 1.5, when: () => S.step !== 'under', label: () => PROMPTS.tank, act: () => say(S.tapOn ? T.tank : T.tankShut) },
     { id: 'hose', kind: 'look', at: () => [HOSE.x, HOSE.y, .8], stand: [12.1, 3.6], r: 1.3, when: () => S.step !== 'under', label: () => PROMPTS.hose, act: () => say(T.hose) },
@@ -236,7 +249,7 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
     }
     const kav = people.kavya;
     // she waves until he has come over
-    kav.wave += ((S.step === 'boat' && !S.met.kavya && Math.hypot(player.x - kav.x, player.y - kav.y) > 1.9 && (calm.matches || S.t % 4.5 < 3.2) ? 1 : 0) - kav.wave) * Math.min(1, dt * 7);
+    kav.wave += ((S.step === 'boat' && !S.met.kavya && Math.hypot(player.x - kav.x, player.y - kav.y) > 1.9 && (calm.matches || S.t % 4.5 < 3.2) || kav.beckon > 0 ? 1 : 0) - kav.wave) * Math.min(1, dt * 7);
     if (S.step === 'boat' && !S.met.kavya) kav.face = Math.atan2(player.y - kav.y, player.x - kav.x);
     let moved = 0;
     if (kav.goal) {
@@ -253,7 +266,13 @@ export function makeStory({ player, people, persist, learn, go: travel, tell }) 
     return null;
   };
   return { S, things, focus, available, update, busy, restore, snapshot, objective,
-    hint: () => S.step === 'boat' ? (!S.met.kavya ? 'kavya' : !S.met.boat && S.board === 'basin' && S.choke ? 'boat' : !S.choke ? 'board' : S.board === 'culvert' ? 'choke' : 'board') : { slab: 'slab', amma: 'amma', house: 'door', well: 'well', done: 'door' }[S.step],
+    // what the player may be trying to work out just now: a name in data/guidance.js
+    clue: () => S.step === 'under' || S.meeting ? null : S.step === 'boat' ? (!S.met.kavya ? 'meet' : !S.choke ? 'clear' : S.board === 'culvert' ? 'stuck' : 'basin') : S.step,
+    evidence(key) { // the board creaks against the water; the boat noses at the leaves; the slab drips
+      const was = S.angle; if (key === 'basin' || key === 'clear') { cue('board', S.board); job(.9, u => { S.angle = was + Math.sin(u * 12.6) * .05 * (1 - u) * (was ? -1 : 1); }, () => { S.angle = was; }); } else if (key === 'stuck') cue('leaves'); else if (key === 'slab') cue('water', .2);
+      return false;
+    },
+    arrive(skipped) { S.t = 0; say(skipped ? T.arriveSkipped.concat(T.arrive) : T.arrive, null, passing); }, // off the bus. Whoever passed over the opening is told why he came
     mark: (k, v) => { S[k] = v; }, // another scene changes something here
   };
 }

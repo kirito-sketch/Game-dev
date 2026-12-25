@@ -1,5 +1,5 @@
 // Menus, hints and credits. Edit freely: nothing here is code.
-export const PLACES = { velaneri: 'Velaneri', house: 'Grandfather’s house', field: 'Suri’s field', fork: 'The hill', valley: 'Behind the roots' }; // shown only if a place needs a moment to load
+export const PLACES = { velaneri: 'Velaneri', house: 'Grandfather’s house', field: 'Suri’s field', fork: 'The hill', valley: 'Behind the roots', cave: 'Under the lotus door' }; // shown only if a place needs a moment to load
 
 // First-time hints. Each goes away for good once it has been done. [keyboard and mouse, touch]
 export const HINTS = {
@@ -8,10 +8,14 @@ export const HINTS = {
   look: ['E to look closer', 'Tap a thing to look closer'],
   use: ['E to use your hands', 'Tap a thing to use it'],
   run: ['Hold Shift to run', 'Tap twice to run'],
+  put: ['Stand still, then E to put it down', 'Stand still, then tap it to put it down'],
+  ask: ['H if you’d like a hint', 'Tap the question mark for a hint'],
   journal: ['J to read what you’ve found', 'Tap the diary to read what you’ve found'],
 };
+export const HINTS_OFF = 'Hints are off. You can turn them on in Settings.';
 export const NEW_JOURNEY = ['Begin again?', 'Your saved journey will be replaced.'];
-export const END = { title: 'A whole river, behind a dry hill.', text: 'On the far bank there’s a door with a lotus over it.', note: 'This is as far as the story goes for now.' };
+export const UNKEPT = 'This browser isn’t keeping saves. Your game will last until you close the tab.';
+export const END = { title: '“You folded it badly.”', text: 'Someone has carried Kavya’s boat a long way up the dark.', note: 'This is as far as the story goes for now.' };
 export const CREDITS = [
   ['Created and directed by', 'Arun'],
   ['Story and game direction', 'Arun with ChatGPT'],
