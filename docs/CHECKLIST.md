@@ -1,6 +1,22 @@
 # KONERU checklist
 
-## Checkpoint 13: the lotus door (waiting for review)
+## Checkpoint 14: guidance and play (waiting for review)
+
+- [x] Every step audited for somebody who knows nothing: [the audit](GAMEPLAY-AUDIT.md), with 21 faults and what was done.
+- [x] One system of help in every scene and puzzle. Four steps, by progress and not by the clock on the wall. H, or the question mark, asks.
+- [x] Show Hints governs all of it.
+- [x] People remember, answer what has happened, point the way and go back to what they were doing.
+- [x] Village, house, box, boars, fork, valley, door and chamber gone through one by one.
+- [x] A save made half-way through a discovery keeps the discovery. A dead end from the last release is mended, old saves included.
+- [x] One line about where things stood on Continue.
+- [x] Pretend players: whole game by keyboard alone and by mouse alone, lost, mistaken, muted, hints off, closed at bad moments.
+- [x] Regression, performance, memory, recordings, [review notes](GUIDANCE-REVIEW.md).
+- [ ] **Arun: play it from New Game, and review the help, the new lines and the boars.**
+- [ ] **Somebody who has never seen it plays it, with nobody helping.** No test replaces this.
+- [ ] Safari, Firefox and physical devices.
+- [ ] Next: the conversation with the stranger. **Not started.**
+
+## Checkpoint 13: the lotus door (direction approved, refined in 14)
 
 - [x] One journey per browser, as before. Storage that refuses, is full or is missing never stops the game, and the title says so.
 - [x] Kavya's boat: a pale blue Vardhana receipt, her star, his crooked last fold. The same boat in the channel, the diary and the stranger's hands.
@@ -11,7 +27,7 @@
 - [x] Wet footprints, the barefoot stranger, "You folded it badly." The game stops there.
 - [x] Four diary entries, new sounds, one remembered line in Raghava's approved voice.
 - [x] Regression, performance, memory, recordings, [review notes](LOTUS-DOOR-REVIEW.md).
-- [ ] **Arun: review the far bank, the door, the chamber, the two drawings and the stranger.**
+- [x] Arun: creative direction approved for further refinement.
 - [ ] Arun and ChatGPT: the drafted lines listed at the end of the review notes, and the title on the Chapter II card.
 - [ ] Safari, Firefox and physical devices.
 - [ ] Next: the conversation with the stranger. **Not started.**

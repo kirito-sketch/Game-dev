@@ -14,7 +14,7 @@ node tools/serve.mjs
 
 Open http://127.0.0.1:5173/. Any static host works too, because the game is plain files.
 
-Move with WASD, the arrow keys, a click or a tap. Hold Shift to run. E or Space interacts. Escape pauses. J opens the diary once Vinay has it. M turns the sound off and on. Best on a desktop or laptop, with headphones.
+Move with WASD, the arrow keys, a click or a tap. Hold Shift to run. E or Space interacts. Escape pauses. J opens the diary once Vinay has it. H asks for a hint. M turns the sound off and on. Best on a desktop or laptop, with headphones.
 
 ## Read
 

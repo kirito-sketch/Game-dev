@@ -22,6 +22,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
 - The country is dry until the water returns for good. Keep green scarce so that change can be seen.
 - Raghava's compass is found under the lotus door. Never put it anywhere earlier. Never hint who Nerali is: in the game, its files and its code she is only the stranger.
+- Help goes from the place, to what is seen, to what to try, to a mark, one step at a time. Never time a puzzle out. Show Hints off means none of it, anywhere.
 - Dev is liked and trusted. No music, expression or label that gives him away.
 - Interface: title menu, objective, contextual prompt, one small hint at a time, dialogue, journal once the diary is found, pause, settings. Every visible control works.
 - Sound is made in code, from sources that are CC0, MIT, Apache 2.0 or Unlicense only. Every third-party thing goes in `CREDITS.md`. Never use Arun's local sound package or Pixel Plays' music. Spoken lines only for the films and Raghava's remembered words.
@@ -52,7 +53,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/night.js`, `terrain.js` | Lantern light, boars, prints, millet; ground cut below the level, rivers, rock faces, hanging roots |
 | `src/box.js` | The puzzle box, close up |
 | `src/journal.js`, `pictures.js` | The diary, and the small drawings used there and in dialogue |
-| `src/guide.js` | First-time hints |
+| `src/guide.js` | Help: the four steps, whether he is getting anywhere, notes about the controls |
 | `src/save.js` | The journey, settings, and carrying over first-build saves |
 | `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
 | `src/camera.js` | Window to view size, dead zone, following, world limits |
@@ -63,7 +64,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/input.js`, `ui.js`, `calm.js`, `audio.js` | Input, interface, reduced motion, the cues that announce what happens |
 | `src/sound/` | What is heard. `index.js` decides, `engine.js` plays, `synth.js` makes, and `music.js`, `places.js`, `effects.js`, `voices.js` hold the settings. See `docs/AUDIO.md` |
 | `assets/audio/voice/` | The spoken lines, made by `tools/voices.py` |
-| `src/data/` | Every word: dialogue for each scene, `opening.js` and `story.js` (lines and timing), `journal.js`, `interface.js` |
+| `src/data/` | Every word: dialogue for each scene, `guidance.js` (help, its waits, and the lines on Continue), `opening.js` and `story.js` (lines and timing), `journal.js`, `interface.js` |
 
 Three layers keep it fast. A place is baked once in small sections, nearest first, the rest in spare time. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame.
 
@@ -72,11 +73,11 @@ All drawing uses world pixels, which can be negative, so use `Math.floor` and ne
 ### Adding a scene
 
 1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight and `over` for small effects before it. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
-2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `hint`. Add `begin` if someone speaks first, `turnBack` for its own lines at the edges, and `ahead` if the next place depends on the step. Each thing has a `kind`: talk, look or use.
+2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `clue`. `clue()` names what he is looking for, as a key in `src/data/guidance.js`, or null while anything plays. Add `begin` if someone speaks first, `turnBack` for its own lines at the edges, `ahead` if the next place depends on the step, `spot(key)` if the help points somewhere special, `evidence(key)` if the place itself can show the way (return true if that replaces the glint), and `arrive(skipped)` or `resume()` for what is said on coming in or on Continue. Each thing has a `kind`: talk, look or use.
 3. Its sound: an entry in `PLACES` in `src/sound/places.js`, one in `CUES` for each new cue, one in `VOICES` for each new person. The tests fail without them.
 4. One line in `SCENES` in `src/main.js`, naming the scenes beside it.
 
-Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`, `watch(then)` for Amma's story, `chapter(card)`, `take(item)` and `has(item)` for what he carries, `knows(scene)` for what another place has saved. A story may add `solids()` for things that move. Saves happen by themselves. There is one journey for each browser: no slots, accounts or servers.
+Stories reach the rest of the game only through what they are given: `go(scene, entry)`, `learn(clue)`, `tell(scene, patch)`, `persist()`, `giveJournal()`, `watch(then)` for Amma's story, `chapter(card)`, `take(item)` and `has(item)` for what he carries, `tried(secs)` when he gets it wrong, `struggle()` for how far the help has got, `point(person, place, wait)` for an arm held out, `knows(scene)` for what another place has saved. A clue is learned and a step moves on only after the last line about it, or closing the game would skip it. A story may add `solids()` for things that move. Saves happen by themselves. There is one journey for each browser: no slots, accounts or servers.
 
 A film's words and times live only in `src/data/opening.js` and `src/data/story.js`. Run `node tools/cues.mjs` after changing them, and `tools/voices.py` for the lines that changed. A dialogue line may name its mood in its fourth place: happy, sad, surprised or angry.
 
@@ -85,6 +86,7 @@ A film's words and times live only in `src/data/opening.js` and `src/data/story.
 ```bash
 node tools/serve.mjs
 node tests/run.mjs            # or a word from a test's name; PART=1/3 PORT=5301 runs a third
+node tests/run.mjs player     # only the pretend players, in tests/player.mjs; tests/walk.mjs plays the whole game
 node tests/perf.mjs
 node tools/bundle.mjs
 node tools/cues.mjs
