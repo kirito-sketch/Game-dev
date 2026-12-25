@@ -3,8 +3,9 @@
 // One journey for each browser. Where the browser keeps nothing at all, it is remembered until the tab is closed.
 const KEY = 'koneru:save:v2', FIRST = 'koneru:velaneri:v1', SETTINGS = 'koneru:settings:v1';
 const kept = {}; // what could not be put away
-const read = key => { try { return JSON.parse(key in kept ? kept[key] : localStorage.getItem(key)); } catch { return null; } };
-const write = (key, v) => { const text = JSON.stringify(v); try { localStorage.setItem(key, text); delete kept[key]; } catch { kept[key] = text; } };
+let shelf = ''; // #playtest keeps its journey and settings on a shelf of its own
+const read = name => { const key = shelf + name; try { return JSON.parse(key in kept ? kept[key] : localStorage.getItem(key)); } catch { return null; } };
+const write = (name, v) => { const key = shelf + name, text = JSON.stringify(v); try { localStorage.setItem(key, text); delete kept[key]; } catch { kept[key] = text; } };
 export const keeps = () => { try { localStorage.setItem('koneru:try', '1'); localStorage.removeItem('koneru:try'); return true; } catch { return false; } };
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v), words = v => Array.isArray(v) ? v.filter(q => typeof q === 'string') : [];
 export const blank = () => ({ v: 2, scene: 'velaneri', x: null, y: null, scenes: {}, clues: [], items: [], journal: false, learned: {}, guide: {}, opening: false });
@@ -29,6 +30,9 @@ export function load() {
   return first && typeof first.step === 'string' ? carryOver(first) : null;
 }
 export const save = s => write(KEY, s);
-export const clear = () => { delete kept[KEY]; delete kept[FIRST]; try { localStorage.removeItem(KEY); localStorage.removeItem(FIRST); } catch { /* private mode */ } };
-export const settings = { hints: true, calm: false, large: false, sound: true, music: .7, effects: .8, voices: .9, ...(isMap(read(SETTINGS)) ? read(SETTINGS) : {}) };
+export const clear = () => { delete kept[shelf + KEY]; delete kept[shelf + FIRST]; try { localStorage.removeItem(shelf + KEY); localStorage.removeItem(shelf + FIRST); } catch { /* private mode */ } };
+const FRESH = { hints: true, calm: false, large: false, sound: true, music: .7, effects: .8, voices: .9 };
+export const settings = { ...FRESH, ...(isMap(read(SETTINGS)) ? read(SETTINGS) : {}) };
 export const saveSettings = () => write(SETTINGS, settings);
+export const setApart = () => { shelf = 'koneru:playtest:'; Object.assign(settings, FRESH, isMap(read(SETTINGS)) ? read(SETTINGS) : {}); };
+export const renew = () => { clear(); Object.assign(settings, FRESH); saveSettings(); }; // for the next first-time player: no journey, and everything as it comes

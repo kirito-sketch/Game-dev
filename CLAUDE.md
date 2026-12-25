@@ -54,6 +54,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/box.js` | The puzzle box, close up |
 | `src/journal.js`, `pictures.js` | The diary, and the small drawings used there and in dialogue |
 | `src/guide.js` | Help: the four steps, whether he is getting anywhere, notes about the controls |
+| `src/playtest.js`, `playtest-count.js`, `notes.js` | `#playtest`, for watching first-time players. Fetched only when asked for, local only. See `docs/PLAYTEST.md` |
 | `src/save.js` | The journey, settings, and carrying over first-build saves |
 | `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
 | `src/camera.js` | Window to view size, dead zone, following, world limits |

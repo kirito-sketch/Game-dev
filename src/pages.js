@@ -1,5 +1,6 @@
 // The diary laid open: first the torn page is fitted back, then the survey is laid over the finished drawing.
 // Drawn in game pixels. Works with a pointer or the keyboard, forgives a near miss, and nothing here can be failed.
+import { noted } from './notes.js';
 import { PAGES as WORDS } from './data/cave-dialogue.js';
 import { poly, stroke, grain, px } from './closeup.js';
 import { cue } from './audio.js';
@@ -53,17 +54,17 @@ export function openPages(options) {
 }
 function begin() { time = 0; glow = 0; met = 0; help = free() ? ladder(WORDS.help[phase].at, on.help[phase]) : null; up = false; lifted = 0; dirty = true; drag = null; note(WORDS[phase]); buttons(); }
 function keep() { if (help && on && free()) { on.help[phase] = { t: Math.round(help.t), level: help.level, tries: help.tries }; on.helped(on.help); } }
-function give(step) { if (!step) return; glow = step === 4 ? 14 : 3; dirty = true; if (step > 1) note(WORDS.help[phase].say[step - 2]); cue('glint'); keep(); }
-function askHelp() { if (on && free() && settings.hints) { cue('hint'); give(help.ask()); } }
+function give(step, asked) { if (!step) return; noted('hint', { asked }); glow = step === 4 ? 14 : 3; dirty = true; if (step > 1) note(WORDS.help[phase].say[step - 2]); cue('glint'); keep(); }
+function askHelp() { if (on && free() && settings.hints) { cue('hint'); give(help.ask(), true); } }
 function buttons() { const f = free(); $('pages-ask').hidden = !f || !settings.hints; $('pages-left').hidden = $('pages-right').hidden = !f; $('pages-lift').hidden = phase !== 'map-in'; $('pages-lift').textContent = up ? WORDS.lower : WORDS.lift; $('pages-leave').textContent = phase === 'map-in' ? WORDS.done : WORDS.leave; }
 const where = ([x, y]) => { const c = kind().centre, r = piece.a * RAD, dx = x - c[0], dy = y - c[1]; return [c[0] + piece.x + dx * Math.cos(r) - dy * Math.sin(r), c[1] + piece.y + dx * Math.sin(r) + dy * Math.cos(r)]; };
 export const marksMet = () => phase === 'map' ? ANCHORS.map(p => { const q = where(p); return Math.hypot(q[0] - p[0], q[1] - p[1]) < 9; }) : [];
-export function nudge(dx, dy) { if (!on || !free()) return; const c = kind().centre; piece.x = Math.max(10 - c[0], Math.min(W - 10 - c[0], piece.x + dx)); piece.y = Math.max(8 - c[1], Math.min(H - 8 - c[1], piece.y + dy)); dirty = true; if (phase === 'map') { const n = marksMet().filter(Boolean).length; if (n !== met) { if (n > met) { cue('mark', n); help.t = 0; } met = n; note(n ? WORDS.marks[n] : WORDS.map); } } }
+export function nudge(dx, dy) { if (!on || !free()) return; const c = kind().centre; piece.x = Math.max(10 - c[0], Math.min(W - 10 - c[0], piece.x + dx)); piece.y = Math.max(8 - c[1], Math.min(H - 8 - c[1], piece.y + dy)); dirty = true; if (phase === 'map') { const n = marksMet().filter(Boolean).length; if (n !== met) { if (n > met) { cue('mark', n); help.t = 0; noted('further'); } met = n; note(n ? WORDS.marks[n] : WORDS.map); } } }
 export function rotate(way) { if (!on || !free()) return; piece.a = turnOf(piece.a + way * kind().step); cue('paper-turn'); nudge(0, 0); rest(); }
 // let go: if it is nearly there it goes the rest of the way by itself
 export function rest() {
   if (!on || !free()) return; const k = kind(), off = Math.hypot(piece.x, piece.y);
-  if (off > k.reach || Math.abs(piece.a) > (phase === 'map' ? 15 : 1)) { on.moved({ ...piece }); help.tried(1.5); return; }
+  if (off > k.reach || Math.abs(piece.a) > (phase === 'map' ? 15 : 1)) { on.moved({ ...piece }); help.tried(1.5); noted('try', { puzzle: phase }); return; }
   from = { ...piece, t: 0 }; phase += '-in'; dirty = true; const joined = phase === 'page-in'; cue(joined ? 'page-fit' : 'align'); note(joined ? WORDS.joined : WORDS.same); buttons(); if (phase === 'map-in') $('pages-lift').focus();
 }
 function lift() { up = !up; cue('paper'); note(up ? WORDS.lifted : WORDS.same); buttons(); dirty = true; }

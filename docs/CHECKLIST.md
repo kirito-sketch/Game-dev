@@ -1,6 +1,15 @@
 # KONERU checklist
 
-## Checkpoint 14: guidance and play (waiting for review)
+## Checkpoint 15: release, playtests, and looking ahead (waiting for review)
+
+- [x] Checkpoint 14 released on 25 December 2026. [What was checked, and how to go back](RELEASES.md).
+- [x] `#playtest` for watching first-time players, on `development` only. [How to run one](PLAYTEST.md).
+- [x] [What Chapter III would need](CHAPTER-3-FEASIBILITY.md). Nothing of it is built.
+- [ ] **Arun: review `#playtest`.**
+- [ ] **Arun: playtests with people who have never seen the game.**
+- [ ] Arun and ChatGPT: the questions at the end of the Chapter III document.
+
+## Checkpoint 14: guidance and play (approved and released)
 
 - [x] Every step audited for somebody who knows nothing: [the audit](GAMEPLAY-AUDIT.md), with 21 faults and what was done.
 - [x] One system of help in every scene and puzzle. Four steps, by progress and not by the clock on the wall. H, or the question mark, asks.
@@ -11,7 +20,7 @@
 - [x] One line about where things stood on Continue.
 - [x] Pretend players: whole game by keyboard alone and by mouse alone, lost, mistaken, muted, hints off, closed at bad moments.
 - [x] Regression, performance, memory, recordings, [review notes](GUIDANCE-REVIEW.md).
-- [ ] **Arun: play it from New Game, and review the help, the new lines and the boars.**
+- [x] Arun: approved for release, 25 December 2026.
 - [ ] **Somebody who has never seen it plays it, with nobody helping.** No test replaces this.
 - [ ] Safari, Firefox and physical devices.
 - [ ] Next: the conversation with the stranger. **Not started.**

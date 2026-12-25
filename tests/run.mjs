@@ -2,6 +2,7 @@
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { playerTests } from './player.mjs';
+import { playtestTests } from './playtest.mjs';
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
 const PORT = Number(process.env.PORT) || 5199, URL_ = `http://127.0.0.1:${PORT}/?test`;
 const server = spawn(process.execPath, [new URL('../tools/serve.mjs', import.meta.url).pathname, PORT], { stdio: 'pipe' });
@@ -430,11 +431,12 @@ const tests = [
     const html = require('node:fs').readFileSync(file, 'utf8'); for (const who of ['Amir Mushich', 'Patch', 'Hugo Duprez']) ok(html.includes(`Copyright (c) 2026 ${who}`), `notice for ${who}`); ok((html.match(/THE SOFTWARE IS PROVIDED/g) || []).length === 3 && html.includes('Copyright (c) 2019 Frank Force'), 'all three licences'); require('node:fs').unlinkSync(file); return p;
   }),
   test('words: no em dashes, no hint of what is learned last, everything has a picture', async () => {
-    const p = await open({}, { arrive: false }), r = await p.evaluate(async () => { const m = {}; for (const f of ['velaneri-dialogue', 'house-dialogue', 'field-dialogue', 'fork-dialogue', 'valley-dialogue', 'cave-dialogue', 'opening', 'story', 'journal', 'interface', 'guidance']) m[f] = JSON.stringify({ ...await import(`/src/data/${f}.js`) }); const all = Object.values(m).join(' '); return { dash: /\u2014|\u2013/.test(all), told: (all.match(/\b(died|dead|death|killed|murder\w*|passed away|late grandfather|Nerali|poison\w*|divert\w*|steal\w*)\b/gi) || []) }; });
+    const p = await open({}, { arrive: false }), r = await p.evaluate(async () => { const m = {}; for (const f of ['playtest', 'velaneri-dialogue', 'house-dialogue', 'field-dialogue', 'fork-dialogue', 'valley-dialogue', 'cave-dialogue', 'opening', 'story', 'journal', 'interface', 'guidance']) m[f] = JSON.stringify({ ...await import(`/src/data/${f}.js`) }); const all = Object.values(m).join(' '); return { dash: /\u2014|\u2013/.test(all), told: (all.match(/\b(died|dead|death|killed|murder\w*|passed away|late grandfather|Nerali|poison\w*|divert\w*|steal\w*)\b/gi) || []) }; });
     ok(!r.dash && !r.told.length, JSON.stringify(r)); return p;
   }),
   /* ---------- somebody who does not know the answers ---------- */
   ...playerTests({ test, open, step, st, talk, meet, place, tapThing, ok, resumed, ALL }).map(t => ({ ...t, player: true })),
+  ...playtestTests({ test, step, ok, URL_, browser }),
   /* ---------- the lotus door ---------- */
   ...[true, false].map(mouse => test(`the lotus door, ${mouse ? 'mouse' : 'keyboard, reduced motion, sound off'}: bridge, compass, chamber, two drawings, the stranger, once`, async () => {
     const p = await open(mouse ? {} : { reducedMotion: 'reduce' }, { save2: { scene: 'valley', x: 0, y: -.8, journal: true, clues: ['page', 'map'], scenes: { velaneri: { step: 'done', met: { kavya: 1, fold: 1 } }, valley: { step: 'cross', met: { came: 1 } } } } });
