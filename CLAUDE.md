@@ -21,7 +21,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
 - Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
 - The country is dry until the water returns for good. Keep green scarce so that change can be seen.
-- The whole campaign is built, from the opening to the credits, and waits on `development` for Arun's review. Read `docs/PRODUCTION.md` before touching it: it holds what was decided and what is left. Do not release part of it.
+- The whole campaign is built, from the opening to the credits, and was released on 25 December 2026. Read `docs/PRODUCTION.md` before touching it: it holds what was decided and what is left.
 - Fighting is guard, step aside, push. One key and walking, no health, no game over. A miss costs ground and earns more time to answer. Nobody dies in it.
 - What cannot be known yet must not be readable yet. Each later chapter, words included, is fetched only when the story comes near it (`src/chapters/`). Nothing shared may name what happens in the last ones.
 - No setting of any gate may trap Vinay. A new place with water goes into the "no way to be trapped" test.

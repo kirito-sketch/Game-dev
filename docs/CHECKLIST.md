@@ -1,8 +1,8 @@
 # KONERU checklist
 
-## Checkpoint 18: the whole campaign, New Game to the credits (waiting for review, not released)
+## Checkpoint 18: the whole campaign, New Game to the credits (released to `main` on Arun's word, 25 December 2026)
 
-On `development` only. [What was built, how it was tested, playtime and limits](CAMPAIGN-REVIEW.md). [Decisions and how to resume](PRODUCTION.md).
+[What was built, how it was tested, playtime and limits](CAMPAIGN-REVIEW.md). [Decisions and how to resume](PRODUCTION.md).
 
 - [x] Chapter III, the rest: the turning gallery, the divided channel, the memory pool and Thatha's survey.
 - [x] Chapter IV: the bus stand and the delivery books, the pump yard after dark, the lesson he remembers, the bout.
@@ -11,7 +11,7 @@ On `development` only. [What was built, how it was tested, playtime and limits](
 - [x] The ending, the name, the credits, walking through the village after the rains, watching it again.
 - [x] Help, recap, diary, sound, saves and Reduced Motion in every new place.
 - [x] A pretend player goes from New Game to the credits by keyboard alone, and another by mouse alone.
-- [ ] Arun: play it through and approve, or send changes. **Release needs a separate word.**
+- [x] Arun asked for the release to `main`.
 - [ ] Real first-time players, with `#playtest`.
 - [ ] Safari, Firefox and physical devices.
 - [ ] Sound judged by ear, start to end.

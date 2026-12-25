@@ -1,6 +1,6 @@
 # KONERU: the whole campaign, for review
 
-**For the team only. Ending spoilers.** Built on `development`. Nothing here is on the live site.
+**For the team only. Ending spoilers.** Released to `main` on 25 December 2026, at Arun's word.
 
 ## What to play
 
