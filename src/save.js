@@ -32,7 +32,7 @@ export function load() {
 }
 export const save = s => write(KEY, s);
 export const clear = () => { delete kept[shelf + KEY]; delete kept[shelf + FIRST]; try { localStorage.removeItem(shelf + KEY); localStorage.removeItem(shelf + FIRST); } catch { /* private mode */ } };
-const FRESH = { hints: true, calm: false, large: false, sound: true, music: .7, effects: .8, voices: .9 };
+const FRESH = { hints: true, calm: false, large: false, gentle: false, sound: true, music: .7, effects: .8, voices: .9 };
 export const settings = { ...FRESH, ...(isMap(read(SETTINGS)) ? read(SETTINGS) : {}) };
 export const saveSettings = () => write(SETTINGS, settings);
 export const setApart = (name = 'koneru:playtest:') => { shelf = name; Object.assign(settings, FRESH, isMap(read(SETTINGS)) ? read(SETTINGS) : {}); };

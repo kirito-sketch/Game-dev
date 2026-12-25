@@ -96,7 +96,7 @@ function enter(id, entry) {
   hush(); setPrompt(null); ready = false;
   scene = id; const def = SCENES[id], at = def.place.ENTRIES[entry] || null;
   open(id).stage.enter();
-  player = newPerson(PEOPLE.vinay, at ? at.x : 0, at ? at.y : 0, at ? at.yaw : Math.PI / 4);
+  player = newPerson(PEOPLE[def.place.WHO || 'vinay'], at ? at.x : 0, at ? at.y : 0, at ? at.yaw : Math.PI / 4);
   people = def.place.people(); FX.clearPuffs(); world = makeWorld(def.place); birds = id === 'velaneri' ? makeBirds() : []; bus = null;
   tap = marker = near = help = null; time = 0; ambientClock = 1; turned = -9; vx = vy = 0;
   story = def.story(context());
@@ -434,7 +434,7 @@ function fit() {
 function openDialog(d) { if (d === ui.pause) cue('pause'); paused = true; input.release(); if (!d.open) d.showModal(); }
 function setPaused(on) { if (!on) return ui.pause.close(); if (paused) return; openDialog(ui.pause); }
 function showJournal() { if (mode !== 'play' || paused || talking() || !journey.journal || !control) return; guideNow.did('journal'); cue('journal'); noted('journal'); paused = true; input.release(); openJournal(journey.clues, journey.items); }
-const SWITCHES = ['hints', 'calm', 'large', 'sound'], FADERS = ['music', 'effects', 'voices'];
+const SWITCHES = ['hints', 'calm', 'large', 'gentle', 'sound'], FADERS = ['music', 'effects', 'voices'];
 function showSettings() { for (const k of SWITCHES) $('set-' + k).checked = settings[k]; for (const k of FADERS) $('set-' + k).value = Math.round(settings[k] * 10); openDialog(ui.settings); }
 async function newJourney() { if (load() && !await ask(...NEW_JOURNEY)) return; clear(); cue('start'); startFilm(false); }
 const on = (id, fn) => $(id).addEventListener('click', fn);

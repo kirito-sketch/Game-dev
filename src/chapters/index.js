@@ -8,6 +8,7 @@ import { SPEAKERS } from '../data/velaneri-dialogue.js';
 
 const PARTS = [
   { scenes: ['gallery', 'divide', 'pool'], load: () => import('./three.js') },
+  { scenes: ['stand', 'yard', 'lesson'], load: () => import('./four.js') },
 ];
 export const later = PARTS.flatMap(p => p.scenes);
 const got = [];
