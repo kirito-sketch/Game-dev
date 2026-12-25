@@ -11,11 +11,11 @@ import * as W from '../waterworks.js';
 import { newPerson } from '../characters.js';
 import { makeStage } from '../stage.js';
 import { makeWater, BRIM, DEPTH } from '../water.js';
+import { GRANITE, DARK, MOSS, LIME, HILL, lotus, wall, archway, surround, pillar, roots } from '../granite.js';
 import { print } from './cave.js';
 const { noise, hash, shade, clamp } = R;
 
 const RECT = { x: -250, y: -190, w: 860, h: 640 }, X0 = -9.5, X1 = 12, Y0 = -4.6, Y1 = 4.5;
-const GRANITE = [146, 138, 138], DARK = [50, 43, 60], MOSS = [48, 98, 66], LIME = [196, 190, 178], ROCK = [122, 114, 126], HILL = [84, 76, 94];
 export const WHEEL = [5.1, -2.5], RELIEF = { x: -2.4, z: 1.65 }, ROAD = .9, ARCH = { x0: 2.6, x1: 3.3, y0: -.95, y1: 2.55 }, DOOR = [-2.7, -.75], WAY = [9.3, 11.1], MARKS = [8.1, Y0 + .05];
 const HOLES = [[-7.2, 2.75], [-2.4, 3.05], [6.4, 2.95]]; // where the moon gets in
 
@@ -33,8 +33,6 @@ export const bed = W.makeBed(net, RECT);
 const inside = (x, y) => x > X0 && x < X1 && y > Y0 && y < Y1, given = (x, y) => { let d = 9; for (const id of ['rill', 'basin', 'over']) { const r = net.reach[id]; for (let i = r.first; i <= r.last; i += 2) { const c = net.cells[i]; d = Math.min(d, Math.hypot(x - c.x, y - c.y) - c.half); } } return Math.min(d, Math.hypot(x - 6.4, (y + 3.7) * .8) - .5); }; // how far from anything that has had water lately: moss goes no further
 
 /* ---------- what is cut into the stone ---------- */
-const LOTUS = ['..........a..........', '.........aba.........', '....aa..aabaa..aa....', '....aba.abbba.aba....', '.aa.abbaabbbaabba.aa.', '.abaabbaabbbaabbaaba.', '.abbaabbabbbabbaabba.', '..abbabbabbbabbabba..', '...aabbaabbbaabbaa...', '.....aaabbbbbaaa.....', '........aaaaa........'];
-const lotus = (x, y, z, k = .1, ramp = C.granite) => LOTUS.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') for (const q of [.25, .75]) for (const w of [.25, .75]) R.plot(x + (i + q - 10.5) * k, y, z + (5.5 - j - w) * k, shade(ramp, c === 'a' ? 4 : 0)); }));
 // the same passage, with water in it: the arch, the wheel with its gate, and the channel running from one to the other
 const CARVED = [
   '..aaaaaaaaaaaaaaaaaaaaaaaaaaaaa..', '.a.............................a.', 'a...........................aa..a', 'a..........aaaaaaa.........a..a.a', 'a........aabbbbbbbaa.......a.aa.a', 'a.......abb.......bba.....aa.aa.a', 'a......ab...........ba....a.aa..a',
@@ -43,23 +41,7 @@ function relief() {
   const { x, z } = RELIEF, k = .1, y = Y0 + .42; R.box(x - 1.85, Y0, .45, x + 1.85, y, 2.85, C.granite, 9); R.box(x - 2, Y0, .28, x + 2, y + .1, .46, C.granite, 3);
   CARVED.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') for (const q of [.25, .75]) for (const w of [.25, .75]) R.plot(x + (i + q - 16.5) * k, y + .02, z + .22 + (8.5 - j - w) * k * 1.12, c === 'w' ? R.rgb(...(j % 2 ? [92, 148, 146] : [66, 112, 120])) : shade(C.granite, c === 'a' ? 4 : 0)); })); // a little of the old blue is left in the water
 }
-// courses of dressed stone. hole(a, z): nothing there
-function wall(side, at, a0, a1, high, { hole = () => false, seed = 0 } = {}) {
-  R.face(side, at, a0, a1, 0, high, (a, z) => {
-    if (hole(a, z)) return null; const row = Math.floor(z / .62), u = a / 1.35 + (row % 2) * .5 + seed, seam = z / .62 - row < .07 || u - Math.floor(u) < .035, edge = z > high - .12 - noise(a * 2, seed) * .4;
-    if (edge && noise(a * 3, z * 3 + seed) > .62) return null; const block = hash(Math.floor(u) + row * 7, seed + 3), v = (side === 'y' ? 2.7 : 1.7) + (block - .5) * .8 + (noise(a * 3, z * 3) - .5) * 1.1 - (seam ? 1.5 : 0) - (z < .3 ? .5 : 0);
-    if (z < .95 && z > .82 && noise(a * 1.4, seed) > .3) return R.rgb(...LIME.map(c => c * (side === 'y' ? .8 : .56))); // the height it used to stand at
-    return shade(ROCK, clamp(Math.floor(v), 0, 4));
-  });
-}
-const archway = (a0, a1, h) => (a, z) => { const m = (a0 + a1) / 2, r = (a1 - a0) / 2; return a > a0 && a < a1 && (z < h - r || Math.hypot(a - m, z - h + r) < r); };
 const inDoor = archway(DOOR[0], DOOR[1], 2.35), inWay = archway(WAY[0], WAY[1], 2.4);
-function surround(side, at, a0, a1, h) { // dressed stones round an opening, with the dark behind them
-  const put = (a, q, z, c) => side === 'y' ? R.plot(a, at + q, z, c) : R.plot(at + q, a, z, c), hole = archway(a0, a1, h), m = (a0 + a1) / 2, r = (a1 - a0) / 2;
-  for (let a = a0; a < a1; a += .045) for (let z = 0; z < h; z += .045) if (hole(a, z)) put(a, -.9, z, R.rgb(20, 17, 30));
-  for (let a = a0 - .34; a <= a1 + .34; a += .045) for (let z = 0; z < h + .34; z += .045) { if (hole(a, z)) continue; const d = z < h - r ? Math.abs(a - m) - r : Math.hypot(a - m, z - h + r) - r; if (d > .32) continue; const t = z < h - r ? z / .5 : Math.atan2(z - h + r, a - m) * 3; put(a, .1, z, shade(C.granite, d < .06 ? 4 : t - Math.floor(t) < .1 ? 0 : side === 'y' ? 3 : 2)); }
-  for (let q = -.9; q < .1; q += .045) for (let z = 0; z < h - r; z += .045) put(a0, q, z, shade(C.granite, side === 'y' ? 1 : 2)); // the reveal
-}
 // the arch over the channel. Its southern half has come down
 function brokenArch() {
   const { x0, x1, y0, y1 } = ARCH, m = (y0 + y1) / 2, r = (y1 - y0) / 2, foot = 1.15, end = 1.95;
@@ -73,14 +55,7 @@ function brokenArch() {
   for (let k = 0; k < 4; k++) for (let y = y0 - 1.3 + (k % 2) * .2; y < y0 - .25; y += .045) R.plot(x1 + .03, y, .72 + k * .34, shade(LIME, 3)); // four lines, one above another
 }
 const PILLARS = [[1.35, -3.3, 2.5, .36], [-7.9, 3.4, 1.25, .36], [7.9, 3.3, .8, .36], [8.9, -2.9, 2.9, .34]];
-function pillar(x, y, h, r) { // round, on a square foot, with a flower cut into the base. Broken off at h
-  R.box(x - .5, y - .5, 0, x + .5, y + .5, .34, C.granite, x * 3); lotus(x, y + .52, .18, .03); R.drum(x, y, r, .34, h, C.granite, (a, z, lv) => { const band = Math.abs(z - .85) < .05 || Math.abs(z - 1.02) < .03 || Math.abs(z - 2.1) < .06; return shade(C.granite, clamp(lv + (band ? 1 : 0) - (Math.floor(a * 6) % 2 && z < .8 ? 1 : 0) - (z > h - .12 && noise(a * 3, h) > .5 ? 2 : 0), 0, 4)); }, false); for (let z = 0; z < h; z += .3) R.castShadow(x, y, z, r + .04);
-}
 const ROOTS = [[-6.6, .5, 7], [-5.9, .28, 3], [.9, .34, 5], [1.5, .22, 9], [7.6, .3, 2]]; // banyan roots: down the wall, and out over the floor
-function roots() {
-  for (const [x, r, n] of ROOTS) { let a = [x, Y0 + .2, 4.3]; for (let k = 1; k <= 9; k++) { const u = k / 9, b = [x + (noise(k * .7, n) - .5) * 1.1, Y0 + .24 + (k > 7 ? (k - 7) * .22 : 0), 4.3 * (1 - u) + .06]; R.capsule(a, b, r * (.55 - u * .2), r * (.55 - (u + .11) * .2), C.bark, 'solid'); a = b; }
-    for (const s of [-1, 1]) { let p = [a[0], a[1], .06]; for (let k = 1; k < 7; k++) { const q = [p[0] + s * (.16 + noise(k, n) * .24), p[1] + .2 + noise(k * 2, n + 4) * .16, .05]; R.capsule(p, q, r * .26 * (1 - k * .1), r * .24 * (1 - k * .12), C.bark, 'solid'); p = q; } } }
-}
 /* ---------- the place ---------- */
 export function open() {
   const hole = (a, z) => HOLES.some(([x, h]) => Math.abs(a - x) < .3 && Math.abs(z - h) < .24) || inWay(a, z) || Math.abs(a - 6.4) < .4 && z < .62, west = (a, z) => inDoor(a, z) || Math.abs(a - 1.1) < .36 && z < .5;
@@ -103,7 +78,7 @@ export function open() {
       stage.put(X0 - 1, DOOR[0] - .5, X0 + .3, DOOR[1] + .5, 3, () => surround('x', X0, ...DOOR, 2.35)); stage.put(WAY[0] - .5, Y0 - 1, WAY[1] + .5, Y0 + .3, 3, () => surround('y', Y0, ...WAY, 2.4));
       stage.put(X0 - .4, .5, X0 + .3, 1.7, 1, () => { for (let b = .72; b < 1.48; b += .045) for (let z = 0; z < .5; z += .045) R.plot(X0 - .3, b, z, R.rgb(18, 26, 38)); R.box(X0 - .1, .58, .48, X0 + .16, 1.62, .66, C.granite, 3); });
       stage.put(5.8, Y0 - .5, 7, Y0 + .4, 1.6, () => { for (let a = 6; a < 6.8; a += .045) for (let z = -.1; z < .64; z += .045) R.plot(a, Y0 - .3, z, R.rgb(18, 26, 38)); R.box(5.74, Y0 - .1, .6, 7.06, Y0 + .2, .86, C.granite, 3); lotus(6.4, Y0 + .04, 1.5, .075); });
-      stage.put(-4.6, Y0, -.2, Y0 + .6, 3, relief); stage.put(ARCH.x0 - 1.2, Y0, 5.6, Y1, 3.7, brokenArch); stage.put(-7.8, Y0, -4.6, Y0 + 2.4, 4.4, () => {}); stage.put(-8, Y0, 9, Y0 + 2.2, 4.4, roots);
+      stage.put(-4.6, Y0, -.2, Y0 + .6, 3, relief); stage.put(ARCH.x0 - 1.2, Y0, 5.6, Y1, 3.7, brokenArch); stage.put(-7.8, Y0, -4.6, Y0 + 2.4, 4.4, () => {}); stage.put(-8, Y0, 9, Y0 + 2.2, 4.4, () => roots(ROOTS, Y0));
       for (const [x, y, h, r] of PILLARS) stage.near(x, y, .7, h, () => pillar(x, y, h, r));
       stage.put(-4, 3, -1.4, 4.4, 1, () => { R.capsule([-3.5, 3.75, .34], [-1.9, 3.55, .34], .34, .34, C.granite, 'solid'); for (const q of [-3.1, -2.4]) R.capsule([q, 3.7, .34], [q + .08, 3.69, .34], .39, .39, C.granite, 'solid'); R.shadowBox(-3.6, 3.4, -1.8, 4, .6); }); // the top of a pillar, fallen
       for (const w of net.gate('feeder').ways) stage.near(w.x, w.y, 1, 1.4, () => W.gateFrame(w)); stage.near(...WHEEL, .4, 1, () => W.wheelPost(...WHEEL));
@@ -146,7 +121,7 @@ export const colliders = [box(ARCH.x0 - .05, Y0, ARCH.x1 + .05, ARCH.y0, 'arch')
 export const inBounds = (x, y) => x > X0 + .5 && x < X1 - .15 && y > Y0 + .62 && y < Y1 - .12;
 export const turnBack = (x, y) => y > Y1 - .8 || x > X1 - .8 ? 'end' : null;
 export const GRID = { x: -10, y: -5, nx: 92, ny: 42 };
-export const ENTRIES = { door: { x: -8.4, y: -1.7, yaw: .2 } }, HERS = { door: { x: -8.3, y: -.5, yaw: .3 } };
+export const ENTRIES = { door: { x: -8.4, y: -1.7, yaw: .2 }, way: { x: 9.5, y: -3.4, yaw: 2 } }, HERS = { door: { x: -8.3, y: -.5, yaw: .3 }, way: { x: 9.4, y: -2.6, yaw: 2 } };
 export const EDGE = { x: -2.55, y: -.25 }; // as near as her water lets her come to the dry channel
 // what is worth looking at, for her: [x, y]
 export const sights = [[RELIEF.x, Y0 + .3], [-6.4, Y0 + .4], [3.3, -1.6], [6.4, Y0 + .4], [8.9, -2.9]];

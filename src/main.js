@@ -17,6 +17,7 @@ import { makeStory as forkStory } from './scenes/fork-story.js';
 import { makeStory as valleyStory } from './scenes/valley-story.js';
 import { makeStory as caveStory } from './scenes/cave-story.js';
 import { makeStory as passageStory } from './scenes/passage-story.js';
+import { need, later } from './chapters/index.js';
 import { goesWith } from './companion.js';
 import { makeBus, makeBirds, updateBirds } from './scenes/arrival.js';
 import { heroAt, visible } from './stage.js';
@@ -40,12 +41,12 @@ import { makeCamera, viewFor } from './camera.js';
 import { LINES, SPEAKERS } from './data/velaneri-dialogue.js';
 import { CHAPTER } from './data/opening.js';
 import { RECAP } from './data/guidance.js';
-import { PLACES, NEW_JOURNEY, UNKEPT, HINTS_OFF } from './data/interface.js';
+import { PLACES, NEW_JOURNEY, UNKEPT, UNFETCHED, HINTS_OFF } from './data/interface.js';
 
 /* ---------- the scenes of the game ----------
    place: layout, colliders, people and drawing. story: what happens there and what is saved.
    beside: scenes a step away, made ready in spare time, unless the story says otherwise with ahead().
-   Adding a scene means adding a line here. */
+   Adding a scene means adding a line here, or in its chapter file: the later chapters are fetched when he gets near them. */
 const SCENES = {
   velaneri: { place: velaneri, story: velaneriStory, beside: ['house'] },
   house: { place: house, story: houseStory, beside: ['velaneri'] },
@@ -53,7 +54,7 @@ const SCENES = {
   fork: { place: fork, story: forkStory, beside: ['valley'] },
   valley: { place: valley, story: valleyStory, beside: ['cave'] },
   cave: { place: cave, story: caveStory, beside: ['valley', 'passage'] },
-  passage: { place: passage, story: passageStory, beside: ['cave'] },
+  passage: { place: passage, story: passageStory, beside: ['cave', 'gallery'] },
 };
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), testing = query.has('test');
@@ -110,6 +111,7 @@ function enter(id, entry) {
 // through a door: dark, swap, light. If the next place still has to be built, a small card keeps it company
 function travel(id, entry) {
   if (shift) return;
+  if (!SCENES[id]) { control = false; tap = null; need(SCENES, id).then(() => { control = true; if (SCENES[id]) travel(id, entry); else openDialog(ui.end); }, () => { control = true; say([['', UNFETCHED]], null, { auto: true }); }); return; }
   const there = SCENES[id].place, goes = story.companion ? goesWith(story.companion, scene, id, entry, there.HERS, player) : null;
   persist(); if (goes) { journey.company = goes; moving = true; persist(); } control = false; tap = null; cue('door', id === 'valley' && entry === 'door' ? 'cave' : id);
   shift = { t: 0, id, entry, half: false };
@@ -164,6 +166,7 @@ function begin() {
 }
 function carryOn() {
   const saved = load(); if (!saved) return showTitle();
+  if (later.includes(saved.scene) && !SCENES[saved.scene]) { $('continue').disabled = true; return need(SCENES, saved.scene).then(carryOn, () => { showTitle(); $('unkept').hidden = false; $('unkept').textContent = UNFETCHED; }); }
   journey = saved; if (!SCENES[journey.scene]) journey.scene = 'velaneri'; if (journey.company && journey.company.was && journey.company.was.scene === journey.scene) journey.company = journey.company.was; // closed half way through a door
   mode = 'play'; frameUp(); titlePlace = null; document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; hideHud(false); veil = testing ? 0 : 1; paused = false;
   guideNow = makeGuide(journey.learned, persist, journey.guide);
@@ -249,6 +252,7 @@ let vx = 0, vy = 0, moved = 0, runs = false;
 function updatePlayer(dt) {
   moved = 0; runs = false;
   if (!control) return;
+  if (player.path) return; // a story is walking him
   const locked = talking() || player.job, dir = locked ? null : input.direction();
   let wx = 0, wy = 0, running = false;
   if (dir) { tap = null; running = dir.run; wx = dir.x; wy = dir.y; }
@@ -448,7 +452,7 @@ for (const b of document.querySelectorAll('dialog [data-close]')) b.addEventList
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('close', () => { if (document.querySelector('dialog[open]')) return; paused = false; if (mode !== 'title') canvas.focus({ preventScroll: true }); });
 }
-for (const id of ['box-view', 'pages-view']) new MutationObserver(() => { if ($(id).open) { paused = true; input.release(); } }).observe($(id), { attributes: true });
+for (const id of ['box-view', 'pages-view', 'desk-view']) new MutationObserver(() => { if ($(id).open) { paused = true; input.release(); } }).observe($(id), { attributes: true });
 $('title-menu').addEventListener('keydown', e => { // up and down through the menu
   const step = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code]; if (!step) return;
   const list = [...$('title-menu').querySelectorAll('button:not(:disabled)')], k = list.indexOf(document.activeElement);
@@ -464,7 +468,7 @@ addEventListener('resize', fit);
 const seenNow = () => {
   const play = mode === 'play' && story, field = play && scene === 'field' ? story.S : null, key = play && ready ? story.clue() : null, goal = play && ready && !bus && story.objective();
   return { mode, scene, paused, objective: goal ? goal[1] : null, key: key ? scene + '/' + key : null, free: control && !shift && !!play && !story.busy() && !player.job, talking: talking(),
-    puzzle: $('box-view').open || $('pages-view').open, journal: $('journal-view').open, film: film && mode === 'film' ? { name: film.reel === OPENING ? 'opening' : 'story', at: film.now, of: film.reel.length } : null, suri: field && field.met.helping ? 'asked' : field && field.step === 'boars' && (field.met.offer || field.met.suri > 1) ? 'offered' : 'no' };
+    puzzle: $('box-view').open || $('pages-view').open || $('desk-view').open, journal: $('journal-view').open, film: film && mode === 'film' ? { name: film.reel === OPENING ? 'opening' : 'story', at: film.now, of: film.reel.length } : null, suri: field && field.met.helping ? 'asked' : field && field.step === 'boars' && (field.met.offer || field.met.suri > 1) ? 'offered' : 'no' };
 };
 if (watched) import('./playtest.js').then(m => { playtest = m.startPlaytest({ state: seenNow, show: d => { d.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) paused = false; }, { once: true }); openDialog(d); }, title: () => { shift = null; bus = null; showTitle(); }, fresh: () => { for (const k of SWITCHES) $('set-' + k).checked = settings[k]; dress(); sound.levels(); showTitle(); }, ask }); });
 
@@ -472,9 +476,9 @@ if (watched) import('./playtest.js').then(m => { playtest = m.startPlaytest({ st
 let last = performance.now(), frozen = false, baking = true, waited = 0;
 const t0 = performance.now();
 dress();
-if (inLab) frozen = true; else if (testing && query.get('test') !== 'title') { if (load()) carryOn(); else begin(); } else showTitle();
+let wait = null; if (inLab) frozen = true; else if (testing && query.get('test') !== 'title') { if (load()) wait = carryOn(); else begin(); } else showTitle();
 const upAndRunning = () => { started = true; draw(0); stats.bake = performance.now() - t0; stats.ready = last = performance.now(); if (mode === 'play') canvas.focus({ preventScroll: true }); document.documentElement.dataset.ready = '1'; };
-if (inLab) import('./lab/index.js').then(lab => { lab.join(SCENES); openLab(location.hash.slice(1), lab); frozen = false; upAndRunning(); }); else upAndRunning();
+if (inLab) import('./lab/index.js').then(lab => { lab.join(SCENES); openLab(location.hash.slice(1), lab); frozen = false; upAndRunning(); }); else if (wait) { frozen = true; wait.then(() => { frozen = false; upAndRunning(); }); } else upAndRunning();
 // whatever will be needed next is built in the time a frame has left over
 function bakeAhead(ms) {
   if (mode === 'play') {
@@ -483,7 +487,7 @@ function bakeAhead(ms) {
     if (bus || moved) return true; // the next place can wait until he stands still
     const ahead = story.ahead ? story.ahead() : null;
     if (ahead === 'story') { lend('home', open('house')); return prepare(FOLKLORE, 0, ms); }
-    return (ahead || SCENES[scene].beside).some(id => { const all = Object.values(SCENES[id].place.ENTRIES), order = Object.keys(SCENES), e = order.indexOf(id) > order.indexOf(scene) ? all[0] : all[all.length - 1], p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
+    return (ahead || SCENES[scene].beside).some(id => { if (!SCENES[id]) { need(SCENES, id).catch(() => {}); return false; } const all = Object.values(SCENES[id].place.ENTRIES), order = Object.keys(SCENES), e = order.indexOf(id) > order.indexOf(scene) ? all[0] : all[all.length - 1], p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
   }
   const p = R.project(velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y, 0), stop = () => { lend('dry', open('velaneri')); return opened.velaneri.stage.bakeMore(p.sx, p.sy, ms); };
   if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lend('dry', open('velaneri')); return prepare(OPENING, 0, ms); }

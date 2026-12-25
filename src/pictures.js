@@ -13,6 +13,8 @@ export function drawSymbol(g, name, x, y, ink, glow, k = 1) {
   const rows = SIGNS[name];
   for (const [dx, dy, c] of [[1, 1, glow], [0, 0, ink]]) { g.fillStyle = c; rows.forEach((r, j) => [...r].forEach((q, i) => { if (q === '#') g.fillRect(x + i * k + dx, y + j * k + dy, k, k); })); }
 }
+// pictures that belong to a later chapter come with it: name -> (g) => …
+export const MORE = {};
 export function drawPicture(c, kind) {
   const W = c.width = 56, H = c.height = 36, g = c.getContext('2d');
   const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, ink = '#4a3a5c';
@@ -41,7 +43,7 @@ export function drawPicture(c, kind) {
   } else if (kind === 'page') { // a ragged stub in the binding
     px(0, 0, W, H, '#8a5a3c'); px(28, 2, 26, 32, '#efe2c2'); for (let y = 2; y < 34; y++) px(28 - 5 - (n(2, y) * 6 | 0), y, 5 + (n(2, y) * 6 | 0), 1, '#cfc0a0'); px(27, 1, 2, 34, '#5c3626'); for (let k = 0; k < 6; k++) px(33, 7 + k * 4, 16 - (k * 5) % 7, 1, '#8b7a90');
   } else {
-    paper();
+    paper(); if (MORE[kind]) return MORE[kind]({ px, path, boat, cuts, paper, n, W, H, ink, blue: '#2f7f8c', red: '#a83c2a' });
     if (kind === 'boat') { boat(8, 12, true); path([[4, 20], [22, 20]], '#2f7f8c', 1); path([[30, 16], [48, 16], [43, 12]], '#a83c2a', 1); path([[48, 16], [43, 20]], '#a83c2a', 1); path([[48, 24], [30, 24], [35, 20]], ink, 1); path([[30, 24], [35, 28]], ink, 1); }
     if (kind === 'tracks') for (const [x, y] of [[8, 27], [16, 20], [25, 24], [33, 16], [42, 19], [48, 9]]) { px(x, y, 2, 4, ink); px(x + 3, y - 1, 2, 4, ink); px(x, y + 2, 2, 1, '#2f7f8c'); px(x + 3, y + 1, 2, 1, '#2f7f8c'); }
     if (kind === 'knock') { path([[4, 26], [18, 26]], ink, 2); path([[4, 30], [18, 30]], ink, 2); px(18, 24, 3, 9, ink); for (const [k, r] of [[0, 5], [1, 10], [2, 15]]) for (let a = -.75; a < .75; a += .06) px(Math.round(23 + k * 2 + Math.cos(a) * r), Math.round(24 + Math.sin(a) * r - r * .35), 1, 1, k ? '#a83c2a' : ink); for (let k = 0; k < 3; k++) px(5 + k * 5, 19, 2, 3, '#a83c2a'); }

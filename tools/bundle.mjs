@@ -19,6 +19,8 @@ function add(file) {
   code = code.replace(/^export const \{([^}]*)\}/gm, (_, l) => { l.split(',').forEach(n => names.add(n.split(':').pop().trim())); return `const {${l}}`; });
   // `export let a, b = 1;` names are rebound while the game runs, so they are read through the module: R.pix
   code = code.replace(/^export let ([^;]*);/gm, (_, l) => { l.split(',').forEach(n => live.add(n.split('=')[0].trim())); return `let ${l};`; });
+  // a chapter fetched later is simply there already
+  code = code.replace(/import\('(\.[^']*)'\)/g, (all, from) => { const dep = resolve(dirname(file), from); if (!dep.includes('chapters')) return all; add(dep); return `Promise.resolve(M[${JSON.stringify(relative(root, dep))}])`; });
   // `export const a = 1, b = 2;` gives both: every `, name =` that is not inside brackets or a string, up to the end of the statement
   for (const m of code.matchAll(/^export const \w+ = /gm)) { let deep = 0, quote = ''; for (let i = m.index + m[0].length; i < code.length; i++) { const c = code[i]; if (quote) { if (c === '\\') i++; else if (c === quote) quote = ''; } else if ('\'"`'.includes(c)) quote = c; else if ('([{'.includes(c)) deep++; else if (')]}'.includes(c)) deep--; else if (!deep && (c === ';' || c === '\n')) break; else if (!deep && c === ',') { const n = code.slice(i).match(/^,\s*(\w+) = /); if (n) names.add(n[1]); } } }
   code = code.replace(/^export (const|function\*?) (\w+)/gm, (_, k, n) => { names.add(n); return `${k} ${n}`; });

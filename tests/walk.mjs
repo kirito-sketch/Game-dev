@@ -77,7 +77,7 @@ export function makePlayer(p, { mouse = false, wait, read = async () => {}, log 
     async passage() {
       log('passage'); await wait(2); await walk(-3.6, -1.1, .4, async () => await S('step') !== 'follow' || await S('scene')); await until('the edge', () => __koneru.talking() || __koneru.story.S.step === 'road', 14); await step('road'); await wait(1.5);
       await use('channel'); await talk(); await wait(.6); await use('carving'); await talk(); await wait(.6); await use('wheel'); await talk(); await wait(.6); await use('wheel'); log('the feeder'); await until('the water', () => __koneru.story.S.met.joined, 30);
-      await until('her across', () => __koneru.talking() || __koneru.story.S.step === 'done', 30); await step('done'); await until('the end card', () => document.getElementById('end-card').open, 14); log('end');
+      await until('her across', () => __koneru.talking() || __koneru.story.S.step === 'done', 30); await step('done'); await wait(2); await talk(); log('end');
     },
   };
   async function walkBit(to) { // a second or so of walking in the open, without stopping for anything

@@ -25,6 +25,9 @@ export const PLACES = {
   fork: { song: 'hill', beds: { wind: .5, crickets: .6, leaves: .5 }, life: [['owl', 14, 34], ['drip', 4, 11]] },
   cave: { song: 'hill', level: .55, beds: { stream: .4, falls: .1, room: .8 }, life: [['drip', 1.6, 5], ['drip', 3, 8]], indoors: true },
   passage: { song: 'hill', level: .6, beds: { stream: .15, falls: 0, room: .9 }, life: [['drip', 2.4, 7], ['drip', 5, 14]], indoors: true },
+  gallery: { song: 'hill', level: .65, beds: { stream: .2, falls: 0, room: .9 }, life: [['drip', 3, 9], ['drip', 6, 16]], indoors: true },
+  divide: { song: 'hill', level: .6, beds: { stream: .3, falls: .3, room: .8 }, life: [['drip', 3, 9], ['drip', 6, 16]], indoors: true },
+  pool: { song: 'river', level: .5, beds: { stream: .25, falls: 0, room: .8 }, life: [['drip', 2, 6], ['drip', 5, 14]], indoors: true },
   valley: { song: 'river', level: .85, beds: { river: 1, falls: .4, crickets: .35 }, life: [['frog', 6, 15], ['owl', 26, 60], ['drip', 5, 13]] },
 };
 // the films, shot by shot. A song name carries on until another one comes; null lets it fade away

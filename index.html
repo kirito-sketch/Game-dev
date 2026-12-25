@@ -81,6 +81,11 @@
   <p id="pages-note" aria-live="polite"></p>
   <div class="row"><button id="pages-left" type="button">Turn left</button><button id="pages-right" type="button">Turn right</button><button id="pages-lift" type="button" hidden>Lift the survey</button><button id="pages-ask" type="button">Hint</button><button id="pages-leave" type="button">Put it away</button></div>
 </dialog>
+<dialog id="desk-view" class="frame" aria-label="Papers, close up">
+  <canvas id="desk-art" tabindex="0"></canvas>
+  <p id="desk-note" aria-live="polite"></p>
+  <div class="row" id="desk-row"></div>
+</dialog>
 <dialog id="confirm" class="frame" aria-labelledby="confirm-title"><form method="dialog">
   <h2 id="confirm-title"></h2><p id="confirm-text"></p>
   <div class="row"><button id="confirm-no" value="no">Keep it</button><button id="confirm-yes" value="yes">Begin again</button></div>

@@ -1,8 +1,8 @@
 // Every word the player reads in the dry passage. Edit freely: nothing here is code. WORKING DRAFT for Arun and ChatGPT.
-export const OBJECTIVES = { follow: ['person', 'Follow Nerali'], road: ['drop', 'Find a way for Nerali to cross'], fill: ['drop', 'Find a way for Nerali to cross'], done: ['stone', 'Look around the passage'] };
+export const OBJECTIVES = { follow: ['person', 'Follow Nerali'], road: ['drop', 'Find a way for Nerali to cross'], fill: ['drop', 'Find a way for Nerali to cross'], done: ['person', 'Go on with Nerali'] };
 export const PROMPTS = {
   channel: 'Look at the dry channel', wheel: 'Look at the wheel', turn: 'Turn the wheel', carving: 'Look at the carving', stain: 'Look at the stain', gate: 'Look at the gate', lines: 'Look at the marks',
-  roots: 'Look at the roots', fallen: 'Look at the fallen stone', way: 'Look through the arch', her: 'Talk to Nerali', out: 'Go back to the chamber',
+  roots: 'Look at the roots', fallen: 'Look at the fallen stone', way: 'Look through the arch', on: 'Go on through the arch', her: 'Talk to Nerali', out: 'Go back to the chamber',
 };
 export const LINES = {
   // at the edge of the dry channel

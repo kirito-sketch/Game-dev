@@ -11,7 +11,7 @@ import { makeJobs } from '../jobs.js';
 import { makeAlongside, loudness } from '../alongside.js';
 
 const ORDER = ['follow', 'road', 'fill', 'done'], GATE = net.gate('feeder').ways[0];
-export function makeStory({ player, people, persist, learn, go: travel, company, onEnd }) {
+export function makeStory({ player, people, persist, learn, go: travel, company }) {
   const S = { step: 'follow', met: {}, lantern: true, idle: 0, t: 0, view: {}, marks: [], wheel: 0, tell: 9, scene: false, flood: 99, beds: {}, quiet: 0 }, jobs = makeJobs(), her = people.stranger;
   net.linger = null; net.release(); net.restore({ gates: { feeder: 0 }, springs: { west: 1, hill: 1 } });
   const party = makeAlongside({ S, player, her, place, net, bed }), c = party.C, after = step => ORDER.indexOf(S.step) >= ORDER.indexOf(step), wet = () => net.gate('feeder').to === 1;
@@ -30,7 +30,7 @@ export function makeStory({ player, people, persist, learn, go: travel, company,
   }
   function together() {
     S.scene = true; player.job = null; player.face = Math.atan2(her.y - player.y, her.x - player.x); c.look([player.x, player.y], 4);
-    say(T.crossed, () => { S.scene = false; learn('road'); go('done'); jobs.add(3, null, onEnd); });
+    say(T.crossed, () => { S.scene = false; learn('road'); go('done'); c.follow(); });
   }
   /* ---------- the wheel ---------- */
   function turn() {
@@ -41,7 +41,8 @@ export function makeStory({ player, people, persist, learn, go: travel, company,
   const things = [
     { id: 'wheel', get kind() { return S.met.wheel ? 'use' : 'look'; }, at: () => [WHEEL[0], WHEEL[1] + .3, 1], stand: [WHEEL[0], WHEEL[1] + 1], r: 1.35, when: () => S.step === 'road', label: () => S.met.wheel ? PROMPTS.turn : PROMPTS.wheel, act: () => { if (S.met.wheel) return turn(); S.met.wheel = 1; persist(); say(T.wheel); } },
     look('gate', [6.7, -3.1, .5], 1.1, [7.3, -2.4]), look('carving', [RELIEF.x, -4.2, 1.6], 1.7, [RELIEF.x, -3.1]), look('channel', [-.9, ROAD, 0], 1.15, [-.9, ROAD + .9], { when: () => after('road') }), look('stain', [3.4, -1.2, .4], 1.2, [4.3, -.7]), look('lines', [8.1, -4.3, 1], 1.1, [8, -3.5]),
-    look('roots', [-6.3, -4, 1], 1.2, [-6.2, -3]), look('fallen', [-2.7, 3.6, .5], 1.2, [-2.7, 2.6]), look('way', [(WAY[0] + WAY[1]) / 2, -4.4, 1.2], 1.4, [9.6, -3.4]),
+    look('roots', [-6.3, -4, 1], 1.2, [-6.2, -3]), look('fallen', [-2.7, 3.6, .5], 1.2, [-2.7, 2.6]), look('way', [(WAY[0] + WAY[1]) / 2, -4.4, 1.2], 1.4, [9.6, -3.4], { when: () => S.step !== 'done' }),
+    { id: 'on', kind: 'use', at: () => [(WAY[0] + WAY[1]) / 2, -4.4, 1.2], stand: [9.6, -3.6], r: 1.4, when: () => S.step === 'done', label: () => PROMPTS.on, act: () => travel('gallery', 'door') },
     { id: 'her', person: 'stranger', kind: 'talk', at: () => [her.x, her.y, 1.5], r: 1.5, when: () => party.here && c.still > 1 && (S.step === 'road' || S.step === 'done') && c.state !== 'walk', label: () => PROMPTS.her, act: () => { const list = S.step === 'done' ? T.after : T.ask, n = S.met.asked || 0; if (S.step === 'road') { S.met.asked = n + 1; persist(); } say(list[Math.min(n, list.length - 1)]); } },
     { id: 'door', kind: 'use', at: () => [-9.2, -1.7, 1], stand: [-8.7, -1.7], r: 1.1, label: () => PROMPTS.out, act: () => travel('cave', 'arch') },
   ];
@@ -62,14 +63,14 @@ export function makeStory({ player, people, persist, learn, go: travel, company,
     if ((kept += dt) > 2) { kept = 0; persist(); }
   }
   find();
-  return { S, C: c, net, things, available: t => (!t.when || !!t.when()) && !jobs.busy && !S.scene, update, objective, turnBack: T.turnBack,
+  return { S, C: c, net, things, ahead: () => S.step === 'done' ? ['gallery'] : ['cave'], available: t => (!t.when || !!t.when()) && !jobs.busy && !S.scene, update, objective, turnBack: T.turnBack,
     begin() { if (!S.met.came) { S.met.came = 1; persist(); } },
     restore(d) {
       S.step = OBJECTIVES[d.step] ? d.step : 'follow'; S.met = d.met && typeof d.met === 'object' ? d.met : {}; const run = after('fill') ? 1 : 0; S.wheel = run; net.restore({ gates: { feeder: run }, springs: { west: 1, hill: 1 } }); setObjective(...objective()); find();
     },
     snapshot: () => ({ step: S.step, met: S.met }), busy: () => S.scene || jobs.busy,
     focus: () => S.scene && S.step === 'follow' ? [.2, ROAD] : S.step === 'fill' && S.flood < 9 && player.move < .05 && !all() ? front() : null,
-    clue: () => S.scene || !party.here && S.step !== 'done' ? null : S.step === 'fill' ? all() ? 'cross' : null : S.step === 'done' ? null : S.step,
+    clue: () => S.scene || !party.here && S.step !== 'done' ? null : S.step === 'fill' ? all() ? 'cross' : null : S.step,
     // help, first step: the lime along the old channel catches the light, from the gate down to the arch. Second: she looks along it herself
     evidence(key) { if (key !== 'road') return false; S.tell = 0; S.marks.push({ x: GATE.x, y: GATE.y + .5, t: S.t, size: .4 }); cue('drip'); return true; },
     helped(step, key) { if (key !== 'road' || !party.here) return; if (step === 2) { c.look([1.6, ROAD], 4.5); if (Math.hypot(her.x - player.x, her.y - player.y) < 7) c.act('point', [1.6, ROAD]); } },

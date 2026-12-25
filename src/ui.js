@@ -62,6 +62,10 @@ const ICONS = {
   house: ['......k......', '.....krk.....', '....krrrk....', '...krrrrrk...', '..krrrrrrrk..', '.kkkkkkkkkkk.', '..kwwwwwwwk..', '..kwwkbkwwk..', '..kwwkbkwwk..', '..kwwkbkwwk..', '..kkkkkkkkk..', '.............'],
   book: ['.............', '.kkkkkkkkkkk.', '.kooooooooyk.', '.kowwwwwwwyk.', '.kowwwwwwwyk.', '.kowwwwwwwyk.', '.kooooooooyk.', '.kooooooooyk.', '.kooooooooyk.', '.kwwwwwwwwwk.', '.kkkkkkkkkkk.', '.............'],
   box: ['.............', '..kkkkkkkkk..', '.kooooooooyk.', '.koyoyoyooyk.', '.kooooooooyk.', '.kkkkkkkkkkk.', '.koookyykook.', '.koookkkkook.', '.kooooooooyk.', '.kooooooooyk.', '.kkkkkkkkkkk.', '.............'],
+  page: ['.............', '..kkkkkkkk...', '..kwwwwwwsk..', '..kwooowwwk..', '..kwwwwwwwk..', '..kwoooowwk..', '..kwwwwwwwk..', '..kwwrwrwrk..', '..kwrwrwrwk..', '..kwwwwwwsk..', '..kkkkkkkkk..', '.............'],
+  tanker: ['.............', '..kkkkkkk....', '.kbbbbbbbk...', 'kbccbbbbbbkkk', 'kbcbbbbbbbkwk', 'kbbbbbbbbbkwk', 'kwwwwwwwwwkkk', 'kbbbbbbbbbkok', '.kkkkkkkkkkok', '.kggk...kggkk', '..kk.....kk..', '.............'],
+  staff: ['..........kk.', '.........kook', '........kook.', '.......kook..', '......kook...', '.....kook....', '....kook.....', '...kook......', '..kook.......', '.kook........', 'kook.........', '.kk..........'],
+  lotus: ['......k......', '.....kwk.....', '..k.kwwwk.k..', '.kwkkwwwkkwk.', '.kwwkwwwkwwk.', 'kwwwkwwwkwwwk', 'kwwwwkwkwwwwk', '.kwwwwwwwwwk.', '..kkwwwwwkk..', '....kkkkk....', '..ccccccccc..', '.............'],
   well: ['..kkkkkkkkk..', '..kgkkkkkgk..', '..kg..r..gk..', '..kg..r..gk..', '..kg..r..gk..', '.kkkkkkkkkkk.', '.kbbbbbbbbbk.', '.kkkkkkkkkkk.', '.ksssksssksk.', '.kskssskssgk.', '.kkkkkkkkkkk.', '.............'],
 };
 function drawIcon(c, rows) {
