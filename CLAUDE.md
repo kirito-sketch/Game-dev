@@ -21,7 +21,8 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
 - Keep the Pixel Plays MIT notice in `THIRD_PARTY_NOTICES.md` current when adapting more code. Never copy its games, scenes or music.
 - The country is dry until the water returns for good. Keep green scarce so that change can be seen.
-- Raghava's compass is found under the lotus door. Never put it anywhere earlier. Never hint who Nerali is: in the game, its files and its code she is only the stranger.
+- Chapter III is at the prototype stage. Do not build its places, words or puzzles until Arun approves the mechanics. What the directors have decided is in `docs/CHECKLIST.md`, checkpoint 16.
+- Raghava's compass is found under the lotus door. Never put it anywhere earlier. Never hint who Nerali is: in the game, its files and its code she is only the stranger, until the approved conversation in which she gives her name.
 - Help goes from the place, to what is seen, to what to try, to a mark, one step at a time. Never time a puzzle out. Show Hints off means none of it, anywhere.
 - Dev is liked and trusted. No music, expression or label that gives him away.
 - Interface: title menu, objective, contextual prompt, one small hint at a time, dialogue, journal once the diary is found, pause, settings. Every visible control works.
@@ -55,6 +56,9 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/journal.js`, `pictures.js` | The diary, and the small drawings used there and in dialogue |
 | `src/guide.js` | Help: the four steps, whether he is getting anywhere, notes about the controls |
 | `src/playtest.js`, `playtest-count.js`, `notes.js` | `#playtest`, for watching first-time players. Fetched only when asked for, local only. See `docs/PLAYTEST.md` |
+| `src/water.js`, `waterworks.js` | Water that runs through channels and gates: the rules, and the look. Prototype for Chapter III |
+| `src/companion.js` | Somebody who goes along with Vinay, wherever her water reaches. Prototype for Chapter III |
+| `src/lab/`, `src/data/lab.js` | `#waterlab`, `#companionlab`, `#togetherlab`: rooms for trying those. Fetched only when asked for, own save. See `docs/CHAPTER-3-PROTOTYPES.md` |
 | `src/save.js` | The journey, settings, and carrying over first-build saves |
 | `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
 | `src/camera.js` | Window to view size, dead zone, following, world limits |

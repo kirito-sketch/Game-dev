@@ -89,7 +89,7 @@ export function over(S, t) {
   if (S.boat) FX.rings(SEAT.x + .62, SEAT.y, -LOW, t, 1.6, { on: stream, reach: .6, light: TONES });
 }
 // one bare foot, wet on dry stone: heel, sole and toes, with a little light in it
-function print([x, y, yaw], n, t, much, grow = 1) {
+export function print([x, y, yaw], n, t, much, grow = 1) {
   const s = n % 2 ? 1 : -1, c = Math.cos(yaw), q = Math.sin(yaw), at = (a, b) => [x + c * a - q * (b + s * .13), y + q * a + c * (b + s * .13)];
   for (const [a, b] of [[-.16, 0], [-.1, -.03], [-.1, .04], [-.02, .02 * s], [.05, -.04], [.05, .04], [.12, -.05], [.12, .05], [.12, 0]]) if (a < -.16 + grow * .3) FX.mote(...at(a, b), .02, [38, 58, 84], much * 1.2);
   if (grow >= 1) for (const b of [-.08, -.03, .02, .07]) FX.mote(...at(.21, b), .02, [58, 104, 128], much); if (Math.sin(t * 1.7 + n) > 0) { FX.mote(...at(-.14, .02), .03, TONES[4], much); FX.mote(...at(.1, -.02), .03, TONES[3], much); }

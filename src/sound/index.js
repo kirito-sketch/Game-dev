@@ -50,6 +50,7 @@ function where(g) {
   if (g.scene === 'field') layer = S.step === 'boars' ? 1 : 0;
   if (g.scene === 'cave') { beds.stream = .25 + .75 * near(Math.max(0, 5.4 - ear.x), 3); beds.falls = .1 + .25 * near(Math.max(0, ear.y + 14), 7); }
   if (g.scene === 'valley') { beds.river = .45 + .6 * near(ear.y, 5); beds.falls = .2 + .9 * near(Math.hypot(ear.x + 7, ear.y - 1), 5); }
+  if (S.beds) Object.assign(beds, S.beds); // a story that knows better how near its water is
   let level = p.level; if (S.quiet) { for (const n of Object.keys(beds)) beds[n] *= 1 - .8 * S.quiet; level = (level || 1) * (1 - .75 * S.quiet); } // a story can ask for hush
   if (S.silent) { for (const n of Object.keys(beds)) beds[n] *= .1; level = 0.0001; }
   return { key, ...p, level, beds, layer };

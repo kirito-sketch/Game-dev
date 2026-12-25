@@ -56,14 +56,17 @@ export function snapped(x, y, z) { // the nearest spot that stands exactly on a 
   return { x: (u + v) / R2, y: (v - u) / R2, ex, ey, sx: p.sx - ex, sy: p.sy - ey };
 }
 // box: [left, top, right, bottom] in world pixels. off: how far the true place is from the drawn one
-export function ride(k, box, off, draw) {
+export const rider = k => riders[k];
+// soft: somebody who walks with Vinay. Where they hide him, no checker is drawn over them
+export function ride(k, box, off, draw, soft = false) {
   const x0 = frame.x0 + (Math.floor((box[0] - frame.x0) / 4) * 4), y0 = frame.y0 + (Math.floor((box[1] - frame.y0) / 4) * 4), w = Math.ceil((box[2] - x0) / 4) * 4, h = Math.ceil((box[3] - y0) / 4) * 4;
   let r = riders[k]; if (!r || r.w !== w || r.h !== h) { const s = surface(0, 0, w, h); r = riders[k] = { ...s, mask: new Uint8Array(w * h), lines: new Uint8Array(h), art: new ImageData(w, h) }; }
-  r.x0 = x0; r.y0 = y0; r.off = off; r.on = true; r.zb.fill(NOTHING); r.gz.fill(NOTHING); r.mask.fill(0); r.lines.fill(0);
+  r.x0 = x0; r.y0 = y0; r.off = off; r.on = true; r.soft = soft; r.zb.fill(NOTHING); r.gz.fill(NOTHING); r.mask.fill(0); r.lines.fill(0);
   const a = Math.max(0, frame.x0 - x0), b = Math.min(w, frame.x0 + frame.w - x0); // what stands there already, for its depth
   if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; r.pix.set(frame.pix.subarray(o + a, o + b), y * w + a); r.zb.set(frame.zb.subarray(o + a, o + b), y * w + a); r.gz.set(frame.gz.subarray(o + a, o + b), y * w + a); }
   const was = drawn, lines = rows; drawn = r.mask; rows = r.lines; use(r); hiddenPlayer.length = 0; unlit = true; draw(); unlit = false;
   for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) outline(i);
+  const f = riders[0]; if (k && f && f.on && f.soft) for (let n = hiddenPlayer.length - 1; n >= 0; n--) { const i = hiddenPlayer[n], x = i % w + x0 - f.x0, y = (i / w | 0) + y0 - f.y0; if (x >= 0 && y >= 0 && x < f.w && y < f.h && f.mask[y * f.w + x]) { hiddenPlayer[n] = hiddenPlayer[hiddenPlayer.length - 1]; hiddenPlayer.pop(); } }
   veilPlayer(); drawn = was; rows = lines; use(frame);
   if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; for (let x = a; x < b; x++) if (r.mask[y * w + x] === 1 || r.mask[y * w + x] === 2) frame.zb[o + x] = r.zb[y * w + x]; }
 }

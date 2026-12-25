@@ -70,7 +70,7 @@ export function drawPerson(p, time) {
   const head = [neck[0] + Math.sin(bow) * .3 + .05, 0, neck[2] + Math.cos(bow) * .3];
   bone(neck, head, .11, .12, t.skin);
   ball(head, .245, t.skin);
-  const hair = (a, b, c, r) => ball([head[0] + a, head[1] + b, head[2] + c], r, t.hair);
+  const tc = Math.cos(p.glance || 0), ts = Math.sin(p.glance || 0), hair = (a, b, c, r) => ball([head[0] + a * tc - b * ts, head[1] + b * tc + a * ts, head[2] + c], r, t.hair); // glance: the head turned on its own
   if (t.beard) { ball([head[0] + .14, 0, head[2] - .16], .15, t.beard); ball([head[0] + .2, 0, head[2] - .04], .08, t.beard); }
   if (t.moustache) { ball([head[0] + .2, .06, head[2] - .07], .065, t.moustache); ball([head[0] + .2, -.06, head[2] - .07], .065, t.moustache); }
   if (t.bag || t.curls) { // a soft mop of curls: wide, uneven and lifted off the forehead
@@ -79,7 +79,7 @@ export function drawPerson(p, time) {
   if (t.crown) { for (let a = 0; a < 6.2; a += .7) ball([head[0] - .03 + Math.cos(a) * .19, Math.sin(a) * .19, head[2] + .22], .06, t.crown); ball([head[0] + .16, 0, head[2] + .33], .06, t.crown); }
   if (t.knot) hair(-.06, 0, .33, .1);
   if (t.loose) { // long wet hair, down the back
-    bone([head[0] - .2, 0, head[2] + .02], [head[0] - .3 - p.move * .06, swing * .06, head[2] - .95], .16, .07, t.hair);
+    bone([head[0] - .2 * tc, -.2 * ts, head[2] + .02], [head[0] - .3 - p.move * .06, swing * .06, head[2] - .95], .16, .07, t.hair);
     if (p.sit) for (const side of [1, -1]) { hair(-.06, side * .13, .12, .16); bone([head[0] - .06, side * .24, head[2] + .02], [chest[0] + .1, side * .38, chest[2] - .55], .12, .07, t.hair); } // and forward over the shoulders when she sits
   } else if (gown && !t.short) { // a bun
     hair(-.3, 0, .02, .13);

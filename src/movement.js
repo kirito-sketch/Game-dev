@@ -3,7 +3,7 @@ import { MOVE } from './config.js';
 
 export function makeWorld({ colliders, inBounds, GRID }) {
   const r = MOVE.radius;
-  const extra = []; // moving solids: the bus, people
+  let extra = []; // moving solids: the bus, people
   // fixed solids are filed by the ground squares they could touch, so a check only looks at its neighbours
   const Q = 2, grid = new Map(), none = [], key = (a, b) => a * 1000 + b;
   for (const c of colliders) {
@@ -117,5 +117,5 @@ export function makeWorld({ colliders, inBounds, GRID }) {
     const d = Math.hypot(to[0] - p.x, to[1] - p.y) || 1, k = Math.min(1, 4 * dt / d);
     p.x += (to[0] - p.x) * k; p.y += (to[1] - p.y) * k;
   }
-  return { move, route, unstick, free, hits, extra };
+  return { move, route, unstick, free, hits, clear, nearest: nearestFree, get extra() { return extra; }, set extra(list) { extra = list; } };
 }

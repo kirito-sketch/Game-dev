@@ -3,7 +3,7 @@
 // One journey for each browser. Where the browser keeps nothing at all, it is remembered until the tab is closed.
 const KEY = 'koneru:save:v2', FIRST = 'koneru:velaneri:v1', SETTINGS = 'koneru:settings:v1';
 const kept = {}; // what could not be put away
-let shelf = ''; // #playtest keeps its journey and settings on a shelf of its own
+let shelf = ''; // #playtest and the labs keep their journeys and settings on shelves of their own
 const read = name => { const key = shelf + name; try { return JSON.parse(key in kept ? kept[key] : localStorage.getItem(key)); } catch { return null; } };
 const write = (name, v) => { const key = shelf + name, text = JSON.stringify(v); try { localStorage.setItem(key, text); delete kept[key]; } catch { kept[key] = text; } };
 export const keeps = () => { try { localStorage.setItem('koneru:try', '1'); localStorage.removeItem('koneru:try'); return true; } catch { return false; } };
@@ -34,5 +34,5 @@ export const clear = () => { delete kept[shelf + KEY]; delete kept[shelf + FIRST
 const FRESH = { hints: true, calm: false, large: false, sound: true, music: .7, effects: .8, voices: .9 };
 export const settings = { ...FRESH, ...(isMap(read(SETTINGS)) ? read(SETTINGS) : {}) };
 export const saveSettings = () => write(SETTINGS, settings);
-export const setApart = () => { shelf = 'koneru:playtest:'; Object.assign(settings, FRESH, isMap(read(SETTINGS)) ? read(SETTINGS) : {}); };
+export const setApart = (name = 'koneru:playtest:') => { shelf = name; Object.assign(settings, FRESH, isMap(read(SETTINGS)) ? read(SETTINGS) : {}); };
 export const renew = () => { clear(); Object.assign(settings, FRESH); saveSettings(); }; // for the next first-time player: no journey, and everything as it comes

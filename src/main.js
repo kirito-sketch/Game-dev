@@ -54,7 +54,8 @@ const SCENES = {
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), testing = query.has('test');
 const watched = location.hash === '#playtest'; let playtest = null; if (watched) setApart(); // somebody is watching a first-time player. See docs/PLAYTEST.md
-addEventListener('hashchange', () => { if (watched !== (location.hash === '#playtest')) location.reload(); });
+const labs = /^#(water|companion|together)lab$/, inLab = labs.test(location.hash); let panel = null; if (inLab) setApart('koneru:lab:'); // rooms for trying new mechanics. See docs/CHAPTER-3-PROTOTYPES.md
+addEventListener('hashchange', () => { if (watched || inLab || location.hash === '#playtest' || labs.test(location.hash)) location.reload(); });
 
 let mode = 'title', journey = blank(), scene = 'velaneri', opened = {}, titlePlace = null, film = null, replaying = false;
 let player, people, story, world, bus = null, birds = [], time = 0, ambientClock = 1, tap = null, marker = null, near = null, control = false, turned = -9, ready = false;
@@ -159,6 +160,17 @@ function carryOn() {
   mode = 'play'; frameUp(); titlePlace = null; document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; hideHud(false); veil = testing ? 0 : 1; paused = false;
   guideNow = makeGuide(journey.learned, persist, journey.guide);
   enter(journey.scene, null); recap = 1.2; canvas.focus({ preventScroll: true });
+}
+
+// a test room, with a journey of its own that never meets the player's
+function openLab(id, lab) {
+  journey = load() || blank(); journey.learned = { move: true, talk: true, look: true, use: true, run: true, ask: true }; const kept = journey.scenes[id] && journey.scene === id;
+  mode = 'play'; frameUp(); document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; $('restart').hidden = $('to-title').hidden = true; hideHud(false); veil = 0; guideNow = makeGuide(journey.learned, () => {}, {});
+  enter(id, kept ? null : 'door'); if (!kept && story.begin) story.begin();
+  const show = to => { if (shift || paused || to === scene) return; history.replaceState(null, '', location.pathname + location.search + '#' + to); travel(to, 'door'); };
+  panel = lab.makePanel({ here: () => scene, story: () => ready && story, go: show, back: () => canvas.focus({ preventScroll: true }), leave: () => { location.hash = ''; },
+    reset: () => { if (shift || paused) return; ready = false; delete journey.scenes[scene]; enter(scene, 'door'); if (story.begin) story.begin(); persist(); } });
+  canvas.focus({ preventScroll: true });
 }
 
 /* ---------- walking and interacting ---------- */
@@ -282,7 +294,7 @@ function update(dt) {
   if (bus) { bus.update(dt); if (bus.gone) bus = null; }
   world.extra.length = 0;
   if (bus && bus.solid) world.extra.push(bus.solid);
-  for (const [id, p] of everyone()) if (id !== 'teaSeller' && !p.path && !(p.z > .5)) world.extra.push({ x: p.x, y: p.y, r: .22 });
+  for (const [id, p] of everyone()) if (id !== 'teaSeller' && !p.own && !p.path && !(p.z > .5)) world.extra.push({ x: p.x, y: p.y, r: .22 });
   if (story.solids) world.extra.push(...story.solids());
   updatePlayer(dt); story.update(dt); tickDialogue(dt); chapterCard.tick(dt);
   if (recap > 0 && control && !shift && !speaker() && (recap -= dt) <= 0 && !(story.resume && story.resume())) { const l = settings.hints && (RECAP[scene] || {})[story.clue()]; if (l) say(l, null, { auto: true }); }
@@ -291,6 +303,7 @@ function update(dt) {
   camera.update(dt, player, story.focus() || lean || null, talking() ? ui.box.offsetHeight / unit : 0);
   const said = speaker();
   for (const [id, p] of everyone()) {
+    if (p.own) { p.talk += ((said === 'Stranger' ? .7 : 0) - p.talk) * Math.min(1, dt * 8); continue; } // somebody who goes along with him moves by herself: companion.js
     manner(id, p, dt); if (!(id === 'kavya' && scene === 'velaneri') && p.face != null && !p.path) turnTo(p, p.face, dt * 6);
     p.talk += ((said === SPEAKERS[id] ? 1 : 0) - p.talk) * Math.min(1, dt * 8);
     pose(p, dt);
@@ -329,16 +342,18 @@ function draw(dt) {
   }
   R.beginActors();
   R.asActor(1, () => {
-    for (const [, p] of everyone()) if (visible(p.x, p.y)) { drawPerson(p, t); if (p.look === PEOPLE.dev && p.hold > .5) place().drawCan(p.hands[0][0], p.hands[0][1], p.hands[0][2] - .68); }
+    for (const [, p] of everyone()) if (!p.own && visible(p.x, p.y)) { drawPerson(p, t); if (p.look === PEOPLE.dev && p.hold > .5) place().drawCan(p.hands[0][0], p.hands[0][1], p.hands[0][2] - .68); }
     place().drawActors(S, t, calm.matches);
     for (const b of birds) if (!b.gone) velaneri.drawBird(b, t);
   });
   const aboard = bus && !bus.down, me = () => { drawPerson(player, t); if (S.lantern) S.flame = lantern(...(S.belt ? [player.x - Math.sin(player.yaw) * .46, player.y + Math.cos(player.yaw) * .46, player.z + 1.3] : player.hands[0]), true); if (place().carry) place().carry(S, player); };
-  R.shadowsOf(() => { if (bus) velaneri.busShadow(bus); if (!aboard || bus.phase === 'stop') me(); });
+  const beside = everyone().map(q => q[1]).find(p => p.own && visible(p.x, p.y, 40)); // she travels with the camera as he does, so she gets a surface too
+  R.shadowsOf(() => { if (beside) drawPerson(beside, t); if (bus) velaneri.busShadow(bus); if (!aboard || bus.phase === 'stop') me(); });
   R.endActors();
   // the bus and Vinay ride above the picture, each at its exact place. Aboard, he is part of the bus
   if (bus) velaneri.rideBus(bus, aboard && bus.phase !== 'arrive' ? me : null);
-  if (!aboard) { const on = R.snapped(player.x, player.y, player.z); R.ride(1, [on.sx - 34, on.sy - 48, on.sx + 34, on.sy + 16], on, () => R.asActor(control || shift ? 2 : 1, me)); }
+  if (beside) { const on = R.snapped(beside.x, beside.y, beside.z); R.ride(0, [on.sx - 34, on.sy - 48, on.sx + 34, on.sy + 16], on, () => R.asActor(beside.wade ? 1 : 2, () => drawPerson(beside, t)), true); }
+  if (!aboard) { const on = R.snapped(player.x, player.y, player.z); R.ride(1, [on.sx - 34, on.sy - 48, on.sx + 34, on.sy + 16], on, () => R.asActor((control || shift) && !player.wade ? 2 : 1, me)); }
   const glow = () => { if (place().over) place().over(S, t, player); if (place().light) place().light(S, t, player); };
   if (place().over) place().over(S, t, player);
   FX.drawPuffs(calm.matches ? 0 : dt);
@@ -449,8 +464,9 @@ if (watched) import('./playtest.js').then(m => { playtest = m.startPlaytest({ st
 let last = performance.now(), frozen = false, baking = true, waited = 0;
 const t0 = performance.now();
 dress();
-if (testing && query.get('test') !== 'title') { if (load()) carryOn(); else begin(); } else showTitle();
-started = true; draw(0); stats.bake = performance.now() - t0;
+if (inLab) frozen = true; else if (testing && query.get('test') !== 'title') { if (load()) carryOn(); else begin(); } else showTitle();
+const upAndRunning = () => { started = true; draw(0); stats.bake = performance.now() - t0; stats.ready = last = performance.now(); if (mode === 'play') canvas.focus({ preventScroll: true }); document.documentElement.dataset.ready = '1'; };
+if (inLab) import('./lab/index.js').then(lab => { lab.join(SCENES); openLab(location.hash.slice(1), lab); frozen = false; upAndRunning(); }); else upAndRunning();
 // whatever will be needed next is built in the time a frame has left over
 function bakeAhead(ms) {
   if (mode === 'play') {
@@ -479,9 +495,6 @@ function frame(now) {
   if (stats.on) { stats.frames.push(gap); stats.work.push(performance.now() - begin); }
 }
 requestAnimationFrame(frame);
-if (mode === 'play') canvas.focus({ preventScroll: true });
-stats.ready = performance.now();
-document.documentElement.dataset.ready = '1';
 // a handle for the automated tests, only with ?test in the address
 if (testing) window.__koneru = {
   sound, stats, R, camera, get scene() { return { ...place(), ...open(scene), ...open(scene).stage }; }, get at() { return scene; }, get mode() { return mode; }, get baking() { return baking; }, use: id => use(story.things.find(t => t.id === id)),

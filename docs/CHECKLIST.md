@@ -1,13 +1,38 @@
 # KONERU checklist
 
-## Checkpoint 15: release, playtests, and looking ahead (waiting for review)
+## Checkpoint 16: the mechanics of Chapter III (waiting for review)
+
+Prototypes only, on `development`. No story, no final places, nothing on the live site. [How to open them, how they work, limits and speed](CHAPTER-3-PROTOTYPES.md).
+
+- [x] Water that fills, empties, branches, is turned, runs backwards, is cut off, comes back from either end, and can be held. `#waterlab`
+- [x] The stranger goes along with Vinay: beside him, out of his way, only where her water joins. `#companionlab`
+- [x] The eleven moments of the brief in one small room. No way to fail. `#togetherlab`
+- [x] The three rooms are fetched only when asked for and keep their own save.
+- [x] Tests for the rules and the rooms, the whole earlier regression, speed and memory.
+- [ ] **Arun: play all three, and say how she feels to walk with.**
+- [ ] Arun and ChatGPT: the words, places and puzzles of Chapter III.
+- [ ] Safari, Firefox and physical devices.
+- [ ] Next: Chapter III itself. **Not started.**
+
+### Decided by the directors for Chapter III
+
+- She can go with him wherever connected water runs, he may leave her behind for a while, and her way can always be restored.
+- She gives her name in their first proper conversation, and only then does the label change.
+- Water can replay what it saw: first Raghava and Dev surveying together, later and separately a pipe with a blue band being put in. Dev's part is not shown.
+- The compass becomes ordinary brass help for reading the survey. It detects nothing.
+- She carries part of a survey drawing by Raghava.
+- Vinay notices that she is strange and may ask. Nothing is confirmed before Chapter V.
+- Three small places that connect, three main puzzles (open a way, ask her to hold a current, restore a broken way), about 10 to 12 minutes.
+- Her help is asked for with the control that already exists.
+
+## Checkpoint 15: release, playtests, and looking ahead (approved)
 
 - [x] Checkpoint 14 released on 25 December 2026. [What was checked, and how to go back](RELEASES.md).
 - [x] `#playtest` for watching first-time players, on `development` only. [How to run one](PLAYTEST.md).
 - [x] [What Chapter III would need](CHAPTER-3-FEASIBILITY.md). Nothing of it is built.
-- [ ] **Arun: review `#playtest`.**
+- [x] Arun: `#playtest` approved, 25 December 2026.
 - [ ] **Arun: playtests with people who have never seen the game.**
-- [ ] Arun and ChatGPT: the questions at the end of the Chapter III document.
+- [x] Arun and ChatGPT: the questions at the end of the Chapter III document. Answers are under checkpoint 16.
 
 ## Checkpoint 14: guidance and play (approved and released)
 
