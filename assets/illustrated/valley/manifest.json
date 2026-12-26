@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "scene": "valley",
+  "status": "art-test",
+  "sourcePixelsPerGamePixel": 2,
+  "anchorSpace": "source pixels from upper left, x right, y down",
+  "sprites": {
+    "arch": {
+      "file": "arch.png",
+      "width": 103,
+      "height": 128,
+      "anchor": [
+        51,
+        127
+      ]
+    },
+    "banana": {
+      "file": "banana.png",
+      "width": 106,
+      "height": 104,
+      "anchor": [
+        53,
+        103
+      ]
+    },
+    "banyan": {
+      "file": "banyan.png",
+      "width": 210,
+      "height": 208,
+      "anchor": [
+        105,
+        182
+      ]
+    },
+    "boulders": {
+      "file": "boulders.png",
+      "width": 115,
+      "height": 84,
+      "anchor": [
+        57,
+        83
+      ]
+    },
+    "fern": {
+      "file": "fern.png",
+      "width": 104,
+      "height": 64,
+      "anchor": [
+        52,
+        63
+      ]
+    },
+    "lantern": {
+      "file": "lantern.png",
+      "width": 13,
+      "height": 24,
+      "anchor": [
+        6,
+        1
+      ]
+    },
+    "lotus": {
+      "file": "lotus.png",
+      "width": 50,
+      "height": 88,
+      "anchor": [
+        25,
+        87
+      ]
+    },
+    "marker": {
+      "file": "marker.png",
+      "width": 24,
+      "height": 36,
+      "anchor": [
+        12,
+        35
+      ]
+    },
+    "vinay-ne": {
+      "file": "vinay-ne.png",
+      "width": 25,
+      "height": 64,
+      "anchor": [
+        12,
+        60
+      ]
+    },
+    "vinay-nw": {
+      "file": "vinay-nw.png",
+      "width": 25,
+      "height": 64,
+      "anchor": [
+        12,
+        60
+      ]
+    },
+    "vinay-se": {
+      "file": "vinay-se.png",
+      "width": 25,
+      "height": 64,
+      "anchor": [
+        12,
+        60
+      ]
+    },
+    "vinay-sw": {
+      "file": "vinay-sw.png",
+      "width": 25,
+      "height": 64,
+      "anchor": [
+        12,
+        60
+      ]
+    },
+    "wall": {
+      "file": "wall.png",
+      "width": 169,
+      "height": 96,
+      "anchor": [
+        84,
+        95
+      ]
+    }
+  }
+}
