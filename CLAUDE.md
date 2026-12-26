@@ -4,6 +4,10 @@ A small isometric pixel-art adventure for the browser. The visual benchmark is [
 
 Arun owns creative approval. ChatGPT works as game director, writer and story collaborator. Claude builds and tests.
 
+## Current narrative · Upstream 02
+
+Read docs/STORY.md, docs/OPENING.md, docs/UPSTREAM.md, docs/PRODUCTION.md and checkpoint 22 before story or layout work. These govern new design. Older reviews, recorded scripts, code maps and tests describe the prior build. Preserve release safeguards, existing work and edition rules. The design handoff does not authorise deployment.
+
 ## Direction, approved December 2026
 
 The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-threejs-brief.md`, `docs/RENDERING.md`, `docs/CLAUDE-START.md`, the `koneru-rendering` skill and `assets/crossing/` are kept for history only. Do not build from them, and do not return to Three.js, GLB models, rigs, shaders or a free camera without Arun's explicit approval.
@@ -39,7 +43,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 
 ## Story
 
-`docs/STORY.md` is the full draft with ending spoilers, `docs/OPENING.md` the opening beats. Raghava's death is learned only in the final confrontation. Never hint at it in dialogue, saves, comments shipped to the browser, menus or file names in the runtime. Living characters speak of him in the present tense.
+`docs/STORY.md` is the current story with ending spoilers, `docs/OPENING.md` the opening beats. Raghava's death is learned only in the final confrontation. Never hint at it in dialogue, saves, comments shipped to the browser, menus or file names in the runtime. Living characters speak of him in the present tense.
 
 ## Map of the code
 

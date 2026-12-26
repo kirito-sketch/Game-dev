@@ -1,128 +1,99 @@
-# KONERU · The last house
-**Director’s draft 01 • Complete story • Ending spoilers**
+# KONERU · The Hidden Trail
 
-A missing man has taught his grandson everything he needs to find him. He never taught him how to come home alone.
+**Current narrative • Upstream revision 02 • 26 December 2026 • Full spoilers**
 
-Single-player browser adventure. Six acts, roughly an hour by design. Timing, dialogue, family history details and encounters are proposed for playtesting. The crossing is our first art test, partway through Act II. A new game begins in Velaneri.
+This is the story to build. The released game follows an earlier sequence. [Opening](OPENING.md) · [World and puzzles](UPSTREAM.md) · [Art and production](PRODUCTION.md) · [Revision record](STORY-CHANGES.md)
 
-## Before Vinay comes home
+*When Vinay comes home the stream is loud enough to drown out the bus. His grandmother has to walk down eleven more steps to fill a pot.*
 
-When Vinay was little, people would stop him in the lane to tell him what his grandfather had done. Raghava had found the floor of a buried hall. Raghava had read a stone upside down. Raghava had once walked through a hill and come out in the next district.
+## What happened before the bus arrived
 
-Vinay knew a more useful thing about him. If you tapped three times on the water pipe beside your bed, three little knocks came back from the room next door. It meant *I can hear you.*
+Velaneri sits in a forested fold of the hills. At the head of the valley a spring feeds a stone court. A narrow spillway keeps the forest stream alive. A second outlet carries most of the spring through a covered channel to the village stepwell. A branch serves the fields and a slender run continues to the last house.
 
-Raghava was an archaeologist. His friend Dev was the young surveyor who held the other end of his measuring tape. They traced old stone channels under Velaneri. One fork fed the fields. The other ran all the way to the last house, where Lakshmi Amma kept a brass pot beneath a stone spout. They lived in that house.
+The people who care for it know where to leave a gap for fish, how to hear a hollow under a stone, and when to give the next family their turn. Every year a child helps an elder record where the water stands on the steps. Vinay learnt beside his grandfather Raghava, an archaeologist. The two of them also had a private language. Three knocks on the pipe beside his bed brought three back from next door. *I hear you.*
 
-Years later a bad monsoon brought Dev back with pumps and a new firm, Vardhana Waterworks. His tanker crews really did save the harvest. A temporary bypass let them fill trucks while the old channel was repaired. Then an industrial buyer offered to pay for water every day. Dev signed a supply contract against a spring he didn't own. He kept the bypass open. The village began to depend on the trucks. With each lost crop, more families signed away their turn at the water in exchange for a guaranteed delivery.
+Raghava and his friend Dev surveyed the old works together. During a failed monsoon Dev's firm, Vardhana Waterworks, brought emergency tankers and installed a temporary intake on the covered branch. The rain came back. A factory offered to pay for regular deliveries. Dev kept the intake, extended the pumping shifts and hid the changes on a replacement survey. He still brings water to people he knows by name. He sells nearly the entire village share upstream.
 
-A year before the game, Raghava went to check a flow reading that made no sense. He never came home. Villagers searched the dry hillside. Dev paid for the search and gave them his survey map. An entire branch of the channel was missing from it. Across the ridge, the bypass now fed a hidden ravine before entering the industrial intake. Only a seep still reached the lane.
+A year ago Raghava went into the forest to check two readings that could not both be right. He never came home. Dev supplied the search party with the incomplete map.
 
-## I · Homecoming · 0–8 minutes
+**Writer knowledge only.** No player-facing proof of a culprit before V. Raghava's fate stays unknown until the fight in VI.
 
-A red bus noses into a lane lined with empty pots. Through the half-open door Vinay sees a little girl tip her steel tumbler upside down. A beetle falls out. The bus stops. He steps from the dark stair into sunlight. A paper boat bumps against his boot.
+## I · The Thirsty Village
 
-“Catch it, Vinay!” Kavya calls. “That's the last of our water.”
+Vinay comes from Hyderabad to mend Lakshmi Amma's roof before the rains. At the bus stop his childhood friend Kavya hands him one end of a carrying pole. Her other hand is full. They take the familiar path to the communal stepwell. Lali is counting aloud. She runs out of fingers.
 
-His childhood friend has put the boat in a leaking delivery trough to see where the water goes. The player takes control here. Shift a board to send the boat past a blockage. One way carries it round a short loop. The other sends it under the lane. Kavya shuts the tanker valve. The trough drains. From under the road the boat shoots back out, going the wrong way.
+A worn line in the stone shows where Amma stood to fill her pot last season. Today even the lower spout only coughs. Across the parapet the stream is running hard. Kavya asks Vinay to help check the inlet before the next collection turn.
 
-At the inspection stone, Vinay rubs away red mud. Three diagonal cuts. His grandfather's survey mark. A second current is pushing against the delivery water.
+They clear a little inspection pocket. A brief wash reveals three slanting cuts and then stops. The water they released was already trapped there. The upper feeder is empty. Vinay recognises Raghava's mark. He folds a blue delivery receipt Kavya marked with a star, as Thatha taught him, to test the remaining trickle. The boat slips into a dark grate. The last fold is crooked.
 
-Dev, on his rounds, hands Amma his own can. He calls Vinay by his old nickname and remembers which knee he hurt. He explains the surge as water left in the pipe. Kavya quietly points out that the delivery hose has already been rolled up.
+Dev brings Amma a can and asks about Vinay's old knee injury. No ominous cue. At home Amma brings out the oilcloth diary she found under a displaced tile. A remembered knock opens the survey box. One half-map, a torn page and a drawing of the stream fork give the player a destination.
 
-Vinay came from Hyderabad to patch Amma's roof before the rains. She has a second reason for calling. Only yesterday, while lifting the broken roof tiles, she found Raghava's field diary wrapped in oilcloth. She waited for Vinay to open it. Its last surviving sketch shows a paper boat and a fork. Someone tore out the facing page.
+Amma tells the story of the king who wore through three pairs of sandals looking for water. A sage sent him home to pray where the banyan drank. A woman rose wringing water from her hair. When he asked what he might take, she said, **“Give it a home. Give it a path. Let it reach the last house.”** Aadhirai, the builder, cut the steps. A later prince walled off the water for his garden. The woman walked down into the well and vanished.
 
-At her lamp she tells him the story Raghava followed.
+## II · The Whispering Forest
 
-> Once the wells of a whole kingdom went dry. Its king wore out three pairs of sandals looking for water. A sage gave him a fourth pair and sent him home. “Pray where the banyan drinks.” He knelt by the roots. The ground broke. Water rose from deep inside the rock. A woman came up with it, wringing out her hair.
->
-> “How much may we take?” he asked.
->
-> “Give it a home. Give it a path. Let it reach the last house.”
->
-> Aadhirai the builder cut steps down to the spring. Every house had its turn. Then a king's son put a wall across the channel to fill his gardens. The woman went down the steps. Nobody saw her come up again.
+At dusk Suri shows Vinay a low stone check dam. His father taught him to leave the shallow notch open. A fresh fall of branches has penned the stream against the millet. Release it gently and the boars can leave by the exposed bank. Suri handles the animals. The player reads the water.
 
-Outside, Suri bangs a tin plate. Boars are in the millet. The tracks on his dry field are full of water. Kavya tells him the boat slipped back down the drain when she tried to catch it. The player takes Suri’s spare lantern.
+The stream returns to its bed, but the neighbouring inspection stair stays dry. A leaf circles beside an opening under the roots. Three taps on a hollow pipe come back after a familiar delay. Vinay whispers, “Thatha?” Let the player linger.
 
-## II · Night patrol · 8–17 minutes
+Through the roots lies a river running beneath a granite bridge. A lotus door stands ajar on Raghava's compass. Vinay recognises the solder on the hinge. He replaces it with a thin wedge and retrieves it. The torn field page inside fits the diary. A buried line crosses what the public survey calls solid rock. Bare footprints lead away. At the last step a stranger holds the blue boat, star and crooked fold intact.
 
-Suri knows the animals. Kavya knows the land. Let them do useful things. Suri steers the boars away from the children while Kavya holds a fence open. Vinay follows damp prints to a fork. The prints turn left. A wet leaf drifts out of bare rock on the right.
+## III · The Sunken Kingdom
 
-Trace the leaf upstream. A familiar knocking in the rock stops when Vinay presses his palm against it. Three taps bring back three more. For the first time he lets himself think Raghava might be alive.
-
-Behind a curtain of roots is a valley hidden from the road. A whole river is running there. Give the player room to stop on the granite bridge. On the far bank a lotus is carved above a cave. Raghava's compass is wedged beneath the door as a shim. Vinay recognises the solder on the hinge. He put it there himself.
-
-Lifting the compass lowers the door. Wedge it with a loose stone instead. Inside, the torn diary page fits the ragged edge. A pencil line leads through what Dev’s map calls solid rock. Someone barefoot is walking ahead, carrying a little boat folded from a blue tanker receipt. Vinay saw Kavya write on it this afternoon. How did it come upstream?
-
-## III · The woman at the steps · 17–29 minutes
-
-“You folded it badly,” she says.
-
-“My grandfather taught me.”
-
+“You folded it badly.”  
+“My grandfather taught me.”  
 “I told him too.”
 
-She asks him to call her Nerali. She wants the lower steps wet again. Vinay wants the man who carried the compass. Neither trusts the other's reasons yet.
+She calls herself Nerali. She wants to walk the lower steps again. He wants to find the man who left the compass. She can cross between places joined by living water. She carried the boat upstream along the surviving wet route.
 
-The player opens a dry feeder. Nerali steps into its trickle and appears behind the grate. Ask her to hold the current while Vinay turns a stone. Try to take her through a dry arch and she stays behind. “You'll have to give me a road.”
+In the Dry Passage Vinay wets a narrow way for her. In the Turning Gallery he asks her to hold a current while he turns the drum. At the divided channel he can make a shortcut that leaves her behind. Her reflection thins. He can restore her route from either side. When the diary slips, she catches it. Inside her own folded paper is a map in Raghava's hand.
 
-At the next fork Vinay can cross alone. Halfway over he sees her reflection fading in the pool behind him. Reopen the side channel from either end to bring her along. She saves the diary from a spill and folds a new boat from the blank corner of her own old survey copy. Raghava drew her a map too.
+The last arch opens high over a vast stepped reservoir. Below, a child carved into the stone passes a cup to the next child. One cup never fills.
 
-Water passing over a stone repeats a moment it witnessed. Young Raghava and Dev are laughing, each pulling the tape his way. Beyond them stands a new steel pipe with the same blue band as the tanker hose.
+## IV · The River Remembers
 
-## IV · The stolen river · 29–41 minutes
+Water reaches the empty cup. Across the surface Vinay sees two young surveyors arguing cheerfully about who is holding the tape straight. Raghava tells Dev to look at the far end before reading the near one. Let the friendship be real.
 
-Kavya receives Vinay's photograph of the pipe and checks her delivery register. Suri reads the numbers stencilled on the trucks. The missing loads all go through a locked yard above the fields. One truck is filling now.
+The player aligns the survey with north and reconnects two separated measuring pools. A second memory shows Raghava recording water at the head while the downstream marker is dry. He turns towards a stair above the falls. The memory ends when he leaves the water. Nothing here identifies a machine or a thief.
 
-Switch two inspection gates to compare the flow. The village needle falls every time the industrial line opens. Photograph the dispatch sheet and match its permit number to the temporary bypass order in the diary. Both carry Dev's signature. The player sends copies to Kavya before entering the pump house. She and the drivers can act even if Vinay loses his phone.
+As a boy Vinay once tried to stop his grandfather's bamboo staff by holding it tighter. In a playable memory Raghava teaches him to brace, step aside and let the force go past. Back in the reservoir Vinay uses that movement to release a loaded counterweight. A maintenance stair rises into daylight. Nerali waits beside the pool. Vinay promises to open the wet route from above.
 
-A watchman swings a staff to drive him back. A short playable memory returns. Raghava is teaching him with two bamboo poles. “Keep your feet. Let me do the falling.” Guard the marked sweep, sidestep and drop a shutter between them. Miss and recover on the same landing. No killing or loot.
+## V · The Stolen River
 
-Dev speaks over the yard radio. He knows exactly which door Vinay is about to open. “Your grandfather went in there too.”
+The stair emerges behind the tanker stand at the ridge. A motor starts. The inspection gauge falls while water fills a lorry. This is the first time the player can see where the missing flow goes.
 
-## V · The last gate · 41–54 minutes
+Kavya brings her delivery book. Basha, a driver, knows which trips actually reached the village. Match the industrial dispatch to an expired emergency permit, then compare an intake cycle against the marked gauge. Dev renewed the private orders himself. Kavya keeps a copy. The drivers can now act without waiting for Vinay.
 
-Under the pumps stands Aadhirai's court. Set the carved pillars to river, lotus, yali. The royal sun sends water back to the palace basin. Only the lever tests the arrangement. Wrong choices show where the stream went. All three pillars remain adjustable.
+In the yard the player uses a pump pause to cross behind cover. A missed crossing returns Vinay to safety. From the upper court he opens the old service run. Nerali arrives through it, completing his promise. The exposed relief shows a woman sitting with crossed ankles, mending a paper boat. Nerali sits beside her in exactly the same pose.
 
-Water washes silt off a relief. There is the woman from the banyan, one ankle crossed over the other, mending a badly folded boat. Nerali settles beside her own likeness in the very same pose.
-
-“Did he know?”
-
+“Did Thatha know?”  
 “He asked me why I never got older.”
 
-Dev reaches the emergency wheel. He offers to keep the village supplied if Vinay lets the contract stand. Vinay asks where Raghava is. Dev starts the pumps.
+Dev offers guaranteed deliveries for the village if the industrial contract survives. Vinay looks down at the dry channel beyond the last measuring stone. “And who asks for the houses you left off the map?”
 
-**The final fight has already begun when Vinay learns the truth.** Guard Dev's hooked staff and turn the first latch during his recovery. The pressure drops. A sealed pocket of water spills over the gallery floor. For the first time Nerali can touch the water trapped there a year ago.
+## VI · The Last House
 
-The player sees Raghava at the relief gate. A pressure surge is about to split the pipe beneath the houses. He begs Dev to stop the pumps. Dev refuses to interrupt the shipment. Raghava holds the gate open by hand until the gauge falls. The gallery gives way. The water stills around his open hand. Nerali stays with Vinay through the silence.
+Dev restarts the pumps and takes the hooked staff. **The fight begins.** Guard the sweep, step aside and free the first latch. The pressure drops. A sealed pocket drains across Nerali's feet. Only now can she reach the water trapped on the night of the collapse.
 
-“Did he get out?”
+Raghava is holding the relief gate open. A gauge climbs towards the point where the line beneath the houses will split. He calls to Dev to stop the pumps. Dev lets the shipment continue. The needle falls as Raghava takes the load. Stone gives way. The water stills around his open hand.
 
+“Did he get out?”  
 “No, Vinay. He died here.”
 
-No inputs or damage during the memory. Back in the fight, the same wheel is pulling Vinay toward the breach. His hand starts to slip. This time he lets go.
+No damage, timer or music under the answer. Wait for the player. Vinay puts his hand where Raghava's was. The wheel starts pulling him in. This time he asks for help.
 
 “Nerali. Hold it with me.”
 
-Ask her to hold the live branch. Guard one final swing, sidestep to the second latch and pin it with the staff. Kavya and the drivers cut power at the yard. The bypass closes. Dev loses his footing. Vinay catches him by the shirt and pulls him clear. Leave Dev with the witnesses and the records. The water still has one turn to make.
+She holds one live current as a shield. Vinay guards, sidesteps and pins the second latch with his staff. Kavya and Basha cut power. Dev slips. Vinay catches him. Witnesses and the records remain with the villagers.
 
-## VI · The last house · 54–60 minutes
+The last choice belongs to the player. A full turn towards home brings water to the first spout and leaves the riverbed and the far branch dry. Set a fair share for each household branch, leave the stream running, and let the fields take the overflow. Only then does the last marker ring.
 
-Walk beside the returning current. At the familiar fork the player turns the same board from the opening. This time there is enough water to fill the trough and carry the overflow into the fields. Suri lifts the field gate. Kavya chalks the next household's turn on a public slate. The first flow is muddy. Let it run clear.
+Follow the release downhill through places already known. Suri opens the field gate. Kavya chalks the next collection turns. Nerali frees the boat at the bend. “You know the way from here.” The forest has been green all along. Now the wet line climbs the steps. Recovery of the fields takes a season.
 
-Nerali stops at the village boundary. “You know the way from here.” She sends her little boat ahead. It snags on the last bend. Vinay frees it with his boot.
+At home Amma sees the compass and takes Vinay's hand. “Stay for the rains.” The player places her brass pot under the spout. Water strikes metal. Vinay taps the pipe three times.
 
-At the house Amma sees the compass. She takes his hand. “Stay for the rains,” she says.
+From the kitchen, Amma taps back.
 
-The player sets her brass pot beneath the stone spout. Water strikes the bottom. Vinay taps the pipe three times. Hold the silence. From the kitchen, Amma taps back.
+## Continuity
 
-“You found your way home.”
-
-The boat floats past the last house and out into the paddy. End.
-
-## Continuity rules for the team
-
-- The three cuts are a survey mark. Three taps are a family signal. The cave answer is an echo in the pipe, never proof of survival. Stage the delay consistently.
-- Nerali is a friend with her own stake in restoring access. She moves through connected water, can hold one current and can show what that water witnessed. She cannot create water, operate a machine, locate dry objects or see into isolated pools. The gallery was cut off before the collapse. Until the fight she cannot know how it ended.
-- The old kingdom and its folklore are invented. The ancient promise concerns access. The modern cause is deliberate diversion during a real drought. Reopening a channel does not instantly undo crop loss or settle the legal case.
-- Never reveal the death in menus, ambient dialogue, diary text, achievements, save descriptions or loading tips. Keep these notes out of the runtime bundle.
-- Act lengths are hypotheses. Keep the single staff defence only if the same control reads on touch and keyboard. Offer extended guard timing. No health grind, open world errands or mandatory precision jumps.
+Three cuts mark survey stations. Three taps mean someone heard you. The forest reply is an echo. The kitchen reply is human. Nerali can travel connected water, hold one current at a time and reveal only what that water witnessed. She cannot make water, operate machinery or read a sealed pool. Her reach grows with reconnection. The kingdom and its legend are fictional. The disappearance is caused by human decisions. The solution requires the community even after the goddess is recognised.

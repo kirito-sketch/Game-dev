@@ -1,79 +1,26 @@
-# KONERU: production progress
+# Upstream 02 · Production and art direction
 
-**For the team only. Ending spoilers.** Read this first if a session was interrupted. It says what is being built, in what order, what has been decided, and what is left.
+**Design handoff only.** [Story](STORY.md) · [Map and puzzle plan](UPSTREAM.md) · [Opening](OPENING.md) · [History](STORY-CHANGES.md) · [Previous implementation notes](https://github.com/kirito-sketch/Game-dev/blob/235512ab2b2672409ed861f2055934ea3ab7372a/docs/PRODUCTION.md)
 
-Brief of 25 December 2026: finish the whole campaign on `development`, from "You worked it out." to the credits, without stopping between chapters. `main` stays untouched. The next review is the entire game, New Game to credits.
+Arun owns approvals. The new chapter order governs future design. Existing gameplay, tests, recordings and reviews describe the earlier campaign. No release or save migration is approved by this document.
 
-## Where it stands
+## Visual and sound direction
 
-| # | Milestone | Scenes | State |
-|---|---|---|---|
-| 1 | Chapter III, the rest | `gallery`, `divide`, `pool` | built |
-| 2 | Chapter IV, The Stolen River | `stand`, `yard`, `lesson` | built |
-| 3 | Chapter V, The Last Gate | `court`, `gate` | built |
-| 4 | Chapter VI, The Last House, ending, credits | `village`, `meadow`, `home`, film `ending`, `restored` | built |
-| 5 | Final review: whole walkthrough, saves, performance, documents | | done, released 25 December 2026 |
+- Use the Illustrated Hidden Valley as the benchmark. Keep the locked isometric angle, broad quiet shapes, dark cool edges, warm faces and the option of reduced motion. The main contrast belongs to Vinay and one active clue. Keep Classic selectable. A new default needs approval.
+- Build a forest village in layers. A canopy breaks behind tiled houses. The communal stair is the largest civic space. Show worn landing stones, pot rings, a high-water stain, domestic turns on a slate, and the forest notch. Use the running stream as a second sightline from the well. Keep the green canopy after the shortage. Change the exposed steps, channels and fields.
+- Make underground rooms parts of one reservoir. Repeat the same water datum on distant pillars. Carry an aqueduct behind two playable spaces. Let a broken span reveal stairs far below. Use granite courses, Telugu village details and local plant silhouettes. Avoid floating rectangles, glittering floors and busy foreground motion.
+- Start with [art pack 01](illustrated/art-pack-01/README.md). The map uses existing sprites as symbols. The round well icon stands for a new stepped public structure. Commission a multi-landing stepwell, split intake, refuge notch, channel gauges, linked cups, return spout and relief positions after layout testing. Preserve exact readable glyphs and the blue star in code.
+- Separate forest rush, hollow feeder, individual drops and the pump pulse. Let silence expose the fault. Keep music sparse under navigation. Caption the knocks, gauge and cup signals. No ominous musical hint before V. No music under the final answer.
 
-To resume: `git log`, this table, then the "Left to do" list at the end.
+## Implementation order
 
-## The plan, place by place
+1. Prototype the bus, well, feeder and house in an isolated preview. Test discovery before commissioning more paintings. Preserve the old route for comparison.
+2. Define shared reach states and transitions. Prove all branches reversible, including a dry companion path. Test a prototype of the final distribution early.
+3. Connect the six chapters. Relocate lesson, evidence, relief and gate beats. Audit chapter cards, film captions, journal, NPC memory, control prompts, hint text and lazy-loaded resources for premature answers.
+4. Version the single browser save. Map old milestones by evidence and ability rather than chapter number. Resume from a safe equivalent if a removed puzzle was active. Preserve completed saves and user settings. Test storage denied and mid-action reloads. Keep the old save until migration succeeds.
+5. Test mouse and keyboard from title to credits in both editions. Check a full film run, skips, optional hints off, slow defence, tab return, each wrong route and changes of edition. Record first-time comprehension and discomfort, performance, sound by ear, Safari and Firefox results separately. Report untested devices.
+6. Review the opening and complete campaign with Arun before any live release. Archive large review recordings separately and commit lightweight evidence links.
 
-**The Turning Gallery** (`gallery`). One stream, two needs. The cistern has to be full to lift a stone bar off the great drum. The race has to run to turn the drum and raise the door. Fill the cistern, turn the stream to the race, and the cistern runs out before the door is up: the bar drops and the drum jams. Seeing that is how he learns why two are needed. Then Nerali can be asked to hold the cistern.
+## Exit questions
 
-**The Divided Channel** (`divide`). A current he cannot wade. Turning it aside opens his way and empties the pool she stands in. She fades, and says his name. A gate on either bank brings her water back. She comes over to him along the last link.
-
-**The Memory Pool** (`pool`). She catches the diary before it falls in, and folds a boat from the blank corner of her own copy of the survey. The compass gives north, the drawing is turned to agree with it, and then the drawing says which of three plain sluices leads to the old well. The right one runs, and the water shows two things it saw. The lower water uncovers a pipe with a blue band. He photographs it for Kavya.
-
-**The tanker stand** (`stand`), morning. Three tankers with numbers Suri can read, Kavya's register, and a tally of what left the hill. The loads that never arrived are marked by comparing the two.
-
-**The Vardhana yard** (`yard`), after dark. One watchman with a torch, and cover to stand behind. Being seen costs a few steps. Two inspection gates and two gauges show that the village falls when the works line opens. In the hut, the dispatch permit is matched to the order in the diary. The copies are sent before he goes further.
-
-**The lesson** (`lesson`). A playable memory: two bamboo poles in the green village. It teaches guard and sidestep, and then the yard asks for both.
-
-**The court** (`court`). River, lotus, yali. The brass lever is the only test. The water shows how far it got. The shrine and one water memory say the same order in different ways. The right order washes the silt off a carving.
-
-**The relief gallery** (`gate`). The confrontation, in saved steps: words, first exchange and first latch, what the water kept, the silence, second exchange with her holding the current, last latch, the power going, the fall.
-
-**The village** (`village`). The water runs in from the hill and reaches the well. The first puzzle again, with enough this time: the board has a middle notch that was no use while the channel was dry. Kavya writes the households on a slate.
-
-**The fields** (`meadow`). Suri's field gate, goodbye at the boundary stone, the paper boat and the last bend.
-
-**Home** (`home`), that evening. The compass, the brass pot under the old spout, three taps and three back.
-
-**The ending** (`src/film/ending.js`), some weeks later in green. Then the name, the credits, and the choice to walk through the village, watch again or go to the menu. Continue leads to the village from then on (`restored`).
-
-## The look, camera and sound of play
-
-Approved by Arun on 26 December 2026 and rolled out to every place and the title, on `development`. The films were left as they are. What changed and what was measured: [VISUAL-REVIEW.md](VISUAL-REVIEW.md), section 8.
-
-## Two editions
-
-**Decided the same day: Illustrated becomes the default once it is complete and approved. Classic stays as a choice, and its characters are redesigned after that, not before. See [ART-DIRECTION.md](ART-DIRECTION.md).**
-
-Asked for by Arun on 26 December 2026. Classic is the approved game, unchanged; the commit to go back to is `5021a26`. Illustrated is painted, and so far only the Hidden Valley is. Arun approved the valley the same day. Next: pictures are made in the order of [the production list](illustrated/ASSET-PRODUCTION-LIST.md), and each place is added as [described](illustrated/ARCHITECTURE.md). What was built and measured: [REVIEW.md](illustrated/REVIEW.md).
-
-## Decisions taken without asking
-
-- Memories play in the place where the water saw them, in its own colours, not as separate films. It is what she can do, and it needs no cutaway.
-- Defence uses the action key and walking. No new controls. A mark on the ground shows every swing before it comes. A miss costs only ground, each miss gives longer to answer, and Settings has a switch for more time.
-- Nobody has health. Nobody is killed or badly hurt by Vinay.
-- What cannot be known yet is never in a file that is loaded earlier: the last chapters' words and code are fetched only when the story gets there.
-
-- The compass only ever gives north.
-- Nerali stays at the memory pool while he is above ground, and is waiting in the court. Dry land is not hers.
-- Basha and the drivers cut the power from outside. The watchman is locked in the store, unharmed, and complains about it.
-- Water comes to the village before the fields, because the channel does. So Chapter VI goes gate, village, fields, home.
-- The spout in the house had been plastered over in the dry year. Amma opened it that afternoon.
-- The journey is marked finished before the last pictures start, so closing the browser during them loses nothing.
-- A journey that is finished shows "The ending" in the main menu. Nobody else sees it.
-- Heard lines: only Raghava's remembered ones, and three in the last film.
-
-## Left to do
-
-Nothing of the story is left to build. What waits:
-
-- The first batch of Illustrated pictures: [BATCH-1.md](illustrated/BATCH-1.md).
-- Changes from Arun after playing the released campaign. See [CAMPAIGN-REVIEW.md](CAMPAIGN-REVIEW.md).
-- First-time players with `#playtest`, then changes to difficulty and words.
-- Safari, Firefox and real devices.
-- A listen from start to end, for the mix and the new heard lines.
+Can players point to the two outlets? Explain the difference between a blockage and extraction? Identify the culprit using evidence in V? Learn Raghava's fate only after controlling the fight? Bring water to the last house without drying the stream? A failed answer reopens its scene for revision.

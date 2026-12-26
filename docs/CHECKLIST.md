@@ -1,5 +1,13 @@
 # KONERU checklist
 
+## Checkpoint 22 · Upstream 02 · Design handoff
+
+- [x] Record the [six chapters](STORY.md), [revision history](STORY-CHANGES.md), [opening](OPENING.md), [world and puzzles](UPSTREAM.md), and [production direction](PRODUCTION.md).
+- [ ] Playtest the stepwell opening and final distribution prototype.
+- [ ] Build and connect revised I–VI, including evidence timing, companion recovery and ending.
+- [ ] Review Illustrated art, audio, onboarding and accessibility. Test both editions and old saves.
+- [ ] Obtain release approval. Earlier checkpoints below describe prior builds.
+
 ## Checkpoint 21 · Illustrated becomes the main look
 
 Decided by Arun on 26 December 2026. See [ART-DIRECTION.md](ART-DIRECTION.md). In this order:
