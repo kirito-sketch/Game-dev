@@ -50,6 +50,9 @@
 <link rel="modulepreload" href="src/data/opening.js">
 <link rel="modulepreload" href="src/look.js">
 <link rel="modulepreload" href="src/look/index.js">
+<link rel="modulepreload" href="src/presentation/art-style.js">
+<link rel="modulepreload" href="src/presentation/selector.js">
+<link rel="modulepreload" href="src/data/presentation.js">
 <link rel="modulepreload" href="src/data/guidance.js">
 <link rel="modulepreload" href="src/data/interface.js">
 <link rel="modulepreload" href="src/look/light.js">
@@ -86,6 +89,7 @@
 <link rel="modulepreload" href="src/look/people.js">
 <link rel="modulepreload" href="src/look/cameras.js">
 <link rel="modulepreload" href="src/look/mixes.js">
+<link rel="modulepreload" href="src/presentation/asset-loader.js">
 <link rel="modulepreload" href="src/sound/synth.js">
 <link rel="modulepreload" href="src/sound/music.js">
 </head>
@@ -97,6 +101,7 @@
   <nav id="title-menu" aria-label="Main menu">
     <button id="new" type="button">New Game</button>
     <button id="continue" type="button" disabled>Continue</button>
+    <button id="art-style" type="button">Art Style</button>
     <button id="settings" type="button">Settings</button>
     <button id="ending" type="button" hidden>The ending</button>
     <button id="credits" type="button">Credits</button>
@@ -111,6 +116,7 @@
 </div>
 <button id="prompt" class="frame" type="button" hidden><kbd>E</kbd><span></span></button>
 <p id="hint" role="status" hidden></p>
+<p id="edition" role="status" hidden></p>
 <section id="dialogue" class="frame" aria-live="polite" hidden>
   <canvas id="picture" hidden aria-hidden="true"></canvas>
   <b id="who"></b><p id="line"></p>
@@ -124,7 +130,7 @@
 <button id="skip" class="frame" type="button" hidden>Skip</button>
 <dialog id="pause-menu" class="frame" aria-labelledby="pause-title">
   <h2 id="pause-title">Paused</h2>
-  <p class="keys">Move with WASD, the arrow keys or a tap. Hold Shift to run. E or Space to interact. H for a hint.</p>
+  <p class="keys">Move with WASD, the arrow keys or a tap. Hold Shift to run. E or Space to interact. H for a hint. G to change the art style.</p>
   <div class="stack">
     <button id="resume" type="button" autofocus>Resume</button>
     <button id="pause-settings" type="button">Settings</button>
@@ -134,6 +140,7 @@
 </dialog>
 <dialog id="settings-view" class="frame" aria-labelledby="settings-title">
   <h2 id="settings-title">Settings</h2>
+  <div id="settings-style"></div>
   <label><input type="checkbox" id="set-hints"><i></i><span>Show hints</span></label>
   <label><input type="checkbox" id="set-large"><i></i><span>Larger text</span></label>
   <label><input type="checkbox" id="set-calm"><i></i><span>Reduced motion</span></label>
@@ -143,6 +150,12 @@
   <label class="fader"><span>Effects</span><input type="range" id="set-effects" min="0" max="10" step="1"></label>
   <label class="fader"><span>Voices</span><input type="range" id="set-voices" min="0" max="10" step="1"></label>
   <div class="stack"><button type="button" data-close autofocus>Done</button><button id="watch" type="button">Watch the opening</button></div>
+</dialog>
+<dialog id="style-view" class="frame" aria-labelledby="style-title">
+  <h2 id="style-title">Art Style</h2>
+  <div id="style-choice"></div>
+  <p class="keys" id="style-key"></p>
+  <button type="button" data-close>Done</button>
 </dialog>
 <dialog id="credits-view" class="frame" aria-labelledby="credits-title">
   <h2 id="credits-title">Credits</h2><dl id="credits-list"></dl>

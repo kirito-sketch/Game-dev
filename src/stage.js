@@ -11,10 +11,10 @@ const SIZE = { w: 50, h: 52 };
 
 export function makeStage({ lit = null, clumped = false, rect, ground, place, clear, season = 'dry', shade: deep = null, around = fn => fn() }) {
   const objects = [], trees = [], sections = [], surface = R.surface(rect.x, rect.y, rect.w, rect.h);
-  let tufts = null, tones = null, whole = false; const own = { id: LOOK.id, grain: LOOK.grain, dither: LOOK.dither, art: LOOK.art, light: LOOK.light }; if (!own.light) lit = null; // it stays in the look it was opened in
+  let tufts = null, tones = null, whole = false; const own = { id: LOOK.id, fine: LOOK.fine, grain: LOOK.grain, dither: LOOK.dither, art: LOOK.art, light: LOOK.light }; if (!own.light) lit = null; // it stays in the look it was opened in
   const stage = {
-    surface, trees, season,
-    enter() { R.enter(surface); },
+    surface, trees, season, fine: R.FINE,
+    enter(same) { R.enter(surface, same); },
     // each object says which part of the world it touches, so a section only draws what it needs, and only once
     put(x0, y0, x1, y1, h, draw) {
       let a = 1e9, b = 1e9, c = -1e9, d = -1e9;

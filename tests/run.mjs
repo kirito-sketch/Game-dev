@@ -8,6 +8,7 @@ import { reviewTests } from './review.mjs';
 import { lookTests } from './look.mjs';
 import { passageTests } from './passage.mjs';
 import { campaignTests } from './campaign.mjs';
+import { editionTests } from './editions.mjs';
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
 const PORT = Number(process.env.PORT) || 5199, URL_ = `http://127.0.0.1:${PORT}/?test`;
 const server = spawn(process.execPath, [new URL('../tools/serve.mjs', import.meta.url).pathname, PORT], { stdio: 'pipe' });
@@ -280,7 +281,7 @@ const tests = [
       ok(!r.blanks && r.fits && !r.clash && r.low >= 44, `${w}x${h}: ${JSON.stringify(r)}`);
     }
     ok(await p.locator('#continue').isDisabled(), 'Continue without a save'); ok(await p.evaluate(() => document.activeElement.id) === 'new', 'focus');
-    await p.keyboard.press('ArrowDown'); ok(await p.evaluate(() => document.activeElement.id) === 'settings', 'skips Continue'); await p.keyboard.press('Enter'); ok(await p.locator('#settings-view').isVisible(), 'settings');
+    await p.keyboard.press('ArrowDown'); ok(await p.evaluate(() => document.activeElement.id) === 'art-style', 'skips Continue'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); ok(await p.locator('#settings-view').isVisible(), 'settings');
     await p.locator('#set-large + i').click(); ok(await p.evaluate(() => document.body.classList.contains('large') && JSON.parse(localStorage.getItem('koneru:settings:v1')).large), 'setting kept');
     await p.keyboard.press('Escape'); await p.click('#credits'); ok((await p.locator('#credits-list').textContent()).includes('Amir Mushich'), 'credits'); return p;
   }),
@@ -456,7 +457,7 @@ const tests = [
   }),
   /* ---------- somebody who does not know the answers ---------- */
   ...playerTests({ test, open, step, st, talk, meet, place, tapThing, ok, resumed, ALL }).map(t => ({ ...t, player: true })),
-  ...playtestTests({ test, step, ok, URL_, browser }), ...labTests({ test, ok, step, URL_, browser }), ...reviewTests({ test, ok, step, URL_, browser }), ...lookTests({ test, ok, step, URL_, browser }), ...passageTests({ test, open, step, st, talk, ok, resumed }), ...campaignTests({ test, open, step, st, talk, ok, resumed }),
+  ...editionTests({ test, ok, step, talk, URL_, browser }), ...playtestTests({ test, step, ok, URL_, browser }), ...labTests({ test, ok, step, URL_, browser }), ...reviewTests({ test, ok, step, URL_, browser }), ...lookTests({ test, ok, step, URL_, browser }), ...passageTests({ test, open, step, st, talk, ok, resumed }), ...campaignTests({ test, open, step, st, talk, ok, resumed }),
   /* ---------- the lotus door ---------- */
   ...[true, false].map(mouse => test(`the lotus door, ${mouse ? 'mouse' : 'keyboard, reduced motion, sound off'}: bridge, compass, chamber, two drawings, the stranger, once`, async () => {
     const p = await open(mouse ? {} : { reducedMotion: 'reduce' }, { save2: { scene: 'valley', x: 0, y: -.8, journal: true, clues: ['page', 'map'], scenes: { velaneri: { step: 'done', met: { kavya: 1, fold: 1 } }, valley: { step: 'cross', met: { came: 1 } } } } });
@@ -517,7 +518,7 @@ const tests = [
   }),
   test('one save: New Game asks first, Continue goes on, each step is kept as it happens', async () => {
     const p = await open({}, { title: true, save2: { scene: 'valley', x: 0, y: -7, journal: true, clues: ['page'], scenes: { valley: { step: 'door', met: { came: 1 } } } } }), saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('koneru:save:v2')));
-    ok((await p.locator('#title-menu button:visible').allTextContents()).map(t => t.trim()).join() === 'Continue,New Game,Settings,Credits' || (await p.locator('#title-menu button:visible').allTextContents()).length === 4, 'four choices'); await p.click('#new'); await step(p, .2); ok((await saved()).scenes.valley.step === 'door', 'nothing lost by asking'); ok(await p.locator('dialog[open], #title-confirm:visible').count() > 0 || (await p.locator('#title').textContent()).includes('?'), 'it asks'); await p.keyboard.press('Escape'); await step(p, .2);
+    ok((await p.locator('#title-menu button:visible').allTextContents()).map(t => t.trim()).join() === 'Continue,New Game,Art Style,Settings,Credits' || (await p.locator('#title-menu button:visible').allTextContents()).length === 5, 'five choices'); await p.click('#new'); await step(p, .2); ok((await saved()).scenes.valley.step === 'door', 'nothing lost by asking'); ok(await p.locator('dialog[open], #title-confirm:visible').count() > 0 || (await p.locator('#title').textContent()).includes('?'), 'it asks'); await p.keyboard.press('Escape'); await step(p, .2);
     if (await p.locator('dialog[open]').count()) await p.evaluate(() => document.querySelector('dialog[open]').close()); await p.click('#continue'); await step(p, 2); ok(await p.evaluate(() => __koneru.at) === 'valley' && (await st(p)).step === 'door', 'Continue'); return p;
   }),
   test('storage: refused, full or missing, the game still plays and says so once', async () => {

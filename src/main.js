@@ -41,7 +41,10 @@ import { makeCamera, viewFor } from './camera.js';
 import { LINES, SPEAKERS } from './data/velaneri-dialogue.js';
 import { CHAPTER } from './data/opening.js';
 import { LOOK } from './look.js';
-import { lookFor, PAINTED } from './look/index.js';
+import { lookFor, PAINTED, melt } from './look/index.js';
+import * as art from './presentation/art-style.js';
+import { makeSelector, notice } from './presentation/selector.js';
+import { ART_STYLE } from './data/presentation.js';
 import { RECAP } from './data/guidance.js';
 import { PLACES, NEW_JOURNEY, UNKEPT, UNFETCHED, HINTS_OFF } from './data/interface.js';
 
@@ -63,18 +66,25 @@ const query = new URLSearchParams(location.search), testing = query.has('test');
 const watched = location.hash === '#playtest'; let playtest = null; if (watched) setApart(); // somebody is watching a first-time player. See docs/PLAYTEST.md
 const labs = /^#(water|river|companion|together)lab$/, inLab = labs.test(location.hash); let panel = null; if (inLab) setApart('koneru:lab:'); // rooms for trying new mechanics. See docs/CHAPTER-3-PROTOTYPES.md
 const reviewing = location.hash === '#visualreview'; if (reviewing) setApart('koneru:review:'); // comparing ways to draw, follow and sound. See docs/VISUAL-REVIEW.md
-addEventListener('hashchange', () => { if (watched || inLab || reviewing || ['#playtest', '#visualreview'].includes(location.hash) || labs.test(location.hash)) location.reload(); });
+const comparing = location.hash === '#compare'; if (comparing) { setApart('koneru:compare:'); art.apart('koneru:compare:'); } // both editions at once, for showing. See docs/illustrated/COMPARE.md
+addEventListener('hashchange', () => { if (watched || inLab || reviewing || comparing || ['#playtest', '#visualreview', '#compare'].includes(location.hash) || labs.test(location.hash)) location.reload(); });
 
-let mode = 'title', journey = blank(), scene = 'velaneri', opened = {}, titlePlace = null, film = null, replaying = false;
+let mode = 'title', journey = blank(), scene = 'velaneri', opened = {}, painted = {}, shown = art.CLASSIC, titlePlace = null, film = null, replaying = false;
 let player, people, story, world, bus = null, birds = [], time = 0, ambientClock = 1, tap = null, marker = null, near = null, control = false, turned = -9, ready = false;
 let help = null, recap = 0, skipped = false, cut = false; // the help being given just now; a word on Continue, still to come; whether the opening was skipped; whether the film now ending was
 let paused = false, started = false, veil = 0, shift = null; // veil: how dark the picture is while going from one place to another
-let unit = 4, left = 0; // css pixels per game pixel
+let unit = 4, left = 0; // css pixels per pixel of the picture
 const camera = makeCamera(calm), stats = { frames: [], work: [], bake: 0 };
 const make = id => SCENES[id].place.open(), lent = (name, id) => lend(name, () => make(id)); // the films are drawn in the older way, so a place they borrow is built once more for them
-const open = id => opened[id] || (opened[id] = reviewing ? make(id) : R.wearing(PAINTED, () => make(id)));
+// a place as one edition draws it. Both stand on the same ground, and either can be made while the other is on show
+const inStyle = id => id === scene && mode === 'play' ? shown : art.faceOf(id) ? art.styleFor(id) : art.CLASSIC;
+function open(id, style = inStyle(id)) {
+  if (style === art.ILLUSTRATED) { const f = art.faceOf(id); return painted[id] || (painted[id] = R.wearing(f.look, f.open)); }
+  return opened[id] || (opened[id] = reviewing ? make(id) : R.wearing(PAINTED, () => make(id)));
+}
+const face = () => shown === art.ILLUSTRATED ? art.faceOf(scene) : place();
 const darkness = () => mode !== 'play' || !SCENES[scene] ? 0 : place().NIGHT ? 1 : story && story.S && story.S.dusk ? Math.round(story.S.dusk * 6) / 8 : 0; let dressed = -1; // his shirt keeps clear of whatever light there is
-const dressUp = () => { dressed = darkness(); if (!reviewing) R.wear(lookFor(mode, dressed)); };
+const dressUp = () => { dressed = darkness(); if (!reviewing) R.wear(mode === 'play' && shown === art.ILLUSTRATED ? art.faceOf(scene).worn(dressed) : lookFor(mode, dressed)); };
 const place = () => SCENES[scene].place;
 let guideNow = makeGuide(journey.learned, () => {});
 
@@ -101,7 +111,8 @@ let justIn = false; // he has only now come through a door, so it does not offer
 function enter(id, entry) {
   hush(); setPrompt(null); ready = false;
   scene = id; const def = SCENES[id], at = def.place.ENTRIES[entry] || null;
-  dressUp(); open(id).stage.enter(); for (const k in opened) if (k !== id && !def.beside.includes(k) && !(SCENES[k] && SCENES[k].beside.includes(id))) delete opened[k]; // only this place and the ones next to it stay built
+  shown = art.faceOf(id) ? art.styleFor(id) : art.CLASSIC; frameUp(); open(id).stage.enter(); const close = k => k === id || def.beside.includes(k) || SCENES[k] && SCENES[k].beside.includes(id);
+  for (const all of [opened, painted]) for (const k in all) if (!close(k)) delete all[k]; art.keepOnly(Object.keys(SCENES).filter(close)); told = false; // only this place and the ones next to it stay built
   player = newPerson(PEOPLE[def.place.WHO || 'vinay'], at ? at.x : 0, at ? at.y : 0, at ? at.yaw : Math.PI / 4);
   people = def.place.people(); FX.clearPuffs(); world = makeWorld(def.place); birds = id === 'velaneri' ? makeBirds() : []; bus = null;
   tap = marker = near = help = null; time = 0; ambientClock = 1; turned = -9; vx = vy = 0;
@@ -127,7 +138,8 @@ function updateShift(dt) {
   if (!shift.half) {
     veil = Math.min(1, shift.t / secs);
     if (veil < 1) return;
-    const stage = open(shift.id).stage, at = SCENES[shift.id].place.ENTRIES[shift.entry], p = R.project(at.x, at.y, 0), w = R.view.w * .75, h = R.view.h * .75;
+    if (!fetched(shift.id)) { travelCard(PLACES[shift.id], shift.t); return; }
+    const stage = open(shift.id).stage, at = SCENES[shift.id].place.ENTRIES[shift.entry], f = stage.fine, p = spotIn(f, at.x, at.y), w = R.view.w / R.FINE * f * .75, h = R.view.h / R.FINE * f * .75;
     if (!stage.covers(p.sx - w, p.sy - h, p.sx + w, p.sy + h)) { travelCard(PLACES[shift.id], shift.t); stage.bakeMore(p.sx, p.sy, 12); return; }
     travelCard(null); moving = false; enter(shift.id, shift.entry); shift.half = true; shift.t = 0; control = false; persist();
     if (story.begin) shift.begin = true;
@@ -135,6 +147,30 @@ function updateShift(dt) {
     veil = Math.max(0, 1 - shift.t / secs);
     if (!veil) { const begin = shift.begin; shift = null; control = true; if (begin) story.begin(); }
   }
+}
+
+/* ---------- the two editions ----------
+   One world and one journey, drawn in one of two ways. The player's wish is kept in art-style.js, and `shown` is what is on the
+   screen. Between the two, settle() makes the other one ready a little at a time while this one goes on being played. */
+let turning = false, told = false; // the other edition is being made ready; he has been told that a place is not painted yet
+const spotIn = (fine, x, y) => { const p = R.project(x, y, 0), k = fine / R.FINE; return { sx: p.sx * k, sy: p.sy * k }; }; // a place, in the pixels of either
+const fetched = id => art.styleFor(id) === art.CLASSIC || !!art.faceOf(id) || (art.fetchPlace(id), false); // is it known how this place will be drawn?
+function settle() {
+  const want = art.wanted(), to = art.styleFor(scene); turning = false;
+  if (want === art.ILLUSTRATED && to === art.CLASSIC && shown === art.CLASSIC && !told && !shift) { told = true; notice(art.isPainted(scene) ? 'failed' : 'elsewhere'); }
+  if (to === shown || shift) return; if (!fetched(scene)) { turning = true; return; }
+  const stage = open(scene, to).stage, c = camera.centre(), k = stage.fine / R.FINE, w = (R.view.w / 2 + 16 * R.FINE) * k, h = (R.view.h / 2 + 16 * R.FINE) * k, x = c.x * k, y = c.y * k;
+  if (!stage.covers(x - w, y - h, x + w, y + h)) { turning = true; stage.bakeMore(x, y, 7); return; }
+  turnPage(to);
+}
+// from one to the other between two frames. Nothing that belongs to the world, the story, the sound or the view is touched
+function turnPage(style) {
+  if (!calm.matches) melt(200); shown = style; frameUp(); open(scene).stage.enter(); ambientClock = 1; camera.apply(); notice(style); switches.push(performance.now() - asked);
+}
+let asked = 0; const switches = []; // how long each change took, for the measurements
+function switchStyle(style = art.wanted() === art.CLASSIC || art.stateOf(scene) === 'failed' && shown === art.CLASSIC ? art.ILLUSTRATED : art.CLASSIC) {
+  if (reviewing || comparing || mode === 'film') return; asked = performance.now(); told = false; art.choose(style);
+  if (mode === 'play' && ready && style === art.ILLUSTRATED) { if (art.isPainted(scene)) { art.fetchPlace(scene, true); if (shown !== style) notice('loading'); } } else if (mode === 'title' && !$('style-view').open && !$('settings-view').open) notice(style); if (mode === 'play' && style === art.CLASSIC && shown === style) notice(style);
 }
 
 /* ---------- title, opening, play ---------- */
@@ -187,6 +223,7 @@ function begin() {
 }
 function carryOn() {
   const saved = load(); if (!saved) return showTitle();
+  if (!fetched(saved.scene)) { $('continue').disabled = true; return art.fetchPlace(saved.scene).then(carryOn); } // it comes, or it is Classic for now
   if (later.includes(saved.scene) && !SCENES[saved.scene]) { $('continue').disabled = true; return need(SCENES, saved.scene).then(carryOn, () => { showTitle(); $('unkept').hidden = false; $('unkept').textContent = UNFETCHED; }); }
   journey = saved; if (!SCENES[journey.scene]) journey.scene = 'velaneri'; if (journey.company && journey.company.was && journey.company.was.scene === journey.scene) journey.company = journey.company.was; // closed half way through a door
   mode = 'play'; frameUp(); titlePlace = null; document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; hideHud(false); veil = testing ? 0 : 1; paused = false;
@@ -203,6 +240,16 @@ function openLab(id, lab) {
   panel = lab.makePanel({ here: () => scene, story: () => ready && story, go: show, back: () => canvas.focus({ preventScroll: true }), leave: () => { location.hash = ''; },
     reset: () => { if (shift || paused) return; ready = false; delete journey.scenes[scene]; enter(scene, 'door'); if (story.begin) story.begin(); persist(); } });
   canvas.focus({ preventScroll: true });
+}
+
+// both editions at once, in every frame, from the one game
+async function openCompare(c) {
+  c.waiting(false); art.choose(art.ILLUSTRATED); await art.fetchPlace('valley', true); if (!art.faceOf('valley')) return c.waiting(true, () => openCompare(c));
+  journey = blank(); journey.learned = { move: true, talk: true, look: true, use: true, run: true, ask: true, put: true, journal: true }; journey.scenes = { valley: c.STATE }; [journey.x, journey.y] = c.SPOTS.bridge; guideNow = makeGuide(journey.learned, () => {}, {});
+  mode = 'play'; document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; $('restart').hidden = $('to-title').hidden = true; hideHud(false); veil = 0; enter('valley', null); recap = 0; player.yaw = c.SPOTS.bridge[2];
+  pair = c.secondSheet(); camera.snap(player); panel = c.startCompare({ sheet: pair, player: () => player, back: () => canvas.focus({ preventScroll: true }), leave: () => { location.hash = ''; },
+    moveTo(x, y, yaw) { if (story.busy() || player.job) return; tap = null; Object.assign(player, { x, y, yaw }); camera.snap(player); ambientClock = 1; } });
+  frozen = false; upAndRunning(); c.waiting(null);
 }
 
 // two places to compare in, with a journey of their own that never meets the player's
@@ -224,7 +271,7 @@ function walkTo(sx, sy) {
   for (const t of story.things) {
     if (!story.available(t)) continue;
     const [x, y, z] = t.at(), p = R.project(x, y, z * .45), d = Math.hypot(sx - p.sx, (sy - p.sy) * .9);
-    if (d < bd) { bd = d; best = t; }
+    if (d / R.FINE < bd) { bd = d / R.FINE; best = t; }
   }
   const g = R.unproject(sx, sy), at = best ? (best.stand || standBy(best)) : [g.x, g.y];
   const now = performance.now(), quick = tap && now - tap.when < 350;
@@ -254,7 +301,7 @@ function use(t) {
 // somebody turns and shows him where: the arm goes out, and comes back
 function point(id, at, wait = .6) { const p = people[id]; if (!p || p.away || p.path || p.goal) return; if (p.back == null) p.home = p.yaw; p.back = 1.4; p.aim = { at, wait, left: 2.6 }; }
 const whereIs = plan => { const own = story.spot && story.spot(story.clue()); if (own) return own; if (Array.isArray(plan.show)) return plan.show; const t = story.things.find(q => q.id === plan.show); return t ? t.at() : null; };
-const inPicture = ([x, y, z = 0], rim = 14) => { const p = R.project(x, y, z), v = R.view; return p.sx > v.x + rim && p.sx < v.x + v.w - rim && p.sy > v.y + rim && p.sy < v.y + v.h - rim; };
+const inPicture = ([x, y, z = 0], rim = 14 * R.FINE) => { const p = R.project(x, y, z), v = R.view; return p.sx > v.x + rim && p.sx < v.x + v.w - rim && p.sy > v.y + rim && p.sy < v.y + v.h - rim; };
 function giveHelp(step, asked) {
   const plan = guideNow.plan(), at = plan && whereIs(plan); if (!at) return;
   if (step === 1 && asked && !inPicture(at)) step = guideNow.ask(); // a glint nobody can see is no answer
@@ -276,7 +323,7 @@ function act() {
   if (talking()) return advance();
   if (control && near) use(near);
 }
-const input = makeInput(canvas, { onAct: act, onPause: () => { if (mode !== 'title') setPaused(true); }, onTap: (px, py) => walkTo(px + R.view.x, py + R.view.y), onJournal: showJournal, onHelp: askForHelp });
+const input = makeInput(canvas, { onAct: act, onPause: () => { if (mode !== 'title') setPaused(true); }, onTap: (px, py) => walkTo(px + R.view.x, py + R.view.y), onStyle: () => switchStyle(), onJournal: showJournal, onHelp: askForHelp });
 
 let vx = 0, vy = 0, moved = 0, runs = false;
 function updatePlayer(dt) {
@@ -342,7 +389,7 @@ function update(dt) {
   if (recap > 0 && control && !shift && !speaker() && (recap -= dt) <= 0 && !(story.resume && story.resume())) { const l = settings.hints && (RECAP[scene] || {})[story.clue()]; if (l) say(l, null, { auto: true }); }
   // while help is given the view leans that way, but he stays in it
   const lean = help && !calm.matches && player.move < .05 && (help.step === 1 || help.step === 4 && help.left > 11.6) && (() => { const [x, y] = help.at, d = Math.hypot(x - player.x, y - player.y), k = Math.min(1, 7 / (d || 1)) * .7; return [player.x + (x - player.x) * k, player.y + (y - player.y) * k]; })();
-  camera.update(dt, player, story.focus() || lean || null, talking() ? ui.box.offsetHeight / unit : 0);
+  camera.update(dt, player, story.focus() || lean || null, talking() ? ui.box.offsetHeight / unit / R.FINE : 0);
   const said = speaker();
   for (const [id, p] of everyone()) {
     if (p.own) { p.talk += ((said === 'Stranger' || said === 'Nerali' ? .7 : 0) - p.talk) * Math.min(1, dt * 8); continue; } // somebody who goes along with him moves by herself: companion.js
@@ -373,12 +420,19 @@ function update(dt) {
 const INK = R.rgb(44, 32, 48), GOLD = R.rgb(255, 206, 84), CREAM = R.rgb(255, 250, 236);
 const around = v => [v.x - 16, v.y - 16, v.x + v.w + 16, v.y + v.h + 16];
 function draw(dt) {
+  if (!pair) return drawOnce(dt);
+  const due = ambientClock + dt >= 1 / TIMING.ambientFps; // the same moment twice: first Classic on the sheet above, then Illustrated on the game's own
+  sideOf(art.CLASSIC, pair); if (due) ambientClock = 1; drawOnce(dt); sideOf(art.ILLUSTRATED, mine); if (due) ambientClock = 1; drawOnce(0);
+}
+let pair = null; // the second sheet, in #compare
+function sideOf(style, sheet) { page = sheet; shown = style; frameUp(); open(scene).stage.enter(true); }
+function drawOnce(dt) {
   R.dropRiders();
   if (mode === 'film') { film.draw(dt, camera); cover(); return show(); }
   if (mode === 'title') return drawTitle(dt);
   if (darkness() !== dressed) dressUp();
   ambientClock += dt;
-  const v = R.view, here = open(scene), t = calm.matches || LOOK.hold ? 1.2 : time, S = story.S;
+  if (!pair) settle(); const v = R.view, here = open(scene), t = calm.matches || LOOK.hold ? 1.2 : time, S = story.S;
   if (camera.apply() || ambientClock >= 1 / TIMING.ambientFps) {
     ambientClock = 0; here.stage.ensure(...around(v));
     here.drawAmbient(S.view, t, [heroAt(player), ...(S.step === 'under' ? [heroAt(people.kavya)] : [])]);
@@ -386,39 +440,41 @@ function draw(dt) {
   R.beginActors();
   R.asActor(1, () => {
     for (const [, p] of everyone()) if (!p.own && visible(p.x, p.y)) { drawPerson(p, t); if (p.look === PEOPLE.dev && p.hold > .5) place().drawCan(p.hands[0][0], p.hands[0][1], p.hands[0][2] - .68); }
-    place().drawActors(S, t, calm.matches);
+    face().drawActors(S, t, calm.matches);
     for (const b of birds) if (!b.gone) velaneri.drawBird(b, t);
   });
-  const aboard = bus && !bus.down, me = () => { drawPerson(player, t); if (S.lantern) S.flame = lantern(...(S.belt ? [player.x - Math.sin(player.yaw) * .46, player.y + Math.cos(player.yaw) * .46, player.z + 1.3] : player.hands[0]), true); if (place().carry) place().carry(S, player); };
-  const beside = everyone().map(q => q[1]).find(p => p.own && visible(p.x, p.y, 40)); // she travels with the camera as he does, so she gets a surface too
+  const aboard = bus && !bus.down, me = () => { if (face().hero) face().hero(S, player, t); else drawPerson(player, t); if (S.lantern && !face().hero) S.flame = lantern(...(S.belt ? [player.x - Math.sin(player.yaw) * .46, player.y + Math.cos(player.yaw) * .46, player.z + 1.3] : player.hands[0]), true); if (face().carry) face().carry(S, player); };
+  const f = R.FINE, beside = everyone().map(q => q[1]).find(p => p.own && visible(p.x, p.y, 40)); // she travels with the camera as he does, so she gets a surface too
   R.shadowsOf(() => { if (beside) drawPerson(beside, t); if (bus) velaneri.busShadow(bus); if (!aboard || bus.phase === 'stop') me(); });
   R.endActors();
   // the bus and Vinay ride above the picture, each at its exact place. Aboard, he is part of the bus
   if (bus) velaneri.rideBus(bus, aboard && bus.phase !== 'arrive' ? me : null);
-  if (beside) { const on = R.snapped(beside.x, beside.y, beside.z); R.ride(0, [on.sx - 34, on.sy - 48, on.sx + 34, on.sy + 16], on, () => R.asActor(beside.wade ? 1 : 2, () => drawPerson(beside, t)), true); }
-  if (!aboard) { const on = R.snapped(player.x, player.y, player.z); R.ride(1, [on.sx - 34, on.sy - 48, on.sx + 34, on.sy + 16], on, () => R.asActor((control || shift) && !player.wade ? 2 : 1, me)); }
-  const glow = () => { if (place().over) place().over(S, t, player); if (place().light) place().light(S, t, player); };
-  if (place().over) place().over(S, t, player);
+  if (beside) { const on = R.snapped(beside.x, beside.y, beside.z); R.ride(0, [on.sx - 34 * f, on.sy - 48 * f, on.sx + 34 * f, on.sy + 16 * f], on, () => R.asActor(beside.wade ? 1 : 2, () => drawPerson(beside, t)), true); }
+  if (!aboard) { const on = R.snapped(player.x, player.y, player.z); R.ride(1, [on.sx - 34 * f, on.sy - 48 * f, on.sx + 34 * f, on.sy + 16 * f], on, () => R.asActor((control || shift) && !player.wade ? 2 : 1, me)); }
+  const glow = () => { if (face().over) face().over(S, t, player); if (face().light) face().light(S, t, player, true); };
+  if (face().over) face().over(S, t, player);
   FX.drawPuffs(calm.matches ? 0 : dt);
-  if (place().light) place().light(S, t, player);
+  if (face().light) face().light(S, t, player);
   R.onRiders(glow);
   if (marker) { // a small ring where the tap landed
-    const p = R.project(marker.x, marker.y, 0), r = 6 - marker.t * 7;
-    for (let a = 0; a < 6.283; a += .2) R.dot(p.sx + Math.cos(a) * r, p.sy + Math.sin(a) * r * .5, CREAM);
+    const p = R.project(marker.x, marker.y, 0), r = (6 - marker.t * 7) * f;
+    for (let a = 0; a < 6.283; a += .2 / f) R.dot(p.sx + Math.cos(a) * r, p.sy + Math.sin(a) * r * .5, CREAM);
   }
   if (help && settings.hints) { if (help.glint) glint(help.at, 3.2 - help.left); else if (help.step === 4 && !talking()) sign(help.at); }
   cover(); show();
   if (near && !paused) { // above the object, and above Vinay's head too when the label would reach across it
-    const [x, y, z] = near.at(), p = R.project(x, y, z), head = R.project(player.x, player.y, 3.8), half = ui.promptHalf / unit + 7;
+    const [x, y, z] = near.at(), p = R.project(x, y, z), head = R.project(player.x, player.y, 3.8), half = ui.promptHalf / unit + 7 * f;
     const top = Math.min(p.sy, Math.abs(head.sx - p.sx) < half ? head.sy : 1e9);
     setPrompt(near.label(), left + (p.sx - v.x - camera.slide.x) * unit, (top - v.y - camera.slide.y) * unit - 4);
   } else setPrompt(null);
 }
 const cover = () => { R.fade(veil); R.onRiders(() => R.fade(veil)); };
 // the finished picture goes on the page moved by a part of a pixel, so the world slides instead of hopping
-const riders = [...document.querySelectorAll('.rider')], whole = v => Math.round(v * unit * ratio) / ratio; let ratio = 1;
+// where a pixel of the picture is two and a half on the screen, a quarter of one keeps every edge off the line between two
+const riders = [...document.querySelectorAll('.rider')], whole = v => (Math.round(v * unit * ratio) + ((unit * ratio) % 1 ? .25 : 0)) / ratio; let ratio = 1;
+const mine = { canvas, ctx, riders }; let page = mine; // the sheet the finished picture goes on. #compare has a second
 function show() {
-  const s = camera.slide, v = R.view; R.present(ctx);
+  const s = camera.slide, v = R.view, { canvas, ctx, riders } = page; R.present(ctx);
   canvas.style.transform = `translate(${-whole(s.x)}px, ${-whole(s.y)}px)`;
   const up = R.lifted();
   riders.forEach((c, k) => {
@@ -435,25 +491,25 @@ function drawTitle(dt) {
 // the light catching on something: three or four small stars, one after another
 function glint([x, y, z = 0], t) {
   const p = R.project(x, y, z * .6); for (let k = 0; k < 4; k++) {
-    const u = calm.matches ? .5 : (t - k * .45) / 1.1; if (u < 0 || u > 1) continue; const r = Math.round(Math.sin(u * Math.PI) * 3), a = p.sx + [-5, 6, 0, -8][k], b = p.sy + [-2, 1, -8, 4][k];
+    const u = calm.matches ? .5 : (t - k * .45) / 1.1; if (u < 0 || u > 1) continue; const f = R.FINE, r = Math.round(Math.sin(u * Math.PI) * 3 * f), a = p.sx + [-5, 6, 0, -8][k] * f, b = p.sy + [-2, 1, -8, 4][k] * f;
     R.dot(a, b, CREAM); for (let q = 1; q <= r; q++) for (const [i, j] of [[q, 0], [-q, 0], [0, q], [0, -q]]) R.dot(a + i, b + j, q === r ? GOLD : CREAM);
   }
 }
 // a mark over the place itself. If that is outside the picture it waits at the edge, on that side
 function sign([x, y, z = 0]) {
-  const p = R.project(x, y, z + .3), v = R.view, by = calm.matches ? 0 : Math.floor(time * 2.5) % 2;
-  p.sx = R.clamp(p.sx, v.x + 10, v.x + v.w - 10); p.sy = R.clamp(p.sy, v.y + 34, v.y + v.h - 12);
-  ['...#...', '..#o#..', '.#ooo#.', '#ooooo#', '.#ooo#.', '..#o#..', '...#...'].forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') R.dot(p.sx - 3 + i, p.sy - 8 + j - by, c === '#' ? INK : GOLD); }));
+  const p = R.project(x, y, z + .3), v = R.view, f = R.FINE, by = calm.matches ? 0 : Math.floor(time * 2.5) % 2;
+  p.sx = R.clamp(p.sx, v.x + 10 * f, v.x + v.w - 10 * f); p.sy = R.clamp(p.sy, v.y + 34 * f, v.y + v.h - 12 * f);
+  ['...#...', '..#o#..', '.#ooo#.', '#ooooo#', '.#ooo#.', '..#o#..', '...#...'].forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') for (let q = 0; q < f * f; q++) R.dot(p.sx + (i - 3) * f + q % f, p.sy + (j - 8 - by) * f + (q / f | 0), c === '#' ? INK : GOLD); }));
 }
 // the opening is framed closer than play, so that faces and hands can be read. One size of pixel throughout
 const closer = () => mode === 'film' ? innerWidth > innerHeight ? 1.42 : 1.25 : 1;
-function frameUp() { // the canvas always covers the window; a part-pixel of overhang is split between the two sides
+function frameUp() { const { canvas } = page; // the canvas always covers the window; a part-pixel of overhang is split between the two sides
   dressUp(); const f = viewFor(innerWidth, innerHeight, window.devicePixelRatio || 1, closer());
   ratio = window.devicePixelRatio || 1;
-  R.resize(f.w + 1, f.h + 1); unit = f.unit; left = f.left; // one more than fits, for the part of a pixel it slides
-  canvas.width = f.w + 1; canvas.height = f.h + 1; // clears it, so draw again at once
-  Object.assign(canvas.style, { width: (f.w + 1) * unit + 'px', height: (f.h + 1) * unit + 'px', left: left + 'px' });
-  document.documentElement.style.setProperty('--unit', unit + 'px');
+  const k = R.FINE, w = (f.w + 1) * k, h = (f.h + 1) * k; R.resize(w, h); unit = f.unit / k; left = f.left; // one more than fits, for the part of a pixel it slides
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } // clears it, so draw again at once
+  Object.assign(canvas.style, { width: w * unit + 'px', height: h * unit + 'px', left: left + 'px' });
+  document.documentElement.style.setProperty('--unit', f.unit + 'px');
 }
 function fit() {
   frameUp(); if (mode === 'play' && player) camera.snap(player);
@@ -466,19 +522,21 @@ function openDialog(d) { if (d === ui.pause) cue('pause'); paused = true; input.
 function setPaused(on) { if (!on) return ui.pause.close(); if (paused) return; openDialog(ui.pause); }
 function showJournal() { if (mode !== 'play' || paused || talking() || !journey.journal || !control) return; guideNow.did('journal'); cue('journal'); noted('journal'); paused = true; input.release(); openJournal(journey.clues, journey.items); }
 const SWITCHES = ['hints', 'calm', 'large', 'gentle', 'sound'], FADERS = ['music', 'effects', 'voices'];
-function showSettings() { for (const k of SWITCHES) $('set-' + k).checked = settings[k]; for (const k of FADERS) $('set-' + k).value = Math.round(settings[k] * 10); openDialog(ui.settings); }
+function showSettings() { inSettings.open(); for (const k of SWITCHES) $('set-' + k).checked = settings[k]; for (const k of FADERS) $('set-' + k).value = Math.round(settings[k] * 10); openDialog(ui.settings); }
 async function newJourney() { if (load() && !await ask(...NEW_JOURNEY)) return; clear(); cue('start'); startFilm(false); }
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('pause', () => setPaused(true)); on('resume', () => ui.pause.close());
 on('restart', async () => { if (!await ask(...NEW_JOURNEY)) return; ui.pause.close(); clear(); shift = null; skipped = true; begin(); paused = false; canvas.focus(); });
 on('to-title', () => { ui.pause.close(); showTitle(); });
-on('new', newJourney); on('continue', carryOn); on('settings', showSettings); on('credits', () => openDialog(ui.credits)); on('pause-settings', showSettings);
+on('art-style', () => { chooser.open(); openDialog($('style-view')); chooser.first().focus(); }); on('new', newJourney); on('continue', carryOn); on('settings', showSettings); on('credits', () => openDialog(ui.credits)); on('pause-settings', showSettings);
 on('ending', () => lastPart(() => { journey = load(); playEnding(); }));
 on('watch', () => { ui.settings.close(); startFilm(true); }); on('journal', showJournal); on('ask', () => { askForHelp(); canvas.focus({ preventScroll: true }); });
 on('skip', () => { if (!film) return; skipped = film.reel === OPENING && film.now < 129; cut = true; film.end(); });
 for (const k of SWITCHES) $('set-' + k).addEventListener('change', e => { settings[k] = e.target.checked; saveSettings(); dress(); sound.levels(); cue('ui-toggle', settings[k]); });
 for (const k of FADERS) $('set-' + k).addEventListener('input', e => { settings[k] = e.target.value / 10; saveSettings(); sound.levels(); if (k === 'voices') cue('typed', { who: 'Lakshmi Amma', letter: 'aeo'[e.target.value % 3], through: 0, mood: 'plain' }); else if (k === 'effects') cue('knock', 1); });
 addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey) { mute(); $('set-sound').checked = settings.sound; } });
+const styleSaid = () => art.wanted() !== art.ILLUSTRATED ? null : mode !== 'play' ? 'partly' : !art.isPainted(scene) ? 'here' : art.stateOf(scene) === 'failed' ? 'failed' : art.stateOf(scene) === 'loading' ? 'loading' : null;
+const [chooser, inSettings] = ['style-choice', 'settings-style'].map(id => makeSelector($(id), { choose: s => { switchStyle(s); cue('ui-toggle', true); art.fetchPlace(scene).then(() => { chooser.sync(); inSettings.sync(); }); }, state: styleSaid })); $('style-title').textContent = ART_STYLE.title; $('style-key').textContent = ART_STYLE.key;
 function dress() { document.body.classList.toggle('large', settings.large); document.body.classList.toggle('calm', calm.matches); if (!settings.hints) { guideNow.hide(); help = null; } }
 for (const b of document.querySelectorAll('dialog [data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of document.querySelectorAll('dialog')) {
@@ -508,21 +566,23 @@ if (watched) import('./playtest.js').then(m => { playtest = m.startPlaytest({ st
 let last = performance.now(), frozen = false, baking = true, waited = 0;
 const t0 = performance.now();
 dress();
-let wait = null; if (inLab || reviewing) frozen = true; else if (testing && query.get('test') !== 'title') { if (load()) wait = carryOn(); else begin(); } else showTitle();
+let wait = null; if (inLab || reviewing || comparing) frozen = true; else if (testing && query.get('test') !== 'title') { if (load()) wait = carryOn(); else begin(); } else showTitle();
 const upAndRunning = () => { started = true; draw(0); stats.bake = performance.now() - t0; stats.ready = last = performance.now(); if (mode === 'play') canvas.focus({ preventScroll: true }); document.documentElement.dataset.ready = '1'; };
-if (reviewing) import('./review/index.js').then(m => { openReview(m); frozen = false; upAndRunning(); }); else if (inLab) import('./lab/index.js').then(lab => { lab.join(SCENES); openLab(location.hash.slice(1), lab); frozen = false; upAndRunning(); }); else if (wait) { frozen = true; wait.then(() => { frozen = false; upAndRunning(); }); } else upAndRunning();
+if (comparing) import('./presentation/compare.js').then(openCompare); else if (reviewing) import('./review/index.js').then(m => { openReview(m); frozen = false; upAndRunning(); }); else if (inLab) import('./lab/index.js').then(lab => { lab.join(SCENES); openLab(location.hash.slice(1), lab); frozen = false; upAndRunning(); }); else if (wait) { frozen = true; wait.then(() => { frozen = false; upAndRunning(); }); } else upAndRunning();
 // whatever will be needed next is built in the time a frame has left over
 function bakeAhead(ms) {
   if (mode === 'play') {
     const c = camera.centre();
     if (open(scene).stage.bakeMore(c.x, c.y, ms)) return true;
+    if (pair) { const k = 1 / R.FINE; return open(scene, art.CLASSIC).stage.bakeMore(c.x * k, c.y * k, ms); }
+    if (turning) return true;
     if (bus || moved || reviewing) return true; // the next place can wait until he stands still
     const ahead = story.ahead ? story.ahead() : null;
     if (ahead === 'story') { lent('home', 'house'); return prepare(FOLKLORE, 0, ms); }
     if (ahead === 'ending') { lent('green', 'restored'); return prepare(theEnd().ENDING, 0, ms); }
-    return (ahead || SCENES[scene].beside).some(id => { if (!SCENES[id]) { need(SCENES, id).catch(() => {}); return false; } const all = Object.values(SCENES[id].place.ENTRIES), order = Object.keys(SCENES), e = order.indexOf(id) > order.indexOf(scene) ? all[0] : all[all.length - 1], p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
+    return (ahead || SCENES[scene].beside).some(id => { if (!SCENES[id]) { need(SCENES, id).catch(() => {}); return false; } const all = Object.values(SCENES[id].place.ENTRIES), order = Object.keys(SCENES), e = order.indexOf(id) > order.indexOf(scene) ? all[0] : all[all.length - 1]; if (!fetched(id)) return false; const s = open(id).stage, p = spotIn(s.fine, e.x, e.y); return s.bakeMore(p.sx, p.sy, ms); });
   }
-  const p = R.project(velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y, 0), stop = () => open('velaneri').stage.bakeMore(p.sx, p.sy, ms);
+  const p = R.project(velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y, 0), stop = () => open('velaneri', art.CLASSIC).stage.bakeMore(p.sx, p.sy, ms);
   if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lent('dry', 'velaneri'); return prepare(OPENING, 0, ms); }
   if (film.reel !== OPENING) return prepare(film.reel, film.now, ms);
   return prepare(OPENING, film.now, ms) || stop();
@@ -534,6 +594,7 @@ function frame(now) {
   const gap = Math.max(0, now - last), begin = performance.now(); last = now;
   if (playtest) playtest.tick(gap / 1000);
   if (!paused) { update(Math.min(TIMING.maxStep, gap / 1000)); draw(Math.min(TIMING.maxStep, gap / 1000)); }
+  else if (mode === 'play' && ready && !shift && !pair && !reviewing && art.styleFor(scene) !== shown) draw(0); // chosen in a menu: the picture behind it changes too
   listen(Math.min(TIMING.maxStep, gap / 1000));
   const spare = 11 - (performance.now() - begin);
   if (spare > 4 || ++waited > 6) { waited = 0; baking = bakeAhead(Math.min(4, spare)); if (!baking && !stats.whole) stats.whole = performance.now(); }
@@ -545,8 +606,9 @@ if (testing) window.__koneru = {
   sound, stats, R, camera, get scene() { return { ...place(), ...open(scene), ...open(scene).stage }; }, get at() { return scene; }, get mode() { return mode; }, get baking() { return baking; }, use: id => use(story.things.find(t => t.id === id)),
   get player() { return player; }, get story() { return story; }, get people() { return people; }, get world() { return world; }, get bus() { return bus; }, get near() { return near && near.id; }, get guide() { return guideNow; }, get going() { return !!tap; }, get help() { return help; }, askForHelp, get control() { return control; }, get paused() { return paused; }, get journey() { return journey; }, get film() { return film; }, talking, advance,
   freeze(on = true) { frozen = on; last = performance.now(); },
-  get playtest() { return playtest; }, get review() { return reviewing && panel; },
+  get compare() { return comparing && panel; }, get playtest() { return playtest; }, get review() { return reviewing && panel; },
   step(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) { if (playtest) playtest.tick(dt); if (!paused) update(dt); } ambientClock = 1; draw(dt); },
+  art, switchStyle, switches, get shown() { return shown; }, get turning() { return turning; },
   listen, redraw() { ambientClock = 1; draw(0); },
   // where a point in the world is on the page, for real clicks
   toPage(x, y, z = 0) { const p = R.project(x, y, z), r = canvas.getBoundingClientRect(), v = R.view; return [r.left + (p.sx - v.x) / v.w * r.width, r.top + (p.sy - v.y) / v.h * r.height]; },

@@ -55,9 +55,9 @@ const lump = (a, z, seed) => noise(a * .5 + seed, z * .7) * .7 + noise(a * 1.3 +
 export function rockFace(side, at, a0, a1, high, seed, { c = C.boulder, back = 5, hole = null, moss = 0 } = {}) {
   const own = LOOK.art && LOOK.art.cliff;
   const swell = (a, z) => lump(a, z, seed) * 1.1 - z * .12, tall = a => high * (.86 + noise(a * .45, seed) * .28);
-  for (let a = a0; a <= a1; a += .05) {
+  const step = .05 / (R.FINE > 1 ? 1.8 : 1); for (let a = a0; a <= a1; a += step) {
     const h = tall(a);
-    for (let z = 0; z <= h; z += .05) {
+    for (let z = 0; z <= h; z += step) {
       if (hole && hole(a, z)) continue;
       const out = swell(a, z), slope = (swell(a - .12, z) - swell(a + .12, z)) * (side === 'y' ? 1 : -1), under = swell(a, z + .15) - swell(a, z - .15);
       const crack = Math.abs(noise(a * .8 + seed * 3, z * .5) - .5) < .022 || Math.abs(noise(a * .35, z * 1.4 + seed) - .5) < .014;
@@ -66,7 +66,7 @@ export function rockFace(side, at, a0, a1, high, seed, { c = C.boulder, back = 5
       if (side === 'y') R.plot(a, at + out, z, col); else R.plot(at + out, a, z, col);
     }
     const edge = at + swell(a, h);
-    for (let q = 0; q < back; q += .05) { // the top, going back into the hill
+    for (let q = 0; q < back; q += step) { // the top, going back into the hill
       const m = at + swell(a, h) - q, x = side === 'y' ? a : m, y = side === 'y' ? m : a, n = noise(x * .8, y * .8) * .62 + noise(x * 2.6, y * 2.6) * .38, col = moss && n > .5 - moss * .4 ? shade(n > .62 ? C.leafMid : C.leafDeep, hash(Math.floor(x * 9), Math.floor(y * 9)) > .5 ? 3 : 2) : shade(c, q < .15 ? 4 : n > .5 ? 3 : 2);
       R.plot(x, y, h - Math.min(.3, q * .06), own ? own('top', x, y, q, 0, 0, seed, c, moss) : col);
     }

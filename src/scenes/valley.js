@@ -30,6 +30,8 @@ const brookAt = y => 6.9 + Math.sin(y * .9) * .22, CUT = 2.3;
 const brook = (x, y) => y <= far(x) + .1 && y > DOOR.y && Math.abs(x - brookAt(y)) < .56, runnel = (x, y) => y <= far(x) + .1 && y > FRONT - .1 && Math.abs(x - CUT) < .32;
 const wetAt = (x, y) => river(x, y) || brook(x, y) || runnel(x, y);
 const trench = (x, y) => brook(x, y) ? Math.min(.72, .34 + (.56 - Math.abs(x - brookAt(y))) * 1.6) : runnel(x, y) ? .66 : 0;
+const courses = y => y < -8.7 ? 4 : y < -7.9 ? 3 : y < -7 ? 1 : y < -6.1 ? 2 : 4; // how many are left standing of the wall in the west
+export const SHAPE = { near, far, brook, runnel, brookAt, trench, wetAt, courses, CUT, DEEP, LOW, FALLS, WALL, RUBBLE }; // the lie of the land, for the other edition: there is one valley, however it is drawn
 const BED = [70, 96, 92], TURF = [[62, 104, 66], [76, 122, 70], [92, 140, 76]], FERN = [58, 118, 72];
 const MOONLIT = [[26, 62, 92], [34, 84, 112], [54, 116, 138], [138, 190, 200], [232, 246, 240]];
 
@@ -67,7 +69,6 @@ export function open() {
         R.box(-3.3, FRONT + .1, 0, -2.6, FRONT + .5, 1.6, C.stone, 3); for (let k = 0; k < 3; k++) for (let z = .7; z < 1.25; z += .04) for (const q of [0, .05]) R.plot(-3.13 + k * .17 + (z - .7) * .14 + q, FRONT + .51, z, shade(C.red, 1)); R.boxShadow(-3.3, FRONT + .1, -2.6, FRONT + .5, 1.6);
       });
       // a retaining wall down the western side. The middle of it has come away
-      const courses = y => y < -8.7 ? 4 : y < -7.9 ? 3 : y < -7 ? 1 : y < -6.1 ? 2 : 4;
       for (let y = -9.6, n = 0; y < -4.9; y += .82, n++) stage.put(WALL - .6, y, WALL, y + .82, 1.7, () => { for (let k = 0; k < courses(y); k++) { const off = k % 2 * .14; R.box(WALL - .55 - (hash(n, k) - .5) * .1, y + off, k * .38, WALL + (hash(k, n) - .5) * .12, y + .76 + off, k * .38 + .35, k % 3 ? C.granite : C.capstone, n * 5 + k); } for (let q = y; q < y + .8; q += .05) if (noise(q * 2, 4) > .5) for (let p = 0; p < .3; p += .05) R.plot(WALL - p, q, courses(y) * .38 - .02, shade(C.leafMid, 2)); R.boxShadow(WALL - .55, y, WALL, y + .8, courses(y) * .38); });
       for (const [x, y, w, d, h] of RUBBLE) stage.near(x, y, .8, .7, () => { R.box(x - w / 2, y - d / 2, 0, x + w / 2, y + d / 2, h, C.granite, x * 3 + y); R.boxShadow(x - w / 2, y - d / 2, x + w / 2, y + d / 2, h); });
       stage.put(1.7, -7.7, 2.9, -6.2, .2, () => R.box(1.85, -7.6, -.06, 2.75, -6.3, .08, C.capstone, 7)); // a slab over the channel

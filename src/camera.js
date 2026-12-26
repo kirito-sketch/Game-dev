@@ -1,7 +1,8 @@
 // A gently following camera. It only ever slides: the angle and the scale are fixed.
 import { VIEW, CAMERA as K } from './config.js';
 import { LOOK } from './look.js';
-import { WORLD, view, look, project, clamp } from './renderer.js';
+import * as R from './renderer.js';
+import { WORLD, clamp } from './renderer.js';
 
 // how many game pixels fit the window, and how big one is. A game pixel is always a whole number of device pixels
 export function viewFor(width, height, dpr, close = 1) {
@@ -15,11 +16,14 @@ export function viewFor(width, height, dpr, close = 1) {
 const RIM = 15; // the hidden margin the renderer needs round the view
 export function makeCamera(calm) {
   let x = 0, y = 0, hold = 0, lift = 0, px = 0, py = 0; // x, y: the centre, exactly
+  // everything here is in game pixels, however finely the picture is drawn, so that every edition is framed the same
+  const view = { get w() { return R.view.w / R.FINE; }, get h() { return R.view.h / R.FINE; } }, project = (x, y, z) => { const q = R.project(x, y, z); return { sx: q.sx / R.FINE, sy: q.sy / R.FINE }; };
+  const rim = () => { const f = R.FINE; return { x: WORLD.x / f, y: WORLD.y / f, w: WORLD.w / f, h: WORLD.h / f }; };
   const at = p => { const q = project(p.x, p.y, K.head); px = q.sx; py = q.sy; };
   const zone = (c, p, z) => clamp(c, p - z, p + z);
   const bound = () => {
-    x = clamp(x, WORLD.x + RIM + view.w / 2, WORLD.x + WORLD.w - RIM - view.w / 2);
-    y = clamp(y, WORLD.y + RIM + view.h / 2, WORLD.y + WORLD.h - RIM - view.h / 2);
+    const w = rim(); x = clamp(x, w.x + RIM + view.w / 2, w.x + w.w - RIM - view.w / 2);
+    y = clamp(y, w.y + RIM + view.h / 2, w.y + w.h - RIM - view.h / 2);
   };
   return {
     slide: { x: 0, y: 0 }, // the part of a pixel the finished picture is moved by
@@ -42,10 +46,11 @@ export function makeCamera(calm) {
     },
     apply() { return this.aim(x, y); },
     aim(cx, cy) { // look at any point. True when the cached layer under the camera must be redrawn
-      const l = clamp(cx - view.w / 2, WORLD.x + RIM, WORLD.x + WORLD.w - RIM - view.w), t = clamp(cy - view.h / 2, WORLD.y + RIM, WORLD.y + WORLD.h - RIM - view.h);
-      this.slide.x = l - Math.floor(l); this.slide.y = t - Math.floor(t);
-      return look(Math.floor(l), Math.floor(t));
+      const w = rim(), f = R.FINE, l = clamp(cx - view.w / 2, w.x + RIM, w.x + w.w - RIM - view.w), t = clamp(cy - view.h / 2, w.y + RIM, w.y + w.h - RIM - view.h);
+      this.slide.x = (l - Math.floor(l)) * f; this.slide.y = (t - Math.floor(t)) * f;
+      return R.look(Math.floor(l) * f, Math.floor(t) * f);
     },
-    centre: () => ({ x: view.x + view.w / 2, y: view.y + view.h / 2 }),
+    centre: () => ({ x: R.view.x + R.view.w / 2, y: R.view.y + R.view.h / 2 }), // in pixels of the picture
+    get x() { return x; }, get y() { return y; },
   };
 }

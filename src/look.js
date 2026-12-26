@@ -4,6 +4,7 @@ export const AS_FILMED = {
   id: '',       // which look is on, so that things drawn once and kept are kept apart
   grain: 1,     // how much speckle there is in wood, stone and leaves
   dither: true, // whether tones are grained together where they meet
+  fine: 1,      // how many pixels of the picture lie along one pixel of the game. The world, the camera and the walking never know
   art: null,    // other ways to paint: grounds, trees, tiles, rocks, water
   light: false, // whether the pools of light and shade that belong to a place are laid over it when it is built
   clear: null,  // people who stand out, and those who step back

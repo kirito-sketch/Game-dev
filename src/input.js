@@ -1,6 +1,6 @@
 // Keyboard and pointer input, turned into plain intentions.
 const KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
-export function makeInput(canvas, { onAct, onPause, onTap, onJournal, onHelp }) {
+export function makeInput(canvas, { onAct, onPause, onTap, onJournal, onHelp, onStyle }) {
   const held = new Set();
   let run = false;
   const inDialog = () => !!document.querySelector('dialog[open]');
@@ -10,6 +10,7 @@ export function makeInput(canvas, { onAct, onPause, onTap, onJournal, onHelp }) 
     run = e.shiftKey;
     if (KEYS[e.code]) { held.add(KEYS[e.code]); e.preventDefault(); }
     if (e.code === 'KeyJ' && !e.repeat) onJournal();
+    if (e.code === 'KeyG' && !e.repeat) onStyle();
     if (e.code === 'KeyH' && !e.repeat) onHelp();
     if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') {
       if (e.code !== 'KeyE' && e.target instanceof HTMLButtonElement) return; // let focused buttons work

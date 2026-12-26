@@ -2,7 +2,8 @@
 // Everything is generated here and placed by the scene. Trees are captured once and stamped wherever they are needed.
 import { PALETTE as C, SEASON } from './config.js';
 import { LOOK } from './look.js';
-import { plot, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, shade, hash, noise, clamp, rgb, project, OX, OY } from './renderer.js';
+import { plot, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, shade, hash, noise, clamp, rgb, project } from './renderer.js';
+import * as R from './renderer.js';
 import { plaster, roof, door, windowBars, line } from './props.js';
 
 /* ---------- trees ----------
@@ -97,7 +98,7 @@ const SIZES = { tamarind: [4.5, 7.8], tamarindDry: [3.7, 6.4], coconut: [4.1, 8.
 export function kindOf(name) { const id = LOOK.id + SEASON.now + name, own = LOOK.art && LOOK.art.trees[name]; if (!kinds[id]) { const k = kinds[id] = own ? own() : makers[name](); k.flat = pack(k.leaves); } return kinds[id]; }
 export const sizeOf = name => SIZES[name];
 export function placed(name, x, y) {
-  const [reach, height] = SIZES[name], p = project(x, y, 0), dx = Math.round(p.sx - OX), dy = Math.round(p.sy - OY), r = reach * 10 + 4;
+  const [reach, height] = SIZES[name], p = project(x, y, 0), dx = Math.round(p.sx - R.OX), dy = Math.round(p.sy - R.OY), r = reach * 10 + 4;
   return { get flat() { return kindOf(name).flat; }, x, y, dx, dy, dd: p.d, box: [p.sx - r, p.sy - height * 8.66 - 6, p.sx + r, p.sy + reach * 5 + 4] };
 }
 

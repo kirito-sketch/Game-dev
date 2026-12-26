@@ -21,10 +21,10 @@ function add(file) {
   // `export let a, b = 1;` names are rebound while the game runs, so they are read through the module: R.pix
   code = code.replace(/^export let ([^;]*);/gm, (_, l) => { l.split(',').forEach(n => live.add(n.split('=')[0].trim())); return `let ${l};`; });
   // a chapter fetched later is simply there already
-  code = code.replace(/import\('(\.[^']*)'\)/g, (all, from) => { const dep = resolve(dirname(file), from); if (!dep.includes('chapters') && !(review && dep.includes('review'))) return all; add(dep); return `Promise.resolve(M[${JSON.stringify(relative(root, dep))}])`; });
+  code = code.replace(/import\('(\.[^']*)'\)/g, (all, from) => { const dep = resolve(dirname(file), from); if (!dep.includes('chapters') && !dep.includes('presentation') && !(review && dep.includes('review'))) return all; add(dep); return `Promise.resolve(M[${JSON.stringify(relative(root, dep))}])`; });
   // `export const a = 1, b = 2;` gives both: every `, name =` that is not inside brackets or a string, up to the end of the statement
   for (const m of code.matchAll(/^export const \w+ = /gm)) { let deep = 0, quote = ''; for (let i = m.index + m[0].length; i < code.length; i++) { const c = code[i]; if (quote) { if (c === '\\') i++; else if (c === quote) quote = ''; } else if ('\'"`'.includes(c)) quote = c; else if ('([{'.includes(c)) deep++; else if (')]}'.includes(c)) deep--; else if (!deep && (c === ';' || c === '\n')) break; else if (!deep && c === ',') { const n = code.slice(i).match(/^,\s*(\w+) = /); if (n) names.add(n[1]); } } }
-  code = code.replace(/^export (const|function\*?) (\w+)/gm, (_, k, n) => { names.add(n); return `${k} ${n}`; });
+  code = code.replace(/^export (const|(?:async )?function\*?) (\w+)/gm, (_, k, n) => { names.add(n); return `${k} ${n}`; });
   code = code.replace(/^export \{([^}]*)\};$/gm, (_, l) => { l.split(',').forEach(n => names.add(n.trim())); return ''; });
   if (/(^|;)[ \t]*(import|export)\s+[\w{*]/m.test(code)) throw new Error('unsupported module syntax in ' + file);
   lives.set(file, live); has.set(file, new Set([...names, ...live]));
@@ -34,9 +34,10 @@ function add(file) {
 const licences = () => readFileSync(resolve(root, 'THIRD_PARTY_NOTICES.md'), 'utf8').split('MIT License\n').slice(1).map(t => 'MIT License\n' + t.split('\n## ')[0].trim()).join('\n\n');
 add(resolve(root, 'src/main.js'));
 const said = resolve(root, 'assets/audio/voice'), voices = Object.fromEntries(readdirSync(said).filter(f => f.endsWith('.mp3')).map(f => [f.slice(0, -4), readFileSync(resolve(said, f)).toString('base64')])); // a page opened from a disk cannot fetch
+const art = {}; for (const pack of ['valley', 'ui']) for (const f of readdirSync(resolve(root, 'assets/illustrated', pack))) { const kind = f.split('.').pop(); if (kind === 'png' || f === 'manifest.json') art[`assets/illustrated/${pack}/${f}`] = `data:${kind === 'png' ? 'image/png' : 'application/json'};base64,${readFileSync(resolve(root, 'assets/illustrated', pack, f)).toString('base64')}`; }
 const html = readFileSync(resolve(root, 'index.html'), 'utf8').replace(/<link rel="modulepreload"[^>]*>\n/g, '')
   .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${readFileSync(resolve(root, 'style.css'), 'utf8').replace(/url\("([^"]+\.woff2)"\)/g, (_, f) => `url("data:font/woff2;base64,${readFileSync(resolve(root, f)).toString('base64')}")`)}</style>`)
-  .replace('<script type="module" src="src/main.js"></script>', () => `<script type="application/json" id="voices">${JSON.stringify(voices)}</script>\n<script>\n/* KONERU. Renderer adapted from Pixel Plays, Copyright (c) 2026 Amir Mushich.\nEffects adapted from PixelFX, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez.\nSound maker adapted from ZzFX, Copyright (c) 2019 Frank Force.\n${licences()}\n*/\n'use strict';
+  .replace('<script type="module" src="src/main.js"></script>', () => `<script type="application/json" id="voices">${JSON.stringify(voices)}</script>\n<script type="application/json" id="art">${JSON.stringify(art)}</script>\n<script>\n/* KONERU. Renderer adapted from Pixel Plays, Copyright (c) 2026 Amir Mushich.\nEffects adapted from PixelFX, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez.\nSound maker adapted from ZzFX, Copyright (c) 2019 Frank Force.\n${licences()}\n*/\n'use strict';
 ${review ? "self.onlyReview = 1; history.replaceState(null, '', '#visualreview');\n" : ''}const M = {};\n${order.join('\n')}\n</script>`);
 mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, html);
 console.log(`${out} (${(html.length / 1024).toFixed(0)} KB)`);

@@ -13,9 +13,10 @@ const tone = c => typeof c === 'number' ? c : rgb(...c);
 // a: how much of it there is; less than one is dithered, the same way everything else here fades
 export function mote(x, y, z, c, a = 1) {
   const p = R.project(x, y, z), ix = Math.floor(p.sx), iy = Math.floor(p.sy), i = R.at(ix, iy);
-  if (i >= 0 && R.zb[i] <= p.d + .16 && a > bayerAt(ix, iy)) R.pix[i] = tone(c);
+  if (i >= 0 && R.zb[i] <= p.d + .16 && a > bayerAt(ix, iy)) { R.pix[i] = tone(c); if (R.FINE > 1 && R.zb[i + 1] <= p.d + .16) R.pix[i + 1] = tone(c); } // in a finer picture a speck is two pixels wide
 }
 const spark = (sx, sy, c, a = 1) => { const ix = Math.floor(sx), iy = Math.floor(sy), i = R.at(ix, iy); if (i >= 0 && a > bayerAt(ix, iy)) R.pix[i] = tone(c); };
+const speck = (sx, sy, c, a = 1) => { for (let y = 0; y < R.FINE; y++) for (let x = 0; x < R.FINE; x++) spark(sx + x, sy + y, c, a); };
 // brightens what is already there, in two dithered rings
 function glow(sx, sy, r, m, a = 1) {
   for (let iy = Math.floor(sy - r); iy <= sy + r; iy++) for (let ix = Math.floor(sx - r); ix <= sx + r; ix++) {
@@ -32,7 +33,7 @@ export function ring(x, y, z, age, { life = 1.6, reach = .7, force = 1, seed = 0
   const k = age / life, power = (1 - k) ** 1.5 * Math.min(1, age / .08) * force;
   for (let j = 0; j < 2; j++) {
     const r = .06 + (reach - .06) * out3(k) - j * .16, need = 1.1 - 2.4 * power * (1 - j * .4); if (r < .05) break;
-    for (let a = 0, d = .085 / r; a < TAU; a += d) {
+    for (let a = 0, d = .085 / r / R.FINE; a < TAU; a += d) {
       if (noise(a * 2.4 + seed * 7, seed + j) < need) continue;
       const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (on && !on(px, py)) continue;
       const near = Math.sin(a + .785) > -.2; mote(px, py, z, (light || C.water)[near && power > .3 && !j ? 4 : 3]);
@@ -85,13 +86,13 @@ export const flicker = (t, k = 0) => .92 + (noise(t * 2, k) - .5) * .12 + (noise
 const HOT = [[214, 84, 34], [255, 150, 48], [255, 206, 84], [255, 244, 186]];
 // a calm lamp flame: orange round gold round a pale heart, leaning a little, now and then stretching tall. Drawn over the lamplight
 export function flame(x, y, z, t, k = 0, size = 1) {
-  const p = R.project(x, y, z), i = R.at(Math.floor(p.sx), Math.floor(p.sy)); if (i < 0 || R.zb[i] > p.d + .5) return;
-  const tall = (4.6 + Math.max(0, noise(t * .75, k + 3) - .55) * 5 + (noise(t * 6, k) - .5) * .9) * size, sway = (noise(t * .9, k + 9) - .5) * 2.2, wide = 1.45 * Math.sqrt(size);
+  const p = R.project(x, y, z), i = R.at(Math.floor(p.sx), Math.floor(p.sy)), f = R.FINE; if (i < 0 || R.zb[i] > p.d + .5) return;
+  const tall = (4.6 + Math.max(0, noise(t * .75, k + 3) - .55) * 5 + (noise(t * 6, k) - .5) * .9) * size * f, sway = (noise(t * .9, k + 9) - .5) * 2.2 * f, wide = 1.45 * Math.sqrt(size) * f;
   for (let j = 0; j < tall; j++) {
     const v = j / tall, w = wide * Math.sin(Math.PI * (.24 + v * .76) ** .8) + .25, lean = sway * v * v;
-    for (let q = -3; q <= 3; q++) { const e = Math.abs(q - lean) / w; if (e > 1) continue; const heat = (1 - e * .75) * (1.1 - v); spark(p.sx + q, p.sy - j, HOT[heat > .72 ? 3 : heat > .42 ? 2 : heat > .18 ? 1 : 0]); }
+    for (let q = -3 * f; q <= 3 * f; q++) { const e = Math.abs(q - lean) / w; if (e > 1) continue; const heat = (1 - e * .75) * (1.1 - v); spark(p.sx + q, p.sy - j, HOT[heat > .72 ? 3 : heat > .42 ? 2 : heat > .18 ? 1 : 0]); }
   }
-  for (let m = 0; m < 2; m++) { const u = frac(t * .28 + m * .5 + k * .31); if (u > .1 && u < .8) spark(p.sx + sway * 2 * u + Math.sin(t * 1.7 + m * 3) * 2, p.sy - tall - u * 11, HOT[2], .75 - u * .8); } // specks of light going up
+  for (let m = 0; m < 2; m++) { const u = frac(t * .28 + m * .5 + k * .31); if (u > .1 && u < .8) spark(p.sx + sway * 2 * u + Math.sin(t * 1.7 + m * 3) * 2 * f, p.sy - tall - u * 11 * f, HOT[2], .75 - u * .8); } // specks of light going up
 }
 // moths and specks that hang round a lantern
 export function moths(x, y, z, t) { for (let k = 0; k < 3; k++) { const a = t * (1.7 + k * .5) + k * 2.1, r = .5 + .25 * Math.sin(t * 1.3 + k); mote(x + Math.cos(a) * r, y + Math.sin(a) * r, z + Math.sin(t * 2.3 + k * 2) * .35, [255, 236, 190], Math.sin(t * 17 + k) > -.3 ? 1 : 0); } }
@@ -107,9 +108,9 @@ export function fireflies(area, n, t, seed = 0) {
     const pos = s => [x0 + h(1) * (x1 - x0) + Math.sin(s * (.3 + h(3) * .3) + h(7) * TAU) * 1.5, y0 + h(2) * (y1 - y0) + Math.cos(s * (.26 + h(4) * .3) + h(8) * TAU) * 1.5, .5 + h(5) * 2.2 + Math.sin(s * .6 + h(6) * 6) * .4];
     const [x, y, z] = pos(t), p = R.project(x, y, z); if (!R.inView(p.sx - 7, p.sy - 7, p.sx + 7, p.sy + 7)) continue;
     const j = R.at(Math.floor(p.sx), Math.floor(p.sy)); if (j < 0 || R.zb[j] > p.d + .2) continue;
-    if (g > .5) glow(p.sx + .5, p.sy + .5, 6, [1.9, 2.1, 1.3], g);
+    if (g > .5) glow(p.sx + .5, p.sy + .5, 6 * R.FINE, [1.9, 2.1, 1.3], g);
     if (g > .3) for (let k = 1; k < 4; k++) mote(...pos(t - k * .09), [154, 190, 70], (g - .3) * (1 - k / 4) * 1.4);
-    spark(p.sx, p.sy, g > .55 ? [250, 255, 196] : g > .25 ? [208, 236, 96] : [122, 150, 58]);
+    speck(p.sx, p.sy, g > .55 ? [250, 255, 196] : g > .25 ? [208, 236, 96] : [122, 150, 58]);
   }
 }
 // low mist in drifting banks, thin over open ground and gone by knee height. Laid over the ambient layer, once it is finished
@@ -152,7 +153,7 @@ export function drawPuffs(dt) {
   for (let k = puffs.length - 1; k >= 0; k--) {
     const p = puffs[k]; p.t += dt; const u = p.t / p.life; if (u >= 1) { puffs.splice(k, 1); continue; }
     p.x += p.vx * dt * (1 - u); p.y += p.vy * dt * (1 - u);
-    const s = R.project(p.x, p.y, .08 + u * .28), r = p.r + u * 2, c = p.colour;
+    const s = R.project(p.x, p.y, .08 + u * .28), r = (p.r + u * 2) * R.FINE, c = p.colour;
     for (let iy = Math.floor(s.sy - r); iy <= s.sy + r * .6; iy++) for (let ix = Math.floor(s.sx - r * 1.3); ix <= s.sx + r * 1.3; ix++) {
       const e = Math.hypot((ix + .5 - s.sx) / 1.3, iy + .5 - s.sy) / r, i = R.at(ix, iy);
       if (e < 1 && i >= 0 && R.zb[i] <= s.d + .3 && (1 - u) * (1.15 - e * .5) > bayerAt(ix, iy)) R.pix[i] = rgb(...c.map(v => v * (iy < s.sy - r * .3 ? 1.06 : .93)));
