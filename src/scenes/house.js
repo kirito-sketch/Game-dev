@@ -9,6 +9,7 @@ import * as L from '../countryside.js';
 import * as FX from '../effects.js';
 import { newPerson } from '../characters.js';
 import { makeStage, visible } from '../stage.js';
+export const ART = ['rooms', 'cast']; // what the Illustrated Edition fetches for it
 const { hash, noise, rgb, shade, bayerAt, clamp } = R;
 
 const ROOM = { x: 14.2, y: 8, h: 3 }, PART = 9.5, GAP = [4.5, 6.3], DOOR = [4, 5.4];

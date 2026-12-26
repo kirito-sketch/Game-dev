@@ -2,6 +2,7 @@
 // iron wheels, and what is mirrored in it. The stone is baked dry once; everything the water does is laid over that.
 import { PALETTE as C } from './config.js';
 import * as R from './renderer.js';
+import { LOOK } from './look.js';
 import * as FX from './effects.js';
 import { DEPTH, BRIM, WET, KINDS } from './water.js';
 const { noise, hash, rgb, clamp, shade, bayerAt } = R;
@@ -19,19 +20,21 @@ export function makeBed(net, rect) {
   const spot = (x, y) => { const a = Math.round((x - X) / STEP), b = Math.round((y - Y) / STEP); return a < 0 || b < 0 || a >= nx || b >= ny ? -1 : b * nx + a; };
   const off = (x, y) => { // the same, smoothed between the points of the grid
     const u = (x - X) / STEP, v = (y - Y) / STEP, a = Math.floor(u), b = Math.floor(v); if (a < 0 || b < 0 || a >= nx - 1 || b >= ny - 1) return 9; const i = b * nx + a, p = u - a, q = v - b; return (edge[i] * (1 - p) + edge[i + 1] * p) * (1 - q) + (edge[i + nx] * (1 - p) + edge[i + nx + 1] * p) * q; };
-  const px = [], sheet = new Uint8Array(rect.w * rect.h); let lit = null, glow = null, deep = null, swift = null, bed_ = null; // px: every pixel of the channels and their rims. sheet: how much water shows at each pixel of the place
+  // the place may be built twice, once for each way of drawing, and each has pixels of its own
+  const kept = {}, mine = () => { const f = R.FINE; return kept[f] || (kept[f] = { px: [], sheet: new Uint8Array(rect.w * f * rect.h * f), rect: { x: rect.x * f, y: rect.y * f, w: rect.w * f, h: rect.h * f } }); }; let lit = null, glow = null, deep = null, swift = null, bed_ = null; // px: every pixel of the channels and their rims. sheet: how much water shows at each pixel of the place
   const bed = {
     off, deep: (x, y) => { const e = off(x, y); return e < 0 ? Math.min(depthOf(Math.max(0, who[spot(x, y)])), .1 - e * 4) : 0; }, near: (x, y) => { const i = spot(x, y); return i >= 0 && edge[i] < .7; },
     // called while the ground is baked, for a pixel at depth h whose ray meets the level at (x, y)
     note(ix, iy, x, y, h) {
       const s0 = h > .03 ? BRIM : 0, i0 = spot(x - s0 * R.SINK, y - s0 * R.SINK), s = s0 && i0 >= 0 && who[i0] >= 0 ? brimOf(who[i0]) : s0, wx = x - s * R.SINK, wy = y - s * R.SINK, i = spot(wx, wy); if (i < 0 || who[i] < 0) return; const e = off(wx, wy); if (h <= .03 && e > RIM) return;
-      const c = net.cells[who[i]], ox = wx - c.x, oy = wy - c.y; px.push({ ix, iy, h, c: c.i, base: (x + y) / R.R2 * (Math.sqrt(3) / 2), u: c.s + ox * c.dx + oy * c.dy, v: -ox * c.dy + oy * c.dx, e, grain: hash(ix, iy) });
+      const c = net.cells[who[i]], ox = wx - c.x, oy = wy - c.y; mine().px.push({ ix, iy, h, c: c.i, base: (x + y) / R.R2 * (Math.sqrt(3) / 2), u: c.s + ox * c.dx + oy * c.dy, v: -ox * c.dy + oy * c.dx, e, grain: hash(ix, iy) });
     },
     brimAt: (x, y) => { const i = spot(x, y); return i < 0 || who[i] < 0 ? BRIM : brimOf(who[i]); }, // how far down the water lies here
     wet: (x, y) => { const i = spot(x, y); return i >= 0 && edge[i] < 0 && net.level[who[i]] > .2; }, cell: (x, y) => { const i = spot(x, y); return i < 0 || edge[i] > 0 ? -1 : who[i]; },
-    fresh() { px.length = 0; }, // the place is being built again
+    fresh() { mine().px.length = 0; }, // the place is being built again
     draw(t) {
       lit = lit || TONES.map(c => rgb(...c)); glow = glow || HELD.map(c => rgb(...c)); deep = deep || DEEP.map(c => rgb(...c)); swift = swift || SWIFT.map(c => rgb(...c)); bed_ = bed_ || PEBBLES.map(c => rgb(...c));
+      const { px, sheet, rect } = mine(), own = LOOK.art && LOOK.art.stream; if (own) return own(net, px, sheet, rect, t, { depthOf, brimOf, FALL });
       for (const p of px) {
         const at = (p.iy - rect.y) * rect.w + p.ix - rect.x; sheet[at] = 0; const i = R.at(p.ix, p.iy); if (i < 0) continue; const k = p.c, L = net.level[k]; if (!L && !net.damp[k]) continue; if (R.zb[i] !== R.groundZ[i]) continue; // something stands over it here
         const kind = net.kind(k), D = depthOf(k), s = D - L * (D - brimOf(k)), b = bayerAt(p.ix, p.iy);
@@ -50,11 +53,11 @@ export function makeBed(net, rect) {
     // somebody mirrored in it, from the picture of them already drawn (R.ride). k: how much of a reflection there is
     mirror(rider, x, y, k, t) {
       if (!rider || !rider.on || k <= 0) return; const by = net.near(x, y, 2), foot = Math.round(R.project(x, y, -(by < 0 ? BRIM : brimOf(by))).sy - .5);
-      for (let j = 1; j < 34; j++) { const iy = foot + j, sy = foot - j - rider.y0; if (sy < 0 || sy >= rider.h) continue; const shift = Math.round(Math.sin(iy * .8 + t * 2.6) * Math.min(1.4, j * .09)); for (let q = 0; q < rider.w; q++) {
-        const m = rider.mask[sy * rider.w + q]; if (m !== 1 && m !== 2) continue; const ix = rider.x0 + q + shift, a = ix - rect.x, b = iy - rect.y; if (a < 0 || b < 0 || a >= rect.w || b >= rect.h || !sheet[b * rect.w + a]) continue; const i = R.at(ix, iy); if (i < 0 || R.zb[i] !== R.groundZ[i] || k * (1.15 - j * .012) < bayerAt(ix, iy)) continue;
+      const { sheet, rect } = mine(), f = R.FINE; for (let j = 1; j < 34 * f; j++) { const iy = foot + j, sy = foot - j - rider.y0; if (sy < 0 || sy >= rider.h) continue; const shift = Math.round(Math.sin(iy / f * .8 + t * 2.6) * Math.min(1.4, j / f * .09) * f); for (let q = 0; q < rider.w; q++) {
+        const m = rider.mask[sy * rider.w + q]; if (m !== 1 && m !== 2) continue; const ix = rider.x0 + q + shift, a = ix - rect.x, b = iy - rect.y; if (a < 0 || b < 0 || a >= rect.w || b >= rect.h || !sheet[b * rect.w + a]) continue; const i = R.at(ix, iy); if (i < 0 || R.zb[i] !== R.groundZ[i] || k * (1.15 - j / f * .012) < bayerAt(ix, iy)) continue;
         const c = rider.pix[sy * rider.w + q], w = R.pix[i]; R.pix[i] = rgb((c & 255) * .62 + (w & 255) * .3, (c >> 8 & 255) * .66 + (w >> 8 & 255) * .36, (c >> 16 & 255) * .68 + (w >> 16 & 255) * .4); } }
     },
-    showing: () => sheet.reduce((n, v) => n + (v > 0), 0), pixels: px,
+    showing: () => mine().sheet.reduce((n, v) => n + (v > 0), 0), get pixels() { return mine().px; },
   };
   return bed;
 }

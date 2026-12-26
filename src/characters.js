@@ -1,6 +1,6 @@
 // Small jointed people. The two-bone limb solver and distance-driven gait follow the approach in Pixel Plays
 // Cricket (MIT, see THIRD_PARTY_NOTICES.md); the bodies, clothes and poses are KONERU's.
-import { LOOK } from './look.js';
+import { LOOK, own as painted } from './look.js';
 import { capsule, sphere, castShadow, snapped, lerp, ease, clamp } from './renderer.js';
 
 const THIGH = .58, SHIN = .58, UPPER = .46, FORE = .48;
@@ -31,6 +31,7 @@ export function turnTo(p, yaw, k) {
 
 // local axes: a forward, b to the side, c up
 export function drawPerson(p, time) {
+  if (painted('person', p, time)) return;
   const own = LOOK.clear && !LOOK.clear.plain, t = LOOK.clear ? LOOK.clear.dress(p.look) : p.look, k = t.scale, fx = Math.cos(p.yaw), fy = Math.sin(p.yaw);
   const on = snapped(p.x, p.y, p.z), X = p.x + on.x, Y = p.y + on.y; // always on a whole pixel, so a body keeps its shape as it travels
   const P = v => [X + (fx * v[0] - fy * v[1]) * k, Y + (fy * v[0] + fx * v[1]) * k, p.z + v[2] * k];

@@ -2,7 +2,7 @@
 // front of it as they do with everything else. Nothing here is drawn as a flat picture over the scene.
 import * as R from '../../renderer.js';
 const SIN = .5, COS = Math.sqrt(3) / 2;
-const each = (s, f) => { const px = new Uint32Array(s.w * s.h); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) px[y * s.w + x] = f(x, y); return { ...s, px }; };
+export const each = (s, f) => { const px = new Uint32Array(s.w * s.h); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) px[y * s.w + x] = f(x, y); return { ...s, px }; };
 const parts = c => [c & 255, c >> 8 & 255, c >> 16 & 255];
 export const mirror = s => ({ ...each(s, (x, y) => s.px[y * s.w + s.w - 1 - x]), ax: s.w - 1 - s.ax });
 // the same picture in other light. Its own shapes are kept, only the colours move
@@ -38,3 +38,9 @@ export function onWall(s, x, y, z, { mid = s.ax, foot = s.ay, keep = null, lift 
   }
 }
 export const grove = list => list.forEach(([x, y, z, r, k = 1]) => R.castShadow(x, y, z, r, k, .12)); // the shadow of something painted, thrown by round things nobody sees
+// a thing with corners, on the ground it stands on: [x0, y0] to [x1, y1]. The picture's anchor is its near corner, at [x1, y1], and each
+// column takes its depth from the wall behind it, so that people pass before and behind it as they would a real one
+export function onBox(s, x1, y1, { z = 0, lift = .04 } = {}) {
+  const p = R.project(x1, y1, z), px = Math.round(p.sx), py = Math.round(p.sy), up = SIN / (R.S * COS), out = COS / (R.S * SIN), back = COS / R.S; // back: a wall goes away from us as fast as its foot climbs
+  for (let i = 0; i < s.w; i++) { const off = Math.abs(i - s.ax), climb = off * .5; for (let j = 0; j < s.h; j++) { const c = s.px[j * s.w + i]; if (!c) continue; const above = s.ay - climb - j; R.put(px + i - s.ax, py + j - s.ay, p.d + lift - off * back + (above > 0 ? above * up : -above * out), c, x1); } }
+}

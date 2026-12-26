@@ -2,6 +2,7 @@
 // their gates. The Dry Passage was built by hand; every hall after it is one of these. How water behaves is in water.js.
 import { PALETTE as C, PEOPLE } from './config.js';
 import * as R from './renderer.js';
+import { LOOK } from './look.js';
 import * as L from './countryside.js';
 import * as N from './night.js';
 import * as T from './terrain.js';
@@ -37,10 +38,10 @@ export function makeHall({ room, plan, rect = { x: -260, y: -200, w: 880, h: 660
       const stage = makeStage({ rect, lit: lay({ steps: STEPS.HALL, up: .1, pools: [...more.pools || [], ...Object.values(wheels).map(([x, y]) => [x, y, 3, 2.6]), ...doors.map(d => d.side === 'y' ? [(d.a0 + d.a1) / 2, y0 + 1, 3, 3] : [x0 + 1, (d.a0 + d.a1) / 2, 3, 3]), ...net.doors.flatMap(g => g.ways.map(w => [w.x, w.y, 3, 2.6]))] }),
         ground: T.carved({ deep: bed.deep, max: most, near: bed.near,
           top: (stage, x, y, ix, iy, fine) => {
-            if (!inside(x, y)) return T.mix(DARK, .8 + noise(x * .5, y * .5) * .32 + (fine - .5) * .12, ix, iy);
+            if (!inside(x, y)) return LOOK.art && LOOK.art.beyond ? LOOK.art.beyond(x, y, ix, iy, room) : T.mix(DARK, .8 + noise(x * .5, y * .5) * .32 + (fine - .5) * .12, ix, iy);
             bed.note(ix, iy, x, y, 0); const e = bed.off(x, y); if (more.top) { const c = more.top(x, y, e, fine, ix, iy); if (c) return c; }
             const s = T.slab(x, y, 1.3, 1.9), n = noise(x * 1.1 + 4, y * 1.1);
-            if (e < 1.1 && e > .16 && n + (1.1 - e) * .3 > .9) return T.mix(MOSS, .78 + fine * .32, ix, iy);
+            if (e < 1.1 && e > .16 && n + (1.1 - e) * .3 > .9) return LOOK.art && LOOK.art.moss ? LOOK.art.moss(x, y, T.mix(GRANITE, .82 + (noise(x * .8, y * .8) - .5) * .2, ix, iy)) : T.mix(MOSS, .78 + fine * .32, ix, iy);
             if (lime && e > .2 && e < .62 && noise(x * .9, y * 2.4) > .72 - lime * .3 + (e - .2) * .5) return T.mix(LIME, .74 + (fine - .5) * .1, ix, iy);
             return T.mix(GRANITE, (e < .2 ? 1 : .82 - s.dark) + (hash(s.col, s.row) - .5) * .1 + (noise(x * .8, y * .8) - .5) * .2 + (e >= .2 && e < .27 ? -.2 : 0) + (fine - .5) * .08, ix, iy);
           },
@@ -60,7 +61,7 @@ export function makeHall({ room, plan, rect = { x: -260, y: -200, w: 880, h: 660
           for (let a = x0; a < x1; a += 1.5) if (bed.off(a + .7, y1 + .1) > .8 && !(more.gap && more.gap(a + .7, y1))) stage.put(a, y1, a + 1.4, y1 + .5, .5, () => R.box(a, y1 + .02, 0, a + 1.42, y1 + .4, .3, C.granite, a));
           for (let b = y0; b < y1; b += 1.5) if (bed.off(x1 + .1, b + .7) > .8 && !(more.gap && more.gap(x1, b + .7))) stage.put(x1, b, x1 + .5, b + 1.4, .5, () => R.box(x1 + .02, b, 0, x1 + .4, b + 1.42, .3, C.granite, b));
           for (const [x, y, k, n] of rocks) stage.near(x, y, 2.9 * k, 3.4 * k, () => L.boulders(x, y, k * .8, n));
-          if (more.baked) more.baked(stage);
+          if (more.baked) more.baked(stage); if (LOOK.art && LOOK.art.round) LOOK.art.round(stage, room);
         } });
       return { stage, drawAmbient(view, t) { R.beginAmbient(); bed.draw(t); if (more.ambient) more.ambient(t, view); R.endAmbient(); } };
     },

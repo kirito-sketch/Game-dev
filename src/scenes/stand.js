@@ -10,10 +10,12 @@ import { makeStage } from '../stage.js';
 import { LOOK } from '../look.js';
 import { lay } from '../look/light.js';
 import { plain, mix } from '../terrain.js';
+export const ART = ['village', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it
+export const SCENERY = [['cart', -6.4, 12, 1, true], ['haystack', 5.4, 13, 1], ['green', -1.6, 11.2, 0.8], ['dry', 2.4, 10.6, 0.8], ['stones', -9.6, 10.6, 0.8], ['stones', 12.4, 10.8, 0.8, true], ['green', 9.8, 11.2, 0.9, true], ['neem', -4.6, -17, 0.9], ['thorn', 2, -14.6, 1], ['tamarind', 11.8, -17, 0.9, true], ['dry', -3.4, -9.6, 0.9], ['green', 1.2, -10.6, 0.8], ['stones', -6, -10.2, 0.7], ['cycle', -7.2, -8.2, 1], ['pots', -12.4, -6.8, 0.9]]; // painted things that only it stands about, out of reach: what, where, how large, mirrored, how high up
 const { noise } = R;
 
 export const TRUCKS = { t2214: [-6.2, -4, '2214'], t4490: [1.2, -4, '4490'], t3071: [8.6, -4, '3071'] }, TABLE = [-3.4, 1.6];
-export const DRIVER = { scale: 1.03, shirt: [196, 120, 70], legs: [84, 86, 108], hair: [40, 34, 40], moustache: [40, 34, 40], skin: [132, 84, 60], shoe: [70, 56, 52], scarf: [214, 206, 180] };
+export const DRIVER = { as: 'driver', scale: 1.03, shirt: [196, 120, 70], legs: [84, 86, 108], hair: [40, 34, 40], moustache: [40, 34, 40], skin: [132, 84, 60], shoe: [70, 56, 52], scarf: [214, 206, 180] };
 const lane = (x, y) => Math.abs(y - 5.7 - Math.sin(x * .25) * .25), hill = (x, y) => Math.abs(x - 12.4 - Math.sin(y * .5) * .4);
 export const underfoot = (x, y) => y < 2.6 && x < 11.6 && y > -6.6 ? 'stone' : 'earth';
 function ground(stage, x, y, ix, iy, fine) {

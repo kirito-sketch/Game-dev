@@ -12,9 +12,10 @@ import { pack } from '../asset-loader.js';
 import { ILLUSTRATED_LOOK, illustratedLook } from './look.js';
 import { grass, earth, flags, blocks, bank, clump, trailing, pool, water, torn, ink, ROCK, FLAG, MOSS, GRASS, FLOWER, WATER } from './paint.js';
 import { makeHero } from './hero.js';
+import { makeCast } from './cast.js';
 import { stand, onWall, sized, cut, toned, mirror, grove } from './sprites.js';
 const { near, far, brook, runnel, trench, wetAt, courses, CUT, DEEP, LOW, FALLS, WALL, RUBBLE } = SHAPE, { noise, hash, clamp } = R;
-export const PACK = 'assets/illustrated/valley';
+export const PACK = 'assets/illustrated/valley', PACKS = [PACK, 'assets/illustrated/vinay', 'assets/illustrated/cast', 'assets/illustrated/cast-2'];
 
 /* ---------- light ---------- */
 // painted light, falling where he should go: the way in, the bridge, the bank by the door. Everything else belongs to the wood
@@ -45,7 +46,7 @@ function build(art) {
   const way = (x, y) => y > 0 ? Math.abs(x - Math.sin(y * .5) * .6) : Math.abs(x - Math.sin(y * .6) * .25);
   const path = (x, y) => clamp(1 - way(x, y) / (y > 0 ? 1.5 : 1.35), 0, 1), bright = (x, y) => clamp(1.1 - Math.min(Math.hypot(x * .2, (y - 6.2) * .24), Math.hypot(x * .2, (y + 7.2) * .3)), -.4, 1);
   const thick = (px, py) => { const g = R.unproject(px, py), k = way(g.x, g.y); return k < .62 ? 0 : k < 1.5 ? .5 : .3 + clamp((noise(g.x * .5 + 3, g.y * .5) - .38) * 2.4, 0, .62); };
-  const stage = makeStage({ lit: LIT, clumped: true, season: 'green', rect: { x: -340, y: -300, w: 1400, h: 1132 },
+  const stage = makeStage({ lit: LIT, clumped: true, season: 'green', rect: { x: -170, y: -150, w: 700, h: 566 },
     ground: T.carved({ deep: (x, y) => { const e = Math.min(near(x) - y, y - far(x)); return e < 0 ? trench(x, y) : Math.min(DEEP, .3 + e * .9); }, max: DEEP, near: (x, y) => y < 5.8 && y > -6 || y > -11 && y < 0 && (x > 5.6 && x < 9 || x > 1.9 && x < 4), surface: LOW, wet: wetAt, water: { push: p => (river(p.x, p.y) ? wide : small).push(p) },
       top(_, x, y, ix, iy) {
         const slabs = Math.hypot(x, (y - 4.6) * .9) < 1.5 || y < -5.2 && y > DOOR.y && Math.abs(x) < 1.7 || y < -6.2 && y > -7.7 && Math.abs(x - 1.6) < .8, stone = slabs && flags(ix, iy, x, y, y < -5 ? .16 : .3); if (stone) return stone;
@@ -167,5 +168,5 @@ function light(S, t, player, his) {
 }
 // fetches the pictures, and gives back how this place is to be drawn
 export async function dress(trial) {
-  art = prepare(await pack(PACK)); return { pack: PACK, hero: makeHero(art, trial), look: ILLUSTRATED_LOOK, worn: illustratedLook, open: () => build(art), drawActors, over, light, carry };
+  const [own, his, cast, more] = await Promise.all(PACKS.map(pack)); art = prepare(own); const person = makeCast({ ...cast, ...more }); ILLUSTRATED_LOOK.art.things = { person }; return { pack: PACKS, hero: makeHero({ ...art, ...his }, trial), look: ILLUSTRATED_LOOK, worn: illustratedLook, open: () => build(art), drawActors, over, light, carry };
 }

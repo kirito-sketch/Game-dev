@@ -8,6 +8,7 @@ import * as I from '../interior.js';
 import * as H from './house.js';
 import { TONES } from '../waterworks.js';
 import { newPerson } from '../characters.js';
+export const ART = ['rooms', 'cast']; // what the Illustrated Edition fetches for it
 export const { TABLE, LAMP, PIPE, SPOUT, inBounds, turnBack, underfoot, GRID } = H;
 export const POT = [1.9, 7.2], UNDER = [.66, SPOUT.y];
 export const open = () => H.open('home');

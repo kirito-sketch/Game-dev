@@ -53,6 +53,7 @@ export function drawWater(list, t, { flow = [0, 0], tones = C.water, glint = .8,
 // side 'y' faces down-left and is lit, side 'x' faces down-right. hole(a, z) says where there is no rock
 const lump = (a, z, seed) => noise(a * .5 + seed, z * .7) * .7 + noise(a * 1.3 + seed, z * 1.8 + 7) * .3;
 export function rockFace(side, at, a0, a1, high, seed, { c = C.boulder, back = 5, hole = null, moss = 0 } = {}) {
+  if (LOOK.art && LOOK.art.ridge) back = Math.min(back, LOOK.art.ridge); // what lies behind it can be seen
   const own = LOOK.art && LOOK.art.cliff;
   const swell = (a, z) => lump(a, z, seed) * 1.1 - z * .12, tall = a => high * (.86 + noise(a * .45, seed) * .28);
   const step = .05 / (R.FINE > 1 ? 1.8 : 1); for (let a = a0; a <= a1; a += step) {

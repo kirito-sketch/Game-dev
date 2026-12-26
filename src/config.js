@@ -91,3 +91,4 @@ export const PEOPLE = {
   farmer: { scale: 1, shirt: [232, 222, 200], sari: [238, 230, 212], border: [178, 70, 60], hair: [200, 84, 62], skin: [140, 90, 66], shoe: [110, 74, 56], short: true },
   neighbour: { scale: .94, shirt: [60, 104, 92], sari: [204, 82, 66], border: [246, 238, 222], hair: [40, 32, 36], skin: [160, 106, 76], shoe: [140, 92, 68] },
 };
+for (const k in PEOPLE) PEOPLE[k].as = k; // who it is, whatever they are wearing

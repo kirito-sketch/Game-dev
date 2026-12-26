@@ -5,6 +5,7 @@ import * as V from './velaneri.js';
 import * as FX from '../effects.js';
 import * as D from '../spar.js';
 import { newPerson } from '../characters.js';
+export const ART = ['village', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it
 export const WHO = 'vinayBoy';
 export const open = () => V.open('then');
 export const people = () => ({ thatha: newPerson(PEOPLE.raghava, 9.6, 1.9, Math.PI), ammaThen: newPerson(PEOPLE.ammaYoung, 8.4, -3.7, 1.7) });

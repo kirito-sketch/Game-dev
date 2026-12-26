@@ -86,7 +86,7 @@ function open(id, style = inStyle(id)) {
 const face = () => shown === art.ILLUSTRATED ? art.faceOf(scene) : place();
 const darkness = () => mode !== 'play' || !SCENES[scene] ? 0 : place().NIGHT ? 1 : story && story.S && story.S.dusk ? Math.round(story.S.dusk * 6) / 8 : 0; let dressed = -1; // his shirt keeps clear of whatever light there is
 const dressUp = () => { dressed = darkness(); if (!reviewing) R.wear(mode === 'play' && shown === art.ILLUSTRATED ? art.faceOf(scene).worn(dressed) : lookFor(mode, dressed)); };
-const place = () => SCENES[scene].place;
+const place = () => SCENES[scene].place; art.know(id => !inLab && SCENES[id] ? SCENES[id].place : null);
 let guideNow = makeGuide(journey.learned, () => {});
 
 /* ---------- progress ---------- */
@@ -460,7 +460,7 @@ function drawOnce(dt) {
   if (bus) velaneri.rideBus(bus, aboard && bus.phase !== 'arrive' ? me : null);
   if (beside) { const on = R.snapped(beside.x, beside.y, beside.z); R.ride(0, [on.sx - 34 * f, on.sy - 48 * f, on.sx + 34 * f, on.sy + 16 * f], on, () => R.asActor(beside.wade ? 1 : 2, () => drawPerson(beside, t)), true); }
   if (!aboard) { const on = R.snapped(player.x, player.y, player.z); R.ride(1, [on.sx - 34 * f, on.sy - 48 * f, on.sx + 34 * f, on.sy + 16 * f], on, () => R.asActor((control || shift) && !player.wade ? 2 : 1, me)); }
-  const glow = () => { if (face().over) face().over(S, t, player); if (face().light) face().light(S, t, player, true); };
+  const glow = k => { if (face().over) face().over(S, t, player); if (face().light) face().light(S, t, player, k === 1); }; // 1: his own picture
   if (face().over) face().over(S, t, player);
   FX.drawPuffs(calm.matches ? 0 : dt);
   if (face().light) face().light(S, t, player);

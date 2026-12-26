@@ -7,6 +7,7 @@ import * as W from '../waterworks.js';
 import { makeHall, circle, box, lampAt } from '../hall.js';
 import { BRIM, DEPTH } from '../water.js';
 import { lotus } from '../granite.js';
+export const ART = ['halls', 'cast-2']; // what the Illustrated Edition fetches for it
 const { shade, clamp } = R, ROOM = [-8.6, -4.8, 8.6, 5.2], Y0 = ROOM[1];
 export const DRUM = [2.1, -1.9, 1.3], WHEEL = [-1.5, 3.75], WAY = [5, 6.6], BASIN = [-1.4, -2.3], POST = [-3.25, -2.3], DOOR = [0, 1.6], STAND = [-3.6, -.9];
 /* ---------- the machine ---------- */

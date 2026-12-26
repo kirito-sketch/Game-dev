@@ -72,14 +72,14 @@ export function ride(k, box, off, draw, soft = false) {
   r.x0 = x0; r.y0 = y0; r.off = off; r.on = true; r.soft = soft; r.zb.fill(NOTHING); r.gz.fill(NOTHING); r.mask.fill(0); r.lines.fill(0);
   const a = Math.max(0, frame.x0 - x0), b = Math.min(w, frame.x0 + frame.w - x0); // what stands there already, for its depth
   if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; r.pix.set(frame.pix.subarray(o + a, o + b), y * w + a); r.zb.set(frame.zb.subarray(o + a, o + b), y * w + a); r.gz.set(frame.gz.subarray(o + a, o + b), y * w + a); }
-  const was = drawn, lines = rows; drawn = r.mask; rows = r.lines; use(r); hiddenPlayer.length = 0; unlit = true; draw(); unlit = false; const clear = LOOK.clear && !LOOK.clear.plain && LOOK.clear; if (clear) clear.begin(drawn);
-  if (!clear || !clear.bare) for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) { if (clear && drawn[i] === 2) clear.rim(i, drawn); else if (drawn[i] !== 4) outline(i); }
+  const was = drawn, lines = rows; drawn = r.mask; rows = r.lines; use(r); hiddenPlayer.length = 0; unlit = true; lineless = false; draw(); unlit = false; const clear = LOOK.clear && !LOOK.clear.plain && LOOK.clear; if (clear) clear.begin(drawn);
+  const bare = clear && clear.bare; if ((!bare || k === 0) && !(bare && lineless)) for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) { if (clear && !bare && drawn[i] === 2) clear.rim(i, drawn); else if (drawn[i] !== 4 && drawn[i] !== 6) outline(i); }
   const f = riders[0]; if (k && f && f.on && f.soft) for (let n = hiddenPlayer.length - 1; n >= 0; n--) { const i = hiddenPlayer[n], x = i % w + x0 - f.x0, y = (i / w | 0) + y0 - f.y0; if (x >= 0 && y >= 0 && x < f.w && y < f.h && f.mask[y * f.w + x]) { hiddenPlayer[n] = hiddenPlayer[hiddenPlayer.length - 1]; hiddenPlayer.pop(); } }
   veilPlayer(); drawn = was; rows = lines; use(frame);
-  if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; for (let x = a; x < b; x++) if (r.mask[y * w + x] === 1 || r.mask[y * w + x] === 2) frame.zb[o + x] = r.zb[y * w + x]; }
+  if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; for (let x = a; x < b; x++) if (r.mask[y * w + x] === 1 || r.mask[y * w + x] === 2 || r.mask[y * w + x] === 6) frame.zb[o + x] = r.zb[y * w + x]; }
 }
 export function shadowsOf(draw) { blind = true; draw(); blind = false; } // on the ground of the picture itself
-export const onRiders = paint => { for (const r of riders) if (r && r.on) { use(r); paint(); } use(frame); }; // light, fades
+export const onRiders = paint => { for (const r of riders) if (r && r.on) { use(r); paint(riders.indexOf(r)); } use(frame); }; // light, fades
 export const dropRiders = () => { for (const r of riders) if (r) r.on = false; };
 // each one as a picture and its exact place, in world pixels
 export function lifted() {
@@ -173,6 +173,7 @@ export function remember(rect, rule) {
   let kept = null; return (ix, iy) => { const x = ix - rect.x, y = iy - rect.y; if (x < 0 || y < 0 || x >= rect.w || y >= rect.h) return rule(ix, iy); if (!kept) kept = new Float64Array(rect.w * rect.h).fill(-1); const i = y * rect.w + x; return kept[i] < 0 ? kept[i] = rule(ix, iy) : kept[i]; };
 }
 export function asActor(id, fn) { actor = id; fn(); actor = 0; }
+export function unlined(fn) { const was = actor; if (was === 1) actor = 6; else lineless = true; fn(); actor = was; } // somebody painted, who has a line of their own already
 // everything fn draws is darkened, for rooms and corners out of the light
 export function dim(rgbMul, fn) { const was = dimmed; dimmed = rgbMul; fn(); dimmed = was; }
 const darker = (c, m) => rgb((c & 255) * m[0], (c >> 8 & 255) * m[1], (c >> 16 & 255) * m[2]);
@@ -188,14 +189,20 @@ export function put(ix, iy, d, c, wx) { // world pixels
   zb[i] = d; pix[i] = c;
   if (actor) { drawn[i] = actor; rows[iy] = 1; }
 }
+// one dot at a place in the world. Whatever is set down dot by dot was spaced for Classic, so a finer picture may ask for wider dots
 export function plot(x, y, z, c) {
+  const u = (x - y) / R2, v = (x + y) / R2, ix = Math.floor(OX + u * S), iy = Math.floor(OY + (v * SIN - z * COS) * S), d = v * COS + z * SIN; put(ix, iy, d, c, x);
+  if (LOOK.dot > 1) { put(ix + 1, iy, d, c, x); put(ix, iy + 1, d, c, x); put(ix + 1, iy + 1, d, c, x); }
+}
+// always a single pixel, for what is close enough together to have no holes at any fineness
+export function fleck(x, y, z, c) {
   const u = (x - y) / R2, v = (x + y) / R2;
   put(Math.floor(OX + u * S), Math.floor(OY + (v * SIN - z * COS) * S), v * COS + z * SIN, c, x);
 }
 // a flat pixel picture facing the camera; '.' is clear. Rows are centred on the point
 export function stamp(x, y, z, rows, colors, lift = .1) {
-  const p = project(x, y, z), w = rows[0].length;
-  rows.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] !== '.') put(Math.floor(p.sx) - (w >> 1) + i, Math.floor(p.sy) - (rows.length >> 1) + j, p.d + lift, colors[row[i]], x); });
+  const p = project(x, y, z), w = rows[0].length, k = LOOK.dot;
+  rows.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] !== '.') for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) put(Math.floor(p.sx) + (i - (w >> 1)) * k + a, Math.floor(p.sy) + (j - (rows.length >> 1)) * k + b, p.d + lift, colors[row[i]], x); });
 }
 // the same sprite with only the nearest thing at each pixel, which is all that can ever be seen of it
 export function thin(s) {
@@ -255,16 +262,17 @@ export function face(side, at, a0, a1, z0, z1, colorAt) {
   for (let a = a0; a <= a1; a += STEP) for (let z = z0; z <= z1; z += STEP) {
     const c = colorAt(a, z);
     if (c == null) continue;
-    if (side === 'y') plot(a, at, z, c); else plot(at, a, z, c);
+    if (side === 'y') fleck(a, at, z, c); else fleck(at, a, z, c);
   }
 }
 export function top(x0, y0, x1, y1, z, colorAt) {
   for (let x = x0; x <= x1; x += STEP) for (let y = y0; y <= y1; y += STEP) {
     const c = colorAt(x, y);
-    if (c != null) plot(x, y, z, c);
+    if (c != null) fleck(x, y, z, c);
   }
 }
 export function box(x0, y0, z0, x1, y1, z1, c, seed = 0) {
+  if (LOOK.art && LOOK.art.block) return LOOK.art.block(x0, y0, z0, x1, y1, z1, c, seed);
   const ramp = rampOf(c), longX = x1 - x0 >= y1 - y0;
   const tone = (base, grain) => ramp[clamp(Math.floor(base + (grain - .5) * 1.3 * LOOK.grain), 0, 4)];
   top(x0, y0, x1, y1, z1, (a, b) => tone(3.5, longX ? noise(a * .8 + seed, b * 9) : noise(a * 9, b * .8 + seed)));
@@ -276,7 +284,7 @@ export function drum(x, y, r, z0, z1, c, colorAt, open) {
   const ramp = rampOf(c), da = .035 / Math.max(r, .3);
   for (let a = -Math.PI / 4 - .2; a < Math.PI * .75 + .2; a += da) for (let z = z0; z <= z1; z += STEP) {
     const nx = Math.cos(a), ny = Math.sin(a), lv = clamp(Math.round(2.3 - .7 * nx + .9 * ny), 0, 4);
-    plot(x + nx * r, y + ny * r, z, colorAt ? colorAt(a, z, lv) : ramp[lv]);
+    fleck(x + nx * r, y + ny * r, z, colorAt ? colorAt(a, z, lv) : ramp[lv]);
   }
   if (open) return;
   for (let a = 0; a < 6.283; a += .06) for (let q = 0; q < r; q += STEP) plot(x + Math.cos(a) * q, y + Math.sin(a) * q, z1, ramp[q > r - .09 ? 4 : 3]);
@@ -327,7 +335,7 @@ function settleShadows(x0 = 0, y0 = 0, x1 = W, y1 = H) {
     else tint(i, .4, .37, .58);
   }
 }
-let drawnHere = true; // people and moving things, rather than the scenery
+let lineless = false, drawnHere = true; // people and moving things, rather than the scenery
 // an object darkens its own silhouette against the ground and gets a warm rim over another object
 function outline(i) {
   const d = zb[i];
@@ -403,7 +411,7 @@ export function beginActors() {
 }
 export function endActors() {
   settleShadows(0, castTop, W, castEnd);
-  for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) outline(i);
+  for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i] && drawn[i] !== 6) outline(i);
   veilPlayer();
 }
 // where something stands in front of the player, a violet checker keeps them findable
@@ -454,7 +462,10 @@ function shine(P, from, t, first, row, a, z, l, dyy, wy, map) {
   }
 }
 function flat(P, t, a, z) { for (let i = a; i < z; i++) { const c = P[i]; P[i] = t[c & 255] | t[256 + (c >> 8 & 255)] | t[512 + (c >> 16 & 255)] | OPAQUE; } }
+export let spared = false; // while this is so nothing is graded: Vinay's own picture is shown as it was painted
+export function sparing(fn) { spared = true; try { fn(); } finally { spared = false; } }
 export function grade(mul, lights = []) {
+  if (spared) return; if (LOOK.dot > 1) lights = lights.map(l => ({ ...l, r: l.r * LOOK.dot }));
   const P = pix, w = W, [r, g, b] = mul; fill(0, r, g, b);
   lights.forEach((l, n) => { for (let q = 1; q < LEVELS; q++) { const v = q / 5, m = l.mul; fill(n * LEVELS + q, Math.max(r, r + (m[0] - r) * v), Math.max(g, g + (m[1] - g) * v), Math.max(b, b + (m[2] - b) * v)); } });
   if (!lights.length) return flat(P, tables, 0, w * H);
@@ -485,8 +496,7 @@ export function dissolve(k) {
   for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (SIEVE[(iy & 3) * 4 + (ix & 3)] > k) { const a = ix + dx, b = iy + dy; if (a >= 0 && b >= 0 && a < frame.w && b < frame.h) pix[i] = kept[b * frame.w + a]; }
 }
 export function dot(ix, iy, c) {
-  const i = at(Math.floor(ix), Math.floor(iy));
-  if (i >= 0) pix[i] = c;
+  for (let y = 0; y < LOOK.dot; y++) for (let x = 0; x < LOOK.dot; x++) { const i = at(Math.floor(ix) + x, Math.floor(iy) + y); if (i >= 0) pix[i] = c; }
 }
 // how much of the player is on show, for tests: { seen, hidden } in pixels
 export function playerPixels() {

@@ -2,7 +2,7 @@
 // Story logic lives in velaneri-story.js. open('now') is the village of the game; open('then') is the same place
 // years ago, when it was green, for the opening. open('after') is the green one again, to walk about in.
 import { PALETTE as C, PEOPLE, VIEW } from '../config.js';
-import { LOOK } from '../look.js';
+import { LOOK, own } from '../look.js';
 import { LIGHT } from '../look/light.js';
 import * as R from '../renderer.js';
 import * as P from '../props.js';
@@ -11,6 +11,7 @@ import * as FX from '../effects.js';
 import { newPerson, drawPerson } from '../characters.js';
 import { makeStage, visible } from '../stage.js';
 import { inSeason } from '../config.js';
+export const ART = ['village', 'cast']; // what the Illustrated Edition fetches for it
 const { clamp, lerp, hash, noise, rgb, shade, rampOf, bayerAt } = R;
 
 export const HALF = { x: 13.7, y: 10.2 };
@@ -76,7 +77,7 @@ const toneOf = (tones, v, ix, iy) => rgb(...tones[clamp(Math.floor(v * tones.len
 const inside = (x, y) => y > CH.mouth - .6 && y < 8.6 && x > -3.2 && x < 10.6 || y > 19.8 && y < 21.8; // anywhere a channel could be
 function bakeGround(stage, x0, y0, x1, y1) {
   for (let iy = y0; iy < y1; iy++) for (let ix = x0; ix < x1; ix++) {
-    const u = (ix + .5 - R.OX) / 10, v = (iy + .5 - R.OY) / 5, x = (u + v) / R.R2, y = (v - u) / R.R2, fine = hash(ix, iy), far = edgeAt(x, y), edge = far > 1.2 ? far : far + (noise(x * 1.2, y * 1.2) - .5) * .1;
+    const u = (ix + .5 - R.OX) / R.S, v = (iy + .5 - R.OY) / R.S * 2, x = (u + v) / R.R2, y = (v - u) / R.R2, fine = hash(ix, iy), far = edgeAt(x, y), edge = far > 1.2 ? far : far + (noise(x * 1.2, y * 1.2) - .5) * .1;
     let sink = 0, c;
     const near = inside(x, y), ch = near && channelAt(x, y);
     if (ch) {
@@ -168,7 +169,7 @@ function openGround(x, y, ix, iy, fine, edge) {
 
 /* ---------- buildings and props ---------- */
 function ammaHouse() {
-  const { x0, x1, y0, y1, h } = AMMA_HOUSE, front = P.plaster(C.limewash, 3, 3, .95), side = P.plaster(C.limewash, 8, 2, .5);
+  const { x0, x1, y0, y1, h } = AMMA_HOUSE; if (own('grand', x0, y0, x1, y1 + 1.15, now.era === 'now')) { P.pot(9.75, -4.75, .3, .27, C.brass); P.pot(3.4, -4.8, .3, .3, C.clay); return; } const front = P.plaster(C.limewash, 3, 3, .95), side = P.plaster(C.limewash, 8, 2, .5);
   R.face('y', y1, x0, x1, 0, h - .08, front);
   R.face('x', x1, y0, y1, 0, h, side);
   // the thinnai, a raised verandah where visitors sit, with a step up to the door
@@ -179,9 +180,9 @@ function ammaHouse() {
   P.windowBars('x', x1, -7.4, 1.2, C.doorBlue);
   P.roof(x0, y0, x1, y1, h, 1.75, 'x', side, .5);
   // the lean-to over the verandah, a shade lower, on turned posts
-  for (let x = x0 - .5; x <= x1 + .5; x += .04) for (let q = 0; q <= 1; q += .025) {
+  const fine = LOOK.dot, dab = fine > 1 ? R.fleck : R.plot; for (let x = x0 - .5; x <= x1 + .5; x += .04 / fine) for (let q = 0; q <= 1; q += .025 / fine) {
     const row = Math.floor(q * 4.4), f = q * 4.4 - row, col = Math.floor(x / .24 + (row % 2) * .5), gap = x / .24 + (row % 2) * .5 - col < .35, n = hash(col * 3 + 1, row);
-    R.plot(x, y1 + .1 + q * 1.2, h + .02 - q * .5, LOOK.art ? LOOK.art.tile(x, q, 1.3, 3, C.tile) : shade(C.tile, 3 - (gap ? 1 : 0) - (f > .78 ? 1 : 0) + (n > .88 ? 1 : 0)));
+    dab(x, y1 + .1 + q * 1.2, h + .02 - q * .5, LOOK.art ? LOOK.art.tile(x, q, 1.3, 3, C.tile) : shade(C.tile, 3 - (gap ? 1 : 0) - (f > .78 ? 1 : 0) + (n > .88 ? 1 : 0)));
   }
   for (const x of [x0 + .15, 4.75, 7.3, x1 - .15]) {
     R.box(x - .09, y1 + .95, .45, x + .09, y1 + 1.13, h - .4, C.wood, x);
@@ -194,7 +195,7 @@ function ammaHouse() {
   P.pot(3.4, -4.8, .45, .3, C.clay);
 }
 function nextHouse() {
-  const { x0, x1, y0, y1, h } = NEXT_HOUSE, gable = P.plaster(C.bluewash, 5, 3, .5), front = P.plaster(C.bluewash, 9, 2, .5);
+  const { x0, x1, y0, y1, h } = NEXT_HOUSE; if (own('house', { x0, y0, x1, y1, h, rise: 1.6, ridge: 'y', wall: C.bluewash, trim: C.doorGreen })) return; const gable = P.plaster(C.bluewash, 5, 3, .5), front = P.plaster(C.bluewash, 9, 2, .5);
   R.face('x', x1, y0, y1, 0, h - .08, front);
   R.face('y', y1, x0, x1, 0, h, gable);
   P.roof(x0, y0, x1, y1, h, 1.6, 'y', gable, .5);
@@ -226,12 +227,12 @@ const LINE_Y = -11.35, POLES = [-52, -38.5, -25.5, -13.2, -.35, 13.4, 26, 38.5, 
 function placeVillage() {
   const h = AMMA_HOUSE, n = NEXT_HOUSE, today = now.era === 'now';
   put(h.x0 - .8, h.y0 - .8, h.x1 + .8, h.y1 + 1.8, 5.2, ammaHouse); put(n.x0 - .8, n.y0 - .8, n.x1 + .9, n.y1 + .8, 4.6, nextHouse);
-  near(NEEM.x, NEEM.y, 4, 8, () => { const trees = now.stage.trees, leaves = P.neem(NEEM.x, NEEM.y, 1.02), p = R.project(NEEM.x, NEEM.y, 0); trees.push({ flat: L.pack(leaves), x: 0, y: 0, dx: 0, dy: 0, dd: 0, shade: leaves.filter(l => l.k % 2 === 0), box: [p.sx - 46, p.sy - 76, p.sx + 46, p.sy + 12] }); });
+  near(NEEM.x, NEEM.y, 4, 8, () => { const trees = now.stage.trees, leaves = P.neem(NEEM.x, NEEM.y, 1.02), p = R.project(NEEM.x, NEEM.y, 0); trees.push({ flat: L.pack(leaves), x: 0, y: 0, dx: 0, dy: 0, dd: 0, shade: leaves.filter(l => l.k % 2 === 0), box: [p.sx - 46 * R.FINE, p.sy - 76 * R.FINE, p.sx + 46 * R.FINE, p.sy + 12 * R.FINE] }); });
   near(WELL.x, WELL.y, 2.2, 3, () => P.well(WELL.x, WELL.y, WELL.r, .85));
   put(STALL[0] - .4, STALL[1] - .4, STALL[2] + .6, STALL[3] + .6, 3.7, () => P.teaStall(...STALL));
   put(-8.5, 4.8, -7.7, 7.1, .7, () => P.bench(-8.1, 4.9, 7)); near(-8.35, -6.7, 1.3, 1.5, () => P.bicycle(-8.35, -6.7, .22));
   if (today) put(VALVE.x - .3, 4.7, 12.6, 6.8, 2.8, () => {
-    P.tank(TANK.x, TANK.y); P.vardhanaMark(TANK.x + .62, TANK.y + .62, 1.5);
+    P.tank(TANK.x, TANK.y); P.vardhanaMark(TANK.x + .62, TANK.y + .62, LOOK.art && LOOK.art.things ? 2.35 : 1.5);
     // the feed pipe runs out to a wheel on the near bank, clear of the tank
     R.capsule([TANK.x - .8, VALVE.y, .55], [VALVE.x, VALVE.y, .55], .08, .08, C.band, 'solid'); R.capsule([VALVE.x, VALVE.y, 0], [VALVE.x, VALVE.y, 1], .08, .08, C.band, 'solid');
     for (let x = VALVE.x; x < TANK.x - .8; x += .25) R.castShadow(x, VALVE.y, .55, .12);
@@ -419,11 +420,11 @@ export function drawSpout(t) { // the leak: a broken thread of water into the ch
 // The bus, drawn on whole pixels and shown at its exact place, so it rolls instead of hopping. aboard: draws whoever is inside
 export function rideBus(bus, aboard) {
   const { length: L, half, height } = P.BUS, on = R.snapped(bus.x, bus.y, bus.bounce), x = bus.x + on.x, y = bus.y + on.y, a = R.project(x, y + half, 0), b = R.project(x + L, y - half, 0), c = R.project(x + L, y + half, 0), d = R.project(x, y - half, height + .7);
-  R.ride(0, [a.sx - 8, d.sy - 6, b.sx + 8, c.sy + 14], on, () => R.asActor(1, () => { R.drawSprite(busses[LOOK.id][bus.open ? 0 : 1], x + .01, y + .01, bus.bounce); if (aboard) aboard(); }));
+  const f = R.FINE; R.ride(0, [a.sx - 8 * f, d.sy - 6 * f, b.sx + 8 * f, c.sy + 14 * f], on, () => R.asActor(1, () => { R.drawSprite(busses[LOOK.id][bus.open ? 0 : 1], x + .01, y + .01, bus.bounce); if (aboard) aboard(); }));
 }
 export const busShadow = bus => R.boxShadow(bus.x, bus.y - P.BUS.half, bus.x + P.BUS.length, bus.y + P.BUS.half, P.BUS.height);
 // is the bus anywhere in the picture? also used to know when it may be put away
-export const busSeen = bus => { const a = R.project(bus.x, bus.y, 1.3), b = R.project(bus.x + P.BUS.length, bus.y, 1.3), v = R.view; return b.sx + 34 > v.x && a.sx - 44 < v.x + v.w && b.sy + 60 > v.y && a.sy - 60 < v.y + v.h; };
+export const busSeen = bus => { const a = R.project(bus.x, bus.y, 1.3), b = R.project(bus.x + P.BUS.length, bus.y, 1.3), v = R.view, f = R.FINE; return b.sx + 34 * f > v.x && a.sx - 44 * f < v.x + v.w && b.sy + 60 * f > v.y && a.sy - 60 * f < v.y + v.h; };
 // everything in the channel that the puzzle moves
 export function drawActors(S, t, calm) {
   drawBoard(S.angle * Math.PI / 2); drawChoke(S.chokeLeft); drawReed(t); drawValve(S.valve * 4);

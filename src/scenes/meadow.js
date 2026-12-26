@@ -1,6 +1,7 @@
 // The fields behind the last house. The channel comes down from the lane, round one bend, and in under the wall of the house.
 // Story logic is in meadow-story.js. open('after') is the same fields when the rice is up, for the end.
-import { PALETTE as C, PEOPLE, inSeason } from '../config.js';
+import { PALETTE as C, PEOPLE, SEASON, inSeason } from '../config.js';
+import { LOOK } from '../look.js';
 import * as R from '../renderer.js';
 import * as P from '../props.js';
 import * as L from '../countryside.js';
@@ -11,6 +12,8 @@ import { newPerson } from '../characters.js';
 import { makeStage, visible } from '../stage.js';
 import { lay } from '../look/light.js';
 import { makeWater, KINDS, BRIM } from '../water.js';
+export const ART = ['village', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it
+export const SCENERY = [['platform', -9.4, 10.2, 1], ['haystack', -2, 12.4, 1], ['cart', 3.4, 10.8, 1, true], ['neem', -9, -15, 0.9], ['banyan', 12.6, -17, 0.9], ['stones', -9.4, -3.6, 0.6], ['flat', -13, 0.9, 0.6], ['stones', 0.6, 0.9, 0.6, true], ['flat', 3.6, 4.1, 0.7], ['green', -6.6, -4, 0.7], ['dry', 0.8, -4.4, 0.7], ['pots', 12.4, 4.4, 0.9], ['bench', 14.2, 4.9, 1]]; // painted things that only it stands about, out of reach: what, where, how large, mirrored, how high up
 const { noise, hash, clamp, rgb } = R;
 export const RECT = { x: -290, y: -200, w: 920, h: 700 }, STONE = [.9, -1.5], BEND = [11, 3.4], GATE = [-7, 1.4], HERS_AT = [-.4, -.95], MOUTH = [11, .5], HOUSE = { x0: 8.4, y0: -5.4, x1: 14.6, y1: -.2 };
 // [x0, y0, x1, y1, when it fills, from 0 to 1]
@@ -25,7 +28,7 @@ function paddyGround(stage, x, y, ix, iy, fine) {
   if (f) { const edge = Math.min(x - f[0], f[2] - x, y - f[1], f[3] - y); if (edge < .32) return T.mix(C.bund[edge < .1 ? 3 : 1], .96 + (fine - .5) * .12, ix, iy); wetland.push({ ix, iy, x, y, at: f[4], edge, fine }); const r = ((y / .62) % 1 + 1) % 1; return T.mix(C.chalka[r < .3 ? 0 : r < .7 ? 1 : 2], .95 + (noise(x, y) - .5) * .2 + (fine - .5) * .1, ix, iy); }
   if (e > .02 && e < .22) return T.mix(C.stone, .92 + (hash(Math.floor((x - y) * 1.1), 2) - .5) * .16 + (fine - .5) * .06, ix, iy);
   if (path(x, y) < .72 + (noise(x * 1.3, y * 1.3) - .5) * .4) return T.mix(C.road[2], .94 + (noise(x * .7, y) - .5) * .16 + (fine - .5) * .06, ix, iy);
-  if (fine > .5 && noise(x * .5, y * .5) > (e < 2 ? .34 : .46)) stage.tuft(ix, iy); return T.mix(noise(x * .4 + 9, y * .4) > .5 ? C.grass[2] : C.earth[2], .94 + (noise(x * .7, y * .7) - .5) * .2 + (fine - .5) * .08, ix, iy);
+  if (fine > .5 && noise(x * .5, y * .5) > (e < 2 ? .34 : .46)) stage.tuft(ix, iy); const lush = noise(x * .4 + 9, y * .4), k = LOOK.art && LOOK.art.things && SEASON.now !== 'green' ? Math.round(clamp((lush - .3) * 2.4, 0, 1) * 5) * .09 : lush > .5 ? 1 : 0; return T.mix(k === 1 ? C.grass[2] : k ? C.earth[2].map((v, i) => v + (C.grass[2][i] - v) * k) : C.earth[2], .94 + (noise(x * .7, y * .7) - .5) * .2 + (fine - .5) * .08, ix, iy);
 }
 // what never changes about a wet spot, worked out the first time water comes near it
 function settle(p, green) {

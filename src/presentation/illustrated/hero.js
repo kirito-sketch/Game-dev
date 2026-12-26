@@ -1,7 +1,7 @@
 // Vinay as he was painted. Standing, he is the supplied picture, pixel for pixel, at its own height. Walking, he is the same
 // picture cut at the hips, elbows and ankles: his legs step, his feet stay where they are put down, and no colour is added.
 // The jointed figure in characters.js still says where he is in his stride; this only draws it.
-// Painted walking frames would be better than this, and are first on docs/illustrated/ASSET-PRODUCTION-LIST.md.
+// Walking on level ground with nothing in his arms he is painted, eight frames each way: see painted(). For all else he is taken apart.
 import { cycleOf } from '../../characters.js';
 import * as R from '../../renderer.js';
 import { sized } from './sprites.js';
@@ -53,10 +53,11 @@ export function makeHero(p, trial = null) {
     });
     const belt = [cut.belt[0] + over(cut.belt[1]), cut.belt[1] + drop - bob], flip = ([x, y]) => [back ? SHEET - 1 - x : x, y]; return { hand: flip(hand), belt: flip(belt), s };
   }
+  const strips = { se: p['walk-se'], nw: p['walk-nw'] };
   function painted(q) { // the frame he is in, or null where there is none
-    if (!trial || !trial.on || !trial.strips || q.move < .5 || q.run > .5 || q.crouch > .05 || Math.max(q.reach, q.carry, q.grip) > .05) return null;
-    const dir = facing(q.yaw), as = TURNED[dir] || dir, strip = trial.strips[as], s = sheets[dir], flip = x => as === dir ? x : SHEET - 1 - x; if (!strip) return null;
-    const n = trial.hold ?? (Math.floor(q.phase * 8) % 8 + 8) % 8, dx = 20, dy = 20; ink.fill(0);
+    if (trial && !trial.on || q.move < .5 || q.run > .5 || q.crouch > .05 || Math.max(q.reach, q.carry, q.grip) > .05) return null;
+    const dir = facing(q.yaw), as = TURNED[dir] || dir, strip = (trial && trial.strips || strips)[as], s = sheets[dir], flip = x => as === dir ? x : SHEET - 1 - x; if (!strip) return null;
+    const n = trial && trial.hold != null ? trial.hold : (Math.floor(q.phase * 8) % 8 + 8) % 8, dx = 20, dy = 20; ink.fill(0);
     for (let y = 0; y < strip.h; y++) for (let x = 0; x < 64; x++) { const c = strip.px[y * strip.w + n * 64 + x]; if (c) set(flip(x - dx), y - dy, c); }
     const [hx, hy] = HANDS[as][n], b = CUTS[dir[0] + 'e'].belt; return { hand: [flip(hx - dx), hy - dy], belt: [dir[1] === 'w' ? SHEET - 1 - b[0] : b[0], b[1]], s, behind: as === 'se' && (n === 4 || n === 5) };
   }

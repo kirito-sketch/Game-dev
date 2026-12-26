@@ -1,7 +1,7 @@
 // The country round the village: trees, houses, walls, farm things and animals of the Telangana Deccan.
 // Everything is generated here and placed by the scene. Trees are captured once and stamped wherever they are needed.
 import { PALETTE as C, SEASON } from './config.js';
-import { LOOK } from './look.js';
+import { LOOK, own } from './look.js';
 import { plot, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, shade, hash, noise, clamp, rgb, project } from './renderer.js';
 import * as R from './renderer.js';
 import { plaster, roof, door, windowBars, line } from './props.js';
@@ -98,12 +98,12 @@ const SIZES = { tamarind: [4.5, 7.8], tamarindDry: [3.7, 6.4], coconut: [4.1, 8.
 export function kindOf(name) { const id = LOOK.id + SEASON.now + name, own = LOOK.art && LOOK.art.trees[name]; if (!kinds[id]) { const k = kinds[id] = own ? own() : makers[name](); k.flat = pack(k.leaves); } return kinds[id]; }
 export const sizeOf = name => SIZES[name];
 export function placed(name, x, y) {
-  const [reach, height] = SIZES[name], p = project(x, y, 0), dx = Math.round(p.sx - R.OX), dy = Math.round(p.sy - R.OY), r = reach * 10 + 4;
-  return { get flat() { return kindOf(name).flat; }, x, y, dx, dy, dd: p.d, box: [p.sx - r, p.sy - height * 8.66 - 6, p.sx + r, p.sy + reach * 5 + 4] };
+  const [reach, height] = SIZES[name], p = project(x, y, 0), dx = Math.round(p.sx - R.OX), dy = Math.round(p.sy - R.OY), f = R.FINE, r = (reach * 10 + 4) * f;
+  return { get flat() { return kindOf(name).flat; }, x, y, dx, dy, dd: p.d, box: [p.sx - r, p.sy - (height * 8.66 + 6) * f, p.sx + r, p.sy + (reach * 5 + 4) * f] };
 }
 
 /* ---------- buildings ---------- */
-export function house({ x0, y0, x1, y1, h = 2.7, rise = 1.6, ridge = 'x', wall = C.limewash, trim = C.doorBlue, seed = 1, verandah, tile }) {
+export function house({ x0, y0, x1, y1, h = 2.7, rise = 1.6, ridge = 'x', wall = C.limewash, trim = C.doorBlue, seed = 1, verandah, tile }) { if (own('house', { x0, y0, x1, y1, h, rise, ridge, wall, trim, seed, verandah, tile })) return;
   const alongX = ridge === 'x', front = plaster(wall, seed, alongX ? 3 : 2, .6), side = plaster(wall, seed + 4, alongX ? 2 : 3, .6), mid = (a, b, t) => a + (b - a) * t;
   face('y', y1, x0, x1, 0, alongX ? h - .08 : h, alongX ? front : side);
   face('x', x1, y0, y1, 0, alongX ? h : h - .08, alongX ? side : front);
@@ -115,16 +115,16 @@ export function house({ x0, y0, x1, y1, h = 2.7, rise = 1.6, ridge = 'x', wall =
   else { door('x', x1, mid(y0, y1, .62), trim); windowBars('x', x1, mid(y0, y1, .25), 1.2, trim); windowBars('y', y1, mid(x0, x1, .5), 1.2, trim); }
   if (verandah && alongX) {
     box(x0, y1, 0, x1, y1 + 1, .35, C.ochre, seed);
-    for (let x = x0 - .4; x <= x1 + .4; x += .04) for (let q = 0; q <= 1; q += .028) {
+    const fine = LOOK.dot, dab = fine > 1 ? R.fleck : plot; for (let x = x0 - .4; x <= x1 + .4; x += .04 / fine) for (let q = 0; q <= 1; q += .028 / fine) {
       const row = Math.floor(q * 4), f = q * 4 - row, col = Math.floor(x / .24 + (row % 2) * .5), gap = x / .24 + (row % 2) * .5 - col < .35;
-      plot(x, y1 + .1 + q * 1.05, h - q * .45, LOOK.art ? LOOK.art.tile(x, q, 1.1, 3, tile || C.tile) : shade(tile || C.tile, 3 - (gap ? 1 : 0) - (f > .78 ? 1 : 0) + (hash(col * 3 + 1, row) > .88 ? 1 : 0)));
+      dab(x, y1 + .1 + q * 1.05, h - q * .45, LOOK.art ? LOOK.art.tile(x, q, 1.1, 3, tile || C.tile) : shade(tile || C.tile, 3 - (gap ? 1 : 0) - (f > .78 ? 1 : 0) + (hash(col * 3 + 1, row) > .88 ? 1 : 0)));
     }
     for (let x = x0 + .12; x <= x1; x += (x1 - x0 - .24) / 3) box(x - .08, y1 + .8, .35, x + .08, y1 + .96, h - .4, C.wood, x);
   }
   shadowBox(x0, y0, x1, y1 + (verandah ? .8 : 0), h + .5);
 }
 // a cattle shed or store: posts, an open front and a heavy palm-thatch roof
-export function shed({ x0, y0, x1, y1, h = 2, rise = 1.5, seed = 1 }) {
+export function shed({ x0, y0, x1, y1, h = 2, rise = 1.5, seed = 1 }) { if (own('shed', { x0, y0, x1, y1, h, rise, seed })) return;
   face('y', y0 + .1, x0, x1, 0, h, (a, z) => shade(C.wood, (a * 3 + 40) % 1 < .14 ? 0 : 1));
   face('x', x0 + .1, y0, y1, 0, h, (a, z) => shade(C.wood, (a * 3 + 40) % 1 < .14 ? 0 : 1));
   for (const x of [x0 + .1, (x0 + x1) / 2, x1 - .1]) box(x - .08, y1 - .2, 0, x + .08, y1 - .04, h, C.darkWood, x);
@@ -139,7 +139,7 @@ export function shed({ x0, y0, x1, y1, h = 2, rise = 1.5, seed = 1 }) {
   shadowBox(x0, y0, x1, y1, h + .5);
 }
 /* ---------- farm things ---------- */
-export function haystack(x, y, r, h) {
+export function haystack(x, y, r, h) { if (own('haystack', x, y, r, h)) return;
   for (let z = 0; z <= h; z += .05) {
     const q = r * Math.pow(1 - Math.pow(z / h, 2.1), .62) * (z < .3 ? .9 + z * .33 : 1);
     for (let a = -1; a < 2.7; a += .045 / Math.max(.3, q)) {
@@ -179,7 +179,7 @@ export function slabFence(x0, y0, x1, y1) {
   for (let k = 0; k <= n; k++) { const [x, y] = at(k / n), h = 1 + hash(k, 77) * .35; box(x - .17, y - .05, 0, x + .17, y + .07, h, C.boulder, k * 3); for (let z = 0; z < h; z += .3) castShadow(x, y, z, .16); }
   for (const z of [.45, .85]) line([x0, y0, z], [x1, y1, z], shade(C.steel, 2));
 }
-export function bambooGate(x0, x1, y) {
+export function bambooGate(x0, x1, y) { if (own('bambooGate', x0, x1, y)) return;
   for (const x of [x0, x1]) { box(x - .1, y - .1, 0, x + .1, y + .1, 1.5, C.darkWood, x); for (let z = 0; z < 1.5; z += .3) castShadow(x, y, z, .14); }
   for (const z of [.35, .75, 1.15]) capsule([x0, y + .02, z], [x1, y + .02, z], .055, .055, C.thatch, 'solid');
   line([x0, y + .1, .35], [x1, y + .1, 1.15], shade(C.thatchOld, 3), .05);
@@ -214,7 +214,7 @@ export function boulders(x, y, k, seed) {
   at(0, 0, .3, 1.5, 1.25, 1); at(-2, .9, .1, .95, .75, 2); at(1.9, -.2, .15, 1.1, .8, 3); at(.9, 1.6, .05, .7, .5, 4);
   at(.15, 0, 2, .95, .7, 5);
 }
-export function cart(x, y) { // a bullock cart waiting for work, wheel towards us, shaft down on the road
+export function cart(x, y) { if (own('cart', x, y)) return; // a bullock cart waiting for work, wheel towards us, shaft down on the road
   const wheel = v => {
     for (let a = 0; a < 6.283; a += .03) for (const [q, c, l] of [[.98, C.darkWood, 1], [.9, C.wood, 3], [.83, C.wood, 2]]) plot(x + Math.cos(a) * q, y + v, 1 + Math.sin(a) * q, shade(c, l));
     for (let k = 0; k < 8; k++) for (let q = .12; q < .84; q += .05) plot(x + Math.cos(k * .785 + .3) * q, y + v, 1 + Math.sin(k * .785 + .3) * q, shade(C.thatchOld, 3));
@@ -254,7 +254,7 @@ export function milestone(x, y) {
 }
 
 /* ---------- animals, drawn on the 8 fps layer ---------- */
-export function buffalo(x, y, t) { // lying down, chewing, its head turned towards us
+export function buffalo(x, y, t) { if (own('buffalo', x, y, t)) return; // lying down, chewing, its head turned towards us
   const c = C.buffalo, b = Math.sin(t * 1.1) * .03, hx = x - .75, hy = y + .85, chew = Math.max(0, Math.sin(t * 5)) * .05;
   capsule([x - .5, y, .52], [x + .85, y, .5 + b], .48, .5, c, 'solid'); sphere(x - .45, y, .86, .3, c, 'solid');
   capsule([x - .65, y + .2, .8], [hx, hy, .98], .29, .23, c, 'solid');
@@ -267,7 +267,7 @@ export function buffalo(x, y, t) { // lying down, chewing, its head turned towar
   const tail = Math.sin(t * 2.3) > .7 ? .3 : 0; line([x + 1.32, y + .1, .6], [x + 1.45, y + .35 + tail, .12 + tail], shade(c, 1), .05);
   for (let k = -.9; k <= 1.3; k += .3) castShadow(x + k, y, .4, .45);
 }
-export function goat(x, y, t, k, c, flip = 1) {
+export function goat(x, y, t, k, c, flip = 1) { if (own('goat', x, y, t, k, c, flip)) return;
   const graze = Math.sin(t * .5 + k * 2) > -.3, nod = graze ? Math.sin(t * 5 + k) * .03 : 0, hx = x + flip * .62, hz = graze ? .24 + nod : .95;
   capsule([x - flip * .3, y, .62], [x + flip * .3, y, .64], .21, .2, c, 'solid');
   for (const [a, b] of [[-.3, -.1], [-.3, .12], [.3, -.1], [.3, .12]]) line([x + a, y + b, .5], [x + a, y + b, 0], shade(c, 1));
@@ -275,9 +275,9 @@ export function goat(x, y, t, k, c, flip = 1) {
   plot(hx - flip * .04, y, hz + .16, shade(C.stone, 4)); plot(hx - flip * .1, y, hz + .2, shade(C.stone, 3));
   for (let q = -.4; q <= .4; q += .2) castShadow(x + q, y, .55, .2);
 }
-export function hen(x, y, t, k, c) {
+export function hen(x, y, t, k, c) { if (own('hen', x, y, t, k)) return;
   const peck = Math.sin(t * 1.7 + k * 2.1) > .4 && Math.sin(t * 8) > 0;
   sphere(x, y, .2, .16, c, 'solid'); sphere(x + .17, y + .08, peck ? .08 : .36, .08, c, 'solid'); plot(x + .19, y + .1, peck ? .16 : .46, shade(C.red, 3)); plot(x - .2, y - .06, .34, shade(C.dark, 2));
   castShadow(x, y, .1, .15);
 }
-export function crow(x, y, z, t, k) { const c = [58, 52, 66], bob = Math.sin(t * 1.3 + k * 3) > .8 ? .08 : 0; sphere(x, y, z + .13, .11, c, 'solid'); sphere(x + .1, y + .04, z + .26 - bob, .075, c, 'solid'); plot(x - .18, y - .04, z + .06, shade(c, 1)); }
+export function crow(x, y, z, t, k) { if (own('crow', x, y, z, t, k)) return; const c = [58, 52, 66], bob = Math.sin(t * 1.3 + k * 3) > .8 ? .08 : 0; sphere(x, y, z + .13, .11, c, 'solid'); sphere(x + .1, y + .04, z + .26 - bob, .075, c, 'solid'); plot(x - .18, y - .04, z + .06, shade(c, 1)); }

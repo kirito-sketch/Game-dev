@@ -1,4 +1,5 @@
 // What the water company puts in a place: tankers with their numbers, a filling pipe, gauges, drums, pipes, sheds of tin, wire, and light.
+import { own } from './look.js';
 import { PALETTE as C } from './config.js';
 import * as R from './renderer.js';
 import * as P from './props.js';
@@ -11,7 +12,7 @@ export function stencil(x, y, z, text, colour, k = .1, dirt = 0) { // on a face 
 }
 /* ---------- a tanker, standing along x with its cab at the far end. low: how far its tyres are pressed down when full ---------- */
 export function tanker(x, y, number, { full = 0, mud = 0, seed = 1 } = {}) {
-  const s = -full * .05, wheel = (a, b) => { for (let q = 0; q < .26; q += .045) for (let u = -.46; u <= .46; u += .045) for (let v = -.46; v <= .46; v += .045) { const d = Math.hypot(u, v); if (d < .46) R.plot(x + a + u, y + b + q, .46 + v, d < .2 ? shade(C.steel, d < .07 ? 0 : 3) : shade([54, 48, 56], v > .2 ? 3 : d > .4 ? 2 : 1)); } R.castShadow(x + a, y + b, 0, .5); };
+  const s = -full * .05; if (own('tanker', x, y, s, mud)) { P.vardhanaMark(x - 1.75, y + 1.06, 3.3 + s); return stencil(x + .2, y + 1.05, 3.8 + s, number, R.rgb(...(mud ? [168, 150, 134] : [52, 84, 132])), .125, mud); } const wheel = (a, b) => { for (let q = 0; q < .26; q += .045) for (let u = -.46; u <= .46; u += .045) for (let v = -.46; v <= .46; v += .045) { const d = Math.hypot(u, v); if (d < .46) R.plot(x + a + u, y + b + q, .46 + v, d < .2 ? shade(C.steel, d < .07 ? 0 : 3) : shade([54, 48, 56], v > .2 ? 3 : d > .4 ? 2 : 1)); } R.castShadow(x + a, y + b, 0, .5); };
   R.boxShadow(x - 2.7, y - .9, x + 2.8, y + .9, 2); for (const a of [-1.9, -.9, 2]) for (const b of [-.95, .7]) wheel(a, b);
   R.box(x - 2.6, y - .7, .62 + s, x + 2.6, y + .75, .84 + s, [70, 66, 78], 3);
   const z = 1.72 + s, r = .86; // the tank, lying down
@@ -23,7 +24,7 @@ export function tanker(x, y, number, { full = 0, mud = 0, seed = 1 } = {}) {
   stencil(x + .1, y + r + .04, z + .12, number, R.rgb(...(mud ? [150, 142, 134] : [246, 240, 222])), .125, mud);
 }
 /* ---------- things that stand about ---------- */
-export const drums = (x, y, n = 3) => { for (let k = 0; k < n; k++) { const a = x + (k % 2) * .72, b = y + (k >> 1) * .7, c = k % 3 === 1 ? RUST : BLUE; R.drum(a, b, .32, 0, .92, c, (q, z, lv) => shade(c, clamp(lv - (Math.abs(z - .3) < .03 || Math.abs(z - .62) < .03 ? 1 : 0), 0, 4)), false); } R.shadowBox(x - .3, y - .3, x + 1, y + (n > 2 ? 1 : .3), .9); };
+export const drums = (x, y, n = 3) => { if (own('drums', x, y, n)) return; for (let k = 0; k < n; k++) { const a = x + (k % 2) * .72, b = y + (k >> 1) * .7, c = k % 3 === 1 ? RUST : BLUE; R.drum(a, b, .32, 0, .92, c, (q, z, lv) => shade(c, clamp(lv - (Math.abs(z - .3) < .03 || Math.abs(z - .62) < .03 ? 1 : 0), 0, 4)), false); } R.shadowBox(x - .3, y - .3, x + 1, y + (n > 2 ? 1 : .3), .9); };
 export function pipes(x0, x1, y, rows = 3) { for (let j = 0; j < rows; j++) for (let k = 0; k < rows - j; k++) R.capsule([x0, y + (k + j / 2) * .62, .32 + j * .54], [x1, y + (k + j / 2) * .62, .32 + j * .54], .3, .3, TIN, 'solid'); for (const x of [x0 + .5, x1 - .5]) R.box(x - .06, y - .4, 0, x + .06, y - .3, 1, C.wood, 2); R.shadowBox(x0, y - .3, x1, y + rows * .62 - .3, 1); }
 export function crates(x, y, n = 2) { for (let k = 0; k < n; k++) R.box(x + (k % 2) * .1, y, k * .78, x + 1.1 + (k % 2) * .1, y + .95, k * .78 + .76, C.wood, k * 3 + x); R.shadowBox(x, y, x + 1.2, y + .95, n * .78); }
 // a shed of corrugated tin. open: its near side has no wall
@@ -39,7 +40,7 @@ export function wire(x0, y0, x1, y1, h = 1.9) { // posts and diamond mesh
   const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 2)), on = Math.abs(x1 - x0) > Math.abs(y1 - y0), long = Math.hypot(x1 - x0, y1 - y0); for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; R.box(x - .06, y - .06, 0, x + .06, y + .06, h + .1, C.concrete, k); }
   for (let u = 0; u < long; u += .05) for (let z = .12; z < h; z += .05) { const a = (u + z) * 1.5 % 1, b = (u - z + 40) * 1.5 % 1; if (a > .1 && b > .1 && Math.abs(z - h + .05) > .04) continue; const x = x0 + (x1 - x0) * u / long, y = y0 + (y1 - y0) * u / long; R.plot(on ? x : x, y, z, shade(TIN, z > h - .1 ? 4 : 2)); }
 }
-export function lampPost(x, y, h = 4.2, on = true) { R.box(x - .07, y - .07, 0, x + .07, y + .07, h, C.concrete, 3); R.capsule([x, y, h], [x + .6, y + .4, h + .1], .05, .05, C.steel, 'solid'); R.sphere(x + .68, y + .45, h, .16, on ? [255, 244, 206] : C.steel, 'solid'); R.castShadow(x, y, 0, .3); }
+export function lampPost(x, y, h = 4.2, on = true) { if (own('lampPost', x, y, h, on)) return; R.box(x - .07, y - .07, 0, x + .07, y + .07, h, C.concrete, 3); R.capsule([x, y, h], [x + .6, y + .4, h + .1], .05, .05, C.steel, 'solid'); R.sphere(x + .68, y + .45, h, .16, on ? [255, 244, 206] : C.steel, 'solid'); R.castShadow(x, y, 0, .3); }
 function dial(x, y) {
   R.box(x - .09, y - .09, 0, x + .09, y + .09, 1.1, C.steel, 2); const z = 1.6, r = .56; for (let q = 0; q < .16; q += .045) for (let a = -r; a <= r; a += .045) for (let b = -r; b <= r; b += .045) { const d = Math.hypot(a, b); if (d > r || q < .1 && d < r - .06) continue; const t = Math.atan2(b, -a); R.plot(x + a, y + q, z + b, d > r - .07 ? shade(C.steel, b > 0 ? 4 : 1) : d > r - .17 && b > -.12 ? shade(t < .95 ? C.red : t < 1.6 ? C.brass : [78, 158, 92], 3) : shade([240, 236, 222], 4)); }
 }

@@ -2,6 +2,7 @@
 // Story logic is in fork-story.js.
 import { PALETTE as C } from '../config.js';
 import * as R from '../renderer.js';
+import { LOOK } from '../look.js';
 import * as L from '../countryside.js';
 import * as N from '../night.js';
 import * as T from '../terrain.js';
@@ -9,6 +10,8 @@ import * as FX from '../effects.js';
 import { line } from '../props.js';
 import { makeStage } from '../stage.js';
 import { lay, STEPS } from '../look/light.js';
+export const ART = ['hill', 'cast']; // what the Illustrated Edition fetches for it
+export const SCENERY = [['forest1', -11, -6.2, 1.05, false, 4.6], ['forest2', -3.4, -6.6, 1, false, 4.6], ['forest3', 2.6, -5.6, 0.95, false, 4.6], ['forest1', 8.4, -6.4, 1.1, true, 4.6], ['forest2', 14.6, -6, 1, true, 4.6], ['fern', -2.9, 5.9, 0.9], ['fern', 3.5, 8.6, 1, true], ['broad', 3.3, 12.4, 1], ['moss1', -3.4, 12.6, 0.9], ['ledge', 6.6, 6.6, 0.9], ['split', -11.4, 1.9, 0.8], ['fern', 7.4, 6.2, 0.8], ['round', 8.4, 10.4, 0.8]]; // painted things that only it stands about, out of reach: what, where, how large, mirrored, how high up
 const { noise, hash } = R;
 
 export const CLIFF = -4;
@@ -21,6 +24,7 @@ const alongRun = (x, y) => { let best = 9; for (let k = 1; k < RUN.length; k++) 
 export const onRun = u => { const f = R.clamp(u, 0, .9999) * (RUN.length - 1), k = Math.floor(f); return [R.lerp(RUN[k][0], RUN[k + 1][0], f - k), R.lerp(RUN[k][1], RUN[k + 1][1], f - k)]; };
 const wallow = (x, y) => Math.hypot(x - POOL.x, (y - POOL.y) * 1.2) - POOL.r + (noise(x * 1.3, y * 1.3) - .5) * .9;
 export const wet = (x, y) => alongRun(x, y) < .2 || wallow(x, y) < 0;
+const land = (x, y) => y < 5.6 + (noise(x * .7, 3) - .5) * 1.6 || x > -5.2 + (noise(y * .6, 8) - .5) * 1.4; // past it, in the painted one, the hill drops away into the forest
 export const TRAIL = N.trail([[-.4, 12], [.2, 8], [-.2, 4], [-1.4, 1.4], [-4.4, .2], [-7.4, -.6]]);
 const STONY = [152, 118, 104];
 
@@ -28,6 +32,7 @@ export function open() {
   const water = [], stage = makeStage({ lit: lay({ steps: STEPS.HALL, front: 11, back: -7, up: .12, trees: [[.62, .68, .82], [.72, .78, .92], [.9, .94, 1]], pools: [[0, 6, 2.6, 9], [2, -.9, 14, 2.6], [13.2, -2.6, 3, 3, 1.1], [-9.6, -.9, 3.4, 3]] }), rect: { x: -170, y: -130, w: 640, h: 560 },
     ground: T.carved({ deep: (x, y) => { const p = wallow(x, y); return p < .25 ? R.clamp((.25 - p) * .5, 0, .3) : alongRun(x, y) < .25 ? .1 : 0; }, max: .3, near: (x, y) => Math.hypot(x - POOL.x, y - POOL.y) < 3.6 || x > 0 && x < 6.4 && y > -4 && y < 3, surface: .06, wet, water,
       top: (stage, x, y, ix, iy, fine) => {
+        if (LOOK.art && LOOK.art.vista && !land(x, y)) return LOOK.art.vista(x, y, ix, iy, land);
         const way = Math.min(Math.abs(x - .1 - Math.sin(y * .5) * .5) + (y < 0 ? 4 : 0), Math.abs(y + .7 - Math.sin(x * .4) * .4) + (x < -9 || x > 13.6 ? 2 : 0)) + (noise(x, y) - .5) * .9, damp = alongRun(x, y) < .55 || wallow(x, y) < .8;
         if (way > 1.4 && fine > .5 && noise(x * .5, y * .5) > .5) stage.tuft(ix, iy);
         const pebble = hash(Math.floor(x * 4), Math.floor(y * 4)) > .93 ? .1 : 0; return T.mix(damp ? C.bed[1] : way < 1.2 ? C.bund[1] : STONY, .92 + (noise(x * .7, y * .7) - .5) * .24 + pebble + (fine - .5) * .06, ix, iy);
@@ -38,8 +43,8 @@ export function open() {
       stage.put(ROOTS.a0 - .6, CLIFF - 1, ROOTS.a1 + .6, CLIFF + .9, 3, () => { for (let a = ROOTS.a0 - .1; a < ROOTS.a1 + .1; a += .05) for (let z = 0; z < ROOTS.high; z += .05) R.plot(a, CLIFF - .5, z, R.rgb(28, 22, 36)); });
       for (const [k, x] of CRACKS.entries()) stage.near(x, CLIFF + .6, .7, 2.4, () => crack(x, k));
       const rocks = [[-5, 5, 1.1, 2], [5.4, 4.6, 1.2, 3], [-4.4, 10, 1.3, 4], [4.8, 10, 1, 5], [-13.6, 2.4, 1.2, 6], [11, 4.4, 1, 7], [17.4, .6, 1.4, 8], [-14, -1.8, 1.1, 9], [10.4, 12, 1.4, 1], [-11, 9, 1, 12]];
-      for (const [x, y, k, n] of rocks) stage.near(x, y, 2.9 * k, 3.6 * k, () => L.boulders(x, y, k, n));
-      for (const [k, x, y] of [['thorn', -7.4, 4], ['scrub', 3, 6.6], ['scrub', -2.6, 7.4], ['tamarindDry', 11, 8.8], ['thorn', -8, 12], ['scrub', 7.6, 2.6], ['scrub', -10.6, 2.4], ['bush', 9, 1.6], ['bush', 12.6, 1.8], ['tamarind', 3, -8.4], ['scrub', -6, -8.6], ['thorn', -12, -9], ['bush', 9, -8], ['tamarind', 17, -8.6], ['bush', 13.6, 7.6], ['thorn', 3.4, 15], ['scrub', -4.6, 15.4]]) stage.plant(k, x, y);
+      for (const [x, y, k, n] of rocks) if (!LOOK.art || !LOOK.art.vista || land(x - 1, y - 1)) stage.near(x, y, 2.9 * k, 3.6 * k, () => L.boulders(x, y, k, n));
+      for (const [k, x, y] of [['thorn', -7.4, 4], ['scrub', 3, 6.6], ['scrub', -2.6, 7.4], ['tamarindDry', 11, 8.8], ['thorn', -8, 12], ['scrub', 7.6, 2.6], ['scrub', -10.6, 2.4], ['bush', 9, 1.6], ['bush', 12.6, 1.8], ['tamarind', 3, -8.4], ['scrub', -6, -8.6], ['thorn', -12, -9], ['bush', 9, -8], ['tamarind', 17, -8.6], ['bush', 13.6, 7.6], ['thorn', 3.4, 15], ['scrub', -4.6, 15.4]]) if (!LOOK.art || !LOOK.art.vista || land(x - .5, y)) stage.plant(k, x, y);
     }, clear: (x, y) => Math.abs(x) < 1.3 && y > 0 || Math.abs(y + .7) < 1.2 && x > -9 && x < 14 });
   return { stage, drawAmbient(view, t, heroes) {
     R.beginAmbient(); T.drawWater(water, t, { flow: [-.8, .5], glint: .9 }); stage.drawGrass(t); stage.drawTrees(t, heroes); R.endAmbient();

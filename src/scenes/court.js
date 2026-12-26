@@ -12,6 +12,7 @@ import { BRIM } from '../water.js';
 import { LOOK } from '../look.js';
 import { GRANITE } from '../granite.js';
 import { kept } from '../tale.js';
+export const ART = ['halls', 'court', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it
 const { shade, clamp, noise } = R, ROOM = [-11, -6.6, 11.4, 7.4], Y0 = ROOM[1];
 export const TURN = [[-6.8, -3.3], [-3.2, -3.3], [.4, -3.3]], RUN = -1.3, DRAINS = [-5.6, -2, 1.6], LEVER = [3.8, -3.4], STAIR = [.7, 2.3], WAY = [4.6, 6.2], RELIEF = [8.9, Y0 + .34], SHRINE = [-9.7, -5.2], TANK = [6.6, 3.2], SIT = [9.3, -4.6], KEPT = [3.2, 5.4];
 export const FACES = ['river', 'lotus', 'yali', 'sun'];
@@ -19,7 +20,7 @@ const granite = Object.fromEntries(Object.entries(PEOPLE.stranger).map(([k, v]) 
 export const HERS_POSE = { sit: 1, z: -.12, grip: 1, bow: .22 }, stone = Object.assign(newPerson(granite, RELIEF[0], RELIEF[1] + .1, 1.35), HERS_POSE, { z: .52 });
 // the woman in the wall: cut deep, and until the water comes, under a year's thickness of silt
 function woman(silt) {
-  const [x, y] = RELIEF; if (silt < .95) { drawPerson(stone, 0); const h = stone.hands[0], g = stone.hands[1]; const m = [(h[0] + g[0]) / 2, (h[1] + g[1]) / 2 + .1, (h[2] + g[2]) / 2]; for (let a = -.24; a <= .24; a += .04) for (let q = 0; q < .16; q += .04) if (Math.abs(a) < .24 - q * .9) R.plot(m[0] + a, m[1] + .1, m[2] + q, shade(C.granite, 4)); }
+  const [x, y] = RELIEF; if (silt < .95 && !own('seated', x, y)) { drawPerson(stone, 0); const h = stone.hands[0], g = stone.hands[1]; const m = [(h[0] + g[0]) / 2, (h[1] + g[1]) / 2 + .1, (h[2] + g[2]) / 2]; for (let a = -.24; a <= .24; a += .04) for (let q = 0; q < .16; q += .04) if (Math.abs(a) < .24 - q * .9) R.plot(m[0] + a, m[1] + .1, m[2] + q, shade(C.granite, 4)); }
   if (silt > .02) for (let a = -1.15; a <= 1.15; a += .045) for (let z = .5; z < 2.7; z += .045) { const edge = Math.hypot(a / 1.15, (z - 1.5) / 1.25), n = noise((x + a) * 2.2, z * 2.2); if (edge > 1 || n * .5 + (2.7 - z) / 2.2 * .6 < 1.02 - silt * 1.02) continue; R.plot(x + a, y + .3 + (1 - edge) * .3 + n * .1, z, shade([128, 96, 74], clamp(Math.floor(1 + n * 3), 0, 4))); }
 }
 export function relief(silt, t) {
@@ -42,7 +43,7 @@ const hall = makeHall({
   entries: { stairs: { x: -10, y: 1.5, yaw: .1 }, way: { x: 5.4, y: -5.2, yaw: 1.7 } }, hers: { stairs: { x: 4.2, y: 1.6, yaw: 2.6 }, way: { x: 7.4, y: -2.6, yaw: 1.7 } },
   more: {
     solid: [...TURN.map(([x, y]) => circle(x, y, 1, 'pillar')), circle(...LEVER, .36, 'lever'), box(SHRINE[0] - .9, SHRINE[1] - .6, SHRINE[0] + .9, SHRINE[1] + .55, 'shrine'), box(7.7, Y0, 10.1, Y0 + .85, 'relief'), box(-8.4, 2.9, -6.5, 4, 'motor'), circle(7.3, -5.9, .5, 'yali'), circle(10.6, -5.9, .5, 'yali'), circle(3.9, -5.9, .5, 'yali')],
-    people: () => ({ potter: gone({ ...PEOPLE.ammaYoung, sari: [196, 176, 120], shirt: [150, 90, 70] }), gardener: gone(PEOPLE.builder || PEOPLE.farmer), dancer: gone({ ...PEOPLE.farmer, hair: [214, 150, 60], beard: [196, 120, 50] }) }),
+    people: () => ({ potter: gone({ ...PEOPLE.ammaYoung, as: 'potWoman', sari: [196, 176, 120], shirt: [150, 90, 70] }), gardener: gone(PEOPLE.builder || PEOPLE.farmer), dancer: gone({ ...PEOPLE.farmer, hair: [214, 150, 60], beard: [196, 120, 50] }) }),
     top(x, y, e, fine, ix, iy) { const d = Math.max(Math.abs(x - TANK[0]) - 2.6, Math.abs(y - TANK[1]) - 2); if (d > 0 && d < 1.2 && e > .1 && Math.abs(x - TANK[0]) > .6 | y > TANK[1]) { const q = d % .4; if (LOOK.art) return T.mix(GRANITE, (q < .2 ? .92 : .66) - (1.2 - d) * .16, ix, iy); return T.mix(GRANITE, (q < .06 ? 1.12 : q > .33 ? .5 : .74) + (fine - .5) * .08 - (1.2 - d) * .12, ix, iy); } return null; }, // the steps of the tank
     baked(stage) {
       stage.near(...SHRINE, 1.1, 3, () => K.shrine(...SHRINE)); for (const [x, f] of [[7.3, 1], [10.6, -1], [3.9, 1]]) stage.near(x, -5.9, .8, 3.8, () => K.yali(x, -5.9, f));

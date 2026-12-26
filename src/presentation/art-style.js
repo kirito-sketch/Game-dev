@@ -4,9 +4,11 @@
 import { release, unload } from './asset-loader.js';
 
 export const CLASSIC = 'classic', ILLUSTRATED = 'illustrated', STYLES = [CLASSIC, ILLUSTRATED];
-// the places that have been painted so far. Each is fetched, with its pictures, only when it is wanted
-const PAINTED = { valley: () => import('./illustrated/valley.js') };
-export const isPainted = id => id in PAINTED;
+// Each place is fetched, with its pictures, only when it is wanted. One has a painting of its own; the others share a set. `where`
+// gives the place itself, or nothing if there is none by that name (yet), and is told to this file by main.js
+let where = () => null; export const know = f => { where = f; };
+const FACES = { valley: () => import('./illustrated/valley.js').then(m => m.dress(trial)) }, shared = place => import('./illustrated/places.js').then(m => m.dress(place, trial));
+export const isPainted = id => id in FACES || !!where(id);
 
 // something painted that is being judged, handed to the places. See steps.js
 let trial = null;
@@ -29,7 +31,7 @@ export function fetchPlace(id, again = false) {
   if (!isPainted(id)) return Promise.resolve(); const was = known.get(id);
   if (was && (was.state !== 'failed' || !again && performance.now() - was.at < AGAIN)) return was.promise;
   const k = { state: 'loading', face: null, at: performance.now() }; known.set(id, k);
-  k.promise = PAINTED[id]().then(async m => { const face = await m.dress(trial); if (known.get(id) !== k) { release(face.pack); return; } k.face = face; k.state = 'ready'; }).catch(e => { if (known.get(id) === k) { k.state = 'failed'; k.why = String(e && e.message || e); k.at = performance.now(); } });
+  k.promise = (FACES[id] ? FACES[id]() : shared(where(id))).then(face => { if (known.get(id) !== k) { release(face.pack); return; } k.face = face; k.state = 'ready'; }).catch(e => { if (known.get(id) === k) { k.state = 'failed'; k.why = String(e && e.message || e); k.at = performance.now(); } });
   return k.promise;
 }
 // how a place is to be drawn: as asked, unless it has not been painted or its pictures could not be had

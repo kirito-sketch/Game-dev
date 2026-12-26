@@ -15,7 +15,7 @@ export const FLOWER = inks([[176, 122, 214], [136, 88, 186], [246, 206, 96]]);
 const DECK = Float32Array.from({ length: 65536 }, (_, k) => hash(k & 255, (k >> 8) + 77));
 const deal = (x, y, s) => DECK[((y * 7 + s * 37 & 255) << 8) + (x + s * 91 & 255)];
 export const torn = (ix, iy) => (noise(ix * .3, iy * .34) - .5) * .6 + (noise(ix * .09 + 9, iy * .13) - .5) * .5;
-const step = (list, v) => list[clamp(Math.floor(v * list.length), 0, list.length - 1)];
+export const step = (list, v) => list[clamp(Math.floor(v * list.length), 0, list.length - 1)];
 
 // a clump of small leaves: which one covers this pixel, if any, and how the light falls on it there. `much` says how thickly they
 // grow around a pixel. They lie over one another from back to front, as they would be painted
@@ -49,12 +49,12 @@ export function flags(ix, iy, x, y, gone) {
 
 /* ---------- rock ---------- */
 // broken rock seen square on: big blocks with a lit top edge, dark seams between them. a across, z up, in world units
-export function blocks(a, z, seed, light, size = 1.25) {
+export function blocks(a, z, seed, light, size = 1.25, list = ROCK) {
   const w = size, h = size * .8, i0 = Math.floor(a / w), j0 = Math.floor(z / h); let d1 = 9, d2 = 9, ci = 0, cj = 0, at = 0;
   for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) { const x = (i + .2 + deal(i, j, seed) * .6) * w, y = (j + .2 + deal(i, j, seed + 1) * .6) * h, d = Math.max(Math.abs(a - x) * .92 + Math.abs(z - y) * .3, Math.abs(z - y) * 1.1 + Math.abs(a - x) * .24); if (d < d1) { d2 = d1; d1 = d; ci = i; cj = j; at = z - y; } else if (d < d2) d2 = d; }
-  const seam = d2 - d1, k = deal(ci, cj, seed + 2); if (seam < .055) return ROCK[0];
+  const seam = d2 - d1, k = deal(ci, cj, seed + 2); if (seam < .055) return list[0];
   const v = light + (k - .5) * .3 + clamp(at / h, -.5, .5) * .34 + (at > 0 && seam < .15 ? .2 : 0) - (at < 0 && seam < .16 ? .12 : 0) + (noise(a * 1.6 + seed, z * 1.6) - .5) * .18;
-  return step(ROCK, clamp(v, .08, .96));
+  return step(list, clamp(v, .08, .96));
 }
 // moss and creeper that hang over an edge. down: how far below it. Returns a colour, or 0 where there is none
 export function trailing(ix, iy, a, down, seed, long) {
@@ -84,6 +84,8 @@ function sheet() {
 }
 // a list of wet pixels, made ready once the place is built: for each, where it is, and how light the water is there on the whole.
 // calm(x, y) from 0, deep and dark, to 1, where the light falls
+// how light a stroke lies at a spot, u along the stream and v across it, in pixels: 0 to 255
+export const strokeAt = (u, v) => { if (!strokes) sheet(); return strokes[((v & LH - 1) << 9) + (u & LW - 1)]; };
 export function pool(calm) {
   const ix = [], iy = [], base = []; return { ix, iy, base, push(p) { ix.push(p.ix); iy.push(p.iy); base.push(Math.round(clamp(calm(p.x, p.y, p.low), 0, 1) * 200)); } };
 }

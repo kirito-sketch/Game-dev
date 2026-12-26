@@ -1,4 +1,5 @@
 // The inside of an old Deccan house: furniture and small belongings, each drawn where it is told. No story here.
+import { own } from './look.js';
 import { PALETTE as C } from './config.js';
 import { plot, stamp, face, top, box, drum, sphere, capsule, castShadow, shade, hash, noise, rgb } from './renderer.js';
 import { line } from './props.js';
@@ -9,7 +10,7 @@ const OILCLOTH = [74, 86, 66], TIN = [96, 122, 134];
 const legs = (x0, y0, x1, y1, h, c, w = .1) => { for (const x of [x0, x1 - w]) for (const y of [y0, y1 - w]) box(x, y, 0, x + w, y + w, h, c, x + y); };
 const under = (x0, y0, x1, y1, h, r = .3) => { for (let x = x0; x <= x1; x += .3) for (let y = y0; y <= y1; y += .3) castShadow(x, y, h * .4, r); };
 
-export function desk(x0, y0, x1, y1) { // a heavy writing desk with drawers, papers held down by whatever was to hand
+export function desk(x0, y0, x1, y1) { if (own('desk', x0, y0, x1, y1)) return; // a heavy writing desk with drawers, papers held down by whatever was to hand
   box(x0, y0, .15, x1, y0 + .75, .95, C.darkWood, 2); box(x0, y1 - .75, .15, x1, y1, .95, C.darkWood, 3);
   for (const y of [y0, y1 - .75]) for (const z of [.3, .56, .8]) { face('x', x1 + .02, y + .08, y + .67, z - .1, z + .1, (a, q) => shade(C.wood, q > z + .06 ? 3 : 1)); plot(x1 + .05, y + .37, z, shade(C.brass, 4)); plot(x1 + .05, y + .42, z, shade(C.brass, 4)); }
   box(x0 - .02, y0 - .08, .95, x1 + .1, y1 + .08, 1.06, C.wood, 5);
@@ -29,7 +30,7 @@ export function chair(x, y) { // a cane seat, pushed back as if he had just got 
   for (const z of [.85, 1.18]) box(x + .24, y - .3, z, x + .29, y + .3, z + .1, C.wood, z);
   under(x - .3, y - .3, x + .3, y + .3, .5, .22);
 }
-export function bookshelf(x0, x1, y0) { // against the far wall: registers, rolled surveys, a radio nobody has replaced
+export function bookshelf(x0, x1, y0) { if (own('bookshelf', x0, x1, y0)) return; // against the far wall: registers, rolled surveys, a radio nobody has replaced
   const d = .55, h = 2.35;
   box(x0, y0, 0, x0 + .08, y0 + d, h, C.wood, 1); box(x1 - .08, y0, 0, x1, y0 + d, h, C.wood, 2);
   face('y', y0 + .03, x0, x1, 0, h, () => shade(C.darkWood, 1));
@@ -54,7 +55,7 @@ export function photographs(x, y) { // black frames, one hung a little crooked
   frame(x + 1.05, 1.7, .62, .5, (u, v) => Math.abs(u - .25) < .07 && v < .7 || Math.abs(u - .75) < .07 && v < .7 ? sepia(0) : Math.abs(v - .45) < .06 ? sepia(4) : sepia(3)); // two men and a tape
   frame(x + 1.9, 1.5, .55, .72, (u, v) => Math.hypot(u - .5, (v - .66) * .9) < .15 ? sepia(1) : v < .5 && Math.abs(u - .5) < .16 + (.5 - v) * .3 ? sepia(4) : sepia(2));
 }
-export function oilLamp(x, y) { // a tall brass lamp that stands on the floor
+export function oilLamp(x, y) { if (own('oilLamp', x, y)) return; // a tall brass lamp that stands on the floor
   drum(x, y, .3, 0, .08, C.brass); drum(x, y, .19, .08, .16, C.brass);
   for (let z = .16; z < 1.12; z += .05) sphere(x, y, z, .055 + .035 * Math.abs(Math.sin(z * 7)), C.brass, 'solid');
   sphere(x, y, 1.12, .2, C.brass, 'gloss'); drum(x, y, .25, 1.13, 1.2, C.brass); sphere(x, y, 1.38, .08, C.brass, 'gloss'); sphere(x, y, 1.28, .05, C.brass, 'solid');
@@ -64,7 +65,7 @@ export function mat(x0, y0, x1, y1, a = [178, 72, 60], b = [232, 200, 140]) { //
   top(x0, y0, x1, y1, .02, (x, y) => { const e = Math.min(x - x0, x1 - x), s = Math.floor((x - x0) * 4); if (Math.min(y - y0, y1 - y) < .06) return Math.floor(x * 12) % 2 ? shade(b, 3) : null; return shade(e < .5 && s % 2 ? b : e < .28 ? C.doorBlue : a, 2 + (noise(x * 9, y * 9) > .6 ? 1 : 0)); });
 }
 export function lowTable(x0, y0, x1, y1, h) { legs(x0 + .05, y0 + .05, x1 - .05, y1 - .05, h, C.darkWood, .1); box(x0, y0, h - .1, x1, y1, h, C.wood, 4); under(x0, y0, x1, y1, h); }
-export function puzzleBox(x, y, z, open) { // teak, with three carved discs let into the lid
+export function puzzleBox(x, y, z, open) { if (own('puzzleBox', x, y, z, open)) return; // teak, with three carved discs let into the lid
   const w = .42, d = .28, h = .34;
   box(x - w, y - d, z, x + w, y + d, z + h, C.wood, 8);
   for (const s of [-1, 1]) for (const q of [.04, h - .05]) plot(x + s * (w - .04), y + d + .02, z + q, shade(C.brass, 4));
@@ -77,7 +78,7 @@ export function parcel(x, y, z, open) { // the diary: in its oilcloth, then lyin
   if (!open) { box(x - .26, y - .2, z, x + .26, y + .2, z + .14, OILCLOTH, 3); for (let q = -.2; q <= .2; q += .04) plot(x, y + q, z + .16, shade(C.rope, 4)); for (let q = -.26; q <= .26; q += .04) plot(x + q, y, z + .16, shade(C.rope, 4)); return; }
   top(x - .34, y - .24, x + .34, y + .24, z, () => shade(OILCLOTH, 2));
 }
-export function trunk(x0, y0, x1, y1) { // his tin field trunk, lid down, a rolled groundsheet on top
+export function trunk(x0, y0, x1, y1) { if (own('trunk', x0, y0, x1, y1)) return; // his tin field trunk, lid down, a rolled groundsheet on top
   box(x0, y0, .06, x1, y1, .72, TIN, 6); box(x0 - .03, y0 - .03, .72, x1 + .03, y1 + .03, .84, TIN, 7);
   for (const y of [y0 + .3, y1 - .36]) { face('x', x1 + .04, y, y + .1, .1, .84, () => shade(C.dark, 2)); }
   capsule([x0 + .45, y0 + .3, .98], [x0 + .45, y1 - .3, .98], .15, .15, [150, 138, 92], 'rough');
@@ -87,7 +88,7 @@ export function staffs(x, y) { // two bamboo staffs and the red and white survey
   capsule([x, y + .5, 0], [x - .12, y, 2.3], .05, .045, C.thatch, 'solid'); capsule([x + .18, y + .6, 0], [x + .02, y, 2.15], .05, .045, C.thatch, 'solid');
   for (let k = 0; k < 6; k++) capsule([x + .4, y + .5 - k * .08, k * .42], [x + .4, y + .5 - (k + 1) * .08, (k + 1) * .42 - .04], .045, .045, k % 2 ? [246, 240, 226] : C.red, 'solid');
 }
-export function cot(x0, y0, x1, y1) { // a rope cot, still made up, for someone shorter
+export function cot(x0, y0, x1, y1) { if (own('cot', x0, y0, x1, y1)) return; // a rope cot, still made up, for someone shorter
   for (const x of [x0, x1 - .1]) for (const y of [y0, y1 - .1]) box(x, y, 0, x + .1, y + .1, x === x0 ? .85 : .6, C.darkWood, x);
   box(x0, y0, .38, x1, y1, .48, C.wood, 4);
   box(x0 + .06, y0 + .06, .48, x1 - .06, y1 - .02, .6, [226, 214, 190], 2);

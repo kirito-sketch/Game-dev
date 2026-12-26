@@ -9,9 +9,10 @@ import { newPerson } from '../characters.js';
 import { makeHall, box, lampAt } from '../hall.js';
 import { BRIM } from '../water.js';
 import { kept } from '../tale.js';
+export const ART = ['halls', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it
 const { shade, clamp } = R, ROOM = [-9, -5.4, 10.2, 5.8], Y0 = ROOM[1];
 export const DOOR = [-2.7, -1.1], GATES = { north: [.35, -2.3], east: [3.2, -.1], south: [-3.2, 4.45] }, PIPE = { x0: 5.4, z: 2.15 }, RUNGS = 9.1, SLIP = [-4.7, -1.75], RIM = [-4.9, .25], SCENE = [6.6, -2.4];
-export const LOOKS = { devYoung: { ...PEOPLE.dev, hair: [34, 28, 34], moustache: [34, 28, 34], shirt: [196, 170, 120], watch: undefined }, workman: { scale: 1.02, shirt: [58, 104, 164], legs: [72, 74, 92], hair: [236, 196, 70], skin: [140, 92, 68], shoe: [56, 48, 50] } };
+export const LOOKS = { devYoung: { ...PEOPLE.dev, as: 'devYoung', hair: [34, 28, 34], moustache: [34, 28, 34], shirt: [196, 170, 120], watch: undefined }, workman: { as: 'workman', scale: 1.02, shirt: [58, 104, 164], legs: [72, 74, 92], hair: [236, 196, 70], skin: [140, 92, 68], shoe: [56, 48, 50] } };
 const hall = makeHall({
   room: ROOM, high: 3.6,
   plan: {

@@ -1,4 +1,5 @@
 // Things that belong to the night walk: boars and their wet prints, millet, the watch platform, and lantern light.
+import { own } from './look.js';
 import { PALETTE as C } from './config.js';
 import * as R from './renderer.js';
 import * as FX from './effects.js';
@@ -14,7 +15,7 @@ export const carried = (S, t, r = 66) => S.lantern && S.flame ? [pool(S.flame, r
 export function lanternFlame(S, t) { if (S.lantern && S.flame) { FX.flame(S.flame[0], S.flame[1], S.flame[2] - .1, t, 1, .55); FX.moths(...S.flame, t); } }
 
 const HIDE = [132, 108, 106], BRISTLE = [74, 58, 66], STRIPE = [196, 146, 104];
-export function boar(b, t) { // b: { x, y, yaw, size, phase, go }
+export function boar(b, t) { if (own('boar', b, t)) return; // b: { x, y, yaw, size, phase, go }
   const k = b.size, fx = Math.cos(b.yaw), fy = Math.sin(b.yaw), P = (f, s, u) => [b.x + (fx * f - fy * s) * k, b.y + (fy * f + fx * s) * k, u * k], c = k < .7 ? STRIPE : HIDE;
   const root = b.go > .2 ? 0 : Math.max(0, Math.sin(t * .9 + b.seed)) * .22, nod = b.go > .2 ? Math.sin(b.phase * 6.3) * .04 : Math.sin(t * 5 + b.seed) * .03 * (root > 0);
   for (const [f, s, q] of [[.42, .2, 0], [.42, -.2, .5], [-.46, .2, .5], [-.46, -.2, 0]]) { const w = Math.sin((b.phase + q) * 6.283) * .22 * Math.min(1, b.go); capsule(P(f, s, .5), P(f + w, s, .06), .1 * k, .07 * k, BRISTLE, 'solid'); }
@@ -40,7 +41,7 @@ export function trail(path, gap = .62) {
   for (let k = 1; k < path.length; k++) { const [x0, y0] = path[k - 1], [x1, y1] = path[k], L = Math.hypot(x1 - x0, y1 - y0), yaw = Math.atan2(y1 - y0, x1 - x0); for (let d = left; d < L; d += gap) { const n = out.length, j = (hash(n, 9) - .5) * .5; out.push([x0 + (x1 - x0) * d / L - Math.sin(yaw) * j, y0 + (y1 - y0) * d / L + Math.cos(yaw) * j, yaw + (hash(n, 4) - .5) * .4]); } left = 0; }
   return out;
 }
-export function millet(x0, x1, y, seed, trodden) { // one row, waist high, some of it flattened
+export function millet(x0, x1, y, seed, trodden) { if (own('millet', x0, x1, y, seed, trodden)) return; // one row, waist high, some of it flattened
   for (let x = x0; x < x1; x += .3) {
     const a = x + (hash(x * 10, seed) - .5) * .2, b = y + (hash(x * 10, seed + 1) - .5) * .24, h = .75 + hash(x * 10, seed + 2) * .5, lean = (hash(x * 10, seed + 3) - .5) * .3;
     if (trodden(a, b)) { if (hash(x * 10, seed + 5) > .45) line([a, b, .05], [a + .5 * Math.cos(x * 7), b + .4 * Math.sin(x * 7), .1], shade(C.straw, 2), .06); continue; }

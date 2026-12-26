@@ -12,6 +12,7 @@ import { newPerson } from '../characters.js';
 import { makeHall, circle, box, lampAt } from '../hall.js';
 import { BRIM } from '../water.js';
 import { kept } from '../tale.js';
+export const ART = ['halls', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it
 const { shade, noise } = R, ROOM = [-9.6, -5.6, 10, 6.6], Y0 = ROOM[1];
 export const ARCH = [-2.6, -1], LATCH = [[-5.4, -4.5], [4.6, -4.5]], RED = [-.4, -4.6], RELIEF = [6.6, .1], LIVE = 2.7, HOLE = [7.7, 4.9, 1.7], POCKET = [-3.4, 5.3], EDGE = [5.6, 4.6], HERSTAND = [-1.6, 1.5];
 export const inArena = (x, y) => x > -7.8 && x < 5.4 && y > -3.7 && y < 1.7;
@@ -27,7 +28,7 @@ const hall = makeHall({
   entries: { arch: { x: -8.6, y: -1.8, yaw: .1 } }, hers: { arch: { x: -7.6, y: 1.6, yaw: 0 } },
   more: {
     solid: [circle(HOLE[0], HOLE[1], HOLE[2], 'hole'), ...LATCH.map(([x, y]) => circle(x, y - .3, .4, 'latch')), circle(RED[0], RED[1] - .3, .5, 'red'), circle(RELIEF[0] + .9, RELIEF[1], .4, 'relief')],
-    people: () => ({ dev: newPerson(PEOPLE.dev, .4, -3.4, 2.6), kavya: Object.assign(newPerson(PEOPLE.kavya, -9, -1.8, 0), { away: true }), basha: Object.assign(newPerson({ ...PEOPLE.farmer, shirt: [196, 120, 70] }, -9, -1.8, 0), { away: true }), elder: gone(PEOPLE.raghavaOld || PEOPLE.raghava), devThen: gone(PEOPLE.dev) }),
+    people: () => ({ dev: newPerson(PEOPLE.dev, .4, -3.4, 2.6), kavya: Object.assign(newPerson(PEOPLE.kavya, -9, -1.8, 0), { away: true }), basha: Object.assign(newPerson({ ...PEOPLE.farmer, as: 'driver', shirt: [196, 120, 70] }, -9, -1.8, 0), { away: true }), elder: gone(PEOPLE.raghavaOld || PEOPLE.raghava), devThen: gone(PEOPLE.dev) }),
     top(x, y, e, fine, ix, iy) { const d = Math.hypot(x - HOLE[0], (y - HOLE[1]) * 1.1) - HOLE[2] + (noise(x * 2, y * 2) - .5) * .7; return d < 0 ? (d > -.18 ? R.rgb(96, 84, 92) : d > -.5 ? R.rgb(38, 34, 52) : R.rgb(14, 13, 26)) : d < .5 && noise(x * 5, y * 5) > .6 ? R.rgb(70, 62, 76) : null; },
     baked(stage) {
       stage.put(ROOM[0], Y0, ROOM[2], Y0 + 1, 3.4, () => { const y = Y0 + .55; R.capsule([ROOM[0], y, 2.3], [ROOM[2], y, 2.3], .42, .42, C.steel, 'solid'); for (const x of [-7.4, -2.6, 2.4, 7]) { R.capsule([x, y, 2.3], [x + .12, y, 2.3], .5, .5, C.steel, 'solid'); R.box(x, Y0, 1.3, x + .14, y, 1.85, C.steel, 4); } for (const x of [-3.9, 1.1]) R.capsule([x, y, 2.3], [x + .9, y, 2.3], .435, .435, C.band, 'solid'); P.vardhanaMark(-3.45, y + .45, 2.1); P.vardhanaMark(1.55, y + .45, 2.1); });

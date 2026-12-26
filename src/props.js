@@ -1,5 +1,5 @@
 // Reusable South Indian village props, drawn straight into the pixel buffer. Nothing here knows about the story.
-import { LOOK } from './look.js';
+import { LOOK, own } from './look.js';
 import * as R from './renderer.js';
 import { PALETTE as C } from './config.js';
 import { plot, stamp, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, rampOf, shade, hash, noise, lerp, clamp, rgb } from './renderer.js';
@@ -35,9 +35,10 @@ export function roof(x0, y0, x1, y1, z, rise, ridge, wall, over = .45, tile) {
   const alongX = ridge === 'x', u0 = (alongX ? x0 : y0) - over, u1 = (alongX ? x1 : y1) + over;
   const v0 = alongX ? y0 : x0, v1 = alongX ? y1 : x1, mid = (v0 + v1) / 2, half = (v1 - v0) / 2, slope = rise / half, reach = half + over * 1.5;
   const len = Math.hypot(reach, reach * slope), at = (u, v, h, c) => alongX ? plot(u, v, h, c) : plot(v, u, h, c);
-  for (let u = u0; u <= u1; u += .04) for (let q = 0; q <= 1; q += .035 / reach) for (const s of [-1, 1]) {
+  const fine = LOOK.dot, dab = fine > 1 ? R.fleck : plot, tiled = (u, v, h, c) => alongX ? dab(u, v, h, c) : dab(v, u, h, c);
+  for (let u = u0; u <= u1; u += .04 / fine) for (let q = 0; q <= 1; q += .035 / reach / fine) for (const s of [-1, 1]) {
     if (s < 0 && q * reach > half * .9) continue; // the far eave would show edge-on as a stray line
-    at(u, mid + s * q * reach, z + rise - q * reach * slope, tileColor(u, q, len, s > 0 ? (alongX ? 3 : 2) : 1, tile));
+    tiled(u, mid + s * q * reach, z + rise - q * reach * slope, tileColor(u, q, len, s > 0 ? (alongX ? 3 : 2) : 1, tile));
   }
   for (let u = u0; u <= u1; u += .03) { // ridge capping
     const knob = (u - u0) % .5 < .1;
@@ -67,14 +68,14 @@ export function windowBars(side, at, c, z0, color) {
   face(side, at + .06, c - hw, c + hw, z0, z1, a => shade(C.dark, (a - c + 9) % .27 < .08 ? 3 : 1));
 }
 // round-bellied pot: clay or brass
-export function pot(x, y, z, r, c, mode) {
+export function pot(x, y, z, r, c, mode) { if (own('pot', x, y, z, r, c)) return;
   sphere(x, y, z + r * .85, r, c, mode);
   drum(x, y, r * .5, z + r * 1.5, z + r * 1.95, c);
   sphere(x, y, z + r * 2, r * .42, C.dark, 'solid');
   castShadow(x, y, z + r, r);
   castShadow(x, y, 0, r * .8, z ? 1 : 2);
 }
-export function well(x, y, r, h) {
+export function well(x, y, r, h) { if (own('well', x, y, r, h)) return;
   const course = (a, z, lv) => {
     const row = Math.floor(z / .28), f = a * r / .55 + (row % 2) * .5, b = Math.floor(f);
     const gap = z / .28 - row < .2 || f - b < .1;
@@ -136,7 +137,7 @@ export function shrub(x, y, r, seed, dry) {
   }
   return leaves;
 }
-export function bicycle(x, y, lean) {
+export function bicycle(x, y, lean) { if (own('bicycle', x, y)) return;
   const steel = shade([60, 92, 78], 3), tyre = rgb(42, 38, 46), X = z => x - z * lean;
   for (const cy of [y - .62, y + .62]) for (let a = 0; a < 6.283; a += .03) {
     const z = .42 + Math.sin(a) * .4;
@@ -150,13 +151,13 @@ export function bicycle(x, y, lean) {
   line([X(.8), y - .95, .85], [X(.8), y - .45, .85], shade(C.steel, 3));
   for (let k = -.9; k <= .9; k += .25) castShadow(x, y + k, .45, .28);
 }
-export function bench(x, y0, y1) {
+export function bench(x, y0, y1) { if (own('bench', x, y0, y1)) return;
   for (const y of [y0 + .15, y1 - .3]) for (const s of [-.2, .12]) box(x + s, y, 0, x + s + .1, y + .12, .5, C.darkWood, y);
   for (const s of [-.27, -.07, .13]) box(x + s, y0, .5, x + s + .15, y1, .58, C.wood, s * 9);
   for (let y = y0; y <= y1; y += .2) castShadow(x, y, .5, .24);
 }
 // four posts, a planked counter and a blue tarpaulin roof with a scalloped edge
-export function teaStall(x0, y0, x1, y1) {
+export function teaStall(x0, y0, x1, y1) { if (own('teaStall', x0, y0, x1, y1)) return;
   const h = 3;
   for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) box(x - .07, y - .07, 0, x + .07, y + .07, h, C.darkWood, x + y);
   face('y', y0 + .02, x0, x1, 0, h, (a, z) => shade(C.wood, (a * 2.6 + 40) % 1 < .12 ? 0 : 1 + (hash(Math.floor(a * 2.6), 4) > .6 ? 1 : 0)));
@@ -182,7 +183,7 @@ export function teaStall(x0, y0, x1, y1) {
   for (let x = x0; x <= x1; x += .4) for (let y = y0; y <= y1; y += .4) castShadow(x, y, h + .3, .45);
 }
 // the delivery tank: a steel drum on a stone plinth, one blue band, a valve wheel and a leaking trough
-export function tank(x, y) {
+export function tank(x, y) { if (own('tank', x, y)) return;
   box(x - .95, y - .95, 0, x + .95, y + .95, .7, C.granite, 6);
   drum(x, y, .85, .7, 2.55, C.steel, (a, z, lv) => shade(z > 1.75 && z < 2.12 ? C.band : C.steel, lv - ((z * 2 + .1) % 1 < .08 ? 1 : 0)));
   drum(x, y, .2, 2.55, 2.68, C.steel);
@@ -192,7 +193,7 @@ export function tank(x, y) {
 }
 // Vardhana Waterworks: a drop held in a V. The same mark goes on every pipe, lorry and letterhead later on
 export const VARDHANA = ['.ccccccccc.', 'cc...b...cc', 'cb..bbb..bc', 'cbb.bbb.bbc', 'c.bb.b.bb.c', 'c..bb.bb..c', 'c...bbb...c', 'cc...b...cc', '.ccccccccc.'].map((r, j) => [...r].map((c, i) => c === '.' && !(!i && (!j || j === 8) || i === 10 && (!j || j === 8)) ? 'c' : c).join(''));
-export const vardhanaMark = (x, y, z) => stamp(x, y, z, VARDHANA, { b: shade(C.band, 3), c: shade(C.cream, 4) });
+export const vardhanaMark = (x, y, z) => own('mark', x, y, z, VARDHANA) || stamp(x, y, z, VARDHANA, { b: shade(C.band, 3), c: shade(C.cream, 4) });
 export function cloth(x, y, z, w, h, color, accent, t, phase, kind) {
   for (let u = -w / 2; u <= w / 2; u += .05) for (let v = 0; v <= h; v += .05) {
     const a = Math.abs(u);
@@ -274,7 +275,7 @@ export function busSprite(open) {
     wheelsOn(half);
   }));
 }
-export function sleepingDog(x, y, t) {
+export function sleepingDog(x, y, t) { if (own('sleepingDog', x, y, t)) return;
   const b = Math.sin(t * 1.6) * .025, tail = Math.sin(t * .7) > .93 ? Math.sin(t * 14) * .1 : 0;
   capsule([x - .42, y, .25], [x + .28, y + .06, .24 + b], .25 + b, .22 + b, C.dog, 'solid');
   sphere(x + .52, y + .18, .2, .17, C.dog, 'solid');

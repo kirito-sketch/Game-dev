@@ -10,8 +10,9 @@ const { clamp, hash, rgb, bayerAt } = R;
 const SIZE = { w: 50, h: 52 };
 
 export function makeStage({ lit = null, clumped = false, rect, ground, place, clear, season = 'dry', shade: deep = null, around = fn => fn() }) {
+  rect = { x: rect.x * R.FINE, y: rect.y * R.FINE, w: rect.w * R.FINE, h: rect.h * R.FINE }; // a place is measured in game pixels, whatever the picture is drawn in
   const objects = [], trees = [], sections = [], surface = R.surface(rect.x, rect.y, rect.w, rect.h);
-  let tufts = null, tones = null, whole = false; const own = { id: LOOK.id, fine: LOOK.fine, grain: LOOK.grain, dither: LOOK.dither, art: LOOK.art, light: LOOK.light }; if (!own.light) lit = null; // it stays in the look it was opened in
+  let tufts = null, tones = null, whole = false; const own = { id: LOOK.id, fine: LOOK.fine, grain: LOOK.grain, dither: LOOK.dither, dot: LOOK.dot, art: LOOK.art, light: LOOK.light }; if (!own.light) lit = null; // it stays in the look it was opened in
   const stage = {
     surface, trees, season, fine: R.FINE,
     enter(same) { R.enter(surface, same); },
@@ -47,7 +48,7 @@ export function makeStage({ lit = null, clumped = false, rect, ground, place, cl
         const gust = Math.sin(t * .8 + b.phase) + .5 * Math.sin(t * 2.1 + b.phase * 2.3), tone = b.tone || tones[b.green ? 1 : 0];
         for (let k = 0; k <= b.h; k++) {
           const j = R.at(b.ix + Math.round(gust * .3 * k), b.iy - k);
-          if (j >= 0 && R.zb[j] === R.groundZ[j]) R.pix[j] = tone[clamp(b.base + k, 0, 4)];
+          if (j >= 0 && R.zb[j] === R.groundZ[j]) R.pix[j] = tone[clamp(b.base + (k / LOOK.dot | 0), 0, 4)];
         }
       }
     },
@@ -63,35 +64,35 @@ export function makeStage({ lit = null, clumped = false, rect, ground, place, cl
   function growGrass(s) {
     for (const [ix, iy] of s.tufts) {
       const i = R.at(ix, iy);
-      if (R.zb[i] !== R.groundZ[i] || hash(ix * 3, iy * 5) > .2) continue;
+      if (R.zb[i] !== R.groundZ[i] || hash(ix * 3, iy * 5) > (LOOK.dot > 1 ? .045 : .2)) continue;
       const g = R.unproject(ix, iy);
       if (clear && clear(g.x, g.y)) continue;
       if (LOOK.art && !clumped && !LOOK.art.grassy(g.x, g.y)) continue;
-      s.blades.push({ ...(LOOK.art && { tone: LOOK.art.blade(lit, g.x, g.y, ix, iy, deep) }), ix, iy, h: 1 + (hash(ix, iy * 2) * 3.4 | 0), base: hash(ix, iy * 9) * 2 | 0, phase: ix * .11 + iy * .19, green: hash(ix * 7, iy) > .86 });
+      s.blades.push({ ...(LOOK.art && { tone: LOOK.art.blade(lit, g.x, g.y, ix, iy, deep) }), ix, iy, h: (1 + (hash(ix, iy * 2) * 3.4 | 0)) * LOOK.dot, base: hash(ix, iy * 9) * 2 | 0, phase: ix * .11 + iy * .19, green: hash(ix * 7, iy) > .86 });
     }
     s.tufts = null;
   }
   for (let y = 0; y < rect.h; y += SIZE.h) for (let x = 0; x < rect.w; x += SIZE.w) sections.push({ x0: rect.x + x, y0: rect.y + y, x1: Math.min(rect.x + rect.w, rect.x + x + SIZE.w), y1: Math.min(rect.y + rect.h, rect.y + y + SIZE.h), done: false, work: null, blades: [] });
-  R.into(surface); inSeason(season, () => place(stage));
+  R.into(surface); inSeason(season, () => { place(stage); if (LOOK.art && LOOK.art.dress) LOOK.art.dress(stage); });
   return stage;
 }
 export const heroAt = p => { const q = R.project(p.x, p.y, 1.3); return { sx: q.sx, sy: q.sy, d: q.d + .3 }; };
-export const visible = (x, y, up = 30, wide = 26) => { const p = R.project(x, y, 0); return R.inView(p.sx - wide, p.sy - up, p.sx + wide, p.sy + 14); };
+export const visible = (x, y, up = 30, wide = 26) => { const p = R.project(x, y, 0); return R.inView(p.sx - wide * R.FINE, p.sy - up * R.FINE, p.sx + wide * R.FINE, p.sy + 14 * R.FINE); };
 // leaves in front of someone who matters part in a dithered window round them. heroes: [{ sx, sy, d }]
 function drawFoliage(q, t, heroes) {
-  const mine = heroes.filter(h => h.sx > q.box[0] - 20 && h.sx < q.box[2] + 20 && h.sy > q.box[1] - 20 && h.sy < q.box[3] + 20), { pix, zb, W, H, X0, Y0 } = R, f = q.flat, { ix: fx, iy: fy, d: fd, c: fc, start } = f;
+  const wide = LOOK.dot, mine = heroes.filter(h => h.sx > q.box[0] - 20 && h.sx < q.box[2] + 20 && h.sy > q.box[1] - 20 && h.sy < q.box[3] + 20), { pix, zb, W, H, X0, Y0 } = R, f = q.flat, { ix: fx, iy: fy, d: fd, c: fc, start } = f;
   const sway = (x, z, k) => (Math.sin(t * .8 + x * .5 + z * .6) + .5 * Math.sin(t * 2.1 + k * 1.7)) * clamp((z - .9) / 5, .1, 1);
   for (let n = 0; n < f.count; n++) {
     const reach = clamp((f.z[n] - .9) / 5, .1, 1), dx = q.dx + Math.round(sway(f.x[n] + q.x, f.z[n], f.k[n]) * (LOOK.art ? .55 : .8)) - X0, dy = q.dy + Math.round(Math.sin(t * 1.2 + f.y[n] + q.y + f.k[n]) * reach * .42) - Y0;
     const cx = f.sx[n] + dx, cy = f.sy[n] + dy;
     if (cx < -40 || cy < -40 || cx > W + 40 || cy > H + 40) continue;
-    let part = null; for (const h of mine) if (Math.abs(cx + X0 - h.sx) < 60 && Math.abs(cy + Y0 - h.sy) < 60) part = h;
+    let part = null; for (const h of mine) if (Math.abs(cx + X0 - h.sx) < 60 * wide && Math.abs(cy + Y0 - h.sy) < 60 * wide) part = h;
     for (let o = start[n], e = start[n + 1]; o < e; o++) {
       const ix = fx[o] + dx, iy = fy[o] + dy;
       if (ix < 1 || iy < 1 || ix >= W - 1 || iy >= H - 1) continue;
       const i = iy * W + ix, d = fd[o] + q.dd;
       if (d <= zb[i]) continue;
-      if (part && d > part.d && (ix + X0 - part.sx) ** 2 + ((iy + Y0 - part.sy) * .9) ** 2 < 460 * (.55 + bayerAt(ix + X0, iy + Y0))) continue;
+      if (part && d > part.d && (ix + X0 - part.sx) ** 2 + ((iy + Y0 - part.sy) * .9) ** 2 < 460 * wide * wide * (.55 + bayerAt(ix + X0, iy + Y0))) continue;
       zb[i] = d; pix[i] = fc[o];
     }
   }

@@ -3,6 +3,7 @@
 // The way in is through the west wall. Story logic is in passage-story.js; how water behaves is in water.js.
 import { PALETTE as C, PEOPLE } from '../config.js';
 import * as R from '../renderer.js';
+import { LOOK } from '../look.js';
 import * as L from '../countryside.js';
 import * as N from '../night.js';
 import * as T from '../terrain.js';
@@ -14,6 +15,7 @@ import { lay, STEPS } from '../look/light.js';
 import { makeWater, BRIM, DEPTH } from '../water.js';
 import { GRANITE, DARK, MOSS, LIME, HILL, lotus, wall, archway, surround, pillar, roots } from '../granite.js';
 import { print } from './cave.js';
+export const ART = ['halls', 'cast-2']; // what the Illustrated Edition fetches for it
 const { noise, hash, shade, clamp } = R;
 
 const RECT = { x: -250, y: -190, w: 860, h: 640 }, X0 = -9.5, X1 = 12, Y0 = -4.6, Y1 = 4.5;
@@ -64,9 +66,9 @@ export function open() {
   const stage = makeStage({ rect: RECT, lit: lay({ steps: STEPS.HALL, pools: [[-5.4, 1.2, 4, 3.4], [WHEEL[0], WHEEL[1], 3, 2.6], [6.4, -2, 3, 4], [-2.3, -3.4, 3, 2.6], [(WAY[0] + WAY[1]) / 2, Y0 + 1, 3, 3], [X0 + 1, (DOOR[0] + DOOR[1]) / 2, 3, 3], [1, ROAD, 9, 1.8, .7]] }),
     ground: T.carved({ deep: bed.deep, max: DEPTH, near: bed.near,
       top: (stage, x, y, ix, iy, fine) => {
-        if (!inside(x, y)) return T.mix(DARK, .8 + noise(x * .5, y * .5) * .32 + (fine - .5) * .12, ix, iy);
+        if (!inside(x, y)) return LOOK.art && LOOK.art.beyond ? LOOK.art.beyond(x, y, ix, iy, [X0, Y0, X1, Y1]) : T.mix(DARK, .8 + noise(x * .5, y * .5) * .32 + (fine - .5) * .12, ix, iy);
         bed.note(ix, iy, x, y, 0); const e = bed.off(x, y), s = T.slab(x, y, 1.3, 1.9), d = given(x, y), n = noise(x * 1.1 + 4, y * 1.1);
-        if (d < 1.15 && e > .16 && n + (1.15 - d) * .34 > .86) return T.mix(MOSS, .78 + fine * .32, ix, iy);
+        if (d < 1.15 && e > .16 && n + (1.15 - d) * .34 > .86) return LOOK.art && LOOK.art.moss ? LOOK.art.moss(x, y, T.mix(GRANITE, .82 + (noise(x * .8, y * .8) - .5) * .2, ix, iy)) : T.mix(MOSS, .78 + fine * .32, ix, iy);
         const old = e > .2 && e < .62 && x > -3.4 && noise(x * .9, y * 2.4) > .42 + (e - .2) * .5; // lime left along the dry channel, thickest towards the arch
         if (Math.hypot(x - 6.4, (y + 2.6) * .75) < 1.15 + n * .5 && e > 0) return T.mix(GRANITE, (e < .22 ? .74 : .58) + (fine - .5) * .08, ix, iy); // damp, below the gate
         if (old) return T.mix(LIME, .74 + (fine - .5) * .1, ix, iy);

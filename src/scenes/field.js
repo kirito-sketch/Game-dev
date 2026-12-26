@@ -10,6 +10,8 @@ import { newPerson } from '../characters.js';
 import { makeStage, visible } from '../stage.js';
 import { lay, STEPS } from '../look/light.js';
 import { plain, mix } from '../terrain.js';
+export const ART = ['village', 'cast']; // what the Illustrated Edition fetches for it
+export const SCENERY = [['cart', -3.6, 12.4, 1, true], ['green', 3.4, 11.4, 0.9], ['dry', -1, 10.4, 0.8], ['stones', 8.6, 10.2, 0.8], ['dry', 9.8, 11.6, 0.9], ['green', -10.4, 11.4, 1, true], ['stones', -6, 12, 0.7, true], ['green', 14.4, -1.6, 0.9], ['stones', 15.2, 0.6, 0.8], ['drums', 14.4, -3.2, 0.8], ['pots', 8.6, -1.7, 0.8]]; // painted things that only it stands about, out of reach: what, where, how large, mirrored, how high up
 const { noise } = R;
 
 export const FIELD = { x0: -10, x1: 5, y0: -7, y1: 4 };

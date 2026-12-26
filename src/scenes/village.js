@@ -7,6 +7,7 @@ import * as L from '../countryside.js';
 import * as FX from '../effects.js';
 import { newPerson } from '../characters.js';
 import * as V from './velaneri.js';
+export const ART = ['village', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it
 const { CH } = V, at = (look, x, y, yaw, more) => Object.assign(newPerson(typeof look === 'string' ? PEOPLE[look] : look, x, y, yaw), more);
 export const SLATE = [4.6, 4.42, 6, 4.5], GATE = [-16.2, 4.9], NOTCH = [1.95, 5.62];
 const box = (x0, y0, x1, y1, id) => ({ x0, y0, x1, y1, id });
@@ -26,7 +27,7 @@ export const village = { ...own, open: () => V.open('now'),
   people: () => ({ kavya: at('kavya', 6.7, 4.35, 2.4), suri: at('suri', -3.5, 5.3, .3), lali: at('lali', -1.3, 4.6, 1.2), chinna: at('chinna', -2.2, 4.8, 1.2), teaSeller: at('teaSeller', -9.2, 4.2, .4), potWoman: at('potWoman', 9.4, 7.3, -1.6), neighbour: at('neighbour', -5.4, -1.2, -.8), farmer: at('farmer', -2.4, -3.4, 2.6) }),
   colliders: [...V.colliders.filter(c => c.id !== 'dog'), box(4.5, 4.3, 6.1, 4.6, 'slate')], ENTRIES: { hill: { x: -.8, y: -9.6, yaw: 1.5 }, lane: { x: -15.9, y: 4, yaw: -.4 } }, turnBack: (x, y) => x < V.ROAD.from + .5 ? 'west' : x > V.ROAD.to - .5 ? 'east' : y < -10.2 && x > -2.4 && x < .5 ? 'hill' : null };
 // after the rains
-export const restored = { ...own, open: () => V.open('after'),
+export const restored = { ...own, ART, open: () => V.open('after'),
   drawActors(S, t, calm) { common(S, t, calm); if (S.hatch) S.hatch(); },
-  people: () => ({ kavya: at('kavya', 6.7, 4.35, 2.4), amma: at('amma', 8.4, -3.6, 1.2), suri: at('suri', -5.8, 3.4, .3), lali: at('lali', -1.5, 4.7, 1.2), chinna: at('chinna', -2.5, 4.9, 1.2), teaSeller: at('teaSeller', -10.6, 6.1, .5), potWoman: at('potWoman', 9.4, 7.5, -1.6), basha: at({ ...PEOPLE.farmer, shirt: [196, 120, 70] }, 14.6, 1.6, 2.8) }),
+  people: () => ({ kavya: at('kavya', 6.7, 4.35, 2.4), amma: at('amma', 8.4, -3.6, 1.2), suri: at('suri', -5.8, 3.4, .3), lali: at('lali', -1.5, 4.7, 1.2), chinna: at('chinna', -2.5, 4.9, 1.2), teaSeller: at('teaSeller', -10.6, 6.1, .5), potWoman: at('potWoman', 9.4, 7.5, -1.6), basha: at({ ...PEOPLE.farmer, as: 'driver', shirt: [196, 120, 70] }, 14.6, 1.6, 2.8) }),
   colliders: [...V.colliders.filter(c => !['dog', 'tank', 'feed-pipe', 'hose', 'pots-left', 'pots-right', 'spout'].includes(c.id)), box(4.5, 4.3, 6.1, 4.6, 'slate'), box(10, 5.4, 11.5, 7, 'spring')], ENTRIES: { door: V.ENTRIES.door, lane: { x: -15.9, y: 4, yaw: -.4 } } };

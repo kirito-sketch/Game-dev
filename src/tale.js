@@ -9,7 +9,7 @@ import { makeJobs } from './jobs.js';
 import { makeAlongside, loudness } from './alongside.js';
 
 // somebody the water remembers: the same person, paler and bluer
-export const kept = look => Object.fromEntries(Object.entries(look).map(([k, v]) => [k, Array.isArray(v) ? v.map((c, i) => c * .58 + [150, 196, 226][i] * .42) : v]));
+export const kept = look => ({ ...Object.fromEntries(Object.entries(look).map(([k, v]) => [k, Array.isArray(v) ? v.map((c, i) => c * .58 + [150, 196, 226][i] * .42) : v])), pale: true });
 
 export function makeTale(ctx, { scene, place, words, order, state = {}, lantern = true, beds = true }) {
   const { player, people, persist, company } = ctx, { LINES: T, OBJECTIVES, PROMPTS } = words, { net = null, bed = null, ford = null } = place, her = people.stranger || null;

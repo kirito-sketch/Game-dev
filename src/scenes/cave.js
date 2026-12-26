@@ -12,6 +12,7 @@ import { makeStage } from '../stage.js';
 import { LOOK } from '../look.js';
 import { lay, STEPS } from '../look/light.js';
 import { makeWater } from '../water.js';
+export const ART = ['halls', 'cast-2']; // what the Illustrated Edition fetches for it
 const { noise, hash, shade, clamp } = R;
 
 const BACK = -5.6, SIDE = -6.8, CORNER = 1.3, END = -15.6, LOW = .22;
@@ -19,7 +20,7 @@ export const TABLE = { x0: -3.5, y0: -.5, x1: -1.5, y1: .7, z: .95 };
 export const NICHE = { x: -5, y: -4.42 };
 export const SEAT = { x: 4.3, y: -12.5 };
 const mid = y => 5.45 + Math.sin(y * .5) * .3, stream = (x, y) => Math.abs(x - mid(y)) < .85 && y > END, RUN = -3.95;
-const runnel = (x, y) => Math.abs(y - RUN) < .2 && x > -5.6 && x < 5.2;
+let lip = 0; const runnel = (x, y) => Math.abs(y - RUN) < .2 && x > -5.6 && x < 5.2;
 // an arch in the far wall of the passage, and the old channel that came through it: dry now, all the way to the stream
 export const ARCH = { x0: 2.75, x1: 4.2, h: 2.3 };
 const old = (x, y) => y > END - .6 && y < -10.9 - noise(x * 5, 2) * .3 && Math.abs(x - 2.98) < .24 || Math.abs(y + 13.45) < .2 && x > 2.8 && x < 4.9;
@@ -36,11 +37,11 @@ const ROCKS = [[-5.4, 5.7, .7, 2], [2.9, 6.6, .6, 3], [7.7, 3.2, .8, 4], [7.9, -
 
 export function open() {
   const water = [], small = [], stage = makeStage({ lit: lay({ steps: STEPS.HALL, up: .1, pools: [[-1.6, -.6, 4.6, 3.4], [-2.4, -3.6, 3, 2.4], [3.6, -9, 2.4, 6.4], [3.4, -13.4, 3, 2.6, 1.1], [4.6, 0, 2.4, 5]] }), rect: { x: -180, y: -160, w: 700, h: 570 },
-    ground: T.carved({ deep: (x, y) => stream(x, y) ? Math.min(.62, .24 + (.85 - Math.abs(x - mid(y))) * .9) : runnel(x, y) ? .32 : old(x, y) ? .24 : 0, max: .62, near: (x, y) => x > 4.2 && x < 7.8 || y > -4.6 && y < -3.2 && x < 6 || y < -10.4 && x > 2.4 && x < 6, surface: LOW, wet: wetAt, water: { push: p => (stream(p.x, p.y) ? water : small).push(p) },
+    ground: T.carved({ deep: (x, y) => stream(x, y) ? Math.min(.62, .24 + (.85 - Math.abs(x - mid(y))) * .9) : runnel(x, y) ? .32 : old(x, y) ? .24 : 0, max: .62, near: (x, y) => LOOK.art && LOOK.art.beyond && !inside(x, y) && !inside(x - .3, y - .3) ? false : x > 4.2 && x < 7.8 || y > -4.6 && y < -3.2 && x < 6 || y < -10.4 && x > 2.4 && x < 6, surface: LOW, wet: LOOK.art && LOOK.art.beyond ? (x, y) => wetAt(x, y) && inside(x, y) : wetAt, water: { push: p => (stream(p.x, p.y) ? water : small).push(p) },
       top: (stage, x, y, ix, iy, fine) => {
-        if (!inside(x, y)) return T.mix([46, 40, 58], .8 + noise(x * .6, y * .6) * .35 + (fine - .5) * .14, ix, iy);
+        if (!inside(x, y)) return LOOK.art && LOOK.art.beyond ? LOOK.art.beyond(x, y, ix, iy, inside) : T.mix([46, 40, 58], .8 + noise(x * .6, y * .6) * .35 + (fine - .5) * .14, ix, iy);
         const u = x / 1.5 + Math.floor(y / 1.1) % 2 * .5, seam = y > -3.4 && y < 6 && x < 4.2 && x > -6 && (Math.abs(y / 1.1 - Math.floor(y / 1.1)) < (LOOK.art ? .17 : .05) || Math.abs(u - Math.floor(u)) < (LOOK.art ? .13 : .035)) && noise(x, y) > .35, near = Math.min(Math.abs(x - mid(y)) - .85, Math.abs(y - RUN) - .2 + (x > 5.2 ? 9 : 0));
-        if (noise(x * 1.1 + 4, y * 1.1) + Math.max(0, .5 - near) * .5 > .82) return T.mix(MOSS, .8 + fine * .3, ix, iy);
+        if (noise(x * 1.1 + 4, y * 1.1) + Math.max(0, .5 - near) * .5 > .82) return LOOK.art && LOOK.art.moss ? LOOK.art.moss(x, y, T.mix(ROCK, .8 + (noise(x * .8, y * .8) - .5) * .3, ix, iy)) : T.mix(MOSS, .8 + fine * .3, ix, iy);
         return T.mix(ROCK, (seam ? LOOK.art ? .7 : .56 : .8) + (noise(x * .8, y * .8) - .5) * .3 - (near < .35 ? .16 : 0) + (fine - .5) * .09, ix, iy);
       }, cut: (x, y, h, steep, onX, ix, iy, fine) => T.mix(ROCK, (steep ? onX ? .42 : .6 : .55) + (fine - .5) * .1, ix, iy) }),
     place(stage) {
@@ -95,6 +96,7 @@ export function drawActors(S, t) {
   if (S.boat) { const p = S.boat, [a, b] = p.hands; P.paperBoat((a[0] + b[0]) / 2 + .06, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 - .02, p.yaw + 1.2 + (S.turnBoat || 0), 0, true, .62); }
 }
 export function over(S, t) {
+  if (LOOK.art && LOOK.art.beyond) { if (!lip) for (lip = 6; lip < 9 && inside(mid(lip), lip); lip += .05); for (let n = 0; n < 24; n++) for (let h = LOW; h < 2.9; h += .07) { const x = mid(lip) - .8 + n * .07, v = noise((n >> 1) * .8, h * 2.4 - t * 3.2) + (n < 2 || n > 21 ? -.12 : 0); if (v > .24 + h * .07) FX.mote(x + h * R.SINK, lip + h * R.SINK + .02, .05, TONES[v > .74 ? 3 : v > .5 ? 2 : 1], .9); } } // where the painted floor ends, the stream goes over it
   FX.rings(mid(2) - .2, 2, -LOW, t, 1.3, { on: stream, reach: .8, light: TONES }); FX.rings(mid(-6), -6, -LOW, t + .6, 1.1, { on: stream, reach: .8, light: TONES });
   FX.drip(-5.6, -.34, .56, 0, t, 2.6, { on: () => false, light: TONES }); FX.drip(5.2, .2, 4.2, -LOW, t + 1, 3.4, { on: stream, light: TONES }); FX.drip(3, -2.2, 4, 0, t + .4, 4.8, { on: () => false, light: TONES });
   for (let k = 0; k < 130; k++) { const b = -14.6 + (k % 26) * .36, z = .5 + Math.floor(k / 26) * .42, w = noise(b * 1.7 + t * .35, z * 2.2 - t * .3); if (Math.abs(w - .5) < .045) FX.mote(2.35, b, z, TONES[3], .55); } // the water's light, on the wall of the passage

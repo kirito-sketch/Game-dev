@@ -12,11 +12,13 @@ import { makeStage } from '../stage.js';
 import { LOOK } from '../look.js';
 import { lay, STEPS } from '../look/light.js';
 import { plain, mix } from '../terrain.js';
+export const ART = ['village', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it
+export const SCENERY = [['drums', -14.4, -3.4, 0.9], ['stones', -15, -0.6, 0.8], ['dry', -14.8, 3.4, 0.9], ['green', -12.4, 12.6, 1], ['stones', -6.4, 10.6, 0.8, true], ['dry', 0.6, 10.8, 0.9], ['stones', 4.4, 11.4, 0.9], ['green', 9, 11, 0.9, true], ['haystack', -16.6, 8.6, 0.9], ['stones', 15.6, 10, 0.8]]; // painted things that only it stands about, out of reach: what, where, how large, mirrored, how high up
 const { noise } = R;
 
 export const YARD = { x0: -13, x1: 13, y0: -9, y1: 8.6 }, GAP = [-11, 8.6], HUT = [-12.4, -8.4, -8.4, -5.4], PUMP = [4.6, -8.8, 9, -5.4], DOOR = [6.2, -5.4], STORE = [9.4, -8.6, 12.6, -5.4], TRUCK = [-4.4, -1];
 export const HATCH = { works: [2.2, -5.2], village: [-3.4, -5.2] }, GAUGE = { works: [3.6, -5.5], village: [-4.9, -5.5] }, RADIO = [7.35, -5.35, 1.6];
-export const WATCHMAN = { scale: 1.06, shirt: [128, 118, 92], legs: [82, 78, 70], hair: [96, 100, 112], moustache: [120, 120, 124], skin: [126, 80, 58], shoe: [48, 42, 46], strap: [70, 54, 44] };
+export const WATCHMAN = { as: 'watchman', scale: 1.06, shirt: [128, 118, 92], legs: [82, 78, 70], hair: [96, 100, 112], moustache: [120, 120, 124], skin: [126, 80, 58], shoe: [48, 42, 46], strap: [70, 54, 44] };
 export const inArena = (x, y) => x > 3.1 && x < 12.2 && y > -4.6 && y < 2.9; // where there is room for two staffs
 export const underfoot = () => 'stone';
 const inYard = (x, y) => x > YARD.x0 && x < YARD.x1 && y > YARD.y0 && y < YARD.y1;

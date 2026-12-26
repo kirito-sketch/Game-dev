@@ -13,7 +13,7 @@ const tone = c => typeof c === 'number' ? c : rgb(...c);
 // a: how much of it there is; less than one is dithered, the same way everything else here fades
 export function mote(x, y, z, c, a = 1) {
   const p = R.project(x, y, z), ix = Math.floor(p.sx), iy = Math.floor(p.sy), i = R.at(ix, iy);
-  if (i >= 0 && R.zb[i] <= p.d + .16 && a > bayerAt(ix, iy)) { R.pix[i] = tone(c); if (R.FINE > 1 && R.zb[i + 1] <= p.d + .16) R.pix[i + 1] = tone(c); } // in a finer picture a speck is two pixels wide
+  if (i >= 0 && R.zb[i] <= p.d + .16 && a > bayerAt(ix, iy)) { R.pix[i] = tone(c); if (R.FINE > 1 && R.zb[i + 1] <= p.d + .16) R.pix[i + 1] = tone(c); if (LOOK.dot > 1) for (const j of [i + R.W, i + R.W + 1]) if (R.zb[j] <= p.d + .16) R.pix[j] = tone(c); } // in a finer picture a speck is two pixels wide
 }
 const spark = (sx, sy, c, a = 1) => { const ix = Math.floor(sx), iy = Math.floor(sy), i = R.at(ix, iy); if (i >= 0 && a > bayerAt(ix, iy)) R.pix[i] = tone(c); };
 const speck = (sx, sy, c, a = 1) => { for (let y = 0; y < R.FINE; y++) for (let x = 0; x < R.FINE; x++) spark(sx + x, sy + y, c, a); };
@@ -122,12 +122,12 @@ function fogField() {
 }
 export function mist(t, { colour = [150, 160, 196], amount = .5, top = 1.1, where = null } = {}) {
   if (!field) fogField();
-  const { pix, zb, groundZ, W, H, X0, Y0 } = R, [r, g, b] = colour, drift = t * 5, low = 1 - amount;
+  const { pix, zb, groundZ, W, H, X0, Y0 } = R, k0 = LOOK.dot, [r, g, b] = colour, drift = t * 5, low = 1 - amount;
   for (let iy = 0, i = 0; iy < H; iy++) {
-    const wy = iy + Y0, a = ((wy % FH) + FH) % FH * FW, b2 = (((wy * 2 + 40) % FH) + FH) % FH * FW;
+    const wy = iy + Y0, wz = k0 > 1 ? Math.floor(wy / k0) : wy, a = ((wz % FH) + FH) % FH * FW, b2 = (((wz * 2 + 40) % FH) + FH) % FH * FW;
     for (let ix = 0; ix < W; ix++, i++) {
       const wx = ix + X0, rise = (zb[i] - groundZ[i]) * .5; if (rise > top) continue; const here = where ? where(wx, wy) : 1; if (here <= 0) continue; // how far off the ground this pixel is
-      const u = Math.floor(wx - drift), v = Math.floor(wx + drift * .6 + 70);
+      const u = Math.floor(wx / k0 - drift), v = Math.floor(wx / k0 + drift * .6 + 70);
       let f = field[a + ((u % FW) + FW) % FW] * .65 + field[b2 + ((v % FW) + FW) % FW] * .35;
       f = (f - low * .62 - .14) * 3 * (1 - Math.max(0, rise) / top); f *= here; if (f <= 0) continue;
       const k = Math.min(3, Math.floor(f * 3.4 + bayerAt(wx, wy))) * .15; if (!k) continue;
@@ -140,7 +140,7 @@ export function mist(t, { colour = [150, 160, 196], amount = .5, top = 1.1, wher
 const BAT = [['#.....#', '##...##', '.#####.', '...#...'], ['.......', '##.#.##', '#######', '...#...'], ['...#...', '..###..', '.#####.', '##...##'], ['.......', '.#.#.#.', '..###..', '...#...']];
 export function bat(x, y, z, t, k = 0) {
   const p = R.project(x, y, z), f = BAT[Math.floor(t * 9 + k) & 3]; if (!R.inView(p.sx - 5, p.sy - 4, p.sx + 5, p.sy + 4)) return;
-  f.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') spark(p.sx - 3 + i, p.sy - 2 + j, [46, 32, 54]); }));
+  f.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') speck(p.sx + (i - 3) * R.FINE, p.sy + (j - 2) * R.FINE, [46, 32, 54]); }));
 }
 export function bats(x, y, t, n = 5) { for (let k = 0; k < n; k++) { const a = t * (.55 + hash(k, 1) * .3) + k * 1.9, w = 5 + hash(k, 2) * 4; bat(x + Math.sin(a) * w, y + Math.sin(a * 2) * w * .4 - k, 4.6 + hash(k, 3) * 2 + Math.sin(t * 2 + k) * .4, t, k); } }
 
@@ -171,7 +171,7 @@ export function leaves(x0, y0, x1, y1, high, n, t, seed = 0) {
 }
 // a shaft of light, the sun's unless told otherwise, from a hole in a roof, made of slow bands with dust turning in them. from and to: [x, y, z]
 export function shaft(from, to, wide, t, warm = [1.25, 1, .5], dust = [255, 240, 200]) {
-  const a = R.project(...from), b = R.project(...to), n = Math.ceil(Math.abs(b.sy - a.sy));
+  wide *= LOOK.dot; const a = R.project(...from), b = R.project(...to), n = Math.ceil(Math.abs(b.sy - a.sy));
   for (let k = 0; k <= n; k++) {
     const u = k / n, sx = lerp(a.sx, b.sx, u), sy = lerp(a.sy, b.sy, u), w = wide * (1 + u * .5);
     for (let q = -w; q <= w; q++) {
@@ -179,7 +179,7 @@ export function shaft(from, to, wide, t, warm = [1.25, 1, .5], dust = [255, 240,
       const band = noise(q / w * 2.6 + 5, t * .22) * .8 + .35 - Math.abs(q / w) * .5, v = Math.floor(band * (.35 + u * .65) * 3 + bayerAt(ix, iy)) * .07; if (v > 0) R.tint(i, 1 + v * warm[0], 1 + v * warm[1], 1 + v * warm[2]);
     }
   }
-  for (let k = 0; k < 9; k++) { const u = frac(t * .06 + hash(k, 1)), q = (hash(k, 2) - .5) * wide * 1.6 + Math.sin(t * .7 + k) * 1.5; if (Math.sin(t * .9 + k * 2) > -.1) spark(lerp(a.sx, b.sx, u) + q, lerp(a.sy, b.sy, u), dust); }
+  for (let k = 0; k < 9; k++) { const u = frac(t * .06 + hash(k, 1)), q = (hash(k, 2) - .5) * wide * 1.6 + Math.sin(t * .7 + k) * 1.5; if (Math.sin(t * .9 + k * 2) > -.1) speck(lerp(a.sx, b.sx, u) + q, lerp(a.sy, b.sy, u), dust); }
 }
 // a knock heard in stone: rings along a rock face, centred on where it comes from. side as in R.face
 export function knock(side, at, a, z, age, reach = 1.1, colour = [255, 232, 178]) {

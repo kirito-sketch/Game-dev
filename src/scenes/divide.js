@@ -7,6 +7,7 @@ import * as W from '../waterworks.js';
 import { makeHall, lampAt } from '../hall.js';
 import { BRIM } from '../water.js';
 import { lotus } from '../granite.js';
+export const ART = ['halls', 'cast-2']; // what the Illustrated Edition fetches for it
 const { shade, noise } = R, ROOM = [-9, -5.2, 10.8, 5.2], Y0 = ROOM[1];
 export const TURN = [-.7, -1.7], WEST = [-2.3, -2.9], EAST = [7.5, 2.3], WAY = [6.9, 8.4], POOL = [-4.2, 1.5], DOOR = [-1.7, -.1], CROSS = 1;
 const hall = makeHall({
