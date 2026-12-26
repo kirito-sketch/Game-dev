@@ -1,6 +1,6 @@
 # The painted walk, south-east, tried in the game
 
-26 December 2026, third strip. **Approved by Arun the same day, as the standard for the other directions.** It is not in ordinary play yet: with one direction painted, his walk would change its look each time he turned. The ordinary game still moves the approved picture by code. The painted steps are only in `#steps`: `node tools/serve.mjs`, then `http://127.0.0.1:5173/#steps`. The first two buttons change between the two walks, and between full and quarter speed. He is never mirrored: going any way but south-east he keeps the walk the game has.
+26 December 2026, third strip. **Approved by Arun the same day, as the standard for the other directions.** It has since gone into ordinary play in all four directions. At the time it had not: with one direction painted, his walk would change its look each time he turned. The ordinary game still moves the approved picture by code. The painted steps are only in `#steps`: `node tools/serve.mjs`, then `http://127.0.0.1:5173/#steps`. The first two buttons change between the two walks, and between full and quarter speed.
 
 **Nothing has to be made again.** Frame 5 could be a little better.
 

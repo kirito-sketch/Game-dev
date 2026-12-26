@@ -6,7 +6,8 @@ import { release, unload } from './asset-loader.js';
 export const CLASSIC = 'classic', ILLUSTRATED = 'illustrated', STYLES = [CLASSIC, ILLUSTRATED];
 // Each place is fetched, with its pictures, only when it is wanted. One has a painting of its own; the others share a set. `where`
 // gives the place itself, or nothing if there is none by that name (yet), and is told to this file by main.js
-let where = () => null; export const know = f => { where = f; };
+let where = () => null;
+export const know = f => { where = f; };
 const FACES = { valley: () => import('./illustrated/valley.js').then(m => m.dress(trial)) }, shared = place => import('./illustrated/places.js').then(m => m.dress(place, trial));
 export const isPainted = id => id in FACES || !!where(id);
 

@@ -2,7 +2,7 @@
 // With --review it holds #visualreview as well, and opens there (docs/VISUAL-REVIEW.md)
 // Handles exactly the module syntax used in src/: named and namespace imports, `export` declarations and
 // `export { a }` lists. It throws on anything else rather than guessing.
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url))), asked = process.argv.slice(2), review = asked.includes('--review'), out = resolve(asked.find(a => !a.startsWith('-')) || (review ? 'dist/koneru-review.html' : 'dist/koneru.html'));
@@ -34,7 +34,7 @@ function add(file) {
 const licences = () => readFileSync(resolve(root, 'THIRD_PARTY_NOTICES.md'), 'utf8').split('MIT License\n').slice(1).map(t => 'MIT License\n' + t.split('\n## ')[0].trim()).join('\n\n');
 add(resolve(root, 'src/main.js'));
 const said = resolve(root, 'assets/audio/voice'), voices = Object.fromEntries(readdirSync(said).filter(f => f.endsWith('.mp3')).map(f => [f.slice(0, -4), readFileSync(resolve(said, f)).toString('base64')])); // a page opened from a disk cannot fetch
-const art = {}; for (const pack of ['valley', 'ui']) for (const f of readdirSync(resolve(root, 'assets/illustrated', pack))) { const kind = f.split('.').pop(); if (kind === 'png' || f === 'manifest.json') art[`assets/illustrated/${pack}/${f}`] = `data:${kind === 'png' ? 'image/png' : 'application/json'};base64,${readFileSync(resolve(root, 'assets/illustrated', pack, f)).toString('base64')}`; }
+const art = {}; for (const pack of readdirSync(resolve(root, 'assets/illustrated')).filter(d => !['trial', 'incoming'].includes(d) && statSync(resolve(root, 'assets/illustrated', d)).isDirectory())) for (const f of readdirSync(resolve(root, 'assets/illustrated', pack))) { const kind = f.split('.').pop(); if (kind === 'png' || f === 'manifest.json') art[`assets/illustrated/${pack}/${f}`] = `data:${kind === 'png' ? 'image/png' : 'application/json'};base64,${readFileSync(resolve(root, 'assets/illustrated', pack, f)).toString('base64')}`; }
 const html = readFileSync(resolve(root, 'index.html'), 'utf8').replace(/<link rel="modulepreload"[^>]*>\n/g, '')
   .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${readFileSync(resolve(root, 'style.css'), 'utf8').replace(/url\("([^"]+\.woff2)"\)/g, (_, f) => `url("data:font/woff2;base64,${readFileSync(resolve(root, f)).toString('base64')}")`)}</style>`)
   .replace('<script type="module" src="src/main.js"></script>', () => `<script type="application/json" id="voices">${JSON.stringify(voices)}</script>\n<script type="application/json" id="art">${JSON.stringify(art)}</script>\n<script>\n/* KONERU. Renderer adapted from Pixel Plays, Copyright (c) 2026 Amir Mushich.\nEffects adapted from PixelFX, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez.\nSound maker adapted from ZzFX, Copyright (c) 2019 Frank Force.\n${licences()}\n*/\n'use strict';

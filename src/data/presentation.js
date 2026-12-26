@@ -5,7 +5,7 @@ export const ART_STYLE = {
   illustrated: ['Illustrated', 'Painterly pixel art'],
   anytime: 'Switch art styles anytime during your journey.',
   key: 'Press G to switch while you play.',
-  partly: 'One place is painted so far. The rest is Classic for now.',
+  partly: 'Every place you walk through is painted. The title and the short films stay Classic.',
   here: 'This place isn’t painted yet, so it’s shown in Classic for now.',
   loading: 'Getting the paintings ready…',
   failed: 'The paintings didn’t load, so this is Classic for now. Choose Illustrated to try again.',

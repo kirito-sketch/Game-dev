@@ -13,7 +13,7 @@ import { makeStage, visible } from '../stage.js';
 import { lay } from '../look/light.js';
 import { makeWater, KINDS, BRIM } from '../water.js';
 export const ART = ['village', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it
-export const SCENERY = [['platform', -9.4, 10.2, 1], ['haystack', -2, 12.4, 1], ['cart', 3.4, 10.8, 1, true], ['neem', -9, -15, 0.9], ['banyan', 12.6, -17, 0.9], ['stones', -9.4, -3.6, 0.6], ['flat', -13, 0.9, 0.6], ['stones', 0.6, 0.9, 0.6, true], ['flat', 3.6, 4.1, 0.7], ['green', -6.6, -4, 0.7], ['dry', 0.8, -4.4, 0.7], ['pots', 12.4, 4.4, 0.9], ['bench', 14.2, 4.9, 1]]; // painted things that only it stands about, out of reach: what, where, how large, mirrored, how high up
+export const SCENERY = [['platform', -9.4, 10.2, 1], ['haystack', -2, 12.4, 1], ['cart', 3.4, 10.8, 1, true], ['neem', -9, -15, 0.9], ['banyan', 12.6, -17, 0.9], ['stones', -12.6, -3, 0.6], ['flat', -13, 1.9, 0.6], ['stones', -0.2, 1.7, 0.6, true], ['green', -6.6, -4, 0.7], ['dry', 0.8, -4.4, 0.7], ['pots', 12.4, 4.4, 0.9], ['bench', 14.2, 4.9, 1]]; // painted things that only it stands about, out of reach: what, where, how large, mirrored, how high up
 const { noise, hash, clamp, rgb } = R;
 export const RECT = { x: -290, y: -200, w: 920, h: 700 }, STONE = [.9, -1.5], BEND = [11, 3.4], GATE = [-7, 1.4], HERS_AT = [-.4, -.95], MOUTH = [11, .5], HOUSE = { x0: 8.4, y0: -5.4, x1: 14.6, y1: -.2 };
 // [x0, y0, x1, y1, when it fills, from 0 to 1]

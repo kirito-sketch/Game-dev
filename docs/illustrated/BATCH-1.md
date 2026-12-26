@@ -1,5 +1,7 @@
 # Batch 1: pictures to make first
 
+**Done, 26 December 2026.** Art pack 01 brought the rest. What is still wanted is in [the production list](ASSET-PRODUCTION-LIST.md).
+
 For whoever paints them. The Hidden Valley, as approved, is the standard. Every other size is in [ASSET-PRODUCTION-LIST.md](ASSET-PRODUCTION-LIST.md).
 
 ## Step 1: one row, to see if it holds

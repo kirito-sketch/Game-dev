@@ -50,7 +50,7 @@ Approved by Arun on 26 December 2026 and rolled out to every place and the title
 
 **Decided the same day: Illustrated becomes the default once it is complete and approved. Classic stays as a choice, and its characters are redesigned after that, not before. See [ART-DIRECTION.md](ART-DIRECTION.md).**
 
-Asked for by Arun on 26 December 2026. Classic is the approved game, unchanged; the commit to go back to is `5021a26`. Illustrated is painted, and so far only the Hidden Valley is. Arun approved the valley the same day. Next: pictures are made in the order of [the production list](illustrated/ASSET-PRODUCTION-LIST.md), and each place is added as [described](illustrated/ARCHITECTURE.md). What was built and measured: [REVIEW.md](illustrated/REVIEW.md).
+Asked for by Arun on 26 December 2026. Classic is the approved game, unchanged; the commit to go back to is `5021a26`. Illustrated is painted. Arun approved the Hidden Valley the same day, and the other seventeen places followed in one run from art pack 01: [MILESTONE-1.md](illustrated/MILESTONE-1.md). It is on `development`, waiting for his approval. How it is built: [ARCHITECTURE.md](illustrated/ARCHITECTURE.md).
 
 ## Decisions taken without asking
 
@@ -72,7 +72,7 @@ Asked for by Arun on 26 December 2026. Classic is the approved game, unchanged; 
 
 Nothing of the story is left to build. What waits:
 
-- The first batch of Illustrated pictures: [BATCH-1.md](illustrated/BATCH-1.md).
+- Arun's review of the whole Illustrated Edition, then the change of default. What is left to polish: [MILESTONE-1.md](illustrated/MILESTONE-1.md).
 - Changes from Arun after playing the released campaign. See [CAMPAIGN-REVIEW.md](CAMPAIGN-REVIEW.md).
 - First-time players with `#playtest`, then changes to difficulty and words.
 - Safari, Firefox and real devices.

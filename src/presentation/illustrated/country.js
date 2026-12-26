@@ -190,8 +190,10 @@ export function countryArt(p, place) {
   };
 }
 // rock in the dark round a hall. Always the same for the same room, dimmer than anything near him, and never where anybody can walk
-const DIM = [.62, .66, .78], roundHall = p => (stage, [x0, y0, x1, y1]) => {
-  const seed = Math.abs(x0 * 7 + y1 * 13), at = (name, x, y, k = 1, flip = false) => { const s = toned(sized(flip ? mirror(p[name]) : p[name], k), DIM); stage.near(x, y, s.w / R.S * .8, s.h / R.S, () => stand(s, x, y, { lift: 0 })); }, r = n => hash(seed, n);
+const DIM = [.62, .66, .78], FAINT = [.4, .46, .62], roundHall = p => (stage, [x0, y0, x1, y1]) => {
+  const seed = Math.abs(x0 * 7 + y1 * 13), at = (name, x, y, k = 1, flip = false, tone = DIM) => { const s = toned(sized(flip ? mirror(p[name]) : p[name], k), tone); stage.near(x, y, s.w / R.S * .8, s.h / R.S, () => stand(s, x, y, { lift: 0 })); }, r = n => hash(seed, n);
   for (let n = 0, x = x0 - 1 + r(1) * 2; x < x1; x += 4.6 + r(n + 2) * 2.4, n++) at(n % 3 === 2 ? 'bank-a' : 'spires', x + 6.4, y1 + 11 + r(n + 30) * 1.8, .8 + r(n + 60) * .35, r(n + 80) > .5);
+  // farther still, what others built: an arch, a stair, a doorway, almost gone into the dark
+  for (let n = 0, x = x0 - 6; x < x1 + 2; x += 8.5 + r(n + 100) * 3, n++) at(['ruin', 'steps', 'mouth'][(n + Math.floor(seed)) % 3], x + 11, y1 + 17 + r(n + 110) * 2, .8, r(n + 120) > .5, FAINT);
   for (let n = 0, y = y0; y < y1 + 2; y += 4.8 + r(n + 12) * 2, n++) at(n % 3 === 1 ? 'bank-b' : 'spires', x1 + 11 + r(n + 40) * 1.6, y + 5.4, .8 + r(n + 70) * .35, r(n + 90) > .5);
 };

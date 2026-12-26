@@ -28,5 +28,7 @@ export function pack(folder) {
   p.promise.catch(() => { if (packs.get(folder) === p) packs.delete(folder); }); return p.promise;
 }
 export function release(folder) { if (Array.isArray(folder)) return folder.forEach(release); const p = packs.get(folder); if (p && --p.users <= 0) packs.delete(folder); }
+// several packs that are only of use together: all of them, or none is kept
+export async function together(folders) { const got = await Promise.allSettled(folders.map(pack)), bad = got.find(g => g.status === 'rejected'); if (!bad) return got.map(g => g.value); folders.forEach((f, n) => { if (got[n].status === 'fulfilled') release(f); }); throw bad.reason; }
 export const unload = () => packs.clear();
 export const held = () => [...packs.keys()];

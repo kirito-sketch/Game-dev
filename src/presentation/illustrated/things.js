@@ -43,6 +43,7 @@ export function makeThings(p, { once, parched, wet, rampOf }) {
   // under the hill
   add('shrine', 'shrine', (x, y) => stood(p.shrine, x, y, .8, 2, { deep: .4 })); add('motor', 'motor', (x, y) => { stand(p.motor, x, y, { deep: .4 }); R.boxShadow(x - .9, y - .5, x + .9, y + .5, 1); });
   add('pillar', 'pillar', (x, y, h, r) => { if (h < 2.6) return false; stood(fit('pillar', 1.12, false, h * R.S * ROW / p.pillar.h), x, y, r + .1, h, { deep: .4 }); });
+  add('fallen', 'fallen', (x, y) => stand(fit('fallen', .96, true), x, y, { deep: .3 }));
   add('yali', 'yali', (x, y, flip, h) => { stand(fit('yali', 1.05, flip < 0), x, y, { z: .2, deep: .3 }); R.box(x - .42, y - .42, 0, x + .42, y + .3, .3, C.granite, 3); R.boxShadow(x - .42, y - .42, x + .42, y + .3, h); });
   add('elephants', 'frieze', (x0, x1, y, z) => { const s = p.frieze, w = s.w / (R.S / Math.SQRT2); for (let x = x0; x + w * .8 < x1; x += w) onWall(s, x, y, z - 1.1, { mid: 0, foot: s.h - 1, lift: .05 }); });
   add('seated', 'seated', (x, y) => onWall(p.seated, x, y + .26, .52, { mid: p.seated.w >> 1, foot: p.seated.h - 1 }));

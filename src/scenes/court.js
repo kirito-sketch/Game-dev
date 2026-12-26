@@ -9,7 +9,7 @@ import * as K from '../carving.js';
 import { newPerson, drawPerson } from '../characters.js';
 import { makeHall, circle, box, lampAt } from '../hall.js';
 import { BRIM } from '../water.js';
-import { LOOK } from '../look.js';
+import { LOOK, own } from '../look.js';
 import { GRANITE } from '../granite.js';
 import { kept } from '../tale.js';
 export const ART = ['halls', 'court', 'cast', 'cast-2']; // what the Illustrated Edition fetches for it

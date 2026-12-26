@@ -6,10 +6,16 @@ Decided by Arun on 26 December 2026. See [ART-DIRECTION.md](ART-DIRECTION.md). I
 
 - [x] Approve the Hidden Valley and Vinay as the standard.
 - [x] Vinay walking south-east: approved.
-- [ ] Vinay walking north-west: first strip tried. [Frames 1, 4 and 7, and the arms in 2 and 8, to be made again](illustrated/WALK-REVIEW-NW.md).
+- [x] Vinay walking north-west: the second strip, with its small faults put right in code.
 - [x] South-west and north-east are mirrored, as the standing pictures are. Decided by Arun, 26 December 2026.
-- [ ] The painted walk in ordinary play, once all four directions are there. Then the rest of his movement.
-- [ ] Every other place, person and thing in [the list](illustrated/ASSET-PRODUCTION-LIST.md).
+- [x] The painted walk in ordinary play, in all four directions, with the head he has when he stands.
+- [x] Art pack 01 cut again from the original sheets into nine packs, 0.9 MB together. [What was used, what was not and why](illustrated/ART-REPORT.md).
+- [x] All eighteen places painted, and the village after the rains.
+- [x] Sixteen people and six kinds of animal painted, on reusable joints.
+- [x] Depth under and round the halls: a flooded cistern, rock, far arches and stairs.
+- [x] [Pictures of every place in both editions, recordings, measurements and what is left to polish](illustrated/MILESTONE-1.md).
+- [ ] Arun: play all six chapters in Illustrated.
+- [ ] Real devices, Safari and Firefox.
 - [ ] Arun: approve the complete Illustrated Edition.
 - [ ] Make Illustrated the default. Classic stays as a choice.
 - [ ] Redesign the Classic characters from their Illustrated counterparts. **Not to be started before the approval above.**
@@ -25,9 +31,7 @@ On `development` only. [What was built, measured and still wanting](illustrated/
 - [x] `#compare`: both editions at once, with a line to drag.
 - [x] The list of every picture still needed, for all six chapters.
 - [x] Arun approved the valley as the standard to carry on from.
-- [ ] [The first batch of pictures](illustrated/BATCH-1.md).
-- [ ] Painted frames for Vinay's movement. South-east walk tried in `#steps`: [approved](illustrated/WALK-REVIEW.md).
-- [ ] The other seventeen places.
+- [x] The other seventeen places, and Vinay's painted walk: checkpoint 21.
 - [ ] Comfort judged by people, in both editions.
 
 ## Checkpoint 19: the look, camera and sound of play (approved, 26 December 2026, not released)

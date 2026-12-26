@@ -6,7 +6,7 @@ December 2026, on `development`. **The valley was approved by Arun on 26 Decembe
 
 `node tools/serve.mjs`, open `http://127.0.0.1:5173`. Art Style is on the title and in Settings, and G turns between the editions while playing. The valley is in Chapter II; `/#compare` goes straight to it with both editions side by side.
 
-Everywhere but the valley, Illustrated shows Classic and says so, once, as a note.
+This is the review of the valley alone. The other places followed: [MILESTONE-1.md](MILESTONE-1.md).
 
 ## What is painted
 

@@ -1,6 +1,6 @@
 # Finishing the Illustrated Edition: the plan
 
-Proposed 26 December 2026, waiting for Arun's yes. It replaces painting frame by frame. The old list (`ASSET-PRODUCTION-LIST.md`) asks for 132 assets, 1,788 single pictures. This plan needs about 70.
+Approved by Arun and carried out on 26 December 2026: [MILESTONE-1.md](MILESTONE-1.md). It replaces painting frame by frame. The old list (`ASSET-PRODUCTION-LIST.md`) asks for 132 assets, 1,788 single pictures. This plan needs about 70.
 
 ## Where the 1,788 go
 

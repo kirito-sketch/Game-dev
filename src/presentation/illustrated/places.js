@@ -3,13 +3,13 @@
 import { AS_FILMED } from '../../look.js';
 import * as R from '../../renderer.js';
 import { lookFor, PAINTED } from '../../look/index.js';
-import { pack } from '../asset-loader.js';
+import { together } from '../asset-loader.js';
 import { countryArt } from './country.js';
 import { makeHero } from './hero.js';
 export const PACK = 'assets/illustrated/valley', packs = place => ['valley', 'vinay', ...(place.ART || [])].map(n => 'assets/illustrated/' + n); // a place names what else it needs
 const looks = new Map(), soft = new Map(); // people as Classic makes them clearer, but nothing laid over a painted one
 export async function dress(place, trial) {
-  const list = packs(place), key = list.join(' '), got = await Promise.all(list.map(pack)), art = Object.assign({}, ...got), was = looks.get(key), same = was && got.every((g, i) => g === was.got[i]);
+  const list = packs(place), key = list.join(' '), got = await together(list), art = Object.assign({}, ...got), was = looks.get(key), same = was && got.every((g, i) => g === was.got[i]);
   const mine = same ? was.look : { ...AS_FILMED, ...PAINTED, id: `country ${key} `, fine: 2, dot: 2, grain: .16, art: countryArt(art, place) }; if (!same) looks.set(key, { got, look: mine });
   const boy = mine.art.things.person, his = place.WHO ? (S, p, t) => boy(p, t) : makeHero(art, trial);
   return { pack: list, hero: his, look: mine,

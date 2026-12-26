@@ -8,7 +8,7 @@ import * as FX from '../../effects.js';
 import { makeStage } from '../../stage.js';
 import { lay } from '../../look/light.js';
 import { BRIDGE, DOOR, SILL, GAP, FRONT, COMPASS, WEDGE, REST, HOME, SHAPE, river, drawStone, carry } from '../../scenes/valley.js';
-import { pack } from '../asset-loader.js';
+import { together } from '../asset-loader.js';
 import { ILLUSTRATED_LOOK, illustratedLook } from './look.js';
 import { grass, earth, flags, blocks, bank, clump, trailing, pool, water, torn, ink, ROCK, FLAG, MOSS, GRASS, FLOWER, WATER } from './paint.js';
 import { makeHero } from './hero.js';
@@ -168,5 +168,5 @@ function light(S, t, player, his) {
 }
 // fetches the pictures, and gives back how this place is to be drawn
 export async function dress(trial) {
-  const [own, his, cast, more] = await Promise.all(PACKS.map(pack)); art = prepare(own); const person = makeCast({ ...cast, ...more }); ILLUSTRATED_LOOK.art.things = { person }; return { pack: PACKS, hero: makeHero({ ...art, ...his }, trial), look: ILLUSTRATED_LOOK, worn: illustratedLook, open: () => build(art), drawActors, over, light, carry };
+  const [own, his, cast, more] = await together(PACKS); art = prepare(own); const person = makeCast({ ...cast, ...more }); ILLUSTRATED_LOOK.art.things = { person }; return { pack: PACKS, hero: makeHero({ ...art, ...his }, trial), look: ILLUSTRATED_LOOK, worn: illustratedLook, open: () => build(art), drawActors, over, light, carry };
 }

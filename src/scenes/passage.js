@@ -3,7 +3,7 @@
 // The way in is through the west wall. Story logic is in passage-story.js; how water behaves is in water.js.
 import { PALETTE as C, PEOPLE } from '../config.js';
 import * as R from '../renderer.js';
-import { LOOK } from '../look.js';
+import { LOOK, own } from '../look.js';
 import * as L from '../countryside.js';
 import * as N from '../night.js';
 import * as T from '../terrain.js';
@@ -84,7 +84,7 @@ export function open() {
       stage.put(5.8, Y0 - .5, 7, Y0 + .4, 1.6, () => { for (let a = 6; a < 6.8; a += .045) for (let z = -.1; z < .64; z += .045) R.plot(a, Y0 - .3, z, R.rgb(18, 26, 38)); R.box(5.74, Y0 - .1, .6, 7.06, Y0 + .2, .86, C.granite, 3); lotus(6.4, Y0 + .04, 1.5, .075); });
       stage.put(-4.6, Y0, -.2, Y0 + .6, 3, relief); stage.put(ARCH.x0 - 1.2, Y0, 5.6, Y1, 3.7, brokenArch); stage.put(-7.8, Y0, -4.6, Y0 + 2.4, 4.4, () => {}); stage.put(-8, Y0, 9, Y0 + 2.2, 4.4, () => roots(ROOTS, Y0));
       for (const [x, y, h, r] of PILLARS) stage.near(x, y, .7, h, () => pillar(x, y, h, r));
-      stage.put(-4, 3, -1.4, 4.4, 1, () => { R.capsule([-3.5, 3.75, .34], [-1.9, 3.55, .34], .34, .34, C.granite, 'solid'); for (const q of [-3.1, -2.4]) R.capsule([q, 3.7, .34], [q + .08, 3.69, .34], .39, .39, C.granite, 'solid'); R.shadowBox(-3.6, 3.4, -1.8, 4, .6); }); // the top of a pillar, fallen
+      stage.put(-4, 3, -1.4, 4.4, 1, () => { if (own('fallen', -2.7, 3.7)) return R.shadowBox(-3.6, 3.4, -1.8, 4, .6); R.capsule([-3.5, 3.75, .34], [-1.9, 3.55, .34], .34, .34, C.granite, 'solid'); for (const q of [-3.1, -2.4]) R.capsule([q, 3.7, .34], [q + .08, 3.69, .34], .39, .39, C.granite, 'solid'); R.shadowBox(-3.6, 3.4, -1.8, 4, .6); }); // the top of a pillar, fallen
       for (const w of net.gate('feeder').ways) stage.near(w.x, w.y, 1, 1.4, () => W.gateFrame(w)); stage.near(...WHEEL, .4, 1, () => W.wheelPost(...WHEEL));
       for (let a = X0; a < X1; a += 1.5) if (bed.off(a + .7, Y1 + .1) > .7) stage.put(a, Y1, a + 1.4, Y1 + .5, .5, () => R.box(a, Y1 + .02, 0, a + 1.42, Y1 + .4, .3, C.granite, a));
       for (let b = Y0; b < Y1; b += 1.5) stage.put(X1, b, X1 + .5, b + 1.4, .5, () => R.box(X1 + .02, b, 0, X1 + .4, b + 1.42, .3, C.granite, b));

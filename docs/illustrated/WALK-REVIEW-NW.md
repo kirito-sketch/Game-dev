@@ -1,5 +1,7 @@
 # The painted walk, north-west, first strip
 
+**Closed.** The second strip is in the game: its small faults (the colour of one arm in three frames, the size of his head) are put right in `tools/art.py`, as Arun asked. What follows is the review of the first strip.
+
 26 December 2026. **Not approved. Three frames have to be made again, and an arm in two more.** It can be seen in `#steps` with the approved south-east walk. South-west and north-east are those two in a mirror.
 
 He looks right from behind: same boy, clothes, bag and size as the front. The legs do not take turns.

@@ -1,10 +1,13 @@
 // The list of pictures the Illustrated Edition still needs, for whoever paints them. Change it here, then run: node tools/inventory.mjs
 // It writes docs/illustrated/assets-needed.json for tools, and docs/illustrated/ASSET-PRODUCTION-LIST.md for people. Neither is fetched by the game.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 const S = 20, R2 = Math.SQRT2, COS = Math.sqrt(3) / 2; // pixels of an Illustrated picture for each world unit (src/renderer.js at fine 2)
 const LIGHT = { day: 'high and warm from the upper left, cool shadow falling to the lower right', night: 'dim and cool from the upper left, no lamp painted in (the game adds lamplight)', cave: 'dim and even, faint from above, no lamp painted in', indoor: 'warm from the window at the upper left' };
 const TOWARD = 'isometric, front face down-left, side face down-right', EITHER = 'isometric, and mirrored by the game', FRONT_L = 'straight front view; the game shears it on to a wall facing down-left', FLAT = 'seen from above at the game\'s angle, lying on the ground';
 const list = [], collections = {};
+// What art pack 01 brought (docs/illustrated/ART-REPORT.md says what became of each), and what was decided to stay in code or be made
+// from what there is. Only what is left is written out. The bus came, but facing the other way, so it is still on the list
+const pack = JSON.parse(readFileSync(new URL('../docs/illustrated/art-pack-01/slots.json', import.meta.url))), HAVE = new Set([...pack.filter(n => n !== 'bus'), 'vinay-walk', 'vinay-walk-lantern', 'vinay-talk', 'relief-signs', 'earth-red', 'fall-strands', 'foam', 'lamp-flames']);
 // a thing of w by d by h world units
 const sizeOf = (w, d, h) => [Math.ceil((w + d) / R2 * S / 2) * 2, Math.ceil(h * S * COS + (w + d) / R2 * S / 2)];
 function group(id, title, note, light, rows) { collections[id] = { title, note, assets: rows.map(r => r[0]) };
@@ -75,28 +78,20 @@ group('portraits', 'Pictures in dialogue and diary', 'Shown at 56 x 36 now, smal
 ]);
 
 /* ---------- write both ---------- */
+for (let n = list.length - 1; n >= 0; n--) if (HAVE.has(list[n].name)) list.splice(n, 1); for (const id in collections) { collections[id].assets = collections[id].assets.filter(n => !HAVE.has(n)); if (!collections[id].assets.length) delete collections[id]; }
 const names = new Set(list.map(a => a.name)); if (names.size !== list.length) throw new Error('two assets share a name');
 const SCENES = { I: ['velaneri', 'house'], II: ['field', 'fork', 'valley', 'cave'], III: ['passage', 'gallery', 'divide', 'pool'], IV: ['stand', 'yard', 'lesson'], V: ['court', 'gate'], VI: ['village', 'meadow', 'home'] }, every = Object.values(SCENES).flat();
 for (const a of list) for (const s of a.scenes) if (!every.includes(s) && !['title', 'every', 'scene'].includes(s)) throw new Error(`${a.name}: no scene ${s}`);
 for (const a of list) if (a.scenes[0] === 'every') a.scenes = every;
 const pictures = l => l.reduce((n, a) => n + a.frames * a.variants * (a.layer !== 'character' ? 1 : 2), 0), at = f => new URL('../docs/illustrated/' + f, import.meta.url);
-writeFileSync(at('assets-needed.json'), JSON.stringify({ about: 'Pictures still needed for the Illustrated Edition. Made by tools/inventory.mjs; change it there.', format: 'PNG, sRGB, 8-bit with alpha that is 0 or 255, no smoothing, no baked shadow on the ground', pixelsPerWorldUnit: S, vinayHeight: 64, done: { scenes: ['valley'], sprites: 'assets/illustrated/valley/manifest.json' }, collections, assets: list }, null, 1) + '\n');
+writeFileSync(at('assets-needed.json'), JSON.stringify({ about: 'Pictures still needed for the Illustrated Edition. Made by tools/inventory.mjs; change it there.', format: 'PNG, sRGB, 8-bit with alpha that is 0 or 255, no smoothing, no baked shadow on the ground', pixelsPerWorldUnit: S, vinayHeight: 64, done: { scenes: every, sprites: 'assets/illustrated/*/manifest.json', report: 'docs/illustrated/ART-REPORT.md' }, collections, assets: list }, null, 1) + '\n');
 const row = a => `| \`${a.name}\` | ${a.priority} | ${a.scenes.length === every.length ? 'everywhere' : a.scenes.join(', ')} | ${a.purpose} | ${a.width} x ${a.height} | ${a.anchor.join(', ')} | ${a.collision ? `${a.collision.w} x ${a.collision.d}` : 'none'} | ${a.frames}${a.fps ? ` at ${a.fps}` : ''} | ${a.variants} | ${a.layer} | ${a.replaces} |`;
 const count = p => { const l = list.filter(a => a.priority === p); return `${l.length} assets, ${pictures(l)} pictures`; };
 writeFileSync(at('ASSET-PRODUCTION-LIST.md'), `# What the Illustrated Edition still needs
 
-Made by \`tools/inventory.mjs\`, with \`assets-needed.json\` beside it for tools. Change the list there, not here. It holds ${list.length} assets and ${pictures(list)} single pictures, for the 17 places that are not painted yet and for what the Hidden Valley still lacks. The last chapters are named by place only; read \`docs/STORY.md\` before painting for them.
+Made by \`tools/inventory.mjs\`, with \`assets-needed.json\` beside it for tools. Change the list there, not here. It holds ${list.length} assets and ${pictures(list)} single pictures. Every place is painted: what came in art pack 01, and what became of it, is in [ART-REPORT.md](ART-REPORT.md). Nothing on this list stops anybody from playing.
 
-## Order
-
-| | What | How much |
-|---|---|---|
-| P0 | Vinay in motion, and the things he uses | ${count('P0')} |
-| P1 | Places and buildings, and the woman under the hill, who goes with him | ${count('P1')} |
-| P2 | Other people and animals | ${count('P2')} |
-| P3 | Small things and polish | ${count('P3')} |
-
-What to ask for first, ready to hand over: [BATCH-1.md](BATCH-1.md). Paint \`vinay-walk\` first. It is the largest gain in the whole game, because it is on the screen all the time and today his walk is the standing picture taken apart and moved by code. After that, the collections **Forest** and **Rock** finish the valley and nearly all of Chapters II and III.
+What helps most, in this order: Vinay running, then crouching, reaching and carrying, then the bus from the other side with a door that opens.
 
 ## For every picture
 
@@ -109,9 +104,5 @@ What to ask for first, ready to hand over: [BATCH-1.md](BATCH-1.md). Paint \`vin
 - Vinay is painted south-east and north-west. The game mirrors those for south-west and north-east, as Arun decided on 26 December 2026. Other people and animals need two, and the game mirrors them.
 
 ${Object.entries(collections).map(([id, c]) => `## ${c.title}\n\n${c.note}\n\nLight: ${[...new Set(list.filter(a => a.collection === id).map(a => a.light))].join('; or ')}.\n\n| Name | | Where | For | Size | Anchor | Footprint | Frames | Variants | Layer | Stands in for it now |\n|---|---|---|---|---|---|---|---|---|---|---|\n${list.filter(a => a.collection === id).map(row).join('\n')}`).join('\n\n')}
-
-## By chapter
-
-${Object.entries(SCENES).map(([c, s]) => `**Chapter ${c}**\n\n${s.map(id => { const l = list.filter(a => a.scenes.includes(id) && a.scenes.length < every.length); return `- \`${id}\`${id === 'valley' ? ' (painted, still wanting)' : ''}: ${l.map(a => a.name).join(', ')}`; }).join('\n')}`).join('\n\n')}
 `);
 console.log(`${list.length} assets, ${pictures(list)} pictures; ${['P0', 'P1', 'P2', 'P3'].map(p => p + ' ' + count(p)).join('; ')}`);

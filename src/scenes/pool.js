@@ -1,5 +1,6 @@
 // Scene 10, the memory pool. One deep pool and three sluices that look the same. One of them sends the water down an old channel under
 // the back wall, and the light it throws there shows what has been put in since. Story logic is in pool-story.js.
+import { own } from '../look.js';
 import { PALETTE as C, PEOPLE } from '../config.js';
 import * as R from '../renderer.js';
 import * as FX from '../effects.js';
@@ -28,7 +29,7 @@ const hall = makeHall({
     solid: [box(5.1, 2.6, 7.6, 3.3, 'fallen'), box(-6.2, 4.7, -3.9, 5.6, 'steps')],
     people: () => ({ thenRaghava: gone(kept(PEOPLE.raghava)), thenDev: gone(kept(LOOKS.devYoung)), manA: gone(kept(LOOKS.workman)), manB: gone(kept({ ...LOOKS.workman, shirt: [70, 118, 178] })) }),
     baked(stage) {
-      stage.put(5, 2.5, 7.8, 3.5, 1, () => { R.capsule([5.4, 2.95, .34], [7.4, 2.95, .34], .34, .34, C.granite, 'solid'); for (const q of [5.8, 6.6]) R.capsule([q, 2.95, .34], [q + .08, 2.95, .34], .39, .39, C.granite, 'solid'); R.shadowBox(5.2, 2.6, 7.5, 3.4, .6); }); // the fallen pillar, by the east sluice
+      stage.put(5, 2.5, 7.8, 3.5, 1, () => { if (own('fallen', 6.4, 2.95)) return R.shadowBox(5.2, 2.6, 7.5, 3.4, .6); R.capsule([5.4, 2.95, .34], [7.4, 2.95, .34], .34, .34, C.granite, 'solid'); for (const q of [5.8, 6.6]) R.capsule([q, 2.95, .34], [q + .08, 2.95, .34], .39, .39, C.granite, 'solid'); R.shadowBox(5.2, 2.6, 7.5, 3.4, .6); }); // the fallen pillar, by the east sluice
       stage.put(-6.3, 4.6, -3.8, 5.8, 1, () => { for (let k = 0; k < 4; k++) R.box(-6.1 + k * .55, 4.75 + (k === 2 ? .12 : 0), 0, -5.57 + k * .55, 5.6, .72 - k * .17, C.granite, 30 + k); }); // broken steps, by the south one
       stage.put(8.5, Y0 - .1, 9.7, Y0 + .4, 3.8, () => { for (let z = .3; z < 3.4; z += .36) { R.capsule([RUNGS - .28, Y0 + .22, z], [RUNGS + .28, Y0 + .22, z], .04, .04, C.steel, 'solid'); } for (const s of [-1, 1]) R.capsule([RUNGS + s * .28, Y0 + .16, .1], [RUNGS + s * .28, Y0 + .16, 3.5], .035, .035, C.steel, 'solid'); }); // iron, and not old
     },
