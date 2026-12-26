@@ -143,7 +143,37 @@ Pictures, all from the same camera positions: `docs/review/visual/`.
 
 B rather than A because A's single large move is the kind of thing some people will dislike, and it happens every few seconds on a long road. A is right for rooms and puzzles, so a later step could use it there. This is a judgement, not a measurement: please try A and B yourself on the Velaneri road.
 
-## 8. If approved: rolling out
+## 8. Rolled out
+
+Arun approved the recommended set on 26 December 2026. It is in the game for all six chapters and the title, on `development`. Nothing was merged to `main`.
+
+| What | How it is now |
+|---|---|
+| Artwork | Every place. Trees, rock, tiles, grass, cliffs, floors and dressed stone in broad areas, no dither |
+| Light | Each place has its own map, in its own file: brighter on the way, at doors, wheels and gates, darker at the rims |
+| Lamps | The edge of lamplight is soft lobes instead of grain. Without that, switching dither off showed rings |
+| People | Vinay a tenth larger with a clear outline, a lighter shirt in the dark. Whoever matters in a scene comes next |
+| Water | Bright wherever a puzzle or a clue is read from it. The thin line to the lotus carving is clearer than it was |
+| Green | The village after the rains is green again in the new style. Until then green stays scarce |
+| Camera | The wide one. Reduced Motion: a still view that melts to the next, with no scrolling |
+| Sound | Ambience first, everywhere. A piece carries on from place to place, and none is repeated within two and a half minutes |
+| Films | Unchanged. The opening, Amma's story and the ending were compared frame by frame with the released game: 91 frames, none different |
+
+Checked on 26 December 2026, in Chromium on a Linux container, not on a physical device:
+
+| Check | Result |
+|---|---|
+| Regression | 226 tests, all passing |
+| Frame rate at 1440 x 900 | 60.0 fps in all 17 places measured, 95th percentile gap 16.8 ms or less |
+| Our own work in a frame | Median 0.9 to 3.2 ms, 95th percentile 2.8 to 5.6 ms |
+| Memory | 18.6 MB, and 18.7 MB after thirty trips between two places |
+| Download before play | 793 KB |
+
+This is the Classic Edition from here on. See `docs/illustrated/`.
+
+The older look stays in the code, because the films are drawn in it and `#visualreview` compares against it.
+
+The plan that was followed:
 
 | Step | What | Check |
 |---|---|---|

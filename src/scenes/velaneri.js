@@ -3,6 +3,7 @@
 // years ago, when it was green, for the opening. open('after') is the green one again, to walk about in.
 import { PALETTE as C, PEOPLE, VIEW } from '../config.js';
 import { LOOK } from '../look.js';
+import { LIGHT } from '../look/light.js';
 import * as R from '../renderer.js';
 import * as P from '../props.js';
 import * as L from '../countryside.js';
@@ -300,11 +301,11 @@ function placeCountry() {
 }
 
 /* ---------- the place itself ---------- */
-let busOpen, busShut;
+const busses = {}; // [doors open, doors shut], in each look
 export function open(era = 'now') {
   const me = { era, water: [], cap: [], slab: [], trail: [] }, withMe = fn => (...a) => { const was = now; now = me; fn(...a); now = was; };
   me.stage = makeStage({
-    name: era === 'now' ? 'velaneri' : '',
+    lit: era === 'now' ? LIGHT.velaneri : LIGHT.green, clumped: true,
     rect: era === 'then' ? GREEN_RECT : VIEW.world, season: era === 'now' ? 'dry' : 'green',
     ground: withMe((stage, ...box) => { me.stage = stage; bakeGround(stage, ...box); }),
     place: withMe(stage => { me.stage = stage; placeVillage(); placeCountry(); }),
@@ -312,7 +313,7 @@ export function open(era = 'now') {
     clear: (x, y) => Math.abs(x) < 5 && y < -1 && trailDistance(x, y).d < .7, // keep the lane readable
   });
   me.drawAmbient = withMe((state, t, heroes) => inSeason(me.stage.season, () => drawAmbient(state, t, heroes)));
-  if (era === 'now') { busOpen = busOpen || P.busSprite(true); busShut = busShut || P.busSprite(false); }
+  if (era === 'now') busses[LOOK.id] = busses[LOOK.id] || [P.busSprite(true), P.busSprite(false)];
   return me;
 }
 const GREEN_RECT = { x: -130, y: -90, w: 640, h: 480 };
@@ -418,7 +419,7 @@ export function drawSpout(t) { // the leak: a broken thread of water into the ch
 // The bus, drawn on whole pixels and shown at its exact place, so it rolls instead of hopping. aboard: draws whoever is inside
 export function rideBus(bus, aboard) {
   const { length: L, half, height } = P.BUS, on = R.snapped(bus.x, bus.y, bus.bounce), x = bus.x + on.x, y = bus.y + on.y, a = R.project(x, y + half, 0), b = R.project(x + L, y - half, 0), c = R.project(x + L, y + half, 0), d = R.project(x, y - half, height + .7);
-  R.ride(0, [a.sx - 8, d.sy - 6, b.sx + 8, c.sy + 14], on, () => R.asActor(1, () => { R.drawSprite(bus.open ? busOpen : busShut, x + .01, y + .01, bus.bounce); if (aboard) aboard(); }));
+  R.ride(0, [a.sx - 8, d.sy - 6, b.sx + 8, c.sy + 14], on, () => R.asActor(1, () => { R.drawSprite(busses[LOOK.id][bus.open ? 0 : 1], x + .01, y + .01, bus.bounce); if (aboard) aboard(); }));
 }
 export const busShadow = bus => R.boxShadow(bus.x, bus.y - P.BUS.half, bus.x + P.BUS.length, bus.y + P.BUS.half, P.BUS.height);
 // is the bus anywhere in the picture? also used to know when it may be put away

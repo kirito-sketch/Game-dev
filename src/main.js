@@ -41,6 +41,7 @@ import { makeCamera, viewFor } from './camera.js';
 import { LINES, SPEAKERS } from './data/velaneri-dialogue.js';
 import { CHAPTER } from './data/opening.js';
 import { LOOK } from './look.js';
+import { lookFor, PAINTED } from './look/index.js';
 import { RECAP } from './data/guidance.js';
 import { PLACES, NEW_JOURNEY, UNKEPT, UNFETCHED, HINTS_OFF } from './data/interface.js';
 
@@ -70,7 +71,10 @@ let help = null, recap = 0, skipped = false, cut = false; // the help being give
 let paused = false, started = false, veil = 0, shift = null; // veil: how dark the picture is while going from one place to another
 let unit = 4, left = 0; // css pixels per game pixel
 const camera = makeCamera(calm), stats = { frames: [], work: [], bake: 0 };
-const open = id => opened[id] || (opened[id] = SCENES[id].place.open());
+const make = id => SCENES[id].place.open(), lent = (name, id) => lend(name, () => make(id)); // the films are drawn in the older way, so a place they borrow is built once more for them
+const open = id => opened[id] || (opened[id] = reviewing ? make(id) : R.wearing(PAINTED, () => make(id)));
+const darkness = () => mode !== 'play' || !SCENES[scene] ? 0 : place().NIGHT ? 1 : story && story.S && story.S.dusk ? Math.round(story.S.dusk * 6) / 8 : 0; let dressed = -1; // his shirt keeps clear of whatever light there is
+const dressUp = () => { dressed = darkness(); if (!reviewing) R.wear(lookFor(mode, dressed)); };
 const place = () => SCENES[scene].place;
 let guideNow = makeGuide(journey.learned, () => {});
 
@@ -97,7 +101,7 @@ let justIn = false; // he has only now come through a door, so it does not offer
 function enter(id, entry) {
   hush(); setPrompt(null); ready = false;
   scene = id; const def = SCENES[id], at = def.place.ENTRIES[entry] || null;
-  open(id).stage.enter(); for (const k in opened) if (k !== id && !def.beside.includes(k) && !(SCENES[k] && SCENES[k].beside.includes(id))) delete opened[k]; // only this place and the ones next to it stay built
+  dressUp(); open(id).stage.enter(); for (const k in opened) if (k !== id && !def.beside.includes(k) && !(SCENES[k] && SCENES[k].beside.includes(id))) delete opened[k]; // only this place and the ones next to it stay built
   player = newPerson(PEOPLE[def.place.WHO || 'vinay'], at ? at.x : 0, at ? at.y : 0, at ? at.yaw : Math.PI / 4);
   people = def.place.people(); FX.clearPuffs(); world = makeWorld(def.place); birds = id === 'velaneri' ? makeBirds() : []; bus = null;
   tap = marker = near = help = null; time = 0; ambientClock = 1; turned = -9; vx = vy = 0;
@@ -143,7 +147,7 @@ function showTitle() {
 }
 function startFilm(again) {
   replaying = again; skipped = false; mode = 'film'; frameUp(); ui.title.hidden = true; hideHud(true); document.body.dataset.mode = 'film'; paused = false; veil = 0;
-  hush(); setPrompt(null); setObjective(); lend('dry', open('velaneri'));
+  hush(); setPrompt(null); setObjective(); lent('dry', 'velaneri');
   film = makeFilm(OPENING, () => { filmed('opening', OPENING); subtitle(null); release(); if (replaying) showTitle(); else begin(); });
   $('skip').hidden = false; canvas.focus({ preventScroll: true });
 }
@@ -151,7 +155,7 @@ const filmed = (name, reel) => { noted('film', { name, at: Math.min(film.now, re
 // Amma's story, told in the middle of play. When it ends he is where he was, and the scene goes on
 function watchStory(then) {
   persist(); mode = 'film'; frameUp(); hideHud(true); document.body.dataset.mode = 'film'; hush(); setPrompt(null); tap = marker = near = help = null; vx = vy = 0; control = false;
-  lend('home', open('house'));
+  lent('home', 'house');
   film = makeFilm(FOLKLORE, () => {
     filmed('story', FOLKLORE); subtitle(null); release(); film = null; mode = 'play'; frameUp(); document.body.dataset.mode = 'play'; $('skip').hidden = true; hideHud(false); veil = 1;
     open(scene).stage.enter(); camera.snap(player); ambientClock = 1; control = true; then();
@@ -166,7 +170,7 @@ function endNow() {
 }
 function playEnding() {
   const reel = theEnd().ENDING; story = null; ready = false; mode = 'film'; frameUp(); ui.title.hidden = true; hideHud(true); document.body.dataset.mode = 'film'; paused = false; hush(); setPrompt(null); setObjective(); tap = marker = near = help = null; control = false; veil = 0;
-  lend('green', open('restored')); film = makeFilm(reel, () => { filmed('ending', reel); subtitle(null); release(); showFinale(); }); $('skip').hidden = false; canvas.focus({ preventScroll: true });
+  lent('green', 'restored'); film = makeFilm(reel, () => { filmed('ending', reel); subtitle(null); release(); showFinale(); }); $('skip').hidden = false; canvas.focus({ preventScroll: true });
 }
 function showFinale(credits = false) {
   ending = false; showTitle(); ui.title.hidden = true; $('skip').hidden = true;
@@ -372,6 +376,7 @@ function draw(dt) {
   R.dropRiders();
   if (mode === 'film') { film.draw(dt, camera); cover(); return show(); }
   if (mode === 'title') return drawTitle(dt);
+  if (darkness() !== dressed) dressUp();
   ambientClock += dt;
   const v = R.view, here = open(scene), t = calm.matches || LOOK.hold ? 1.2 : time, S = story.S;
   if (camera.apply() || ambientClock >= 1 / TIMING.ambientFps) {
@@ -443,7 +448,7 @@ function sign([x, y, z = 0]) {
 // the opening is framed closer than play, so that faces and hands can be read. One size of pixel throughout
 const closer = () => mode === 'film' ? innerWidth > innerHeight ? 1.42 : 1.25 : 1;
 function frameUp() { // the canvas always covers the window; a part-pixel of overhang is split between the two sides
-  const f = viewFor(innerWidth, innerHeight, window.devicePixelRatio || 1, closer());
+  dressUp(); const f = viewFor(innerWidth, innerHeight, window.devicePixelRatio || 1, closer());
   ratio = window.devicePixelRatio || 1;
   R.resize(f.w + 1, f.h + 1); unit = f.unit; left = f.left; // one more than fits, for the part of a pixel it slides
   canvas.width = f.w + 1; canvas.height = f.h + 1; // clears it, so draw again at once
@@ -513,12 +518,12 @@ function bakeAhead(ms) {
     if (open(scene).stage.bakeMore(c.x, c.y, ms)) return true;
     if (bus || moved || reviewing) return true; // the next place can wait until he stands still
     const ahead = story.ahead ? story.ahead() : null;
-    if (ahead === 'story') { lend('home', open('house')); return prepare(FOLKLORE, 0, ms); }
-    if (ahead === 'ending') { lend('green', open('restored')); return prepare(theEnd().ENDING, 0, ms); }
+    if (ahead === 'story') { lent('home', 'house'); return prepare(FOLKLORE, 0, ms); }
+    if (ahead === 'ending') { lent('green', 'restored'); return prepare(theEnd().ENDING, 0, ms); }
     return (ahead || SCENES[scene].beside).some(id => { if (!SCENES[id]) { need(SCENES, id).catch(() => {}); return false; } const all = Object.values(SCENES[id].place.ENTRIES), order = Object.keys(SCENES), e = order.indexOf(id) > order.indexOf(scene) ? all[0] : all[all.length - 1], p = R.project(e.x, e.y, 0); return open(id).stage.bakeMore(p.sx, p.sy, ms); });
   }
-  const p = R.project(velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y, 0), stop = () => { lend('dry', open('velaneri')); return opened.velaneri.stage.bakeMore(p.sx, p.sy, ms); };
-  if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lend('dry', open('velaneri')); return prepare(OPENING, 0, ms); }
+  const p = R.project(velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y, 0), stop = () => open('velaneri').stage.bakeMore(p.sx, p.sy, ms);
+  if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lent('dry', 'velaneri'); return prepare(OPENING, 0, ms); }
   if (film.reel !== OPENING) return prepare(film.reel, film.now, ms);
   return prepare(OPENING, film.now, ms) || stop();
 }

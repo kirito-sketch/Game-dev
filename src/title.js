@@ -4,6 +4,8 @@ import * as R from './renderer.js';
 import * as L from './countryside.js';
 import { paperBoat } from './props.js';
 import { makeStage } from './stage.js';
+import { lay } from './look/light.js';
+import { LOOK } from './look.js';
 import * as FX from './effects.js';
 const { hash, noise, rgb, shade, clamp, bayerAt } = R;
 
@@ -16,22 +18,22 @@ function sunk(x, y) {
   if (Math.min(ax, ay) < 1.05) { const n = Math.floor((RIM - q) / (TREAD / 2)) + 1; return Math.min(DEPTH, n * RISE / 2); }
   return Math.min(DEPTH, (Math.floor((RIM - q) / TREAD) + 1) * RISE);
 }
-const mix = (c, v, ix, iy) => { const k = v + (bayerAt(ix, iy) - .5) * .1; return rgb(c[0] * k, c[1] * k, c[2] * k); };
+const mix = (c, v, ix, iy) => { if (LOOK.art) return LOOK.art.mix(c, v, ix, iy); const k = v + (bayerAt(ix, iy) - .5) * .1; return rgb(c[0] * k, c[1] * k, c[2] * k); };
 function ground(stage, me, x0, y0, x1, y1) {
   for (let iy = y0; iy < y1; iy++) for (let ix = x0; ix < x1; ix++) {
-    const g = R.unproject(ix + .5, iy + .5), { x, y } = g, fine = hash(ix, iy), q = Math.max(Math.abs(x), Math.abs(y));
+    const g = R.unproject(ix + .5, iy + .5), { x, y } = g, fine = LOOK.art ? .51 : hash(ix, iy), q = Math.max(Math.abs(x), Math.abs(y));
     let h = 0, c, wall = false;
     if (q < RIM + 3) for (h = 0; h < DEPTH; h += .03) { const d = sunk(x - h * R.SINK, y - h * R.SINK); if (d <= h) { wall = h - d > .031 && d < h - .02; break; } }
     if (h > .02 || q < RIM) {
-      const px = x - h * R.SINK, py = y - h * R.SINK, onX = Math.abs(px) > Math.abs(py), along = onX ? py : px, course = Math.floor(along / .9 + Math.floor(h / RISE) * .5), joint = (along / .9 + Math.floor(h / RISE) * .5) - course < .05;
+      const px = x - h * R.SINK, py = y - h * R.SINK, onX = Math.abs(px) > Math.abs(py), along = onX ? py : px, course = Math.floor(along / .9 + Math.floor(h / RISE) * .5), joint = (along / .9 + Math.floor(h / RISE) * .5) - course < (LOOK.art ? .16 : .05);
       const wet = h > WATER - .55 ? .82 : 1, moss = noise(px * 1.1, py * 1.1) > .7 && h > .8;
       const face = Math.abs(sunk(px, py) - h) > .035;
-      const v = (face ? onX ? .5 : .74 : .94) * wet * (joint ? .8 : 1) + (hash(course, Math.floor(h / RISE) + (onX ? 9 : 0)) - .5) * .12 + (fine - .5) * .06;
+      const v = (face ? onX ? .5 : .74 : .94) * wet * (joint ? LOOK.art ? .92 : .8 : 1) + (hash(course, Math.floor(h / RISE) + (onX ? 9 : 0)) - .5) * .12 + (fine - .5) * .06;
       c = mix(moss ? [142, 138, 96] : [212, 176, 150], v, ix, iy);
       if (h > WATER || Math.max(Math.abs(x - WATER * R.SINK), Math.abs(y - WATER * R.SINK)) < POOL - .02) { const wx = x - WATER * R.SINK, wy = y - WATER * R.SINK; if (h >= WATER - .02) { me.water.push({ ix, iy, x: wx, y: wy }); h = WATER; } }
     } else {
       const coping = q < RIM + .75, path = Math.abs(x - y * .12 - 1) < 1.1 && y > RIM;
-      if (coping) c = mix([216, 184, 158], ((Math.abs(x) > Math.abs(y) ? y : x) / 1.1 + 40) % 1 < .05 ? .72 : .94 + (hash(Math.floor((Math.abs(x) > Math.abs(y) ? y : x) / 1.1), 4) - .5) * .12, ix, iy);
+      if (coping) c = mix([216, 184, 158], ((Math.abs(x) > Math.abs(y) ? y : x) / 1.1 + 40) % 1 < (LOOK.art ? .16 : .05) ? LOOK.art ? .86 : .72 : .94 + (hash(Math.floor((Math.abs(x) > Math.abs(y) ? y : x) / 1.1), 4) - .5) * .12, ix, iy);
       else {
         const grass = noise(x * .4, y * .4) * .7 + noise(x * 1.4, y * 1.4) * .3;
         c = !path && grass > .46 ? mix([148, 140, 74], .74 + (grass - .46) * .9 + (fine - .5) * .16, ix, iy) : mix([190, 130, 92], .86 + (noise(x * .8, y * .8) - .5) * .24 + (fine - .5) * .05, ix, iy);
@@ -43,7 +45,8 @@ function ground(stage, me, x0, y0, x1, y1) {
 }
 export function banyan(stage, { x, y } = BANYAN) { // a wide crown on many legs
   const clumps = [[0, 0, 7.6, 2.6], [-4, 1.2, 6.4, 2.3], [3.8, -.4, 6.5, 2.4], [-1.6, -2.8, 7.2, 2.2], [1.8, 2.6, 6.2, 2.1], [6.6, .8, 5.6, 1.8], [-6.6, .4, 5.5, 1.8], [-2.4, 3.6, 5.6, 1.7]], leaves = [];
-  for (let n = 0; n < 1500; n++) {
+  if (LOOK.art) leaves.push(...LOOK.art.neem(x, y, 1, clumps, [[58, 70, 44], [92, 100, 52], [128, 126, 60], [168, 152, 76]]));
+  else for (let n = 0; n < 1500; n++) {
     const [cx, cy, cz, r] = clumps[n % clumps.length], a = hash(n, 21) * 6.283, t = hash(n, 22) * 2 - 1, d = Math.cbrt(hash(n, 23)) * r, f = Math.sqrt(1 - t * t);
     const lx = x + cx + Math.cos(a) * f * d, ly = y + cy + Math.sin(a) * f * d, lz = cz + t * d * .6, tone = hash(n, 24) * .7 + t * d / r * .5 + (-Math.cos(a) * .2);
     const c = tone > .72 ? C.leafLight : tone > .2 ? C.leafMid : C.leafDeep;
@@ -63,7 +66,7 @@ export function banyan(stage, { x, y } = BANYAN) { // a wide crown on many legs
 export function open() {
   const me = { water: [] };
   me.stage = makeStage({
-    rect: RECT, ground: (stage, ...b) => ground(stage, me, ...b),
+    lit: lay({ front: 9, back: -9, pools: [[0, 0, 8, 8, 1.2]] }), rect: RECT, ground: (stage, ...b) => ground(stage, me, ...b),
     place(stage) {
       banyan(stage);
       for (const [k, x, y] of [['palmyra', -15, -2], ['palmyraShort', -17, 1], ['coconutTall', 13.5, -9], ['coconut', 17, -5], ['bush', -11.4, 6], ['scrub', 11.6, 4], ['bush', 12.4, -3], ['scrub', -10.6, -6], ['scrub', 5, 11.6], ['bush', -6, 12.4], ['scrub', 14, 9], ['tamarind', -20, 12], ['tamarind', 22, 3], ['scrub', -2, 14.4], ['bush', 9.6, 13], ['thorn', -14, 9.6]]) stage.plant(k, x, y);

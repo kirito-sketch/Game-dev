@@ -9,6 +9,8 @@ import * as D from '../depot.js';
 import * as FX from '../effects.js';
 import { newPerson } from '../characters.js';
 import { makeStage } from '../stage.js';
+import { LOOK } from '../look.js';
+import { lay, STEPS } from '../look/light.js';
 import { plain, mix } from '../terrain.js';
 const { noise } = R;
 
@@ -21,7 +23,7 @@ const inYard = (x, y) => x > YARD.x0 && x < YARD.x1 && y > YARD.y0 && y < YARD.y
 function ground(stage, x, y, ix, iy, fine) {
   if (inYard(x, y)) {
     const tyre = Math.min(Math.abs(y - 1.1), Math.abs(y - 2.4)) < .3 && noise(x * 1.6, y) > .3, line = Math.abs(y + 4.35) < .5 && x > -7.5 && x < 6.6, wet = Math.hypot(x + 8, (y + .8) * 1.3) < 1.4 + noise(x, y) * .7;
-    if (line) return mix(C.concrete, .82 + (noise(x, y * 2) - .5) * .1 + ((x + 40) % 1.6 < .08 ? -.16 : 0), ix, iy); // slabs over the pipes
+    if (line) return mix(C.concrete, .82 + (noise(x, y * 2) - .5) * .1 + ((x + 40) % 1.6 < (LOOK.art ? .2 : .08) ? LOOK.art ? -.1 : -.16 : 0), ix, iy); // slabs over the pipes
     return mix(C.laterite, .86 + (noise(x * .8, y * .8) - .5) * .2 + (fine - .5) * .08 - (tyre ? .14 : 0) - (wet ? .24 : 0), ix, iy);
   }
   const way = x > 12 && Math.abs(y - 1.7) < 1.7; if (!way && fine > .4 && noise(x * .45, y * .45) > .45) stage.tuft(ix, iy);
@@ -36,7 +38,7 @@ const board = (x, y, text) => { const w = text.length * .15 + .1; R.box(x - w, y
 const WIRES = [[YARD.x0, YARD.y0, YARD.x1, YARD.y0], [YARD.x0, YARD.y0, YARD.x0, YARD.y1], [YARD.x0, YARD.y1, GAP[0] - .9, YARD.y1], [GAP[0] + .9, YARD.y1, YARD.x1, YARD.y1], [YARD.x1, YARD.y0, YARD.x1, -.2], [YARD.x1, 3.6, YARD.x1, YARD.y1]];
 export const COVER = [[-9.8, 3.4, -5.8, 5.4], [-2.9, 3.6, -1.6, 5], [1.4, 3.7, 2.7, 4.8], [5.6, 3.4, 9.6, 5.4], [1.6, -1.8, 2.9, -.7], [STORE[0], STORE[1], STORE[2], STORE[3]], [TRUCK[0] - 2.8, TRUCK[1] - 1, TRUCK[0] + 2.9, TRUCK[1] + 1], HUT, PUMP]; // what a torch does not go through
 export function open() {
-  const stage = makeStage({ rect: { x: -210, y: -170, w: 780, h: 620 }, ground: plain(ground), place(stage) {
+  const stage = makeStage({ lit: lay({ steps: STEPS.HALL, front: 10, back: -10, trees: [[.7, .76, .86], [.8, .84, .95], [.9, .92, .98]], pools: [[-1, -3.8, 11, 3.2], [7.6, -.6, 5, 4], [-11, 7, 2.6, 5], [-6, 2, 8, 2.4, .7], [2, 2, 9, 2, .7]] }), rect: { x: -210, y: -170, w: 780, h: 620 }, ground: plain(ground), place(stage) {
     for (const w of WIRES) stage.put(Math.min(w[0], w[2]) - .1, Math.min(w[1], w[3]) - .1, Math.max(w[0], w[2]) + .1, Math.max(w[1], w[3]) + .1, 2, () => D.wire(...w));
     stage.put(...PUMP, 4.8, pumpHouse); stage.put(...HUT, 3.2, () => { D.tinShed(HUT[0], HUT[1], HUT[2], HUT[3], 2.5, { door: [-12, -11.1, 1.95], mark: false, colour: [150, 150, 140] }); R.box(-10.4, HUT[3], 1, -8.9, HUT[3] + .4, 1.1, C.wood, 2); R.face('y', HUT[3] + .03, -10.3, -9, 1.1, 1.95, () => R.rgb(255, 214, 130)); D.stencil(-9.7, HUT[3] + .06, 2.42, 'DISPATCH', R.rgb(60, 60, 76), .055); });
     stage.put(...STORE, 3.2, () => { D.tinShed(...STORE, 2.5, { open: true, mark: false }); D.crates(11.2, -8.3, 2); });
@@ -65,6 +67,7 @@ export function light(S, t) {
   if (g && g.torch) { const lit = R.rgb(255, 238, 170), edge = (a, r) => { const x = g.p.x + Math.cos(a) * r, y = g.p.y + Math.sin(a) * r; if (g.clear(x, y)) R.plot(x, y, .04, lit); }; for (let a = -g.half; a <= g.half; a += .02) if (Math.floor((a + 2) * 14) % 2) edge(g.yaw + a, g.reach); for (let r = .8; r < g.reach; r += .08) if (Math.floor(r * 3) % 2) for (const s of [-1, 1]) edge(g.yaw + s * g.half, r); } // how far his torch reaches
   if (S.spar) S.spar.marks(t); if (g && g.torch && g.seen > .15) R.stamp(g.p.x, g.p.y, 2.75, g.seen > .6 ? ['.r.', '.r.', '.r.', '...', '.r.'] : ['yy.', '..y', '.y.', '...', '.y.'], { r: R.rgb(255, 96, 72), y: R.rgb(255, 226, 140) }, 3);
 }
+export const NIGHT = true; // dark enough for his lighter shirt
 export const DUST = [150, 104, 88];
 const rect = ([x0, y0, x1, y1], id) => ({ x0, y0, x1, y1, id }), circle = (x, y, r, id) => ({ x, y, r, id });
 export const colliders = [...WIRES.map(w => rect([Math.min(w[0], w[2]) - .08, Math.min(w[1], w[3]) - .08, Math.max(w[0], w[2]) + .08, Math.max(w[1], w[3]) + .08], 'wire')), ...COVER.map(c => rect(c, 'cover')), rect([-8.4, -1.4, -7.9, -.9], 'pipe'), ...Object.values(HATCH).map(([x, y]) => rect([x - .55, y - .4, x + .55, y + .4], 'hatch')), ...Object.values(GAUGE).map(([x, y]) => circle(x, y, .3, 'gauge')), circle(-6.2, -4.2, .15, 'lamp'), circle(4.4, -4.2, .15, 'lamp'), circle(11.8, 6.6, .15, 'lamp'), rect([-10.4, -5.4, -8.9, -5], 'counter')];

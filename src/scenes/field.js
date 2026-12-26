@@ -8,6 +8,7 @@ import * as N from '../night.js';
 import * as FX from '../effects.js';
 import { newPerson } from '../characters.js';
 import { makeStage, visible } from '../stage.js';
+import { lay, STEPS } from '../look/light.js';
 import { plain, mix } from '../terrain.js';
 const { noise } = R;
 
@@ -30,7 +31,7 @@ function ground(stage, x, y, ix, iy, fine) {
   return mix(rocky > .72 ? C.laterite : way ? C.bund[2] : C.earth[2], .92 + (noise(x * .7, y * .7) - .5) * .22 + (fine - .5) * .06, ix, iy);
 }
 export function open() {
-  const stage = makeStage({ rect: { x: -170, y: -140, w: 710, h: 576 }, ground: plain(ground), place(stage) {
+  const stage = makeStage({ lit: lay({ steps: STEPS.HALL, front: 9, back: -13, trees: [[.62, .68, .82], [.8, .84, .95], [.9, .94, 1]], pools: [[3, 5.7, 13, 2.6], [-3, -9.6, 2.4, 6.6], [-2, -2, 9, 7, .7], [7.4, 2.6, 3, 3]] }), rect: { x: -170, y: -140, w: 710, h: 576 }, ground: plain(ground), place(stage) {
     for (let y = -6.5, n = 0; y < 3.9; y += 1.1, n++) for (let x = FIELD.x0 + .4; x < FIELD.x1 - .3; x += 3) stage.put(x, y - .3, Math.min(x + 3, FIELD.x1 - .3), y + .3, 1.6, () => N.millet(x, Math.min(x + 3, FIELD.x1 - .3), y, n * 13, trodden));
     const f = (x0, y0, x1, y1, s) => stage.put(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1), 1.4, () => L.fence(x0, y0, x1, y1, s));
     f(FIELD.x0, FIELD.y0, GAP.x0, FIELD.y0, 2); f(GAP.x1, FIELD.y0, FIELD.x1, FIELD.y0, 3); f(FIELD.x0, FIELD.y0, FIELD.x0, FIELD.y1, 4); f(FIELD.x1, FIELD.y0, FIELD.x1, FIELD.y1, 5); f(FIELD.x0, FIELD.y1, GATE.x0, FIELD.y1, 6); f(GATE.x1, FIELD.y1, FIELD.x1, FIELD.y1, 7);
@@ -63,6 +64,7 @@ export function light(S, t) {
   for (const b of S.boars) if (!b.gone) { const k = b.size, a = Math.cos(b.yaw), c = Math.sin(b.yaw); if (Math.sin(t * .7 + b.seed) > -.9) for (const s of [-.1, .1]) FX.mote(b.x + (a * 1 - c * s) * k, b.y + (c * 1 + a * s) * k, .82 * k, [255, 226, 140]); } // eyes, catching the light
   S.lamps.forEach((l, k) => FX.flame(l[0], l[1], l[2] - .1, t, k + 3, .55)); N.lanternFlame(S, t); FX.fireflies([-14, -15, 10, 9], 16, t, 2);
 }
+export const NIGHT = true; // dark enough for his lighter shirt
 export const DUST = [150, 112, 92];
 const rect = (x0, y0, x1, y1, id) => ({ x0, y0, x1, y1, id }), circle = (x, y, r, id) => ({ x, y, r, id }), F = FIELD;
 export const colliders = [

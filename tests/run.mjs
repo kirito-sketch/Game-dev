@@ -5,6 +5,7 @@ import { playerTests } from './player.mjs';
 import { playtestTests } from './playtest.mjs';
 import { labTests } from './lab.mjs';
 import { reviewTests } from './review.mjs';
+import { lookTests } from './look.mjs';
 import { passageTests } from './passage.mjs';
 import { campaignTests } from './campaign.mjs';
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
@@ -33,7 +34,7 @@ const st = p => p.evaluate(() => { const k = __koneru, s = k.story ? k.story.S :
 const talk = async p => { for (let n = 0; n < 90 && (await st(p)).talking; n++) { await p.waitForTimeout(110); await p.keyboard.press('e'); } };
 // the reunion comes before the puzzle, whatever the player goes to first
 const meet = async p => { await p.evaluate(() => __koneru.use('kavya')); await talk(p); await step(p, 1.7); await talk(p); await step(p, 1.8); };
-const place = (p, x, y) => p.evaluate(([x, y]) => { const k = __koneru; k.player.x = x; k.player.y = y; k.step(.05); }, [x, y]);
+const place = (p, x, y) => p.evaluate(([x, y]) => { const k = __koneru; k.player.x = x; k.player.y = y; k.camera.snap(k.player); k.step(.05); }, [x, y]);
 // a real mouse or touch event on an interactive object
 // if it is outside the camera's view, tap towards it first, as a player would
 async function tapThing(p, id, secs = 7, touch = false) {
@@ -193,18 +194,18 @@ const tests = [
     });
     ok(!r.bad.length, r.bad.slice(0, 3).join('; ')); ok(r.n > 150, `only ${r.n} places tried`); p.note = `${r.n} places, view reached ${r.edges}`; return p;
   })),
-  test('camera: dead zone, smooth follow, no trembling, whole pixels only', async () => {
+  test('camera: he has room to walk in, then the view goes with him, with no trembling, on whole pixels only', async () => {
     const p = await open(); await step(p, 3); // the bus and Kavya's first words are over
     const r = await p.evaluate(() => {
-      const k = __koneru, v = k.R.view, out = {}; k.player.x = 0; k.player.y = 2.2; k.step(4);
-      const still = [v.x, v.y]; k.player.x += .5; k.step(1); out.zone = v.x === still[0] && v.y === still[1];
-      k.player.x -= .5; k.step(1);
-      dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD' })); let px = v.x, back = 0, jump = 0; const rel = new Set();
-      for (let n = 0; n < 150; n++) { k.step(.001, 1 / 60); if (v.x < px) back++; jump = Math.max(jump, v.x - px); px = v.x; if (n > 110) rel.add(Math.floor(k.R.project(k.player.x, k.player.y, 1.3).sx) - v.x); }
-      dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD' })); Object.assign(out, { back, jump, wobble: rel.size, whole: Number.isInteger(v.x) && Number.isInteger(v.y), moved: v.x - still[0] });
+      const k = __koneru, v = k.R.view, out = {}; k.player.x = -8; k.player.y = 2.4; k.camera.snap(k.player); k.step(4); const say = (t, ...c) => c.forEach(code => dispatchEvent(new KeyboardEvent(t, { code })));
+      const still = [v.x, v.y]; k.player.x += 3; k.step(1); out.zone = v.x === still[0] && v.y === still[1];
+      k.player.x -= 3; k.step(1);
+      say('keydown', 'KeyD', 'KeyS'); let px = v.x, back = 0, jump = 0, most = -1e9, sway = 0;
+      for (let n = 0; n < 290; n++) { k.step(.001, 1 / 60); if (v.x < px) back++; jump = Math.max(jump, v.x - px); px = v.x; if (n > 60) { const at = Math.floor(k.R.project(k.player.x, k.player.y, 1.3).sx) - v.x; most = Math.max(most, at); sway = Math.max(sway, most - at); } } // on the picture he only ever goes forward, a rounded pixel aside
+      say('keyup', 'KeyD', 'KeyS'); Object.assign(out, { back, jump, sway, whole: Number.isInteger(v.x) && Number.isInteger(v.y), moved: v.x - still[0] });
       return out;
     });
-    ok(r.zone && !r.back && r.jump <= 2 && r.wobble <= 2 && r.whole && r.moved > 20, JSON.stringify(r)); return p;
+    ok(r.zone && !r.back && r.jump <= 2 && r.sway <= 1 && r.whole && r.moved > 20, JSON.stringify(r)); return p;
   }),
   test('foreground: leaves part round Vinay, and he can always be found', async () => {
     const p = await open(), r = await p.evaluate(() => { const k = __koneru, out = []; for (const [x, y] of [[-12.6, 9.6], [-6, -8], [-17, 3.4], [21, 3], [-1, -9.8], [-15.4, 4.2]]) { if (!k.world.free(x, y)) { out.push(`${x},${y} not walkable`); continue; } k.player.x = x; k.player.y = y; k.camera.snap(k.player); k.step(.3); const q = k.R.playerPixels(); if (q.seen + q.hidden < 90) out.push(`${x},${y}: ${JSON.stringify(q)}`); } return out; });
@@ -381,7 +382,7 @@ const tests = [
     for (let n = 0; n < 60 && (await st(p)).step === 'boars'; n++) { await p.evaluate(() => { const k = __koneru, b = k.story.S.boars.find(q => !q.out), a = Math.atan2(b.y + 7.9, b.x + 3.1), tx = b.x + Math.cos(a) * 1.4, ty = b.y + Math.sin(a) * 1.4, r = k.world.route(k.player.x, k.player.y, tx, ty); if (r) for (let t = 0; t < 40; t++) { const q = r[0]; if (!q) break; const d = Math.hypot(q[0] - k.player.x, q[1] - k.player.y); if (d < .15) { r.shift(); continue; } k.world.move(k.player, (q[0] - k.player.x) / d * .06, (q[1] - k.player.y) / d * .06); k.step(.018); } k.step(.05); }); }
     ok((await st(p)).step === 'tracks', 'the boars are out'); await step(p, 3); await tap('tracks', 9); await talk(p); ok((await st(p)).step === 'hill', 'hill'); await tap('hill', 7); ok(await at() === 'fork', 'fork');
     await place(p, .6, 1.2); await step(p, 8); ok((await st(p)).step === 'leaf', 'leaf'); await tap('leaf', 6); await talk(p); ok((await st(p)).step === 'listen', 'listen'); await blank('fork');
-    await tap('crack0', 6); await talk(p); ok((await st(p)).step === 'listen', 'not there'); await tap('crack2', 6); await talk(p); ok((await st(p)).step === 'listen', 'nor there'); await tap('crack1', 6); await talk(p); ok((await st(p)).step === 'tap', 'found');
+    await tap('crack0', 6); await talk(p); ok((await st(p)).step === 'listen', 'not there'); await place(p, await p.evaluate(() => __koneru.story.things.find(t => t.id === 'crack2').at()[0]), -1.6); await tap('crack2', 6); await talk(p); ok((await st(p)).step === 'listen', 'nor there'); await tap('crack1', 6); await talk(p); ok((await st(p)).step === 'tap', 'found');
     await tap('crack1', 6); await talk(p); ok((await st(p)).step === 'roots', 'three back'); await tap('roots', 6); await talk(p); for (let k = 0; k < 12 && await at() !== 'valley'; k++) await step(p, 1); ok(await at() === 'valley', 'valley'); await step(p, 6); await blank('valley');
     const go = await p.evaluate(() => __koneru.toPage(0, 1.2)); if (touch) await p.touchscreen.tap(...go); else await p.mouse.click(...go); await step(p, 5); for (let n = 0; n < 3 && (await st(p)).step === 'bridge'; n++) { const g = await p.evaluate(() => __koneru.toPage(0, -.4)); if (touch) await p.touchscreen.tap(...g); else await p.mouse.click(...g); await step(p, 4); }
     ok(['cross', 'door'].includes((await st(p)).step), 'on the bridge'); await talk(p);
@@ -455,7 +456,7 @@ const tests = [
   }),
   /* ---------- somebody who does not know the answers ---------- */
   ...playerTests({ test, open, step, st, talk, meet, place, tapThing, ok, resumed, ALL }).map(t => ({ ...t, player: true })),
-  ...playtestTests({ test, step, ok, URL_, browser }), ...labTests({ test, ok, step, URL_, browser }), ...reviewTests({ test, ok, step, URL_, browser }), ...passageTests({ test, open, step, st, talk, ok, resumed }), ...campaignTests({ test, open, step, st, talk, ok, resumed }),
+  ...playtestTests({ test, step, ok, URL_, browser }), ...labTests({ test, ok, step, URL_, browser }), ...reviewTests({ test, ok, step, URL_, browser }), ...lookTests({ test, ok, step, URL_, browser }), ...passageTests({ test, open, step, st, talk, ok, resumed }), ...campaignTests({ test, open, step, st, talk, ok, resumed }),
   /* ---------- the lotus door ---------- */
   ...[true, false].map(mouse => test(`the lotus door, ${mouse ? 'mouse' : 'keyboard, reduced motion, sound off'}: bridge, compass, chamber, two drawings, the stranger, once`, async () => {
     const p = await open(mouse ? {} : { reducedMotion: 'reduce' }, { save2: { scene: 'valley', x: 0, y: -.8, journal: true, clues: ['page', 'map'], scenes: { velaneri: { step: 'done', met: { kavya: 1, fold: 1 } }, valley: { step: 'cross', met: { came: 1 } } } } });
@@ -529,10 +530,10 @@ const tests = [
     const p = await open({ viewport: { width: w, height: h }, deviceScaleFactor: dpr }), r = await p.evaluate(() => {
       const K = __koneru, cv = document.getElementById('game'), rds = document.querySelectorAll('.rider'), bad = []; let n = 0;
       const fire = (t, c) => cv.dispatchEvent(new KeyboardEvent(t, { code: c, key: c, shiftKey: c === 'ShiftLeft', bubbles: true }));
-      for (const [name, keys] of [['walk', ['KeyD']], ['run', ['KeyD', 'ShiftLeft']], ['diagonal', ['KeyD', 'KeyS']]]) {
-        K.player.x = name === 'diagonal' ? -3 : -12; K.player.y = name === 'run' ? 3.4 : 2; K.camera.snap(K.player); keys.forEach(c => fire('keydown', c)); const W = [], V = [];
-        for (let i = 0; i < 100; i++) {
-          K.step(1 / 60, 1 / 60); if (i < 40) continue; const q = K.toPage(0, 0, 0), all = K.R.lifted(), l = all.pop(), m = rds[all.length].getBoundingClientRect(), on = K.R.snapped(K.player.x, K.player.y, 0), u = m.width / l.w;
+      for (const [name, keys, from] of [['walk', ['KeyD', 'KeyS'], [-13, 2.2]], ['run', ['KeyD', 'KeyS', 'ShiftLeft'], [-13, 3.2]], ['back', ['KeyA', 'KeyW'], [8, 2.2]]]) {
+        [K.player.x, K.player.y] = from; K.camera.snap(K.player); keys.forEach(c => fire('keydown', c)); const W = [], V = [], settled = name === 'run' ? 130 : 230; // he has room to walk in before the view goes with him
+        for (let i = 0; i < settled + 60; i++) {
+          K.step(1 / 60, 1 / 60); if (i < settled) continue; const q = K.toPage(0, 0, 0), all = K.R.lifted(), l = all.pop(), m = rds[all.length].getBoundingClientRect(), on = K.R.snapped(K.player.x, K.player.y, 0), u = m.width / l.w;
           W.push(q); V.push([m.left + (on.sx - l.x + on.ex) * u - q[0], m.top + (on.sy - l.y + on.ey) * u - q[1]]);
         }
         keys.forEach(c => fire('keyup', c)); K.step(.4);

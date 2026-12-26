@@ -10,6 +10,7 @@ import * as FX from '../effects.js';
 import * as W from '../waterworks.js';
 import { newPerson } from '../characters.js';
 import { makeStage } from '../stage.js';
+import { lay, STEPS } from '../look/light.js';
 import { makeWater, BRIM, DEPTH } from '../water.js';
 import { GRANITE, DARK, MOSS, LIME, HILL, lotus, wall, archway, surround, pillar, roots } from '../granite.js';
 import { print } from './cave.js';
@@ -60,16 +61,16 @@ const ROOTS = [[-6.6, .5, 7], [-5.9, .28, 3], [.9, .34, 5], [1.5, .22, 9], [7.6,
 export function open() {
   const hole = (a, z) => HOLES.some(([x, h]) => Math.abs(a - x) < .3 && Math.abs(z - h) < .24) || inWay(a, z) || Math.abs(a - 6.4) < .4 && z < .62, west = (a, z) => inDoor(a, z) || Math.abs(a - 1.1) < .36 && z < .5;
   bed.fresh();
-  const stage = makeStage({ rect: RECT,
+  const stage = makeStage({ rect: RECT, lit: lay({ steps: STEPS.HALL, pools: [[-5.4, 1.2, 4, 3.4], [WHEEL[0], WHEEL[1], 3, 2.6], [6.4, -2, 3, 4], [-2.3, -3.4, 3, 2.6], [(WAY[0] + WAY[1]) / 2, Y0 + 1, 3, 3], [X0 + 1, (DOOR[0] + DOOR[1]) / 2, 3, 3], [1, ROAD, 9, 1.8, .7]] }),
     ground: T.carved({ deep: bed.deep, max: DEPTH, near: bed.near,
       top: (stage, x, y, ix, iy, fine) => {
         if (!inside(x, y)) return T.mix(DARK, .8 + noise(x * .5, y * .5) * .32 + (fine - .5) * .12, ix, iy);
-        bed.note(ix, iy, x, y, 0); const e = bed.off(x, y), row = Math.floor(y / 1.3), u = x / 1.9 + row % 2 * .5, seam = Math.abs(y / 1.3 - Math.round(y / 1.3)) < .035 || Math.abs(u - Math.round(u)) < .024, d = given(x, y), n = noise(x * 1.1 + 4, y * 1.1);
+        bed.note(ix, iy, x, y, 0); const e = bed.off(x, y), s = T.slab(x, y, 1.3, 1.9), d = given(x, y), n = noise(x * 1.1 + 4, y * 1.1);
         if (d < 1.15 && e > .16 && n + (1.15 - d) * .34 > .86) return T.mix(MOSS, .78 + fine * .32, ix, iy);
         const old = e > .2 && e < .62 && x > -3.4 && noise(x * .9, y * 2.4) > .42 + (e - .2) * .5; // lime left along the dry channel, thickest towards the arch
         if (Math.hypot(x - 6.4, (y + 2.6) * .75) < 1.15 + n * .5 && e > 0) return T.mix(GRANITE, (e < .22 ? .74 : .58) + (fine - .5) * .08, ix, iy); // damp, below the gate
         if (old) return T.mix(LIME, .74 + (fine - .5) * .1, ix, iy);
-        return T.mix(GRANITE, (e < .2 ? 1 : seam ? .6 : .82) + (hash(Math.floor(u + .5), row) - .5) * .1 + (noise(x * .8, y * .8) - .5) * .2 + (e >= .2 && e < .27 ? -.2 : 0) + (fine - .5) * .08, ix, iy);
+        return T.mix(GRANITE, (e < .2 ? 1 : .82 - s.dark) + (hash(s.col, s.row) - .5) * .1 + (noise(x * .8, y * .8) - .5) * .2 + (e >= .2 && e < .27 ? -.2 : 0) + (fine - .5) * .08, ix, iy);
       },
       cut: (px, py, h, steep, onX, ix, iy, fine) => { bed.note(ix, iy, px + h * R.SINK, py + h * R.SINK, h); return T.mix(GRANITE, (steep ? onX ? .44 : .62 : .58) + (noise(px * 3, py * 3) - .5) * .14 + (fine - .5) * .1 + (!steep && hash(Math.floor(px * 7), Math.floor(py * 7)) > .93 ? .18 : 0), ix, iy); } }),
     place(stage) {
@@ -115,6 +116,7 @@ export function light(S, t) {
 }
 
 /* ---------- walking in it ---------- */
+export const NIGHT = true; // dark enough for his lighter shirt
 export const DUST = [128, 122, 132];
 export const underfoot = (x, y) => bed.wet(x, y) ? 'wet' : 'stone';
 const circle = (x, y, r, id) => ({ x, y, r, id }), box = (x0, y0, x1, y1, id) => ({ x0, y0, x1, y1, id }), G = net.gate('feeder').ways[0];

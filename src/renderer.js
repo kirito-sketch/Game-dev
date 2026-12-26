@@ -21,7 +21,9 @@ export const OX = 180;
 export const OY = 153;
 const COOL = [46, 38, 84], WARM = [255, 232, 180];
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16), SIEVE = [...BAYER]; // BAYER grains colours together; SIEVE is for fading one picture into another
-export const setDither = on => SIEVE.forEach((v, k) => { BAYER[k] = on ? v : .5; });
+// put a look on; or only while fn runs, which is how a place is built in its own look whatever is on the screen
+export function wear(look) { Object.assign(LOOK, look); SIEVE.forEach((v, k) => { BAYER[k] = LOOK.dither ? v : .5; }); const edge = LOOK.dither ? GRAINY : LEAFY; if (edge !== rim) { rim = edge; pools.length = 0; } }
+export function wearing(look, fn) { const was = { ...LOOK }; wear(look); try { return fn(); } finally { wear(was); } }
 const GRADIENT_Y = COS / (S * SIN), EDGE = .28, NOTHING = -1e9;
 const PAD = 2, MARGIN = 14; // hidden rims: outlines read their neighbours, and the ambient layer outlives small camera moves
 
@@ -146,7 +148,7 @@ export function captured(fn) { capture = []; fn(); const out = capture; capture 
 // what was drawn the first time is laid down again, pixel for pixel, with its shadows. While it moves it is simply drawn
 const stills = new Map(); let casts = null;
 export function still(key, sign, draw) {
-  if (blind || unlit || capture || dimmed || actor === 2) return draw();
+  if (blind || unlit || capture || dimmed || actor === 2) return draw(); key = LOOK.id + key;
   let s = stills.get(key); if (!s) stills.set(key, s = { sign: null, art: null, casts: null });
   if (s.sign !== sign) { s.sign = sign; s.art = null; return draw(); }
   if (!s.art) {
@@ -417,8 +419,12 @@ function fill(k, r, g, b) { // tables that would come out the same as last time 
   if (tables.length < (k + 1) * TABLE) { const t = new Int32Array((k + LEVELS * 4) * TABLE); t.set(tables); tables = t; }
   for (let v = 0, o = k * TABLE; v < 256; v++, o++) { tables[o] = Math.min(255, v * r); tables[o + 256] = Math.min(255, v * g) << 8; tables[o + 512] = Math.min(255, v * b) << 16; }
 }
-// how brightly a lamp falls on one spot of the world: 0 not at all, 5 in full, with a grainy edge between the steps
-const level = (far, r, wx, wy) => { const v = (1 - Math.sqrt(far) / r) * 8.5 + BAYER[(wy & 3) * 4 + (wx & 3)] | 0; return v > 5 ? 5 : v; };
+// how brightly a lamp falls on one spot of the world: 0 not at all, 5 in full. The edge between the steps is grainy, or torn like grass
+const GRAINY = Float32Array.from({ length: 4096 }, (_, k) => SIEVE[(k >> 6 & 3) * 4 + (k & 3)]), LEAFY = (() => { // soft lobes lying flat on the ground, the same again every 64 pixels each way
+  const lobes = (x, y, w, h, seed) => { const ix = Math.floor(x), iy = Math.floor(y), a = x - ix, b = y - iy, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), c = (i, j) => hash((ix + i) % w + seed, (iy + j) % h); return (c(0, 0) * (1 - u) + c(1, 0) * u) * (1 - v) + (c(0, 1) * (1 - u) + c(1, 1) * u) * v; };
+  return Float32Array.from({ length: 4096 }, (_, k) => .5 + (lobes((k & 63) / 16, (k >> 6) / 8, 4, 8, 3) - .5) * 1.1 + (lobes((k & 63) / 4, (k >> 6) / 2, 16, 32, 40) - .5) * .5);
+})(); let rim = GRAINY;
+const level = (far, r, wx, wy) => { const v = (1 - Math.sqrt(far) / r) * 8.5 + rim[(wy & 63) << 6 | wx & 63] | 0; return v > 5 ? 5 : v < 0 ? 0 : v; };
 // most lamps stand still and burn evenly, so the shape of their light is kept from one frame to the next
 const pools = [];
 function poolOf(n, l) {

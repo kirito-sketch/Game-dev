@@ -42,6 +42,10 @@ To resume: `git log`, this table, then the "Left to do" list at the end.
 
 **The ending** (`src/film/ending.js`), some weeks later in green. Then the name, the credits, and the choice to walk through the village, watch again or go to the menu. Continue leads to the village from then on (`restored`).
 
+## The look, camera and sound of play
+
+Approved by Arun on 26 December 2026 and rolled out to every place and the title, on `development`. The films were left as they are. What changed and what was measured: [VISUAL-REVIEW.md](VISUAL-REVIEW.md), section 8.
+
 ## Decisions taken without asking
 
 - Memories play in the place where the water saw them, in its own colours, not as separate films. It is what she can do, and it needs no cutaway.

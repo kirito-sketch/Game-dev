@@ -1,4 +1,4 @@
-// Three ways to follow him, to be compared in #visualreview. None of them turns, zooms, shakes or bobs.
+// Ways to follow him. steady() is the one play uses; the others can be compared in #visualreview. None of them turns, zooms, shakes or bobs.
 // They share two rules. The picture moves only because he does, and it stops when he does. It moves for a conversation or
 // something to look at only when that would otherwise be out of sight, once, slowly, and it does not hurry back.
 const smooth = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), jerkless = u => u * u * u * (10 + u * (6 * u - 15)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -53,3 +53,8 @@ function going(melt, inner, outer, rate) {
 }
 export const wide = melt => going(melt, [.13, .1], [.24, .19], 16);
 export const follow = melt => going(melt, [.01, .01], [.09, .08], 12);
+// what the game uses: he walks freely in the middle. With reduced motion the view stands still, and one framing melts into the next
+export function steady(melt) {
+  const free = wide(melt), still = stable(melt); let calm = null; const snap = () => { free.snap(); still.snap(); };
+  return { snap, move(dt, c) { if (calm !== c.calm) { calm = c.calm; snap(); } return (calm ? still : free).move(dt, c); } };
+}

@@ -1,6 +1,7 @@
 // Dressed granite, for every place cut to carry water under the hill: walls, arches, pillars, roots, and the flower on them.
 import { PALETTE as C } from './config.js';
 import * as R from './renderer.js';
+import { LOOK } from './look.js';
 const { noise, hash, shade, clamp } = R;
 export const GRANITE = [146, 138, 138], DARK = [50, 43, 60], MOSS = [48, 98, 66], LIME = [196, 190, 178], ROCK = [122, 114, 126], HILL = [84, 76, 94];
 
@@ -9,8 +10,8 @@ export const lotus = (x, y, z, k = .1, ramp = C.granite) => LOTUS.forEach((row, 
 // courses of dressed stone. hole(a, z): nothing there
 export function wall(side, at, a0, a1, high, { hole = () => false, seed = 0 } = {}) {
   R.face(side, at, a0, a1, 0, high, (a, z) => {
-    if (hole(a, z)) return null; const row = Math.floor(z / .62), u = a / 1.35 + (row % 2) * .5 + seed, seam = z / .62 - row < .07 || u - Math.floor(u) < .035, edge = z > high - .12 - noise(a * 2, seed) * .4;
-    if (edge && noise(a * 3, z * 3 + seed) > .62) return null; const block = hash(Math.floor(u) + row * 7, seed + 3), v = (side === 'y' ? 2.7 : 1.7) + (block - .5) * .8 + (noise(a * 3, z * 3) - .5) * 1.1 - (seam ? 1.5 : 0) - (z < .3 ? .5 : 0);
+    if (hole(a, z)) return null; const row = Math.floor(z / .62), u = a / 1.35 + (row % 2) * .5 + seed, soft = LOOK.art, seam = soft ? (z / .62 - row < .19 || u - Math.floor(u) < .1) && noise(a * .7 + 5, z * .9) > .4 : z / .62 - row < .07 || u - Math.floor(u) < .035, edge = z > high - .12 - noise(a * 2, seed) * .4;
+    if (edge && noise(a * 3, z * 3 + seed) > .62) return null; const block = hash(Math.floor(u) + row * 7, seed + 3), v = (side === 'y' ? 2.7 : 1.7) + (block - .5) * .8 + (noise(a * 3, z * 3) - .5) * (soft ? .3 : 1.1) - (seam ? soft ? .8 : 1.5 : 0) - (z < .3 ? .5 : 0);
     if (z < .95 && z > .82 && noise(a * 1.4, seed) > .3) return R.rgb(...LIME.map(c => c * (side === 'y' ? .8 : .56))); // the height it used to stand at
     return shade(ROCK, clamp(Math.floor(v), 0, 4));
   });

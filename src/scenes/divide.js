@@ -32,4 +32,4 @@ const hall = makeHall({
     light: () => [lampAt(-4.2, 1.5, 0, 46, [.6, .86, .98]), lampAt(1, Y0 + .6, 2, 54, [.74, .9, 1.1])],
   },
 });
-export const { net, bed, sights, open, people, drawActors, over, light, DUST, underfoot, colliders, inBounds, turnBack, GRID, ENTRIES, HERS, WHEELS } = hall;
+export const { net, bed, sights, open, people, drawActors, over, light, NIGHT, DUST, underfoot, colliders, inBounds, turnBack, GRID, ENTRIES, HERS, WHEELS } = hall;

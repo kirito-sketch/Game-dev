@@ -9,6 +9,7 @@ import * as W from '../waterworks.js';
 import * as T from '../terrain.js';
 import { newPerson } from '../characters.js';
 import { makeStage, visible } from '../stage.js';
+import { lay } from '../look/light.js';
 import { makeWater, KINDS, BRIM } from '../water.js';
 const { noise, hash, clamp, rgb } = R;
 export const RECT = { x: -290, y: -200, w: 920, h: 700 }, STONE = [.9, -1.5], BEND = [11, 3.4], GATE = [-7, 1.4], HERS_AT = [-.4, -.95], MOUTH = [11, .5], HOUSE = { x0: 8.4, y0: -5.4, x1: 14.6, y1: -.2 };
@@ -35,7 +36,7 @@ export function open(era = 'now') {
   if (era === 'after') { net.restore({ gates: { field: 1 }, springs: { lane: 1 } }); net.settle(); }
   const mine = [], green = era === 'after', season = green ? 'green' : 'dry', here = fn => (...a) => { const was = wetland; wetland = mine; try { return fn(...a); } finally { wetland = was; } };
   bed.fresh();
-  const stage = makeStage({ rect: RECT, season, ground: here(T.carved({ deep: bed.deep, max: most, near: bed.near, top: paddyGround, cut: (px, py, h, steep, onX, ix, iy, fine) => { bed.note(ix, iy, px + h * R.SINK, py + h * R.SINK, h); return T.mix(C.stone, (steep ? onX ? .46 : .64 : .5) + (fine - .5) * .1, ix, iy); } })), place(stage) {
+  const stage = makeStage({ lit: lay({ front: 12, back: -10, pools: [[-6, -1.2, 14, 2.4], [7, 1.6, 6, 2.8], [11, .6, 3, 3], [-7, 5, 9, 5, .6]] }), rect: RECT, season, ground: here(T.carved({ deep: bed.deep, max: most, near: bed.near, top: paddyGround, cut: (px, py, h, steep, onX, ix, iy, fine) => { bed.note(ix, iy, px + h * R.SINK, py + h * R.SINK, h); return T.mix(C.stone, (steep ? onX ? .46 : .64 : .5) + (fine - .5) * .1, ix, iy); } })), place(stage) {
     const h = HOUSE; stage.put(h.x0 - 1, h.y0 - 1, h.x1 + 1, h.y1 + 1, 5, () => { L.house({ ...h, wall: C.limewash, trim: C.doorBlue, seed: 3 }); R.face('y', h.y1 + .03, 10.55, 11.45, 0, .62, (a, z) => z < .56 - Math.abs(a - 11) * .3 ? rgb(24, 22, 36) : null); R.box(10.4, h.y1, .58, 11.6, h.y1 + .24, .76, C.stone, 4); });
     for (const g of net.doors) for (const w of g.ways) stage.near(w.x, w.y, w.half + .5, 1.4, () => W.gateFrame(w));
     stage.near(...STONE, .6, 1.5, () => { const [x, y] = STONE; R.box(x - .3, y - .2, 0, x + .3, y + .2, 1.05, C.granite, 6); R.box(x - .22, y - .16, 1.05, x + .22, y + .16, 1.2, C.capstone, 6); for (const [a, z] of [[-.12, .8], [0, .84], [.12, .8]]) for (let q = -.04; q <= .04; q += .04) R.plot(x + a, y + .22, z + q, rgb(70, 62, 74)); R.boxShadow(x - .3, y - .2, x + .3, y + .2, 1); });

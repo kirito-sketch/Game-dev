@@ -7,6 +7,8 @@ import * as L from '../countryside.js';
 import * as D from '../depot.js';
 import { newPerson } from '../characters.js';
 import { makeStage } from '../stage.js';
+import { LOOK } from '../look.js';
+import { lay } from '../look/light.js';
 import { plain, mix } from '../terrain.js';
 const { noise } = R;
 
@@ -17,14 +19,14 @@ export const underfoot = (x, y) => y < 2.6 && x < 11.6 && y > -6.6 ? 'stone' : '
 function ground(stage, x, y, ix, iy, fine) {
   const way = hill(x, y), path = Math.abs(y + 1.4 - Math.sin(x * .5) * .3);
   if (way < 1.4 + (noise(x, y) - .5) * .5 && y < 5.4) return mix(C.laterite, .95 + (noise(x * 1.8, y * .6) - .5) * .2 + (Math.abs(way - .7) < .2 ? -.12 : 0), ix, iy); // the hill road is red
-  if (y > -6.6 && y < 2.6 && x > -10.6 && x < 11) { const joint = (x + 40) % 3 < .06 || (y + 40) % 3 < .06, oil = noise(x * .7 + 4, y * .7) > .74, wet = Math.hypot(x + 9.2, (y + 1.6) * 1.1) < 1.3 + noise(x, y) * .6; return wet ? mix(C.concrete, .62, ix, iy) : mix(C.concrete, .92 + (noise(x * .6, y * .6) - .5) * .16 + (fine - .5) * .05 - (joint ? .16 : 0) - (oil ? .1 : 0), ix, iy); }
+  if (y > -6.6 && y < 2.6 && x > -10.6 && x < 11) { const soft = LOOK.art ? .2 : .06, joint = ((x + 40) % 3 < soft || (y + 40) % 3 < soft) && (!LOOK.art || noise(x * .6, y * .6 + 9) > .4), oil = noise(x * .7 + 4, y * .7) > .74, wet = Math.hypot(x + 9.2, (y + 1.6) * 1.1) < 1.3 + noise(x, y) * .6; return wet ? mix(C.concrete, .62, ix, iy) : mix(C.concrete, .92 + (noise(x * .6, y * .6) - .5) * .16 + (fine - .5) * .05 - (joint ? LOOK.art ? .09 : .16 : 0) - (oil ? .1 : 0), ix, iy); }
   if (lane(x, y) < 1.3 + (noise(x, y) - .5) * .5) return mix(C.road[2], .95 + (noise(x * .6, y * 1.6) - .5) * .18 + (fine - .5) * .05, ix, iy);
   if (path < .8 + (noise(x, y) - .5) * .4 && x < -10) return mix(C.bund[2], .97 + (fine - .5) * .06, ix, iy);
   if (fine > .4 && noise(x * .45, y * .45) > .46) stage.tuft(ix, iy);
   return mix(C.earth[2], .95 + (noise(x * .7, y * .7) - .5) * .2 + (fine - .5) * .06, ix, iy);
 }
 export function open() {
-  const stage = makeStage({ rect: { x: -190, y: -150, w: 760, h: 576 }, ground: plain(ground), place(stage) {
+  const stage = makeStage({ lit: lay({ front: 9, back: -8, pools: [[0, 5.7, 30, 2.6], [-3.4, 1.8, 5, 4], [1, -2.2, 12, 2.6, .9], [12.4, -3, 2.2, 9], [8.8, -2.6, 4, 3]] }), rect: { x: -190, y: -150, w: 760, h: 576 }, ground: plain(ground), place(stage) {
     for (const id in TRUCKS) { const [x, y, n] = TRUCKS[id], red = n === '3071'; stage.put(x - 2.8, y - 1, x + 2.9, y + 1.1, 2.8, () => D.tanker(x, y, n, { full: red ? 0 : .6, mud: red ? .42 : 0, seed: x })); }
     stage.put(-10.4, -1.2, -9.4, -.6, 4.4, () => { R.box(-10.2, -1.1, 0, -9.9, -.8, 4, C.steel, 2); R.capsule([-10.05, -.95, 4], [-8.9, -1.5, 4], .14, .14, D.BLUE, 'solid'); R.capsule([-8.9, -1.5, 4], [-8.9, -1.5, 2.9], .11, .13, D.BLUE, 'solid'); R.box(-10.35, -1.25, 0, -9.75, -.65, .3, C.concrete, 1); }); // the filling pipe
     stage.put(4.6, .2, 8.8, 2.6, 3.2, () => D.tinShed(4.8, .3, 8.6, 2.3, 2.5, { door: [5.2, 6.1, 1.95], sign: 'WATER' }));

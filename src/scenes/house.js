@@ -2,6 +2,7 @@
 // open('now') is today; open('then') is the same room years ago, for the opening. Story logic is in house-story.js.
 import { PALETTE as C, PEOPLE } from '../config.js';
 import * as R from '../renderer.js';
+import { LOOK } from '../look.js';
 import * as P from '../props.js';
 import * as I from '../interior.js';
 import * as L from '../countryside.js';
@@ -22,7 +23,7 @@ export const TRUNK = [8.35, 2.6, 9.2, 4.1];
 const SHELF = [6.1, 8.3, .1], WINDOW = { y0: 2.4, y1: 4.2, z0: 1.35, z1: 2.55 };
 const RECT = { x: -96, y: -52, w: 580, h: 476 };
 
-const tone = (c, v, ix, iy) => rgb(...[0, 1, 2].map(k => c[k] * (v + (bayerAt(ix, iy) - .5) * .05)));
+const tone = (c, v, ix, iy) => LOOK.art ? LOOK.art.mix(c, v, ix, iy) : rgb(...[0, 1, 2].map(k => c[k] * (v + (bayerAt(ix, iy) - .5) * .05)));
 const SLABS = [[150, 146, 142], [142, 140, 140], [158, 150, 142]], SHADE = [.5, .45, .55]; // the yard is kept low so that the eye stays in the room
 // sunlight that has come through the window or the hole in the roof, lying on the floor
 const sunny = (x, y, hole) => {
@@ -31,11 +32,11 @@ const sunny = (x, y, hole) => {
   return hole && Math.hypot((x - HOLE.x - .5) * .8, y - HOLE.y + .15) < .42;
 };
 function groundTone(stage, x, y, ix, iy, era) {
-  const fine = hash(ix, iy);
+  const fine = LOOK.art ? .51 : hash(ix, iy);
   if (x > 0 && y > 0 && x < ROOM.x && y < ROOM.y) { // grey stone slabs, worn along the way in
-    const row = Math.floor(y / 1.15), u = x / 1.35 + (row % 2) * .5, col = Math.floor(u), joint = (y / 1.15) % 1 < .045 || u - col < .04;
+    const row = Math.floor(y / 1.15), u = x / 1.35 + (row % 2) * .5, col = Math.floor(u), joint = !LOOK.art && ((y / 1.15) % 1 < .045 || u - col < .04), soft = LOOK.art && ((y / 1.15) % 1 < .17 || u - col < .14) && noise(x * .7, y * .7) > .4 ? .07 : 0;
     const worn = Math.abs(x - 4.7 - noise(y, 3)) < .7 && y > 3 ? .05 : 0, corner = Math.min(x, y, 1) * .12;
-    const v = (joint ? .66 : .82 + hash(col, row) * .07 + worn) + corner + (fine - .5) * .05, lit = sunny(x, y, era === 'now');
+    const v = -soft + (joint ? .66 : .82 + hash(col, row) * .07 + worn) + corner + (fine - .5) * .05, lit = sunny(x, y, era === 'now');
     return tone(SLABS[Math.floor(hash(col, row + 7) * 3)].map((c, k) => lit ? c * [1.38, 1.24, .98][k] : c * [1.02, .96, .9][k]), v, ix, iy);
   }
   const under = (c, v) => tone(c.map((q, k) => q * SHADE[k]), v, ix, iy);

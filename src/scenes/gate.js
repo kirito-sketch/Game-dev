@@ -48,4 +48,4 @@ const hall = makeHall({
   },
 });
 const gone = look => Object.assign(newPerson(kept(look), 0, 0, 0), { away: true, own: false });
-export const { net, bed, ford, sights, open, people, drawActors, over, light, DUST, underfoot, colliders, inBounds, turnBack, GRID, ENTRIES, HERS, WHEELS } = hall;
+export const { net, bed, ford, sights, open, people, drawActors, over, light, NIGHT, DUST, underfoot, colliders, inBounds, turnBack, GRID, ENTRIES, HERS, WHEELS } = hall;

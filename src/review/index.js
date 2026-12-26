@@ -1,11 +1,11 @@
 // #visualreview: two places, and every change on its own switch. Fetched only when asked for, with settings and a journey of its own.
-import { LOOK } from '../look.js';
 import * as R from '../renderer.js';
 import { settings, saveSettings } from '../save.js';
-import { ART, LIGHT } from './paint.js';
-import { clear } from './clear.js';
-import { stable, wide, follow } from './cameras.js';
-import { ambience, minimal } from './mixes.js';
+import { ART } from '../look/paint.js';
+import { clear } from '../look/people.js';
+import { stable, wide, follow } from '../look/cameras.js';
+import { ambience, minimal } from '../look/mixes.js';
+import { melt } from '../look/index.js';
 import { REVIEW as W } from '../data/review.js';
 
 const STARTS = {
@@ -17,22 +17,17 @@ const AFTER = { art: 'new', camera: 'wide', audio: 'ambience', light: true, clea
 const CSS = `#review { position: fixed; top: 78px; right: var(--side); width: 268px; max-height: calc(100vh - 100px); overflow: auto; padding: 11px 13px 12px; font-size: 16px; z-index: 4; }
 #review.shut { width: auto; padding: 4px 8px; } #review.shut > :not(#review-fold) { display: none; } #review-fold { float: right; } #review button { font: inherit; color: var(--ink); background: var(--light); border: 0; padding: 3px 8px 4px; margin: 0 4px 4px 0; cursor: pointer; text-align: left; box-shadow: inset 0 0 0 2px var(--shade); }
 #review button:hover, #review button:focus-visible { background: var(--gold); } #review button[aria-pressed=true] { background: var(--ink); color: var(--light); } #review h2 { font-size: 16px; font-weight: 400; margin: 7px 0 4px; color: var(--rust); } #review p { margin: 0 0 4px; color: var(--soft); line-height: 1.15; }
-#stage.grey { filter: grayscale(1); } .melt { position: absolute; inset: 0; pointer-events: none; opacity: 1; transition: opacity .38s linear; z-index: 2; } .melt.gone { opacity: 0; } .melt canvas { visibility: inherit; }`;
+#stage.grey { filter: grayscale(1); }`;
 
 export function startReview(game) {
   const now = { ...AFTER }, built = {}; let place = 'valley', mixes = null;
   const style = document.createElement('style'); style.textContent = CSS; document.head.append(style); const stage = document.getElementById('stage');
-  // one picture melts into the next: what is on the page now is laid over it and let go
-  function melt() {
-    const over = document.createElement('div'); over.className = 'melt'; for (const c of stage.querySelectorAll('canvas')) { if (c.closest('.melt') || c.style.visibility === 'hidden') continue; const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; d.style.cssText = c.style.cssText + ';position:absolute;image-rendering:pixelated'; if (!c.style.top) d.style.top = 0; d.getContext('2d').drawImage(c, 0, 0); over.append(d); }
-    stage.append(over); requestAnimationFrame(() => requestAnimationFrame(() => over.classList.add('gone'))); setTimeout(() => over.remove(), 520);
-  }
   const CAMERAS = { old: null, stable, wide, follow }, MIXES = { full: null, ambience, minimal };
   const looks = () => [now.art, now.light, now.dither].join('-'), key = () => place + ' ' + looks();
-  let drove = '', heard = '';
+  let drove = '', heard = '', drive = null;
   function set() { // everything the game reads, from the switches as they stand
-    LOOK.id = looks() + ' '; LOOK.art = now.art === 'new' ? ART : null; LOOK.grain = LOOK.art ? .22 : 1; LOOK.light = now.light ? LIGHT : null; LOOK.hold = !now.moving; R.setDither(now.dither);
-    LOOK.clear = now.clear || now.larger ? withScale() : null; if (drove !== now.camera) { drove = now.camera; LOOK.drive = CAMERAS[drove] ? CAMERAS[drove](melt) : null; } if (heard !== now.audio) { heard = now.audio; mixes = LOOK.mix = MIXES[heard] ? MIXES[heard]() : null; }
+    const art = now.art === 'new' ? ART : null; if (drove !== now.camera) { drove = now.camera; drive = CAMERAS[drove] ? CAMERAS[drove](melt) : null; } if (heard !== now.audio) { heard = now.audio; mixes = MIXES[heard] ? MIXES[heard]() : null; }
+    R.wear({ id: looks() + ' ', art, grain: art ? .22 : 1, light: now.light, dither: now.dither, hold: !now.moving, clear: now.clear || now.larger ? withScale() : null, drive, mix: mixes });
   }
   let people = '', kept = null; function withScale() { const night = place === 'valley', id = `${now.clear} ${now.larger} ${night}`; if (id !== people) { people = id; kept = clear({ scale: now.larger ? 1.1 : 1, plain: !now.clear, night }); } return kept; }
   function build() { for (const k in game.opened) delete game.opened[k]; if (built[key()]) game.opened[place] = built[key()]; }

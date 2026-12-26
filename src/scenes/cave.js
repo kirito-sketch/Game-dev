@@ -9,6 +9,8 @@ import * as FX from '../effects.js';
 import * as P from '../props.js';
 import { newPerson } from '../characters.js';
 import { makeStage } from '../stage.js';
+import { LOOK } from '../look.js';
+import { lay, STEPS } from '../look/light.js';
 import { makeWater } from '../water.js';
 const { noise, hash, shade, clamp } = R;
 
@@ -24,6 +26,7 @@ const old = (x, y) => y > END - .6 && y < -10.9 - noise(x * 5, 2) * .3 && Math.a
 // where the water is, for whoever keeps to it
 export const net = makeWater({ channels: { stream: { path: Array.from({ length: 24 }, (_, k) => [mid(-15.4 + k), -15.4 + k]), width: 1.7 }, runnel: { path: [[-5.5, RUN], [4.7, RUN]], width: .4 } }, springs: [{ id: 'on', on: ['stream', 0] }], outlets: [['stream', 30]] }).settle();
 const wetAt = (x, y) => stream(x, y) || runnel(x, y), inside = (x, y) => { const e = (noise(x * .7, y * .7) - .5) * 1.4; return x > SIDE && x < 8.4 + e && y > BACK && y < 7.4 + e || x > CORNER && x < 8.4 + e && y > END && y <= BACK; };
+const THREAD = [[40, 118, 126], [70, 154, 156], [112, 196, 190], [150, 216, 206], [214, 246, 234]]; // the thin line to the carving, which has to be seen
 const TONES = [[14, 44, 62], [20, 70, 86], [40, 118, 126], [112, 196, 190], [214, 246, 234]], ROCK = [138, 130, 140], MOSS = [44, 92, 62], RUST = [150, 80, 54];
 const LOTUS = ['..........a..........', '.........aba.........', '....aa..aabaa..aa....', '....aba.abbba.aba....', '.aa.abbaabbbaabba.aa.', '.abaabbaabbbaabbaaba.', '.abbaabbabbbabbaabba.', '..abbabbabbbabbabba..', '...aabbaabbbaabbaa...', '.....aaabbbbbaaa.....', '........aaaaa........'];
 // the measuring cord: tied to the table, across the floor, into the slot in the wall
@@ -32,13 +35,13 @@ const along = (pts, u) => { const f = clamp(u, 0, .9999) * (pts.length - 1), k =
 const ROCKS = [[-5.4, 5.7, .7, 2], [2.9, 6.6, .6, 3], [7.7, 3.2, .8, 4], [7.9, -2.6, .9, 5], [7.9, -7.4, .7, 6], [-4.6, 7.2, .8, 7], [8.6, -15, .9, 8], [1.7, -4.5, .5, 9]];
 
 export function open() {
-  const water = [], small = [], stage = makeStage({ rect: { x: -180, y: -160, w: 700, h: 570 },
+  const water = [], small = [], stage = makeStage({ lit: lay({ steps: STEPS.HALL, up: .1, pools: [[-1.6, -.6, 4.6, 3.4], [-2.4, -3.6, 3, 2.4], [3.6, -9, 2.4, 6.4], [3.4, -13.4, 3, 2.6, 1.1], [4.6, 0, 2.4, 5]] }), rect: { x: -180, y: -160, w: 700, h: 570 },
     ground: T.carved({ deep: (x, y) => stream(x, y) ? Math.min(.62, .24 + (.85 - Math.abs(x - mid(y))) * .9) : runnel(x, y) ? .32 : old(x, y) ? .24 : 0, max: .62, near: (x, y) => x > 4.2 && x < 7.8 || y > -4.6 && y < -3.2 && x < 6 || y < -10.4 && x > 2.4 && x < 6, surface: LOW, wet: wetAt, water: { push: p => (stream(p.x, p.y) ? water : small).push(p) },
       top: (stage, x, y, ix, iy, fine) => {
         if (!inside(x, y)) return T.mix([46, 40, 58], .8 + noise(x * .6, y * .6) * .35 + (fine - .5) * .14, ix, iy);
-        const u = x / 1.5 + Math.floor(y / 1.1) % 2 * .5, seam = y > -3.4 && y < 6 && x < 4.2 && x > -6 && (Math.abs(y / 1.1 - Math.floor(y / 1.1)) < .05 || Math.abs(u - Math.floor(u)) < .035) && noise(x, y) > .35, near = Math.min(Math.abs(x - mid(y)) - .85, Math.abs(y - RUN) - .2 + (x > 5.2 ? 9 : 0));
+        const u = x / 1.5 + Math.floor(y / 1.1) % 2 * .5, seam = y > -3.4 && y < 6 && x < 4.2 && x > -6 && (Math.abs(y / 1.1 - Math.floor(y / 1.1)) < (LOOK.art ? .17 : .05) || Math.abs(u - Math.floor(u)) < (LOOK.art ? .13 : .035)) && noise(x, y) > .35, near = Math.min(Math.abs(x - mid(y)) - .85, Math.abs(y - RUN) - .2 + (x > 5.2 ? 9 : 0));
         if (noise(x * 1.1 + 4, y * 1.1) + Math.max(0, .5 - near) * .5 > .82) return T.mix(MOSS, .8 + fine * .3, ix, iy);
-        return T.mix(ROCK, (seam ? .56 : .8) + (noise(x * .8, y * .8) - .5) * .3 - (near < .35 ? .16 : 0) + (fine - .5) * .09, ix, iy);
+        return T.mix(ROCK, (seam ? LOOK.art ? .7 : .56 : .8) + (noise(x * .8, y * .8) - .5) * .3 - (near < .35 ? .16 : 0) + (fine - .5) * .09, ix, iy);
       }, cut: (x, y, h, steep, onX, ix, iy, fine) => T.mix(ROCK, (steep ? onX ? .42 : .6 : .55) + (fine - .5) * .1, ix, iy) }),
     place(stage) {
       const slot = (a, z) => Math.abs(a - NICHE.x) < .52 && z > .5 && z < 1.35;
@@ -60,7 +63,7 @@ export function open() {
       stage.near(SEAT.x, SEAT.y, 1, .3, () => R.box(SEAT.x - .7, SEAT.y - .75, 0, SEAT.x + .3, SEAT.y + .6, .15, C.granite, 3));
     } });
   return { stage, drawAmbient(view, t) {
-    R.beginAmbient(); T.drawWater(water, t, { flow: [0, 1.3], tones: TONES, glint: .74, along: 'y' }); T.drawWater(small, t, { flow: [.7, 0], tones: TONES, glint: .8 }); R.endAmbient();
+    R.beginAmbient(); T.drawWater(water, t, { flow: [0, 1.3], tones: TONES, glint: .74, along: 'y' }); T.drawWater(small, t, { flow: [.7, 0], tones: LOOK.art ? THREAD : TONES, glint: .8 }); R.endAmbient();
     FX.mist(t, { colour: [92, 128, 150], amount: .42, top: .8, where: (ix, iy) => { const g = R.unproject(ix, iy); return clamp(1.6 - Math.abs(g.x - 5.4) * .55, 0, 1); } });
   } };
 }
@@ -125,6 +128,7 @@ export function light(S, t) {
   dusk(k, S.flame);
   N.lanternFlame(S, t);
 }
+export const NIGHT = true; // dark enough for his lighter shirt
 export const DUST = [120, 116, 130];
 export const underfoot = (x, y) => x > mid(y) - 1.5 || Math.abs(y - RUN) < .5 || y < -5 ? 'wet' : 'stone';
 const circle = (x, y, r, id) => ({ x, y, r, id });

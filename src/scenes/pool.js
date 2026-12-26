@@ -51,4 +51,4 @@ function pipeline() {
   for (const x of [6.1, 7.9]) { R.capsule([x, y, z], [x + .1, y, z], .37, .37, C.steel, 'solid'); R.box(x - .06, Y0, z - .6, x + .16, y, z - .3, C.steel, 4); }
   R.capsule([6.7, y, z], [7.35, y, z], .315, .315, C.band, 'solid'); P.vardhanaMark(7.02, y + .33, z - .16); R.capsule([x0, y, .55], [x0, y, .72], .37, .37, C.steel, 'solid');
 }
-export const { net, bed, sights, open, people, drawActors, over, light, DUST, underfoot, colliders, inBounds, turnBack, GRID, ENTRIES, HERS, WHEELS } = hall;
+export const { net, bed, sights, open, people, drawActors, over, light, NIGHT, DUST, underfoot, colliders, inBounds, turnBack, GRID, ENTRIES, HERS, WHEELS } = hall;

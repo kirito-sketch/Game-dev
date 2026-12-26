@@ -70,6 +70,8 @@ One tune, which starts with the three knocks. Each place plays it in its own rag
 | hill | The fork, the chamber under the lotus door | Revati | 50 | 185 | 40 |
 
 Played on synth veena, flute, reed, bell, soft pads, a drone and a hand drum. Every loop ends where it starts, tails included.
+**When it is heard (since 26 December 2026).** The place comes first. In play a piece comes in some 14 seconds after he arrives, stays about 46 seconds, then rests for two and a half to four minutes. The same piece carries on from one place to the next, and none is heard again before it has rested. A turn in the story may bring it back sooner. Thin, high beds (crickets, cicadas) step back, and broad, low ones (wind, water) carry the place. Steps and buttons are softer, and only every second syllable of dialogue ticks. The films and the title keep their own score. The settings are in `src/look/mixes.js`.
+
 A second layer joins the village once the water runs, and the field while the boars are in it.
 Four short phrases sit on top: a clue, the box opening, a chapter card, arriving. Pieces cross over about three seconds when the place changes.
 

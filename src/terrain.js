@@ -4,7 +4,13 @@ import { LOOK } from './look.js';
 import * as R from './renderer.js';
 const { hash, noise, rgb, shade, bayerAt, clamp } = R;
 
-export const mix = (c, v, ix, iy) => { const k = v + (bayerAt(ix, iy) - .5) * .1; return rgb(c[0] * k, c[1] * k, c[2] * k); };
+export const mix = (c, v, ix, iy) => { if (LOOK.art) return LOOK.art.mix(c, v, ix, iy); const k = v + (bayerAt(ix, iy) - .5) * .1; return rgb(c[0] * k, c[1] * k, c[2] * k); };
+// joints between laid slabs, in rows h deep and w long: how much darker a spot is for lying in one, and which slab it is on.
+// Play has them as whole soft lines that come and go. Thin ones broke up into dots
+export function slab(x, y, h, w, thin = .035, dark = .22) {
+  const v = y / h, row = Math.floor(v), u = x / w + (row % 2) * .5, a = Math.abs(v - Math.round(v)) * h, b = Math.abs(u - Math.round(u)) * w;
+  return { row, col: Math.floor(u + .5), dark: LOOK.art ? (a < .1 || b < .1) && noise(x * .55 + 3, y * .55) > .42 ? dark * .5 : 0 : a < thin * h || b < thin * .69 * w ? dark : 0 };
+}
 // a ground painter for makeStage. Everything is asked about a place (x, y):
 //   deep     how far below the ground it is, 0 on the level. max: the deepest anything goes
 //   near     could the view ray meet a hole here? Keeps the search off open ground
@@ -13,7 +19,7 @@ export const mix = (c, v, ix, iy) => { const k = v + (bayerAt(ix, iy) - .5) * .1
 export function carved({ deep, max, near, surface = 0, wet = null, water = null, top, cut }) {
   return (stage, x0, y0, x1, y1) => {
     for (let iy = y0; iy < y1; iy++) for (let ix = x0; ix < x1; ix++) {
-      const g = R.unproject(ix + .5, iy + .5), { x, y } = g, fine = hash(ix, iy); let h = 0, c;
+      const g = R.unproject(ix + .5, iy + .5), { x, y } = g, fine = LOOK.art ? .51 : hash(ix, iy); let h = 0, c;
       if (near(x, y)) {
         while (h < max && deep(x - h * R.SINK, y - h * R.SINK) > h + .001) h += .035;
         h = Math.min(h, max);
@@ -31,8 +37,8 @@ export function carved({ deep, max, near, surface = 0, wet = null, water = null,
 }
 export const plain = top => carved({ deep: () => 0, max: 0, near: () => false, top });
 // moving water. flow: [x, y] units a second. tones run dark to light; glint: how readily it catches the light
-export function drawWater(list, t, { flow = [0, 0], tones = C.water, glint = .8, along = 'x' } = {}) {
-  if (LOOK.art) return LOOK.art.water(list, t, { flow, tones, along });
+export function drawWater(list, t, { flow = [0, 0], tones = C.water, glint = .8, along = 'x', focus = null } = {}) {
+  if (LOOK.art) return LOOK.art.water(list, t, { flow, tones, along, focus });
   const lit = tones.map(c => rgb(...c));
   for (const p of list) {
     const i = R.at(p.ix, p.iy); if (i < 0 || R.zb[i] !== R.groundZ[i]) continue; // something stands over it here
@@ -56,13 +62,13 @@ export function rockFace(side, at, a0, a1, high, seed, { c = C.boulder, back = 5
       const out = swell(a, z), slope = (swell(a - .12, z) - swell(a + .12, z)) * (side === 'y' ? 1 : -1), under = swell(a, z + .15) - swell(a, z - .15);
       const crack = Math.abs(noise(a * .8 + seed * 3, z * .5) - .5) < .022 || Math.abs(noise(a * .35, z * 1.4 + seed) - .5) < .014;
       let v = (side === 'y' ? 2.5 : 1.55) + slope * 2.6 - under * 2.1 + (hash(Math.floor(a * 9), Math.floor(z * 9)) - .5) * .7 - (z < .35 ? .7 : 0);
-      if (crack) v = .6; const green = moss && noise(a * .9 + 4, z * .9) + (h - z < .5 ? .25 : 0) > 1 - moss, col = own ? own(side, a, z, h, slope, under, seed) : shade(green ? C.leafDeep : c, clamp(Math.floor(v + .5), 0, 4));
+      if (crack) v = .6; const green = moss && noise(a * .9 + 4, z * .9) + (h - z < .5 ? .25 : 0) > 1 - moss, col = own ? own(side, a, z, h, slope, under, seed, c, moss) : shade(green ? C.leafDeep : c, clamp(Math.floor(v + .5), 0, 4));
       if (side === 'y') R.plot(a, at + out, z, col); else R.plot(at + out, a, z, col);
     }
     const edge = at + swell(a, h);
     for (let q = 0; q < back; q += .05) { // the top, going back into the hill
       const m = at + swell(a, h) - q, x = side === 'y' ? a : m, y = side === 'y' ? m : a, n = noise(x * .8, y * .8) * .62 + noise(x * 2.6, y * 2.6) * .38, col = moss && n > .5 - moss * .4 ? shade(n > .62 ? C.leafMid : C.leafDeep, hash(Math.floor(x * 9), Math.floor(y * 9)) > .5 ? 3 : 2) : shade(c, q < .15 ? 4 : n > .5 ? 3 : 2);
-      R.plot(x, y, h - Math.min(.3, q * .06), own ? own('top', x, y, q, 0, 0, seed) : col);
+      R.plot(x, y, h - Math.min(.3, q * .06), own ? own('top', x, y, q, 0, 0, seed, c, moss) : col);
     }
     if (a % .4 < .05) for (let z = .2; z < h; z += .4) R.castShadow(side === 'y' ? a : edge, side === 'y' ? edge : a, z, .4);
   }

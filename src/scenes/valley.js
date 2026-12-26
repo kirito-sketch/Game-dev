@@ -2,6 +2,7 @@
 // Everything here is green: it is the only place that has water. Story logic is in valley-story.js.
 import { PALETTE as C, inSeason } from '../config.js';
 import { LOOK } from '../look.js';
+import { LIGHT } from '../look/light.js';
 import * as R from '../renderer.js';
 import * as L from '../countryside.js';
 import * as N from '../night.js';
@@ -36,7 +37,7 @@ function pier(y) { for (const x of [-.95, .95]) R.box(x - .2, y - .22, -DEEP, x 
 // carved over the door: a lotus, and a line of water under it.
 const LOTUS = ['..........a..........', '.........aba.........', '....aa..aabaa..aa....', '....aba.abbba.aba....', '.aa.abbaabbbaabba.aa.', '.abaabbaabbbaabbaaba.', '.abbaabbabbbabbaabba.', '..abbabbabbbabbabba..', '...aabbaabbbaabbaa...', '.....aaabbbbbaaa.....', '........aaaaa........', '.....................', '..aa...aaa...aaa..aa.', 'aa..aaa...aaa...aa..a'];
 export function open() {
-  const water = [], small = [], art = LOOK.art && LOOK.art.valley, stage = makeStage({ name: 'valley', season: 'green', rect: { x: -170, y: -150, w: 700, h: 566 },
+  const water = [], small = [], art = LOOK.art && LOOK.art.valley, stage = makeStage({ lit: LIGHT.valley, clumped: true, season: 'green', rect: { x: -170, y: -150, w: 700, h: 566 },
     ground: T.carved({ deep: (x, y) => { const e = Math.min(near(x) - y, y - far(x)); return e < 0 ? trench(x, y) : Math.min(DEEP, .3 + e * .9); }, max: DEEP, near: (x, y) => y < 5.8 && y > -6 || y > -11 && y < 0 && (x > 5.6 && x < 9 || x > 1.9 && x < 4), surface: LOW, wet: wetAt, water: { push: p => (river(p.x, p.y) ? water : small).push(p) },
       top: (stage, x, y, ix, iy, fine) => {
         if (art) return art.top(stage, x, y, ix, iy, fine, wetAt);
@@ -82,7 +83,7 @@ export function open() {
       stage.near(1, 12.6, 3, 4, () => L.boulders(3.4, 11.6, 1, 11)); stage.near(-3.4, 11.4, 3, 4, () => L.boulders(-3.6, 11.2, 1.1, 13));
     }, clear: (x, y) => Math.abs(x) < 1.7 && y < 5.4 && y > -9.5 || wetAt(x, y) });
   return { stage, drawAmbient(view, t, heroes) {
-    R.beginAmbient(); T.drawWater(water, t, { flow: [1.7, 0], tones: MOONLIT, glint: .8 }); T.drawWater(small, t, { flow: [0, 1.2], tones: MOONLIT, glint: .72, along: 'y' }); inSeason('green', () => stage.drawGrass(t)); stage.drawTrees(t, heroes); R.endAmbient();
+    R.beginAmbient(); T.drawWater(water, t, { flow: [1.7, 0], tones: MOONLIT, glint: .8, focus: [0, -.4] }); T.drawWater(small, t, { flow: [0, 1.2], tones: MOONLIT, glint: .72, along: 'y', focus: [0, -.4] }); inSeason('green', () => stage.drawGrass(t)); stage.drawTrees(t, heroes); R.endAmbient();
     FX.fall(q => [FALLS.x + 1, FALLS.y0 + (FALLS.y1 - FALLS.y0) * q], FALLS.y1 - FALLS.y0, -LOW, FALLS.high, t, { tones: art ? art.falls : MOONLIT });
     FX.mist(t, { colour: [170, 196, 214], amount: art ? .3 : .5, top: .9, where: misty });
   } };
@@ -124,9 +125,10 @@ export function over(S, t) {
 }
 export function light(S, t) {
   const door = R.project(DOOR.x, DOOR.y + 1.4, 3.6);
-  const lit = LOOK.light && LOOK.light.valley; R.grade(lit ? lit.grade : [.72, .82, .98], [{ x: door.sx, y: door.sy, r: 52, mul: [1.06, 1.1, 1.16] }, ...N.carried(S, t, 48)]);
+  R.grade(LOOK.light ? LIGHT.valley.grade : [.72, .82, .98], [{ x: door.sx, y: door.sy, r: 52, mul: [1.06, 1.1, 1.16] }, ...N.carried(S, t, 48)]);
   N.lanternFlame(S, t); FX.fireflies([-12, 3.6, 15, 12], LOOK.art ? 7 : 20, t, 5); FX.fireflies([-9, -9, 12, -4.8], LOOK.art ? 4 : 14, t, 6);
 }
+export const NIGHT = true; // dark enough for his lighter shirt
 export const DUST = [150, 140, 120];
 export const underfoot = (x, y) => y < 5.4 && Math.abs(x) < 1.7 || y < -6.2 && y > -7.7 && Math.abs(x - 2) < 1 ? 'stone' : 'earth';
 const circle = (x, y, r, id) => ({ x, y, r, id });

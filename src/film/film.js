@@ -3,6 +3,7 @@
 // A reel is { shots, cues, length, open }. A shot is { id, at, place, state, join, still, eye, draw, over, light }: draw puts
 // people in the picture, light lays lamplight over it, over adds whatever shines or sparkles last.
 import * as R from '../renderer.js';
+import { AS_FILMED } from '../look.js';
 import { KNOCKS } from '../data/opening.js';
 import { cue } from '../audio.js';
 import { calm } from '../calm.js';
@@ -12,9 +13,9 @@ const { clamp } = R;
 
 /* ---------- playing it ---------- */
 let places = {};
-// a place that is also in the game is lent by it, so that it is ready the moment the film ends
-export function lend(name, place) { places[name] = place; }
-export const placeFor = (reel, name) => places[name] || (places[name] = reel.open[name]());
+// a place that is also in the game is lent by it, built as the films are drawn
+export function lend(name, make) { if (!places[name]) places[name] = R.wearing(AS_FILMED, make); }
+export const placeFor = (reel, name) => places[name] || (places[name] = R.wearing(AS_FILMED, reel.open[name]));
 export function release() { places = {}; }
 // spend spare time on whatever is needed next. False when there is nothing left to prepare
 const until = (reel, s) => { const next = reel.shots[reel.shots.indexOf(s) + 1]; return next ? next.at : reel.length; };

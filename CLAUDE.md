@@ -15,7 +15,9 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Plain JavaScript modules and Canvas. No runtime dependencies and no build step.
 - Desktop only for now. Keep what exists for phones and tablets working, but do not extend it.
 - Everything on screen comes from the same renderer. No image assets, no pixel filter over 3D.
-- The camera angle is fixed. It follows Vinay with a small dead zone. No rotation, no zoom. The world is drawn on whole pixels and the finished picture is slid by the rest, so it glides. Vinay and the bus are drawn on surfaces of their own (`R.ride`) and laid over at their exact place, so nothing trembles. The opening film alone is framed closer, with one size of pixel throughout.
+- The camera angle is fixed. It follows Vinay with a wide dead zone, and does nothing while he moves inside it. With Reduced Motion on it never scrolls: it keeps still, and one framing melts into the next. No rotation, no zoom. The world is drawn on whole pixels and the finished picture is slid by the rest, so it glides. Vinay and the bus are drawn on surfaces of their own (`R.ride`) and laid over at their exact place, so nothing trembles. The opening film alone is framed closer, with one size of pixel throughout.
+- Play and the title are drawn in the look Arun approved on 26 December 2026: broad colour areas, detail in few places, no dither, light that leads to what matters, Vinay clearest of all. The films keep the older look, to the pixel. Never let one leak into the other: a place is built in the look it belongs to (`R.wearing`), and anything kept between frames must depend on the look.
+- What is seen first, in this order: Vinay, things he can use, whoever is speaking or going with him, water that matters, the way, buildings, plants, distance. A new place is checked in grayscale and beside its neighbours. Never reach it with a dark sheet over everything.
 - The world fills every window. No paper, no floating map, no blank pixel at any reachable position. Extend the scenery, never stretch it.
 - Stop the player with things that belong there (walls, fences, water, a line of dialogue at the road's end) before an invisible edge.
 - Dialogue and prompts live in `src/data/`, not in code. All current text is a working draft.
@@ -75,8 +77,11 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/scenes/village.js`, `meadow.js`, `home.js` | Chapter VI: Velaneri again (and after the rains), the fields, the last house |
 | `src/film/ending.js`, `src/finale.js`, `src/data/ending.js` | The last pictures; the name, the credits and where to go from there; their words |
 | `src/lab/`, `src/data/lab.js` | `#waterlab`, `#riverlab`, `#companionlab`, `#togetherlab`: rooms for trying those. Fetched only when asked for, own save. See `docs/CHAPTER-3-PROTOTYPES.md` |
-| `src/look.js` | Hooks for other ways to draw, light, follow and mix. All empty in the game: with them empty, not one pixel differs |
-| `src/review/`, `src/data/review.js` | `#visualreview`: Velaneri and the Hidden Valley, every proposed change on its own switch. Fetched only when asked for, own save. Not approved for the game yet. See `docs/VISUAL-REVIEW.md` |
+| `src/look.js` | What the current look is, as hooks. `AS_FILMED` has them all empty, which is how the films are drawn |
+| `src/look/index.js` | Which look the title, play and the films wear, by day and by night; the melt used for Reduced Motion |
+| `src/look/paint.js`, `light.js`, `people.js` | How trees, rock, tiles, water and ground are painted; the light each place stands in; clearer people |
+| `src/look/cameras.js`, `mixes.js` | How the view follows; how often music is heard and how much room sounds leave each other |
+| `src/review/`, `src/data/review.js` | `#visualreview`: Velaneri and the Hidden Valley, every change on its own switch, beside how it was released. Fetched only when asked for, own save. See `docs/VISUAL-REVIEW.md` |
 | `src/save.js` | The journey, settings, and carrying over first-build saves |
 | `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
 | `src/camera.js` | Window to view size, dead zone, following, world limits |
@@ -95,7 +100,7 @@ All drawing uses world pixels, which can be negative, so use `Math.floor` and ne
 
 ### Adding a scene
 
-1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight and `over` for small effects before it. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
+1. A place file in `src/scenes/` that exports `open()`, `people()`, `colliders`, `inBounds`, `turnBack`, `GRID`, `ENTRIES` and `drawActors`, with `light` if it needs lamplight, `over` for small effects before it, and `NIGHT = true` if it is dark there, so that Vinay's shirt is lighter. Give `makeStage` a `lit` made with `lay()` from `src/look/light.js`: pools of light on the way, the doors and what can be used, falling off to the rims. Keep it in the place's own file. Its rectangle must be at least 512 x 432 game pixels so that no window shows a blank.
 2. A story file whose `makeStory` returns `S`, `things`, `available`, `update`, `restore`, `snapshot`, `objective`, `busy`, `focus` and `clue`. `clue()` names what he is looking for, as a key in `src/data/guidance.js`, or null while anything plays. Add `begin` if someone speaks first, `turnBack` for its own lines at the edges, `ahead` if the next place depends on the step, `spot(key)` if the help points somewhere special, `evidence(key)` if the place itself can show the way (return true if that replaces the glint), and `arrive(skipped)` or `resume()` for what is said on coming in or on Continue. Each thing has a `kind`: talk, look or use. If she can be there, the place also exports `HERS` (where she steps in, for each entry) and `sights` (what may catch her eye), and the story returns `companion` and `company()`. `helped(step, key)` is called when a step of help is given.
 3. Its sound: an entry in `PLACES` in `src/sound/places.js`, one in `CUES` for each new cue, one in `VOICES` for each new person. The tests fail without them.
 4. One line in `SCENES` in `src/main.js`, naming the scenes beside it, or for Chapters III to VI in that chapter's file in `src/chapters/`. Later stories start from `makeTale`.

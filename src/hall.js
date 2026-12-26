@@ -9,6 +9,7 @@ import * as FX from './effects.js';
 import * as W from './waterworks.js';
 import { newPerson } from './characters.js';
 import { makeStage } from './stage.js';
+import { lay, STEPS } from './look/light.js';
 import { makeWater, makeFord, KINDS, BRIM } from './water.js';
 import { GRANITE, DARK, MOSS, LIME, HILL, wall, archway, surround, pillar, roots } from './granite.js';
 import { print } from './scenes/cave.js';
@@ -33,15 +34,15 @@ export function makeHall({ room, plan, rect = { x: -260, y: -200, w: 880, h: 660
     net, bed, ford, room, sights: more.sights || [], colliders,
     open() {
       bed.fresh();
-      const stage = makeStage({ rect,
+      const stage = makeStage({ rect, lit: lay({ steps: STEPS.HALL, up: .1, pools: [...more.pools || [], ...Object.values(wheels).map(([x, y]) => [x, y, 3, 2.6]), ...doors.map(d => d.side === 'y' ? [(d.a0 + d.a1) / 2, y0 + 1, 3, 3] : [x0 + 1, (d.a0 + d.a1) / 2, 3, 3]), ...net.doors.flatMap(g => g.ways.map(w => [w.x, w.y, 3, 2.6]))] }),
         ground: T.carved({ deep: bed.deep, max: most, near: bed.near,
           top: (stage, x, y, ix, iy, fine) => {
             if (!inside(x, y)) return T.mix(DARK, .8 + noise(x * .5, y * .5) * .32 + (fine - .5) * .12, ix, iy);
             bed.note(ix, iy, x, y, 0); const e = bed.off(x, y); if (more.top) { const c = more.top(x, y, e, fine, ix, iy); if (c) return c; }
-            const row = Math.floor(y / 1.3), u = x / 1.9 + row % 2 * .5, seam = Math.abs(y / 1.3 - Math.round(y / 1.3)) < .035 || Math.abs(u - Math.round(u)) < .024, n = noise(x * 1.1 + 4, y * 1.1);
+            const s = T.slab(x, y, 1.3, 1.9), n = noise(x * 1.1 + 4, y * 1.1);
             if (e < 1.1 && e > .16 && n + (1.1 - e) * .3 > .9) return T.mix(MOSS, .78 + fine * .32, ix, iy);
             if (lime && e > .2 && e < .62 && noise(x * .9, y * 2.4) > .72 - lime * .3 + (e - .2) * .5) return T.mix(LIME, .74 + (fine - .5) * .1, ix, iy);
-            return T.mix(GRANITE, (e < .2 ? 1 : seam ? .6 : .82) + (hash(Math.floor(u + .5), row) - .5) * .1 + (noise(x * .8, y * .8) - .5) * .2 + (e >= .2 && e < .27 ? -.2 : 0) + (fine - .5) * .08, ix, iy);
+            return T.mix(GRANITE, (e < .2 ? 1 : .82 - s.dark) + (hash(s.col, s.row) - .5) * .1 + (noise(x * .8, y * .8) - .5) * .2 + (e >= .2 && e < .27 ? -.2 : 0) + (fine - .5) * .08, ix, iy);
           },
           cut: (px, py, h, steep, onX, ix, iy, fine) => { bed.note(ix, iy, px + h * R.SINK, py + h * R.SINK, h); return T.mix(GRANITE, (steep ? onX ? .44 : .62 : .58) + (noise(px * 3, py * 3) - .5) * .14 + (fine - .5) * .1, ix, iy); } }),
         place(stage) {
@@ -83,7 +84,7 @@ export function makeHall({ room, plan, rect = { x: -260, y: -200, w: 880, h: 660
       for (const [x, z] of holes) FX.shaft([x, y0 - .1, z], [x + .5, y0 + 2.6, 0], 7, t, [.55, .95, 1.35], [206, 226, 255]); if (more.after) more.after(S, t);
       N.lanternFlame(S, t);
     },
-    DUST: [128, 122, 132], underfoot: (x, y) => bed.wet(x, y) ? 'wet' : 'stone',
+    NIGHT: true, DUST: [128, 122, 132], underfoot: (x, y) => bed.wet(x, y) ? 'wet' : 'stone',
     inBounds: (x, y) => !ford.bars(x, y) && (x > x0 + .5 && x < x1 - .15 && y > y0 + .62 && y < y1 - .12 || !!more.way && more.way(x, y)),
     turnBack: (x, y) => y > y1 - .8 || x > x1 - .8 ? 'end' : null,
     GRID: { x: Math.floor(x0) - 1, y: Math.floor(y0) - 1, nx: Math.ceil(x1 - x0 + 3) * 4, ny: Math.ceil(y1 - y0 + 3) * 4 }, ENTRIES: entries, HERS: hers, WHEELS: wheels,

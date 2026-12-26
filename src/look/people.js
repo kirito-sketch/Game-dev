@@ -3,17 +3,18 @@ import { PEOPLE } from '../config.js';
 import * as R from '../renderer.js';
 const COAT = { legs: [92, 64, 58], hair: [34, 26, 32], skin: [214, 148, 102], shoe: [44, 34, 40], bag: [196, 98, 44], strap: [226, 158, 82] };
 // the olive shirt is lifted at night and deepened in the sun, where the road behind him is the lightest thing there is
-const OWN = night => new Map([
-  [PEOPLE.vinay, { ...COAT, shirt: night ? [172, 184, 72] : [76, 100, 40], legs: night ? COAT.legs : [70, 48, 52], ...(night ? {} : { bag: [170, 78, 40], strap: [150, 84, 44] }) }],
+const SUN = { shirt: [76, 100, 40], legs: [70, 48, 52], bag: [170, 78, 40], strap: [150, 84, 44] }, DARK = { ...COAT, shirt: [172, 184, 72] };
+const OWN = night => new Map([ // night: 0 by day, 1 in the dark, and between them while the evening comes on
+  [PEOPLE.vinay, { ...COAT, ...Object.fromEntries(Object.keys(SUN).map(k => [k, SUN[k].map((v, j) => Math.round(R.lerp(v, DARK[k][j], +night)))])) }],
   [PEOPLE.stranger, { shirt: [40, 122, 124], sari: [52, 150, 146], border: [206, 226, 200], hair: [40, 36, 62], skin: [176, 118, 86] }], // a pale border carries her outline. No glow
 ]);
-const MAIN = [PEOPLE.kavya, PEOPLE.amma, PEOPLE.dev], ground = [150, 128, 112];
+const MAIN = [PEOPLE.kavya, PEOPLE.amma, PEOPLE.dev, PEOPLE.suri, PEOPLE.raghava, PEOPLE.ammaYoung, PEOPLE.vinayBoy], ground = [150, 128, 112];
 export function clear({ scale = 1, plain = false, night = false } = {}) {
   const mine = OWN(night), known = new WeakMap();
   let dark = 0; if (plain) return { plain, dress: look => look === PEOPLE.vinay && scale !== 1 ? { ...look, scale: look.scale * scale } : look }; // only a little larger
   return {
     dress(look) { // everybody else steps back a little, so that the eye goes to whoever matters
-      let own = known.get(look); if (!own) { const m = mine.get(look), k = MAIN.includes(look) ? .06 : .3; own = m ? { ...look, ...m } : Object.fromEntries(Object.entries(look).map(([n, v]) => [n, Array.isArray(v) ? v.map((q, j) => Math.round((q + (ground[j] - q) * k) * (1 - k * .16))) : v])); known.set(look, own); }
+      let own = known.get(look); if (!own) { const m = mine.get(look), k = look.lead || MAIN.includes(look) ? .06 : .3; own = m ? { ...look, ...m } : Object.fromEntries(Object.entries(look).map(([n, v]) => [n, Array.isArray(v) ? v.map((q, j) => Math.round((q + (ground[j] - q) * k) * (1 - k * .16))) : v])); known.set(look, own); }
       own.scale = look.scale * (look === PEOPLE.vinay ? scale : 1); return own;
     },
     begin(drawn) { // how dark is it behind him? Taken slowly, so that the edge never flickers as he walks

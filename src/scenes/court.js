@@ -9,6 +9,7 @@ import * as K from '../carving.js';
 import { newPerson, drawPerson } from '../characters.js';
 import { makeHall, circle, box, lampAt } from '../hall.js';
 import { BRIM } from '../water.js';
+import { LOOK } from '../look.js';
 import { GRANITE } from '../granite.js';
 import { kept } from '../tale.js';
 const { shade, clamp, noise } = R, ROOM = [-11, -6.6, 11.4, 7.4], Y0 = ROOM[1];
@@ -42,7 +43,7 @@ const hall = makeHall({
   more: {
     solid: [...TURN.map(([x, y]) => circle(x, y, 1, 'pillar')), circle(...LEVER, .36, 'lever'), box(SHRINE[0] - .9, SHRINE[1] - .6, SHRINE[0] + .9, SHRINE[1] + .55, 'shrine'), box(7.7, Y0, 10.1, Y0 + .85, 'relief'), box(-8.4, 2.9, -6.5, 4, 'motor'), circle(7.3, -5.9, .5, 'yali'), circle(10.6, -5.9, .5, 'yali'), circle(3.9, -5.9, .5, 'yali')],
     people: () => ({ potter: gone({ ...PEOPLE.ammaYoung, sari: [196, 176, 120], shirt: [150, 90, 70] }), gardener: gone(PEOPLE.builder || PEOPLE.farmer), dancer: gone({ ...PEOPLE.farmer, hair: [214, 150, 60], beard: [196, 120, 50] }) }),
-    top(x, y, e, fine, ix, iy) { const d = Math.max(Math.abs(x - TANK[0]) - 2.6, Math.abs(y - TANK[1]) - 2); if (d > 0 && d < 1.2 && e > .1 && Math.abs(x - TANK[0]) > .6 | y > TANK[1]) { const q = d % .4; return T.mix(GRANITE, (q < .06 ? 1.12 : q > .33 ? .5 : .74) + (fine - .5) * .08 - (1.2 - d) * .12, ix, iy); } return null; }, // the steps of the tank
+    top(x, y, e, fine, ix, iy) { const d = Math.max(Math.abs(x - TANK[0]) - 2.6, Math.abs(y - TANK[1]) - 2); if (d > 0 && d < 1.2 && e > .1 && Math.abs(x - TANK[0]) > .6 | y > TANK[1]) { const q = d % .4; if (LOOK.art) return T.mix(GRANITE, (q < .2 ? .92 : .66) - (1.2 - d) * .16, ix, iy); return T.mix(GRANITE, (q < .06 ? 1.12 : q > .33 ? .5 : .74) + (fine - .5) * .08 - (1.2 - d) * .12, ix, iy); } return null; }, // the steps of the tank
     baked(stage) {
       stage.near(...SHRINE, 1.1, 3, () => K.shrine(...SHRINE)); for (const [x, f] of [[7.3, 1], [10.6, -1], [3.9, 1]]) stage.near(x, -5.9, .8, 3.8, () => K.yali(x, -5.9, f));
       stage.put(ROOM[0], Y0, 4, Y0 + .3, 3, () => { K.elephants(-8.6, 3.4, Y0 + .16, 2.95); for (let a = -8.6; a < 3.4; a += .045) for (const z of [1.86, 3.06]) R.plot(a, Y0 + .16, z, shade(C.granite, z > 2 ? 4 : 1)); });
@@ -63,4 +64,4 @@ const hall = makeHall({
   },
 });
 const gone = look => Object.assign(newPerson(kept(look), 0, 0, 0), { away: true, own: false });
-export const { net, bed, ford, sights, open, people, drawActors, over, light, DUST, underfoot, colliders, inBounds, turnBack, GRID, ENTRIES, HERS } = hall, WHEELS = Object.fromEntries(TURN.map(([x, y], k) => ['p' + k, [x, y + .8]]));
+export const { net, bed, ford, sights, open, people, drawActors, over, light, NIGHT, DUST, underfoot, colliders, inBounds, turnBack, GRID, ENTRIES, HERS } = hall, WHEELS = Object.fromEntries(TURN.map(([x, y], k) => ['p' + k, [x, y + .8]]));

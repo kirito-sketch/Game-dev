@@ -8,6 +8,7 @@ import * as T from '../terrain.js';
 import * as FX from '../effects.js';
 import { line } from '../props.js';
 import { makeStage } from '../stage.js';
+import { lay, STEPS } from '../look/light.js';
 const { noise, hash } = R;
 
 export const CLIFF = -4;
@@ -24,7 +25,7 @@ export const TRAIL = N.trail([[-.4, 12], [.2, 8], [-.2, 4], [-1.4, 1.4], [-4.4, 
 const STONY = [152, 118, 104];
 
 export function open() {
-  const water = [], stage = makeStage({ rect: { x: -170, y: -130, w: 640, h: 560 },
+  const water = [], stage = makeStage({ lit: lay({ steps: STEPS.HALL, front: 11, back: -7, up: .12, trees: [[.62, .68, .82], [.72, .78, .92], [.9, .94, 1]], pools: [[0, 6, 2.6, 9], [2, -.9, 14, 2.6], [13.2, -2.6, 3, 3, 1.1], [-9.6, -.9, 3.4, 3]] }), rect: { x: -170, y: -130, w: 640, h: 560 },
     ground: T.carved({ deep: (x, y) => { const p = wallow(x, y); return p < .25 ? R.clamp((.25 - p) * .5, 0, .3) : alongRun(x, y) < .25 ? .1 : 0; }, max: .3, near: (x, y) => Math.hypot(x - POOL.x, y - POOL.y) < 3.6 || x > 0 && x < 6.4 && y > -4 && y < 3, surface: .06, wet, water,
       top: (stage, x, y, ix, iy, fine) => {
         const way = Math.min(Math.abs(x - .1 - Math.sin(y * .5) * .5) + (y < 0 ? 4 : 0), Math.abs(y + .7 - Math.sin(x * .4) * .4) + (x < -9 || x > 13.6 ? 2 : 0)) + (noise(x, y) - .5) * .9, damp = alongRun(x, y) < .55 || wallow(x, y) < .8;
@@ -60,6 +61,7 @@ export function light(S, t) {
   R.grade(N.NIGHT, N.carried(S, t)); N.lanternFlame(S, t); FX.fireflies([-12, -3, 15, 12], 18, t, 7);
   for (const k of S.rings) FX.knock('y', faceAt(k.x) + .06, k.x, 1.3, S.t - k.at, k.reach, k.mine ? [255, 214, 140] : [206, 232, 240]); // what he hears, drawn on the rock
 }
+export const NIGHT = true; // dark enough for his lighter shirt
 export const DUST = [150, 116, 100];
 export const underfoot = (x, y) => y < -1.6 ? 'stone' : 'earth';
 const circle = (x, y, r, id) => ({ x, y, r, id });
