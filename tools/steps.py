@@ -11,8 +11,10 @@ ROOT = Path(__file__).resolve().parent.parent / 'assets/illustrated'
 W, H, HEAD, SOLE = 64, 88, 33, 84      # his hair is centred on 33, and the near boot ends at 84: 4 under the anchor, as when he stands
 TALL = 64                              # hair to boot
 NUDGE = {'vinay-walk-se': ([0, 0, 0, 0, -1, 0, -1, -1], [1, 0, 0, -1, 1, 0, 0, -1]),
-         'vinay-walk-se-v2': ([0, 0, 0, 0, 0, 0, 1, 1], [1, 0, 0, -1, 1, 0, 0, -3])}   # across, down: he is lowest as a foot lands. The new frame 8 was painted 3 lower than the rest
-KEEP = {'vinay-walk-se-v2': ('vinay-walk-se', [0, 1, 2, 3, 5])}   # frames already good, taken from the earlier strip as they are
+         'vinay-walk-se-v2': ([0, 0, 0, 0, 0, 0, 1, 1], [1, 0, 0, -1, 1, 0, 0, -3]),
+         'vinay-walk-se-v3': ([0, 0, 0, 0, 0, 0, 1, 0], [1, 0, 0, -1, 1, 0, 0, -1])}   # across, down: he is lowest as a foot lands. Frame 8 of v2 was painted 3 lower than the rest
+# for a strip that mends an earlier one: which, the frames kept from it as they are, and those that share one set of colours
+MENDS = {'vinay-walk-se-v2': ('vinay-walk-se', [0, 1, 2, 3, 5], [4, 6, 7]), 'vinay-walk-se-v3': ('vinay-walk-se-v2', [0, 1, 2, 3, 4, 5, 6], [4, 6, 7])}
 STRIDE = 1.55 / 8 * 20 / 2 ** .5       # how far he moves across the screen in a frame. Half as much down it
 
 
@@ -116,21 +118,26 @@ def cut(source):
     return [small(f, scale) for f in figs]
 
 
+def made(source, model):   # its frames, in the right colours, and which are its own
+    frames = cut(source)
+    first, kept, alike = MENDS.get(source.stem, (None, [], range(8)))
+    toned([frames[i] for i in alike], model)
+    if first:
+        old, _ = made(source.with_name(first + source.suffix), model)
+        frames = [old[i] if i in kept else f for i, f in enumerate(frames)]
+    return frames, [i + 1 for i in range(8) if i not in kept]
+
+
 if __name__ == '__main__':
     source, model = Path(sys.argv[1]), np.asarray(Image.open(ROOT / f'valley/{sys.argv[2]}.png').convert('RGBA')).astype(float)
-    first, kept = KEEP.get(source.stem, (None, []))
-    frames, new = cut(source), [i for i in range(8) if i not in kept]
-    if first:
-        old = cut(source.with_name(first + source.suffix))
-        frames = [old[i] if i in kept else f for i, f in enumerate(frames)]
-        toned(old, model)
+    frames, own = made(source, model)
     dx, dy = NUDGE.get(source.stem, ([0] * 8, [0] * 8))
     report(frames, dx, dy)
-    toned([frames[i] for i in new], model)
     strip = np.zeros((H, W * 8, 4), 'uint8')
     for i, f in enumerate(frames):
         y, x = np.where(f[..., 3] > 0)
         strip[y + dy[i], x + dx[i] + W * i] = f[y, x]
-    name = (first or source.stem) + '.png'
+        print(f'frame {i + 1}: top of his hair at {y.min() + dy[i]}, middle of it at {(x[y < y.min() + 12].min() + x[y < y.min() + 12].max() + 1) / 2 + dx[i] - 32:+.1f}')
+    name = source.stem.split('-v')[0] + '.png'
     Image.fromarray(strip).save(ROOT / 'trial' / name)
-    print(f'trial/{name}: 8 frames of {W} x {H}, new: {", ".join(str(i + 1) for i in new)}')
+    print(f'trial/{name}: 8 frames of {W} x {H}, new: {", ".join(map(str, own))}')
