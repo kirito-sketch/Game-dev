@@ -26,3 +26,9 @@ Draft exchanges for performance review
 Let the silence at the dry spout answer. Dev appears as a familiar neighbour. No signature close-up, villain cue or early confirmation. The earlier 131-second film can remain accessible as a legacy recording pending an edit. Do not overwrite approved recordings.
 
 **Acceptance** — Given a skipped intro and no hints, can a first-time player identify the contradiction, locate the feeder and explain why they are going upstream? Test both routes to the stair, repeated talk, leaving mid-flush, reloading during the cuts and reaching the box before hearing the knock. No opening paddle, compulsory board turn, timed catch or permanent missed clue.
+
+## Proposed level layout
+
+![Velaneri opening route](Velaneri-Level-Map.png)
+
+Use this as a spatial guide. The yellow route is one walkthrough only. Keep both approaches to the well open. Preserve the view from the north landing to the stream. Run the covered feed below the stream crossing on a separate level. Suri's field and the dam begin the transition to Chapter II. Keep his local blockage independent of the missing village supply. The annotated map stays out of the game.
