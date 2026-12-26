@@ -1,5 +1,5 @@
 // #steps: a painted walk on trial, beside the walk the game has now. It has a save of its own, and is fetched only when asked for.
-// Only south-east has been painted, and he is never mirrored: going any other way he keeps the walk the game has. See docs/illustrated/WALK-REVIEW.md
+// Only south-east has been painted, and is not mirrored here: going any other way he keeps the walk the game has. See docs/illustrated/WALK-REVIEW.md
 import { STEPS as T } from '../data/presentation.js';
 import { pack } from './asset-loader.js';
 export const START = [-1.5, 6.3, 0], STATE = { step: 'cross', met: { came: 1 } }, trial = { on: true, strips: null, hold: null };

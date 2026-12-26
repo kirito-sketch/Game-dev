@@ -5,7 +5,10 @@
 Decided by Arun on 26 December 2026. See [ART-DIRECTION.md](ART-DIRECTION.md). In this order:
 
 - [x] Approve the Hidden Valley and Vinay as the standard.
-- [ ] Vinay in motion, south-east walk first. Third strip tried: nothing has to be made again. Waiting for Arun's eye before any other direction.
+- [x] Vinay walking south-east: approved.
+- [ ] Vinay walking north-west: [ready to be asked for](illustrated/BATCH-1.md).
+- [ ] Arun: may the two left over be mirrored, as the standing pictures are?
+- [ ] The painted walk in ordinary play, once all four directions are there. Then the rest of his movement.
 - [ ] Every other place, person and thing in [the list](illustrated/ASSET-PRODUCTION-LIST.md).
 - [ ] Arun: approve the complete Illustrated Edition.
 - [ ] Make Illustrated the default. Classic stays as a choice.
@@ -23,7 +26,7 @@ On `development` only. [What was built, measured and still wanting](illustrated/
 - [x] The list of every picture still needed, for all six chapters.
 - [x] Arun approved the valley as the standard to carry on from.
 - [ ] [The first batch of pictures](illustrated/BATCH-1.md).
-- [ ] Painted frames for Vinay's movement. South-east walk tried in `#steps`: [third strip tried, waiting for Arun](illustrated/WALK-REVIEW.md).
+- [ ] Painted frames for Vinay's movement. South-east walk tried in `#steps`: [approved](illustrated/WALK-REVIEW.md).
 - [ ] The other seventeen places.
 - [ ] Comfort judged by people, in both editions.
 

@@ -1,6 +1,6 @@
 # The painted walk, south-east, tried in the game
 
-26 December 2026, third strip. **Waiting for Arun's approval, and not in the game yet.** The ordinary game still moves the approved picture by code. The painted steps are only in `#steps`: `node tools/serve.mjs`, then `http://127.0.0.1:5173/#steps`. The first two buttons change between the two walks, and between full and quarter speed. He is never mirrored: going any way but south-east he keeps the walk the game has.
+26 December 2026, third strip. **Approved by Arun the same day, as the standard for the other directions.** It is not in ordinary play yet: with one direction painted, his walk would change its look each time he turned. The ordinary game still moves the approved picture by code. The painted steps are only in `#steps`: `node tools/serve.mjs`, then `http://127.0.0.1:5173/#steps`. The first two buttons change between the two walks, and between full and quarter speed. He is never mirrored: going any way but south-east he keeps the walk the game has.
 
 **Nothing has to be made again.** Frame 5 could be a little better.
 
@@ -38,4 +38,4 @@ None of these is a reason to wait. If frame 5 is ever painted again, the back fo
 - Frame 8 is cut from the third strip with `tools/steps.py`, in the colours 5 and 7 were given, and raised by 1 so that his head is as high as in frame 4.
 - Before that: 1 and 5 down by 1, 4 up by 1, 7 forward by 1. Only whole frames were moved, and nothing was painted.
 
-The strips as they came are in `assets/illustrated/incoming/`. No other direction is to be made until Arun approves this one.
+The strips as they came are in `assets/illustrated/incoming/`. Next is north-west: see [BATCH-1.md](BATCH-1.md).

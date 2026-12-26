@@ -21,7 +21,7 @@ What to ask for first, ready to hand over: [BATCH-1.md](BATCH-1.md). Paint `vina
 - The anchor is counted from the upper left, and stands at the middle of the foot. Sizes follow from the world sizes in the code, so an outline may reach a few pixels past them but the foot may not.
 - The footprint is what already stops him in the scene. The picture must not look wider at the ground than that.
 - Few colours in broad areas, one light edge, dark towards the ground. Compare with `boulders.png` and `fern.png`, and look at it once in gray.
-- Vinay is painted in all four directions, never mirrored: his bag stays on its own side, as in the approved standing pictures. Other people and animals need two, and the game mirrors them.
+- Vinay is counted here as painted in all four directions. Whether south-west and north-east are painted or mirrored is for Arun to say: the approved standing pictures are mirrors of each other, so his bag changes hip there. See BATCH-1.md. Other people and animals need two, and the game mirrors them.
 
 ## Vinay in motion
 
