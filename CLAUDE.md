@@ -75,6 +75,8 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/scenes/village.js`, `meadow.js`, `home.js` | Chapter VI: Velaneri again (and after the rains), the fields, the last house |
 | `src/film/ending.js`, `src/finale.js`, `src/data/ending.js` | The last pictures; the name, the credits and where to go from there; their words |
 | `src/lab/`, `src/data/lab.js` | `#waterlab`, `#riverlab`, `#companionlab`, `#togetherlab`: rooms for trying those. Fetched only when asked for, own save. See `docs/CHAPTER-3-PROTOTYPES.md` |
+| `src/look.js` | Hooks for other ways to draw, light, follow and mix. All empty in the game: with them empty, not one pixel differs |
+| `src/review/`, `src/data/review.js` | `#visualreview`: Velaneri and the Hidden Valley, every proposed change on its own switch. Fetched only when asked for, own save. Not approved for the game yet. See `docs/VISUAL-REVIEW.md` |
 | `src/save.js` | The journey, settings, and carrying over first-build saves |
 | `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
 | `src/camera.js` | Window to view size, dead zone, following, world limits |
@@ -109,7 +111,7 @@ node tools/serve.mjs
 node tests/run.mjs            # or a word from a test's name; PART=1/3 PORT=5301 runs a third
 node tests/run.mjs player     # only the pretend players, in tests/player.mjs; tests/walk.mjs plays the whole game
 node tests/perf.mjs
-node tools/bundle.mjs
+node tools/bundle.mjs           # with --review: #visualreview in one file
 node tools/preload.mjs        # after adding or removing an import: the list of files in index.html
 node tools/cues.mjs
 python3 tools/font.py

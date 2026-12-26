@@ -29,7 +29,7 @@ function crown(clumps, { size = 1, tones, seed, each = 7, grow = .62, flat = .72
   }
   return leaves;
 }
-const DRY_LEAF = [[62, 62, 50], [84, 86, 58], [108, 108, 66], [134, 130, 78]], WET_LEAF = [[30, 54, 50], [44, 76, 56], [64, 102, 64], [92, 132, 76]];
+const DRY_LEAF = [[80, 78, 56], [102, 102, 64], [126, 122, 74], [150, 142, 86]], WET_LEAF = [[30, 54, 50], [44, 76, 56], [64, 102, 64], [92, 132, 76]];
 const leafy = () => C.leafMid[0] < 80 ? WET_LEAF : DRY_LEAF; // whichever season is being painted
 const TAMARIND = [[0, 0, 5.2, 2], [-2.3, -.5, 4.4, 1.7], [2.3, .7, 4.3, 1.7], [.2, -2.3, 4.6, 1.6], [-.4, 2.3, 4.1, 1.6], [1.4, -1.4, 5.3, 1.4], [-1.5, 1.1, 5, 1.4]];
 function tamarind(seed, k) {
@@ -97,7 +97,8 @@ const cut = new Map(); function blade(name, x, y, ix, iy) { // and to the light 
 /* ---------- the hidden valley ---------- */
 const TURF = inks([[42, 74, 62], [54, 92, 64], [72, 114, 68], [98, 140, 74]]), STONE = [140, 146, 150], SEAM = ink([124, 131, 138]), PATH = inks([[100, 90, 74], [120, 106, 84], [140, 124, 96]]);
 const valley = {
-  slab: STONE, joints(b) { for (let y = b.y0 + 1.1; y < b.y1 - .3; y += 1.1) for (let w = 0; w < .2; w += .04) for (let x = b.x0; x <= b.x1; x += .04) if (noise(x * 1.1, y) > .4) R.plot(x, y + w, b.z + .02, SEAM); },
+  slab: STONE, joints(b) { // one clean floor over the slabs, with a few soft seams: a dotted line at every edge was the busiest thing on the bridge
+    const lit = shade(STONE, 3); for (let y = b.y0; y < b.y1 - .04; y += .035) for (let x = b.x0; x < b.x1; x += .035) { const n = (y - b.y0) / 1.1 % 1; R.plot(x, y, b.z + .03, n < .16 && noise(x * 1.1, Math.floor((y - b.y0) / 1.1) * 3) > .4 ? SEAM : lit); } },
   falls: [[40, 84, 104], [48, 100, 116], [64, 124, 136], [92, 152, 160], [140, 190, 190]],
   top(stage, x, y, ix, iy, fine, wet) {
     const way = y > 0 ? Math.abs(x - Math.sin(y * .5) * .6) : Math.abs(x - Math.sin(y * .6) * .25), t = torn(ix, iy), flags = Math.hypot(x, y - 3.9) < 1.7 || y < -5 && Math.abs(x) < 1.7 || y < -4.4 && Math.abs(x - 2.3) < .46 || y < -6.2 && y > -7.7 && Math.abs(x - 1.4) < .8;
@@ -125,8 +126,8 @@ function water(list, t, { flow = [0, 0], tones, along = 'x' }) {
 }
 
 /* ---------- Velaneri ---------- */
-const ROAD = inks([[190, 148, 112], [203, 162, 124], [213, 173, 134]]), EARTH = inks([[158, 106, 78], [170, 117, 85], [182, 129, 94]]), FIELD = { furrow: [[126, 86, 70], [140, 98, 78]], stubble: [[156, 122, 86], [168, 134, 94]], beds: [[134, 92, 72], [148, 106, 80]], regur: [[92, 76, 74], [102, 85, 80]], cotton: [[100, 82, 78], [110, 91, 84]] }, SOIL = {}; for (const k in FIELD) SOIL[k] = inks(FIELD[k]);
-const VERGE = ink([176, 134, 88]), GREENS = inks([[92, 112, 62], [116, 136, 70]]);
+const ROAD = inks([[190, 148, 112], [203, 162, 124], [213, 173, 134]]), EARTH = inks([[172, 116, 84], [183, 127, 91], [194, 139, 100]]), FIELD = { furrow: [[156, 104, 78], [168, 116, 86]], stubble: [[184, 144, 96], [194, 154, 104]], beds: [[158, 108, 80], [170, 120, 88]], regur: [[116, 94, 88], [126, 103, 94]], cotton: [[124, 101, 92], [134, 110, 98]] }, SOIL = {}; for (const k in FIELD) SOIL[k] = inks(FIELD[k]);
+const VERGE = ink([190, 146, 94]), GREENS = inks([[92, 112, 62], [116, 136, 70]]);
 function yard(x, y, ix, iy, w, stage) {
   const t = torn(ix, iy);
   if (w.road < t * .22) { const rut = w.main > 0 ? Math.min(Math.abs(x - w.lane - .5), Math.abs(x - w.lane + .5)) : Math.min(Math.abs(y - 1.35 - noise(x * .4, 1) * .25), Math.abs(y - 2.95 - noise(x * .4, 1) * .25)); return pick(ROAD, .62 + (noise(x * .22, y * .7) - .5) * .9 - (rut < .14 && noise(x * .5, y) > .42 ? .3 : 0)); }
@@ -155,7 +156,7 @@ const steps = (list, v) => { for (const [from, m] of list) if (v > from) return 
 const NIGHT = [[.56, [1.56, 1.48, 1.16]], [.3, [1.36, 1.33, 1.13]], [.04, [1.12, 1.14, 1.08]], [-.4, [.86, .92, .98]], [-1, [.68, .76, .88]], [-9, [.54, .63, .8]]];
 const spot = (x, y, a, b, rx, ry) => 1 - Math.hypot((x - a) / rx, (y - b) / ry);
 const moon = (x, y) => Math.max(spot(x, y, .6, 6.2, 6.2, 4), spot(x, y, 0, -.2, 2.6, 7), spot(x, y, -.6, -7.8, 4.2, 3.2), spot(x, y, -4.6, -6.6, 3, 2.2) * .8);
-const DAY = [[.52, [1.07, 1.05, .99]], [.05, [1, .99, .98]], [-.35, [.9, .88, .92]], [-.8, [.8, .79, .87]], [-9, [.68, .68, .8]]];
+const DAY = [[.5, [1.12, 1.09, 1]], [.0, [1.06, 1.04, 1]], [-.6, [1, .98, .98]], [-9, [.93, .91, .95]]];
 const sun = (x, y) => Math.max(spot(x, y, 2, 2.2, 30, 2.7), spot(x, y, 6.4, -5, 6.4, 5.2), spot(x, y, 3, 5.6, 9, 4.4) * .8, spot(x, y, -8.6, 5, 5, 4) * .7);
 export const LIGHT = {
   valley: { grade: [.7, .8, .95],
@@ -163,5 +164,5 @@ export const LIGHT = {
     tree(kind, x, y) { const front = y > 7.5; return front ? [.36, .42, .54] : y < -12 ? [.42, .52, .7] : /coco/.test(kind) ? [.62, .7, .8] : [.72, .8, .86]; } },
   velaneri: {
     at(x, y, z, ix, iy) { const home = x > 2 && x < 11.4 && y > -10 && y < -4; return steps(DAY, sun(x, y) + torn(ix, iy) * .22 - (home ? 0 : Math.min(.3, z * .1)) - Math.max(0, y - 11) * .1); },
-    tree(kind, x, y) { return y > 9 ? [.58, .6, .74] : y < -12 ? [.84, .86, .96] : [.92, .92, .94]; } },
+    tree(kind, x, y) { return y > 9 ? [.8, .8, .86] : y < -12 ? [.96, .97, 1.02] : [1.05, 1.04, 1]; } },
 };

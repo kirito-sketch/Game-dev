@@ -10,7 +10,7 @@ import { REVIEW as W } from '../data/review.js';
 
 const STARTS = {
   velaneri: { state: { step: 'basin', met: { came: 1, kavya: 1 } }, at: [1.2, 2.4] },
-  valley: { state: { step: 'stones', met: { came: 1 } }, at: [.2, 7.2] },
+  valley: { state: { step: 'compass', met: { came: 1 } }, at: [.2, 7.2] },
 };
 const BEFORE = { art: 'old', camera: 'old', audio: 'full', light: false, clear: false, larger: false, dither: true, moving: true };
 const AFTER = { art: 'new', camera: 'wide', audio: 'ambience', light: true, clear: true, larger: true, dither: false, moving: true };
@@ -53,10 +53,10 @@ export function startReview(game) {
     const at = el.contains(document.activeElement) ? document.activeElement.textContent : null;
     el.replaceChildren(fold, Object.assign(document.createElement('p'), { textContent: W.note }), head(W.groups.place), row(...Object.entries(W.places).map(([id, text]) => button(text, () => go(id), id === place))),
       head(W.groups.all), row(button(W.sets.before, () => change(BEFORE), same(BEFORE)), button(W.sets.after, () => change(AFTER), same(AFTER))), head(W.groups.art), choice('art'), head(W.groups.camera), choice('camera'), head(W.groups.audio), choice('audio'), music,
-      head(W.groups.switches), row(...Object.entries(W.switches).map(([k, text]) => button(text, flip[k] || (() => change({ [k]: !now[k] })), state(k)))), row(button(W.again, () => go(place)), button(W.leave, game.leave))); tell();
+      head(W.groups.switches), row(...Object.entries(W.switches).map(([k, text]) => button(text, flip[k] || (() => change({ [k]: !now[k] })), state(k)))), row(button(W.again, () => go(place)), ...(self.onlyReview ? [] : [button(W.leave, game.leave)]))); tell();
     if (at) { const b = [...el.querySelectorAll('button')].find(q => q.textContent === at); if (b) b.focus({ preventScroll: true }); }
   }
   const tell = () => { const t = !mixes ? W.sound.always : mixes.playing ? W.sound.playing : mixes.wait === Infinity ? W.sound.none : W.sound.waiting; if (music.textContent !== t) music.textContent = t; }; setInterval(tell, 400);
-  const wanted = new URLSearchParams(location.search).get('place'); if (W.places[wanted]) place = wanted; set(); go(place);
+  const asked = new URLSearchParams(location.search), wanted = asked.get('place'); if (W.places[wanted]) place = wanted; if (asked.get('set') === 'before') Object.assign(now, BEFORE); set(); go(place); // ?place=velaneri&set=before#visualreview
   return { again: () => go(place), change, go, now, get place() { return place; }, draw };
 }

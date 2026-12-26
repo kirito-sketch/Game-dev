@@ -21,7 +21,7 @@ function mover(melt) {
 function needed(c) {
   let tx = c.x, ty = c.y; const { focus: f, w, h, covered } = c;
   if (f && (Math.abs(f.sx - c.x) > w * .4 || f.sy < c.y - h * .34 || f.sy > c.y + h * .4)) { tx = clamp((f.sx + c.px) / 2, c.px - w * .36, c.px + w * .36); ty = clamp((f.sy + c.py) / 2, c.py - h * .3, c.py + h * .3); }
-  if (covered && c.py + 16 > ty + h / 2 - covered) ty = c.py + 16 - h / 2 + covered;
+  if (covered) for (const y of [c.py, f ? f.sy : -1e9]) if (y + 16 > ty + h / 2 - covered && y - c.y < h * .6) ty = Math.min(y + 16 - h / 2 + covered, c.py + h * .3); // neither of them may be behind the words
   return tx === c.x && ty === c.y ? null : [tx, ty];
 }
 const settle = (c, move, to) => to === true ? null : to || null;

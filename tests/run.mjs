@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { playerTests } from './player.mjs';
 import { playtestTests } from './playtest.mjs';
 import { labTests } from './lab.mjs';
+import { reviewTests } from './review.mjs';
 import { passageTests } from './passage.mjs';
 import { campaignTests } from './campaign.mjs';
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
@@ -454,7 +455,7 @@ const tests = [
   }),
   /* ---------- somebody who does not know the answers ---------- */
   ...playerTests({ test, open, step, st, talk, meet, place, tapThing, ok, resumed, ALL }).map(t => ({ ...t, player: true })),
-  ...playtestTests({ test, step, ok, URL_, browser }), ...labTests({ test, ok, step, URL_, browser }), ...passageTests({ test, open, step, st, talk, ok, resumed }), ...campaignTests({ test, open, step, st, talk, ok, resumed }),
+  ...playtestTests({ test, step, ok, URL_, browser }), ...labTests({ test, ok, step, URL_, browser }), ...reviewTests({ test, ok, step, URL_, browser }), ...passageTests({ test, open, step, st, talk, ok, resumed }), ...campaignTests({ test, open, step, st, talk, ok, resumed }),
   /* ---------- the lotus door ---------- */
   ...[true, false].map(mouse => test(`the lotus door, ${mouse ? 'mouse' : 'keyboard, reduced motion, sound off'}: bridge, compass, chamber, two drawings, the stranger, once`, async () => {
     const p = await open(mouse ? {} : { reducedMotion: 'reduce' }, { save2: { scene: 'valley', x: 0, y: -.8, journal: true, clues: ['page', 'map'], scenes: { velaneri: { step: 'done', met: { kavya: 1, fold: 1 } }, valley: { step: 'cross', met: { came: 1 } } } } });
