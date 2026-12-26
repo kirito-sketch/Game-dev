@@ -1,5 +1,27 @@
 # KONERU checklist
 
+## Checkpoint 20: two editions, and the Hidden Valley painted (waiting for Arun's review)
+
+On `development` only. [What was built, measured and still wanting](illustrated/REVIEW.md).
+
+- [x] One game with two ways to draw it: Classic, unchanged, and Illustrated.
+- [x] Turned from the title, from Settings and with G, without losing anything. The choice is kept apart from the save.
+- [x] The Hidden Valley painted with every supplied picture. Same layout, colliders and puzzle.
+- [x] Vinay is the approved picture, pixel for pixel and at its own height.
+- [x] `#compare`: both editions at once, with a line to drag.
+- [x] The list of every picture still needed, for all six chapters.
+- [ ] Arun's review of the valley, before more is painted.
+- [ ] Painted frames for Vinay's movement.
+- [ ] The other seventeen places.
+- [ ] Comfort judged by people, in both editions.
+
+## Checkpoint 19: the look, camera and sound of play (approved, 26 December 2026, not released)
+
+On `development` only, commit `5021a26`. [What changed](VISUAL-REVIEW.md).
+
+- [x] Tried in Velaneri and the Hidden Valley in `#visualreview`, approved, then rolled out to every place and the title.
+- [ ] Release to `main`, when Arun asks.
+
 ## Checkpoint 18: the whole campaign, New Game to the credits (released to `main` on Arun's word, 25 December 2026)
 
 [What was built, how it was tested, playtime and limits](CAMPAIGN-REVIEW.md). [Decisions and how to resume](PRODUCTION.md).

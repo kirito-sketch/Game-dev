@@ -46,6 +46,10 @@ To resume: `git log`, this table, then the "Left to do" list at the end.
 
 Approved by Arun on 26 December 2026 and rolled out to every place and the title, on `development`. The films were left as they are. What changed and what was measured: [VISUAL-REVIEW.md](VISUAL-REVIEW.md), section 8.
 
+## Two editions
+
+Asked for by Arun on 26 December 2026. Classic is the approved game, unchanged; the commit to go back to is `5021a26`. Illustrated is painted, and so far only the Hidden Valley is. The plan: Arun reviews the valley, pictures are made in the order of [the production list](illustrated/ASSET-PRODUCTION-LIST.md), and each place is added as [described](illustrated/ARCHITECTURE.md). Nothing more of it is built before that review. What was built and measured: [REVIEW.md](illustrated/REVIEW.md).
+
 ## Decisions taken without asking
 
 - Memories play in the place where the water saw them, in its own colours, not as separate films. It is what she can do, and it needs no cutaway.
@@ -64,8 +68,9 @@ Approved by Arun on 26 December 2026 and rolled out to every place and the title
 
 ## Left to do
 
-Nothing is left to build. What waits:
+Nothing of the story is left to build. What waits:
 
+- Arun's review of the Illustrated valley, then the pictures for the other places.
 - Changes from Arun after playing the released campaign. See [CAMPAIGN-REVIEW.md](CAMPAIGN-REVIEW.md).
 - First-time players with `#playtest`, then changes to difficulty and words.
 - Safari, Firefox and real devices.

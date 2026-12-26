@@ -14,7 +14,9 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - `kirito-sketch/koneru-gmae` is read-only. Never push there.
 - Plain JavaScript modules and Canvas. No runtime dependencies and no build step.
 - Desktop only for now. Keep what exists for phones and tablets working, but do not extend it.
-- Everything on screen comes from the same renderer. No image assets, no pixel filter over 3D.
+- There are two editions of one game. **Classic** is drawn wholly in code and stays as it is. **Illustrated** is painted, and only it may use pictures, all of them in `assets/illustrated/`. Both come from the same renderer, with one world, one save, one set of colliders and puzzles. An edition never has rules of its own. No pixel filter over 3D. Read `docs/illustrated/ARCHITECTURE.md` before touching either.
+- Never pass Classic off as Illustrated: a place that is not painted, or whose pictures did not come, says so. Do not invent missing final artwork; add it to `tools/inventory.mjs`. A Classic player downloads nothing of the other edition.
+- In the Illustrated Edition Vinay is the approved picture itself, pixel for pixel and at its own height (25 x 64). Never recolour, rescale or outline him. His movement may only take that picture apart, until painted walking frames come.
 - The camera angle is fixed. It follows Vinay with a wide dead zone, and does nothing while he moves inside it. With Reduced Motion on it never scrolls: it keeps still, and one framing melts into the next. No rotation, no zoom. The world is drawn on whole pixels and the finished picture is slid by the rest, so it glides. Vinay and the bus are drawn on surfaces of their own (`R.ride`) and laid over at their exact place, so nothing trembles. The opening film alone is framed closer, with one size of pixel throughout.
 - Play and the title are drawn in the look Arun approved on 26 December 2026: broad colour areas, detail in few places, no dither, light that leads to what matters, Vinay clearest of all. The films keep the older look, to the pixel. Never let one leak into the other: a place is built in the look it belongs to (`R.wearing`), and anything kept between frames must depend on the look.
 - What is seen first, in this order: Vinay, things he can use, whoever is speaking or going with him, water that matters, the way, buildings, plants, distance. A new place is checked in grayscale and beside its neighbours. Never reach it with a dark sheet over everything.
@@ -61,6 +63,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/box.js` | The puzzle box, close up |
 | `src/journal.js`, `pictures.js` | The diary, and the small drawings used there and in dialogue |
 | `src/guide.js` | Help: the four steps, whether he is getting anywhere, notes about the controls |
+| `src/presentation/`, `src/data/presentation.js` | The two editions: which is wanted, fetching the pictures, the choice in the menus, `#compare`, and the Hidden Valley painted. G turns between them. See `docs/illustrated/ARCHITECTURE.md` |
 | `src/playtest.js`, `playtest-count.js`, `notes.js` | `#playtest`, for watching first-time players. Fetched only when asked for, local only. See `docs/PLAYTEST.md` |
 | `src/water.js`, `waterworks.js` | Water that runs through channels and gates: the rules, and the look |
 | `src/companion.js` | Somebody who goes along with Vinay, wherever her water reaches, and from place to place |
@@ -96,6 +99,8 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 
 Three layers keep it fast. A place is baked once in small sections, nearest first, the rest in spare time. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame. Something solid that seldom moves (a pillar, a wheel, a door) is drawn through `R.still(key, sign, draw)`, which lays the same pixels down again until `sign` changes: put everything its look depends on into `sign`. `R.remember(rect, rule)` keeps what a rule says about each spot of ground.
 
+The Illustrated Edition is drawn at twice the density (`LOOK.fine`, `R.FINE`). The camera, input and colliders stay in game pixels or world units. Read `R.S`, `R.OX`, `R.OY` and `R.FINE` through the namespace, and multiply a length given in pixels by `R.FINE`.
+
 All drawing uses world pixels, which can be negative, so use `Math.floor` and never `| 0`. Dither and noise are anchored to world pixels so nothing shimmers when the view moves. Read `R.pix`, `R.zb`, `R.W` and the rest through the namespace each time, because they change with the layer being drawn.
 
 ### Adding a scene
@@ -119,6 +124,8 @@ node tests/perf.mjs
 node tools/bundle.mjs           # with --review: #visualreview in one file
 node tools/preload.mjs        # after adding or removing an import: the list of files in index.html
 node tools/cues.mjs
+node tools/thumbnails.mjs     # the two pictures in the art style choice, after either valley changes
+node tools/inventory.mjs      # the list of pictures still to be painted
 python3 tools/font.py
 ```
 

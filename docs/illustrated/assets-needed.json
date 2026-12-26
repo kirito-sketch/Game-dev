@@ -1,0 +1,4976 @@
+{
+ "about": "Pictures still needed for the Illustrated Edition. Made by tools/inventory.mjs; change it there.",
+ "format": "PNG, sRGB, 8-bit with alpha that is 0 or 255, no smoothing, no baked shadow on the ground",
+ "pixelsPerWorldUnit": 20,
+ "vinayHeight": 64,
+ "done": {
+  "scenes": [
+   "valley"
+  ],
+  "sprites": "assets/illustrated/valley/manifest.json"
+ },
+ "collections": {
+  "vinay": {
+   "title": "Vinay in motion",
+   "note": "Same boy, clothes, bag and height as the approved standing pictures (64 px from hair to boot). Every sheet: one row per direction, feet on the same line in each frame, hand position marked in a second file or a note so the lantern can be hung there.",
+   "assets": [
+    "vinay-walk",
+    "vinay-run",
+    "vinay-idle",
+    "vinay-walk-lantern",
+    "vinay-crouch",
+    "vinay-reach",
+    "vinay-carry-idle",
+    "vinay-carry-walk",
+    "vinay-talk",
+    "vinay-turn-wheel",
+    "vinay-push",
+    "vinay-wade",
+    "vinay-sit",
+    "vinay-point",
+    "vinay-staff",
+    "vinay-board",
+    "vinay-small"
+   ]
+  },
+  "people": {
+   "title": "The people",
+   "note": "Each needs a silhouette of its own at 64 px. Frames: idle 4, walk 8, talk 6, and what is named. Clothes stay as they are now in src/config.js, which Arun approved.",
+   "assets": [
+    "person-stranger",
+    "person-kavya",
+    "person-amma",
+    "person-dev",
+    "person-suri",
+    "person-children",
+    "person-grandfather",
+    "person-tea-seller",
+    "person-pot-woman",
+    "person-watchman",
+    "person-drivers",
+    "person-villagers"
+   ]
+  },
+  "puzzle": {
+   "title": "Things he uses",
+   "note": "These are seen first after Vinay, so they keep a clear outline and the warmest light. Moving parts are separate pictures.",
+   "assets": [
+    "stone-round",
+    "stone-thick",
+    "stone-flat",
+    "compass",
+    "lotus-slab-raised",
+    "gate-frame",
+    "gate-board",
+    "wheel-stone",
+    "wheel-iron",
+    "great-drum",
+    "turning-pillar",
+    "brass-lever",
+    "latch",
+    "puzzle-box",
+    "puzzle-box-close",
+    "paper-boat",
+    "valve",
+    "boards",
+    "trapdoor",
+    "staff",
+    "pot-buried",
+    "lantern-shelf"
+   ]
+  },
+  "forest": {
+   "title": "Forest",
+   "note": "Shared by every place out of doors on the hill. Paint broad leaf masses first and the few bright leaves last.",
+   "assets": [
+    "banyan-old",
+    "tree-forest",
+    "root-arch",
+    "root-curtain",
+    "fern-small",
+    "broadleaf",
+    "foreground-leaves",
+    "moss-hangings",
+    "leaves-fallen"
+   ]
+  },
+  "rock": {
+   "title": "Rock and cut stone",
+   "note": "The boulders and the broken wall already supplied set the look. These let a hill or a hall be built without seams.",
+   "assets": [
+    "cliff-left",
+    "cliff-right",
+    "cliff-top",
+    "river-stones",
+    "granite-block",
+    "granite-wall",
+    "granite-pillar",
+    "granite-doorway",
+    "broken-arch",
+    "floor-slabs",
+    "steps-stone",
+    "slab-bridge",
+    "channel-lining",
+    "trough",
+    "stepping-stones"
+   ]
+  },
+  "temple": {
+   "title": "Carved stone",
+   "note": "Kakatiya and Vijayanagara work, worn by water. One maker's hand throughout, and no invented script.",
+   "assets": [
+    "relief-yali",
+    "relief-elephants",
+    "relief-signs",
+    "shrine",
+    "relief-figures",
+    "relief-gate",
+    "bronze-lamp"
+   ]
+  },
+  "village": {
+   "title": "Velaneri",
+   "note": "velaneri.webp sets the look: red earth, lime wash, clay tiles. The dry village and the green one share buildings; only plants, ground and channel change.",
+   "assets": [
+    "house-tiled",
+    "house-grandfather",
+    "house-door",
+    "well",
+    "neem",
+    "tea-stall",
+    "water-tank",
+    "channel-dry",
+    "wall-lane",
+    "earth-red",
+    "tree-country",
+    "shrub-country",
+    "fence",
+    "bus",
+    "poles-wires",
+    "yard-things",
+    "muggu",
+    "haystack"
+   ]
+  },
+  "indoors": {
+   "title": "Grandfather's House, inside",
+   "note": "Seen with the roof lifted off. Lit by one window by day and one lamp by night, so paint them in plain daylight and let the game do the night.",
+   "assets": [
+    "wall-lime",
+    "window-barred",
+    "floor-oxide",
+    "desk-grandfather",
+    "bookshelf",
+    "cot",
+    "trunk",
+    "room-things"
+   ]
+  },
+  "field": {
+   "title": "The night field",
+   "note": "Dark, with one warm lamp on the platform.",
+   "assets": [
+    "millet",
+    "watch-platform",
+    "boar",
+    "paddy",
+    "field-bund"
+   ]
+  },
+  "depot": {
+   "title": "The company's things",
+   "note": "Plain working machinery, used and looked after. Nothing about it should look wicked.",
+   "assets": [
+    "tanker",
+    "pump-motor",
+    "pipe",
+    "tin-shed",
+    "fence-wire",
+    "lamp-post",
+    "depot-things"
+   ]
+  },
+  "animals": {
+   "title": "Animals",
+   "note": "Small, slow and few.",
+   "assets": [
+    "buffalo",
+    "goat",
+    "hens-crows",
+    "dog-sleeping",
+    "bats"
+   ]
+  },
+  "far": {
+   "title": "Distance",
+   "note": "Painted once behind each place, low in contrast, never the brightest thing. No parallax.",
+   "assets": [
+    "hills-day",
+    "hills-night",
+    "cave-depth"
+   ]
+  },
+  "water": {
+   "title": "Water and effects",
+   "note": "The simulation stays in code. These would only replace the marks it draws with.",
+   "assets": [
+    "fall-strands",
+    "foam",
+    "lamp-flames"
+   ]
+  },
+  "portraits": {
+   "title": "Pictures in dialogue and diary",
+   "note": "Shown at 56 x 36 now, small and square-edged. Repaint at twice that.",
+   "assets": [
+    "diary-pictures"
+   ]
+  }
+ },
+ "assets": [
+  {
+   "name": "vinay-walk",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "walking",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 8,
+   "fps": 12,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "legs cut from the standing picture in presentation/illustrated/hero.js"
+  },
+  {
+   "name": "vinay-run",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "running",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 8,
+   "fps": 15,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "the same, leaning"
+  },
+  {
+   "name": "vinay-idle",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "breathing, and one glance aside",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 6,
+   "fps": 6,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "a single still picture"
+  },
+  {
+   "name": "vinay-walk-lantern",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "walking with the right arm held still for a lantern",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 8,
+   "fps": 12,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "swing of one arm reduced in code"
+  },
+  {
+   "name": "vinay-crouch",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "going down to something on the ground, and up again",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 6,
+   "fps": 12,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "body lowered and legs shortened in code"
+  },
+  {
+   "name": "vinay-reach",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "working at a wall, a door or a gate with both hands",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 6,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "forearms turned at the elbow in code"
+  },
+  {
+   "name": "vinay-carry-idle",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "standing with something held in both arms",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 4,
+   "fps": 6,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "forearms turned in code"
+  },
+  {
+   "name": "vinay-carry-walk",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "walking with something held in both arms",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 8,
+   "fps": 12,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "forearms turned in code"
+  },
+  {
+   "name": "vinay-talk",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "one hand moving as he speaks",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 6,
+   "fps": 8,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "forearm turned in code"
+  },
+  {
+   "name": "vinay-turn-wheel",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "turning a gate wheel",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 8,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "grip pose of the jointed figure"
+  },
+  {
+   "name": "vinay-push",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "leaning on a pillar or a slab",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 6,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "reach and crouch pose"
+  },
+  {
+   "name": "vinay-wade",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "walking in water to the knee",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 8,
+   "fps": 9,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "walk, cut at the water"
+  },
+  {
+   "name": "vinay-sit",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "sitting on a step, a cot or a bench",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 2,
+   "fps": 2,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "sit pose of the jointed figure"
+  },
+  {
+   "name": "vinay-point",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "pointing",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 3,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "point pose"
+  },
+  {
+   "name": "vinay-staff",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "holding a bamboo staff: ready, guard, step aside, push",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 16,
+   "fps": 12,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "staff poses in spar.js"
+  },
+  {
+   "name": "vinay-board",
+   "collection": "vinay",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "getting down from the bus",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 6,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "riding pose"
+  },
+  {
+   "name": "vinay-small",
+   "collection": "vinay",
+   "scenes": [
+    "lesson",
+    "house"
+   ],
+   "purpose": "as a boy: stand, walk, staff",
+   "width": 48,
+   "height": 64,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.7,
+    "d": 0.7,
+    "h": 2.3
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    24,
+    58
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 22,
+   "fps": 12,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "PEOPLE.vinayBoy"
+  },
+  {
+   "name": "person-stranger",
+   "collection": "people",
+   "scenes": [
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "court",
+    "gate",
+    "home"
+   ],
+   "purpose": "the woman under the hill: idle, walk, wade, kneel at the water, hold out an arm, look back",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 40,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "PEOPLE.stranger"
+  },
+  {
+   "name": "person-kavya",
+   "collection": "people",
+   "scenes": [
+    "velaneri",
+    "house",
+    "village",
+    "meadow"
+   ],
+   "purpose": "idle, walk, talk, point, hold a paper boat",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 32,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "PEOPLE.kavya"
+  },
+  {
+   "name": "person-amma",
+   "collection": "people",
+   "scenes": [
+    "velaneri",
+    "house",
+    "village",
+    "home"
+   ],
+   "purpose": "idle, walk, talk, sit, bow over a pot",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 28,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "PEOPLE.amma"
+  },
+  {
+   "name": "person-dev",
+   "collection": "people",
+   "scenes": [
+    "velaneri",
+    "stand",
+    "gate",
+    "village"
+   ],
+   "purpose": "idle, walk, talk, hold a can. As friendly as anybody",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 26,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "PEOPLE.dev"
+  },
+  {
+   "name": "person-suri",
+   "collection": "people",
+   "scenes": [
+    "field",
+    "village"
+   ],
+   "purpose": "idle, walk, talk, beat a steel plate",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 26,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "PEOPLE.suri"
+  },
+  {
+   "name": "person-children",
+   "collection": "people",
+   "scenes": [
+    "field",
+    "village",
+    "meadow"
+   ],
+   "purpose": "two children: idle, walk, run, talk, wave",
+   "width": 48,
+   "height": 64,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    24,
+    58
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 48,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 2,
+   "priority": "P2",
+   "replaces": "PEOPLE.lali, chinna"
+  },
+  {
+   "name": "person-grandfather",
+   "collection": "people",
+   "scenes": [
+    "lesson"
+   ],
+   "purpose": "in a memory: idle, walk, staff",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 28,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "PEOPLE.raghava"
+  },
+  {
+   "name": "person-tea-seller",
+   "collection": "people",
+   "scenes": [
+    "velaneri",
+    "village"
+   ],
+   "purpose": "idle, talk, pour",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 14,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "PEOPLE.teaSeller"
+  },
+  {
+   "name": "person-pot-woman",
+   "collection": "people",
+   "scenes": [
+    "velaneri",
+    "village"
+   ],
+   "purpose": "idle, walk, talk, with a pot on her hip",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 20,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "PEOPLE.potWoman"
+  },
+  {
+   "name": "person-watchman",
+   "collection": "people",
+   "scenes": [
+    "yard",
+    "gate"
+   ],
+   "purpose": "idle, walk with a torch, look round, stagger, sit down",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 34,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 2,
+   "priority": "P2",
+   "replaces": "PEOPLE.guards in patrol.js"
+  },
+  {
+   "name": "person-drivers",
+   "collection": "people",
+   "scenes": [
+    "stand",
+    "yard"
+   ],
+   "purpose": "idle, talk, lean on a tanker",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 14,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 3,
+   "priority": "P2",
+   "replaces": "PEOPLE.driver looks in stand.js"
+  },
+  {
+   "name": "person-villagers",
+   "collection": "people",
+   "scenes": [
+    "village",
+    "meadow",
+    "velaneri"
+   ],
+   "purpose": "idle and walk, for the edges of a crowd",
+   "width": 64,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 3.6
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    32,
+    80
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "character",
+   "frames": 12,
+   "fps": 10,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 4,
+   "priority": "P3",
+   "replaces": "PEOPLE.farmer, neighbour"
+  },
+  {
+   "name": "stone-round",
+   "collection": "puzzle",
+   "scenes": [
+    "valley"
+   ],
+   "purpose": "the round stone, to carry",
+   "width": 16,
+   "height": 15,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.5,
+    "d": 0.5,
+    "h": 0.42
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    8,
+    11
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.5,
+    "d": 0.5,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "drawStone round"
+  },
+  {
+   "name": "stone-thick",
+   "collection": "puzzle",
+   "scenes": [
+    "valley"
+   ],
+   "purpose": "the thick stone, to carry",
+   "width": 16,
+   "height": 15,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.6,
+    "d": 0.5,
+    "h": 0.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    8,
+    11
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.6,
+    "d": 0.5,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "drawStone thick"
+  },
+  {
+   "name": "stone-flat",
+   "collection": "puzzle",
+   "scenes": [
+    "valley"
+   ],
+   "purpose": "the thin flat stone, to carry and to wedge",
+   "width": 18,
+   "height": 12,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.7,
+    "d": 0.5,
+    "h": 0.16
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    9,
+    8
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.7,
+    "d": 0.5,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "drawStone flat"
+  },
+  {
+   "name": "compass",
+   "collection": "puzzle",
+   "scenes": [
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "court",
+    "gate",
+    "home"
+   ],
+   "purpose": "brass compass: on edge, lying, and in a hand",
+   "width": 12,
+   "height": 13,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.4,
+    "d": 0.4,
+    "h": 0.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    6,
+    10
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 3,
+   "priority": "P0",
+   "replaces": "BRASS disc in valley.js"
+  },
+  {
+   "name": "lotus-slab-raised",
+   "collection": "puzzle",
+   "scenes": [
+    "valley"
+   ],
+   "purpose": "the lotus slab lit from below its edge, with a finished lower edge",
+   "width": 37,
+   "height": 76,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2.6,
+    "d": 0,
+    "h": 4.4
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    18,
+    75
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2.6,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "lotus.png scaled to 74 percent"
+  },
+  {
+   "name": "gate-frame",
+   "collection": "puzzle",
+   "scenes": [
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "yard",
+    "court"
+   ],
+   "purpose": "stone frame of a sluice, with grooves",
+   "width": 32,
+   "height": 49,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.7,
+    "d": 0.5,
+    "h": 1.9
+   },
+   "orientation": "isometric, and mirrored by the game",
+   "anchor": [
+    16,
+    41
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.7,
+    "d": 0.5,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "waterworks.gateFrame"
+  },
+  {
+   "name": "gate-board",
+   "collection": "puzzle",
+   "scenes": [
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "yard",
+    "court"
+   ],
+   "purpose": "the board that slides in it, wet at the foot",
+   "width": 20,
+   "height": 32,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.2,
+    "d": 0.14,
+    "h": 1.3
+   },
+   "orientation": "isometric, and mirrored by the game",
+   "anchor": [
+    10,
+    27
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "waterworks.gateBoard"
+  },
+  {
+   "name": "wheel-stone",
+   "collection": "puzzle",
+   "scenes": [
+    "passage",
+    "gallery",
+    "divide",
+    "pool"
+   ],
+   "purpose": "a stone wheel on a post, eight positions in one eighth turn",
+   "width": 20,
+   "height": 36,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 0.4,
+    "h": 1.5
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    10,
+    31
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1,
+    "d": 0.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 8,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "waterworks.wheelPost"
+  },
+  {
+   "name": "wheel-iron",
+   "collection": "puzzle",
+   "scenes": [
+    "yard",
+    "court",
+    "divide"
+   ],
+   "purpose": "an iron wheel on a stem, eight positions",
+   "width": 20,
+   "height": 34,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.9,
+    "d": 0.4,
+    "h": 1.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    10,
+    29
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.9,
+    "d": 0.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 8,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "waterworks.ironWheel"
+  },
+  {
+   "name": "great-drum",
+   "collection": "puzzle",
+   "scenes": [
+    "gallery"
+   ],
+   "purpose": "the drum the race turns: sixteen positions",
+   "width": 86,
+   "height": 102,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 3,
+    "h": 3.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    43,
+    81
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 3,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 16,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "gallery.js drum"
+  },
+  {
+   "name": "turning-pillar",
+   "collection": "puzzle",
+   "scenes": [
+    "court"
+   ],
+   "purpose": "a pillar that turns, four carved sides and between",
+   "width": 38,
+   "height": 95,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.3,
+    "d": 1.3,
+    "h": 4.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    19,
+    86
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.3,
+    "d": 1.3,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 12,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 3,
+   "priority": "P0",
+   "replaces": "carving.turning"
+  },
+  {
+   "name": "brass-lever",
+   "collection": "puzzle",
+   "scenes": [
+    "court",
+    "gate"
+   ],
+   "purpose": "a lever: up, half way, down",
+   "width": 14,
+   "height": 28,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.5,
+    "d": 0.4,
+    "h": 1.2
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    7,
+    25
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.5,
+    "d": 0.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 5,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "carving brassLever"
+  },
+  {
+   "name": "latch",
+   "collection": "puzzle",
+   "scenes": [
+    "gate"
+   ],
+   "purpose": "a stone latch: shut, lifting, open",
+   "width": 18,
+   "height": 25,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.8,
+    "d": 0.4,
+    "h": 0.9
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    9,
+    21
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.8,
+    "d": 0.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 5,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 2,
+   "priority": "P0",
+   "replaces": "gate.js latches"
+  },
+  {
+   "name": "puzzle-box",
+   "collection": "puzzle",
+   "scenes": [
+    "house",
+    "home"
+   ],
+   "purpose": "the box with three discs, on a table",
+   "width": 18,
+   "height": 17,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.7,
+    "d": 0.5,
+    "h": 0.45
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    9,
+    13
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 2,
+   "priority": "P0",
+   "replaces": "interior.puzzleBox"
+  },
+  {
+   "name": "puzzle-box-close",
+   "collection": "puzzle",
+   "scenes": [
+    "house"
+   ],
+   "purpose": "the box close up: body, lid, and three discs of eight signs",
+   "width": 336,
+   "height": 184,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0,
+    "d": 0,
+    "h": 0
+   },
+   "orientation": "close up, three-quarter from above",
+   "anchor": [
+    168,
+    183
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "close-up",
+   "frames": 5,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "box.js"
+  },
+  {
+   "name": "paper-boat",
+   "collection": "puzzle",
+   "scenes": [
+    "velaneri",
+    "cave",
+    "pool",
+    "village",
+    "meadow"
+   ],
+   "purpose": "a blue paper boat, eight headings, easy to see on red earth and on dark water",
+   "width": 14,
+   "height": 14,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.5,
+    "d": 0.4,
+    "h": 0.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    7,
+    11
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 8,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P0",
+   "replaces": "props.paperBoat"
+  },
+  {
+   "name": "valve",
+   "collection": "puzzle",
+   "scenes": [
+    "velaneri",
+    "village"
+   ],
+   "purpose": "the channel's valve and its stone: choked, brushed, open",
+   "width": 20,
+   "height": 23,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.8,
+    "d": 0.6,
+    "h": 0.7
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    10,
+    18
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.8,
+    "d": 0.6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 3,
+   "priority": "P0",
+   "replaces": "velaneri.drawValve"
+  },
+  {
+   "name": "boards",
+   "collection": "puzzle",
+   "scenes": [
+    "velaneri",
+    "village"
+   ],
+   "purpose": "the wooden board across the channel, in each place it can stand",
+   "width": 20,
+   "height": 23,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.2,
+    "d": 0.2,
+    "h": 0.7
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    10,
+    18
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 3,
+   "priority": "P0",
+   "replaces": "velaneri.drawBoard"
+  },
+  {
+   "name": "trapdoor",
+   "collection": "puzzle",
+   "scenes": [
+    "yard"
+   ],
+   "purpose": "the plate that goes down: shut, open",
+   "width": 38,
+   "height": 22,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.4,
+    "d": 1.2,
+    "h": 0.2
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    19,
+    13
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.4,
+    "d": 1.2,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 2,
+   "priority": "P0",
+   "replaces": "depot.hatch"
+  },
+  {
+   "name": "staff",
+   "collection": "puzzle",
+   "scenes": [
+    "house",
+    "lesson",
+    "yard",
+    "gate"
+   ],
+   "purpose": "a bamboo staff, leaning and lying",
+   "width": 6,
+   "height": 45,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.2,
+    "d": 0.2,
+    "h": 2.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    3,
+    44
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 2,
+   "priority": "P0",
+   "replaces": "interior.staffs, depot.staff"
+  },
+  {
+   "name": "pot-buried",
+   "collection": "puzzle",
+   "scenes": [
+    "home"
+   ],
+   "purpose": "an old clay pot: in the wall, in his hands, set down",
+   "width": 18,
+   "height": 21,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.6,
+    "d": 0.6,
+    "h": 0.7
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    9,
+    17
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.6,
+    "d": 0.6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 3,
+   "priority": "P0",
+   "replaces": "props.pot in home.js"
+  },
+  {
+   "name": "lantern-shelf",
+   "collection": "puzzle",
+   "scenes": [
+    "house",
+    "field"
+   ],
+   "purpose": "the lantern standing by itself, lit and unlit",
+   "width": 10,
+   "height": 15,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.3,
+    "d": 0.3,
+    "h": 0.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    5,
+    13
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 2,
+   "priority": "P0",
+   "replaces": "props.lantern"
+  },
+  {
+   "name": "banyan-old",
+   "collection": "forest",
+   "scenes": [
+    "fork",
+    "valley",
+    "title"
+   ],
+   "purpose": "a second banyan, wider, with a hollow",
+   "width": 86,
+   "height": 216,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 3,
+    "h": 10
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    43,
+    195
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2,
+    "d": 2,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "night countryside trees"
+  },
+  {
+   "name": "tree-forest",
+   "collection": "forest",
+   "scenes": [
+    "field",
+    "fork",
+    "valley"
+   ],
+   "purpose": "tall trees for behind: three crowns",
+   "width": 58,
+   "height": 167,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 2,
+    "h": 8
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    29,
+    153
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.8,
+    "d": 0.8,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "countryside.kindOf trees"
+  },
+  {
+   "name": "root-arch",
+   "collection": "forest",
+   "scenes": [
+    "fork",
+    "valley"
+   ],
+   "purpose": "roots wound into an arch he walks through, back half and front half apart",
+   "width": 86,
+   "height": 119,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 5,
+    "d": 1,
+    "h": 4.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    43,
+    98
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "capsules in illustrated/valley.js"
+  },
+  {
+   "name": "root-curtain",
+   "collection": "forest",
+   "scenes": [
+    "fork",
+    "valley",
+    "passage"
+   ],
+   "purpose": "hanging roots: closed, parted",
+   "width": 50,
+   "height": 94,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0.4,
+    "h": 4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    25,
+    82
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 4,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "terrain.hanging"
+  },
+  {
+   "name": "fern-small",
+   "collection": "forest",
+   "scenes": [
+    "fork",
+    "valley",
+    "cave",
+    "passage"
+   ],
+   "purpose": "low ferns without flowers",
+   "width": 34,
+   "height": 33,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.4,
+    "d": 1,
+    "h": 0.9
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    17,
+    25
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "fern.png cut down"
+  },
+  {
+   "name": "broadleaf",
+   "collection": "forest",
+   "scenes": [
+    "valley",
+    "fork"
+   ],
+   "purpose": "taro and turmeric leaves",
+   "width": 44,
+   "height": 49,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.6,
+    "d": 1.4,
+    "h": 1.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    22,
+    38
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "banana.png"
+  },
+  {
+   "name": "foreground-leaves",
+   "collection": "forest",
+   "scenes": [
+    "valley",
+    "fork",
+    "field"
+   ],
+   "purpose": "dark leaves close to us, cut off at the bottom edge",
+   "width": 72,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 4,
+    "d": 1,
+    "h": 3
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    36,
+    70
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "foreground",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "fern.png and banana.png darkened"
+  },
+  {
+   "name": "moss-hangings",
+   "collection": "forest",
+   "scenes": [
+    "valley",
+    "cave",
+    "passage"
+   ],
+   "purpose": "moss for the lip of a wall, in lengths that join",
+   "width": 28,
+   "height": 17,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 0.2,
+    "h": 1
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    14,
+    16
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 4,
+   "priority": "P3",
+   "replaces": "painted in code"
+  },
+  {
+   "name": "leaves-fallen",
+   "collection": "forest",
+   "scenes": [
+    "fork",
+    "valley",
+    "field"
+   ],
+   "purpose": "fallen leaves in twos and threes",
+   "width": 24,
+   "height": 13,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.8,
+    "d": 0.8,
+    "h": 0.05
+   },
+   "orientation": "seen from above at the game's angle, lying on the ground",
+   "anchor": [
+    12,
+    7
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "ground",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 5,
+   "priority": "P3",
+   "replaces": "none"
+  },
+  {
+   "name": "cliff-left",
+   "collection": "rock",
+   "scenes": [
+    "fork",
+    "valley",
+    "cave",
+    "passage"
+   ],
+   "purpose": "rock face looking down-left, 3 units wide, joins itself left and right",
+   "width": 42,
+   "height": 100,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0,
+    "h": 5.8
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    21,
+    99
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "paint.cliff, terrain.rockFace"
+  },
+  {
+   "name": "cliff-right",
+   "collection": "rock",
+   "scenes": [
+    "fork",
+    "valley",
+    "cave",
+    "passage"
+   ],
+   "purpose": "rock face looking down-right, joins itself",
+   "width": 42,
+   "height": 100,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0,
+    "h": 5.8
+   },
+   "orientation": "straight front view; sheared on to a wall facing down-right",
+   "anchor": [
+    21,
+    99
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "paint.cliff, terrain.rockFace"
+  },
+  {
+   "name": "cliff-top",
+   "collection": "rock",
+   "scenes": [
+    "fork",
+    "valley"
+   ],
+   "purpose": "the grown edge along the top of a cliff",
+   "width": 58,
+   "height": 43,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 1,
+    "h": 0.8
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    29,
+    29
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "terrain.mossy"
+  },
+  {
+   "name": "river-stones",
+   "collection": "rock",
+   "scenes": [
+    "valley",
+    "cave",
+    "fork"
+   ],
+   "purpose": "single stones for a water's edge, dry above and wet below",
+   "width": 32,
+   "height": 30,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.2,
+    "d": 1,
+    "h": 0.8
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    16,
+    22
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.2,
+    "d": 1,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 6,
+   "priority": "P1",
+   "replaces": "cut out of boulders.png and wall.png"
+  },
+  {
+   "name": "granite-block",
+   "collection": "rock",
+   "scenes": [
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "court",
+    "gate"
+   ],
+   "purpose": "dressed blocks: long, square, corner, broken",
+   "width": 44,
+   "height": 39,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 1,
+    "h": 1
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    22,
+    28
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2,
+    "d": 1,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "granite.wall"
+  },
+  {
+   "name": "granite-wall",
+   "collection": "rock",
+   "scenes": [
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "court",
+    "gate"
+   ],
+   "purpose": "wall of courses, 4 units wide, joins itself",
+   "width": 57,
+   "height": 80,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 4,
+    "d": 0,
+    "h": 4.6
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    28,
+    79
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 4,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "granite.wall"
+  },
+  {
+   "name": "granite-pillar",
+   "collection": "rock",
+   "scenes": [
+    "passage",
+    "gallery",
+    "court",
+    "gate"
+   ],
+   "purpose": "octagonal pillar on a square foot: whole, chipped, fallen",
+   "width": 34,
+   "height": 97,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.2,
+    "d": 1.2,
+    "h": 4.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    17,
+    89
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.2,
+    "d": 1.2,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "granite.pillar"
+  },
+  {
+   "name": "granite-doorway",
+   "collection": "rock",
+   "scenes": [
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "court"
+   ],
+   "purpose": "plain stone doorway",
+   "width": 42,
+   "height": 76,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0.8,
+    "h": 4.4
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    21,
+    75
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 0.8,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "granite.surround"
+  },
+  {
+   "name": "broken-arch",
+   "collection": "rock",
+   "scenes": [
+    "passage"
+   ],
+   "purpose": "the arch the channel goes under, back and front apart",
+   "width": 86,
+   "height": 123,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 5,
+    "d": 1,
+    "h": 4.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    43,
+    102
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 5,
+    "d": 1,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "passage.js arch"
+  },
+  {
+   "name": "floor-slabs",
+   "collection": "rock",
+   "scenes": [
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "court",
+    "gate"
+   ],
+   "purpose": "stone floor, calm in the middle of each slab",
+   "width": 114,
+   "height": 57,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 4,
+    "d": 4,
+    "h": 0
+   },
+   "orientation": "seen from above at the game's angle, lying on the ground",
+   "anchor": [
+    57,
+    29
+   ],
+   "background": "opaque, and tiles on all sides",
+   "collision": null,
+   "layer": "ground",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "terrain.slab"
+  },
+  {
+   "name": "steps-stone",
+   "collection": "rock",
+   "scenes": [
+    "court",
+    "title",
+    "passage"
+   ],
+   "purpose": "a flight of tank steps, 4 wide by 5 deep, joins itself",
+   "width": 100,
+   "height": 85,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 4,
+    "d": 3,
+    "h": 2
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    50,
+    60
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 4,
+    "d": 3,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "title.js and court.js steps"
+  },
+  {
+   "name": "slab-bridge",
+   "collection": "rock",
+   "scenes": [
+    "valley",
+    "divide",
+    "passage"
+   ],
+   "purpose": "granite slab bridge: a span, a pier, an end",
+   "width": 74,
+   "height": 48,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 2.2,
+    "h": 0.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    37,
+    30
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 2.2,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "blocks in illustrated/valley.js, waterworks.slabBridge"
+  },
+  {
+   "name": "channel-lining",
+   "collection": "rock",
+   "scenes": [
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "court"
+   ],
+   "purpose": "the two walls and floor of a cut channel",
+   "width": 64,
+   "height": 45,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 1.4,
+    "h": 0.8
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    32,
+    29
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 1.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "waterworks.makeBed"
+  },
+  {
+   "name": "trough",
+   "collection": "rock",
+   "scenes": [
+    "gallery",
+    "divide",
+    "pool"
+   ],
+   "purpose": "stone trough and spout",
+   "width": 34,
+   "height": 31,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.6,
+    "d": 0.8,
+    "h": 0.8
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    17,
+    23
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.6,
+    "d": 0.8,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "waterworks.trough"
+  },
+  {
+   "name": "stepping-stones",
+   "collection": "rock",
+   "scenes": [
+    "divide",
+    "cave"
+   ],
+   "purpose": "stones to cross on: dry, awash",
+   "width": 26,
+   "height": 18,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.9,
+    "d": 0.8,
+    "h": 0.3
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    13,
+    12
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "waterworks.steppingStone"
+  },
+  {
+   "name": "relief-yali",
+   "collection": "temple",
+   "scenes": [
+    "court"
+   ],
+   "purpose": "yali bracket",
+   "width": 30,
+   "height": 46,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.4,
+    "d": 0.6,
+    "h": 1.8
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    15,
+    39
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.4,
+    "d": 0.6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "carving.yali"
+  },
+  {
+   "name": "relief-elephants",
+   "collection": "temple",
+   "scenes": [
+    "court",
+    "gate"
+   ],
+   "purpose": "band of elephants, joins itself",
+   "width": 42,
+   "height": 14,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0,
+    "h": 0.8
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    21,
+    13
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "carving elephants"
+  },
+  {
+   "name": "relief-signs",
+   "collection": "temple",
+   "scenes": [
+    "court",
+    "gate",
+    "passage"
+   ],
+   "purpose": "the eight signs, as in pictures.js: lit, unlit",
+   "width": 11,
+   "height": 14,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.8,
+    "d": 0,
+    "h": 0.8
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    5,
+    13
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.8,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 16,
+   "priority": "P1",
+   "replaces": "carving.sign"
+  },
+  {
+   "name": "shrine",
+   "collection": "temple",
+   "scenes": [
+    "court"
+   ],
+   "purpose": "small shrine with a lamp niche",
+   "width": 52,
+   "height": 88,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 1.6,
+    "h": 3.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    26,
+    75
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2,
+    "d": 1.6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "carving.shrine"
+  },
+  {
+   "name": "relief-figures",
+   "collection": "temple",
+   "scenes": [
+    "court"
+   ],
+   "purpose": "the carving in Chapter V. Read STORY.md before painting it",
+   "width": 48,
+   "height": 52,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3.4,
+    "d": 0,
+    "h": 3
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    24,
+    51
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3.4,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "court.js relief"
+  },
+  {
+   "name": "relief-gate",
+   "collection": "temple",
+   "scenes": [
+    "gate"
+   ],
+   "purpose": "the old gate with its relief, two leaves",
+   "width": 57,
+   "height": 83,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 4,
+    "d": 0.6,
+    "h": 4.8
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    28,
+    82
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 4,
+    "d": 0.6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "gate.js"
+  },
+  {
+   "name": "bronze-lamp",
+   "collection": "temple",
+   "scenes": [
+    "court",
+    "gate",
+    "title"
+   ],
+   "purpose": "a standing lamp, unlit",
+   "width": 16,
+   "height": 35,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.5,
+    "d": 0.5,
+    "h": 1.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    8,
+    31
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.5,
+    "d": 0.5,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P3",
+   "replaces": "none"
+  },
+  {
+   "name": "house-tiled",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "stand",
+    "field",
+    "meadow"
+   ],
+   "purpose": "tiled houses with a raised porch: four, and each from the back",
+   "width": 156,
+   "height": 165,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 6,
+    "d": 5,
+    "h": 5
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    78,
+    126
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 6,
+    "d": 5,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 8,
+   "priority": "P1",
+   "replaces": "countryside.house, props.roof"
+  },
+  {
+   "name": "house-grandfather",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "meadow"
+   ],
+   "purpose": "Grandfather's House from the lane and from the fields",
+   "width": 198,
+   "height": 196,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 8,
+    "d": 6,
+    "h": 5.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    99,
+    147
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 8,
+    "d": 6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "velaneri.js, meadow.js house"
+  },
+  {
+   "name": "house-door",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village"
+   ],
+   "purpose": "the painted door: shut, open",
+   "width": 20,
+   "height": 45,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.4,
+    "d": 0,
+    "h": 2.6
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    10,
+    44
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.4,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "props.door"
+  },
+  {
+   "name": "well",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village"
+   ],
+   "purpose": "the village well with its pulley",
+   "width": 64,
+   "height": 84,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2.2,
+    "d": 2.2,
+    "h": 3
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    32,
+    68
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2.2,
+    "d": 2.2,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "props.well"
+  },
+  {
+   "name": "neem",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "meadow"
+   ],
+   "purpose": "the neem: dry, green. Trunk and crown apart so the crown can stir",
+   "width": 86,
+   "height": 199,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 3,
+    "h": 9
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    43,
+    178
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1,
+    "d": 1,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 4,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "props.neem"
+  },
+  {
+   "name": "tea-stall",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village"
+   ],
+   "purpose": "tea stall with awning",
+   "width": 84,
+   "height": 100,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3.4,
+    "d": 2.4,
+    "h": 3.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    42,
+    79
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3.4,
+    "d": 2.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "props.teaStall"
+  },
+  {
+   "name": "water-tank",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village"
+   ],
+   "purpose": "the concrete tank with the Vardhana mark",
+   "width": 74,
+   "height": 113,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2.6,
+    "d": 2.6,
+    "h": 4.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    37,
+    95
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2.6,
+    "d": 2.6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "props.tank"
+  },
+  {
+   "name": "channel-dry",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "meadow"
+   ],
+   "purpose": "the village channel, dry and running, straight and bent",
+   "width": 60,
+   "height": 39,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 1.2,
+    "h": 0.5
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    30,
+    24
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 1.2,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 6,
+   "priority": "P1",
+   "replaces": "velaneri.js channel"
+  },
+  {
+   "name": "wall-lane",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "stand",
+    "field",
+    "meadow"
+   ],
+   "purpose": "low lane wall, end and corner",
+   "width": 50,
+   "height": 44,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0.5,
+    "h": 1.1
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    25,
+    32
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 0.5,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "countryside.wall"
+  },
+  {
+   "name": "earth-red",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "stand",
+    "field",
+    "meadow"
+   ],
+   "purpose": "red earth: open ground, trodden way, edge of grass",
+   "width": 170,
+   "height": 85,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 6,
+    "d": 6,
+    "h": 0
+   },
+   "orientation": "seen from above at the game's angle, lying on the ground",
+   "anchor": [
+    85,
+    43
+   ],
+   "background": "opaque, and tiles on all sides",
+   "collision": null,
+   "layer": "ground",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "look/paint.js"
+  },
+  {
+   "name": "tree-country",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "stand",
+    "field",
+    "meadow"
+   ],
+   "purpose": "palmyra, tamarind and thorn: dry and green",
+   "width": 58,
+   "height": 167,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 2,
+    "h": 8
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    29,
+    153
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.7,
+    "d": 0.7,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 6,
+   "priority": "P1",
+   "replaces": "countryside.kindOf"
+  },
+  {
+   "name": "shrub-country",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "stand",
+    "field",
+    "meadow"
+   ],
+   "purpose": "shrubs: dry and green",
+   "width": 38,
+   "height": 36,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.4,
+    "d": 1.2,
+    "h": 1
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    19,
+    27
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.4,
+    "d": 1.2,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 6,
+   "priority": "P1",
+   "replaces": "props.shrub"
+  },
+  {
+   "name": "fence",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "field",
+    "stand",
+    "meadow"
+   ],
+   "purpose": "thorn, slab and bamboo fence, and the bamboo gate",
+   "width": 34,
+   "height": 36,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 0.3,
+    "h": 1.1
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    17,
+    28
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2,
+    "d": 0.3,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "countryside.fence, slabFence, bambooGate"
+  },
+  {
+   "name": "bus",
+   "collection": "village",
+   "scenes": [
+    "velaneri"
+   ],
+   "purpose": "the country bus: door shut and open",
+   "width": 170,
+   "height": 155,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 9,
+    "d": 3,
+    "h": 4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    85,
+    113
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 9,
+    "d": 3,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "rider",
+   "frames": 2,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "props.busSprite"
+  },
+  {
+   "name": "poles-wires",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "stand",
+    "yard"
+   ],
+   "purpose": "electric poles; the wires stay in code",
+   "width": 12,
+   "height": 127,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.4,
+    "d": 0.4,
+    "h": 7
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    6,
+    124
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.4,
+    "d": 0.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "countryside.pole"
+  },
+  {
+   "name": "yard-things",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "meadow"
+   ],
+   "purpose": "clay pots, steel pots, bench, bicycle, washing, cart, milestone",
+   "width": 40,
+   "height": 48,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.8,
+    "d": 1,
+    "h": 1.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    20,
+    38
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.8,
+    "d": 1,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 9,
+   "priority": "P3",
+   "replaces": "props.pot, bench, bicycle, cloth; countryside.cart, milestone"
+  },
+  {
+   "name": "muggu",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "village",
+    "house"
+   ],
+   "purpose": "muggu in rice flour on a threshold",
+   "width": 46,
+   "height": 23,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.6,
+    "d": 1.6,
+    "h": 0
+   },
+   "orientation": "seen from above at the game's angle, lying on the ground",
+   "anchor": [
+    23,
+    12
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "ground",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 3,
+   "priority": "P3",
+   "replaces": "velaneri.js"
+  },
+  {
+   "name": "haystack",
+   "collection": "village",
+   "scenes": [
+    "velaneri",
+    "field",
+    "meadow",
+    "house"
+   ],
+   "purpose": "haystack",
+   "width": 68,
+   "height": 76,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2.4,
+    "d": 2.4,
+    "h": 2.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    34,
+    59
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2.4,
+    "d": 2.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P3",
+   "replaces": "countryside.haystack"
+  },
+  {
+   "name": "wall-lime",
+   "collection": "indoors",
+   "scenes": [
+    "house",
+    "home"
+   ],
+   "purpose": "lime-washed wall, 3 wide, with a stain and without; the opened place by the window",
+   "width": 42,
+   "height": 59,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0,
+    "h": 3.4
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    21,
+    58
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "props.plaster"
+  },
+  {
+   "name": "window-barred",
+   "collection": "indoors",
+   "scenes": [
+    "house",
+    "home"
+   ],
+   "purpose": "barred window, open and shut",
+   "width": 20,
+   "height": 28,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.4,
+    "d": 0,
+    "h": 1.6
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    10,
+    27
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.4,
+    "d": 0,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "props.windowBars"
+  },
+  {
+   "name": "floor-oxide",
+   "collection": "indoors",
+   "scenes": [
+    "house",
+    "home"
+   ],
+   "purpose": "red oxide floor, worn along the way he walks",
+   "width": 114,
+   "height": 57,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 4,
+    "d": 4,
+    "h": 0
+   },
+   "orientation": "seen from above at the game's angle, lying on the ground",
+   "anchor": [
+    57,
+    29
+   ],
+   "background": "opaque, and tiles on all sides",
+   "collision": null,
+   "layer": "ground",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "house.js floor"
+  },
+  {
+   "name": "desk-grandfather",
+   "collection": "indoors",
+   "scenes": [
+    "house",
+    "home"
+   ],
+   "purpose": "desk with papers, drawer shut and open",
+   "width": 52,
+   "height": 50,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2.4,
+    "d": 1.2,
+    "h": 1.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    26,
+    37
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2.4,
+    "d": 1.2,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "interior.desk"
+  },
+  {
+   "name": "bookshelf",
+   "collection": "indoors",
+   "scenes": [
+    "house",
+    "home"
+   ],
+   "purpose": "bookshelf",
+   "width": 38,
+   "height": 67,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 0.6,
+    "h": 2.8
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    19,
+    58
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2,
+    "d": 0.6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "interior.bookshelf"
+  },
+  {
+   "name": "cot",
+   "collection": "indoors",
+   "scenes": [
+    "house",
+    "home"
+   ],
+   "purpose": "rope cot",
+   "width": 58,
+   "height": 44,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2.6,
+    "d": 1.4,
+    "h": 0.9
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    29,
+    30
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2.6,
+    "d": 1.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "interior.cot"
+  },
+  {
+   "name": "trunk",
+   "collection": "indoors",
+   "scenes": [
+    "house",
+    "home"
+   ],
+   "purpose": "tin trunk: shut, open",
+   "width": 32,
+   "height": 30,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.4,
+    "d": 0.8,
+    "h": 0.8
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    16,
+    22
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.4,
+    "d": 0.8,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "interior.trunk"
+  },
+  {
+   "name": "room-things",
+   "collection": "indoors",
+   "scenes": [
+    "house",
+    "home"
+   ],
+   "purpose": "chair, low table, mat, photographs, calendar, oil lamp, parcel, tiles, rubble",
+   "width": 30,
+   "height": 32,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.2,
+    "d": 0.8,
+    "h": 1
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    15,
+    25
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.2,
+    "d": 0.8,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "warm from the window at the upper left",
+   "variants": 10,
+   "priority": "P3",
+   "replaces": "interior.chair to interior.calendar"
+  },
+  {
+   "name": "millet",
+   "collection": "field",
+   "scenes": [
+    "field"
+   ],
+   "purpose": "standing millet in clumps, still and parting",
+   "width": 30,
+   "height": 53,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1,
+    "d": 1,
+    "h": 2.2
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    15,
+    46
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 3,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "night.millet"
+  },
+  {
+   "name": "watch-platform",
+   "collection": "field",
+   "scenes": [
+    "field"
+   ],
+   "purpose": "platform on poles with a ladder",
+   "width": 86,
+   "height": 130,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 3,
+    "h": 5
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    43,
+    109
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 3,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "night.platform"
+  },
+  {
+   "name": "boar",
+   "collection": "field",
+   "scenes": [
+    "field",
+    "fork"
+   ],
+   "purpose": "boar: stand, root, trot. Two directions, mirrored",
+   "width": 34,
+   "height": 38,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.6,
+    "d": 0.8,
+    "h": 1.2
+   },
+   "orientation": "south-east and north-east; the game mirrors them for the other two",
+   "anchor": [
+    17,
+    30
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.6,
+    "d": 0.8,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "character",
+   "frames": 18,
+   "fps": 10,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 2,
+   "priority": "P2",
+   "replaces": "night.boar"
+  },
+  {
+   "name": "paddy",
+   "collection": "field",
+   "scenes": [
+    "meadow"
+   ],
+   "purpose": "rice in a flooded field: seedlings, grown",
+   "width": 58,
+   "height": 46,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 2,
+    "h": 1
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    29,
+    32
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 2,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 4,
+   "priority": "P1",
+   "replaces": "meadow.js rice"
+  },
+  {
+   "name": "field-bund",
+   "collection": "field",
+   "scenes": [
+    "meadow",
+    "field"
+   ],
+   "purpose": "raised earth edge between fields",
+   "width": 54,
+   "height": 34,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0.8,
+    "h": 0.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    27,
+    21
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 0.8,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "terrain.carved"
+  },
+  {
+   "name": "tanker",
+   "collection": "depot",
+   "scenes": [
+    "stand",
+    "yard",
+    "village"
+   ],
+   "purpose": "water tanker: parked, filling, from both sides",
+   "width": 156,
+   "height": 148,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 8,
+    "d": 3,
+    "h": 4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    78,
+    109
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 8,
+    "d": 3,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "depot.tanker"
+  },
+  {
+   "name": "pump-motor",
+   "collection": "depot",
+   "scenes": [
+    "court"
+   ],
+   "purpose": "pump and motor bolted to old stone: still, running",
+   "width": 58,
+   "height": 63,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2.4,
+    "d": 1.6,
+    "h": 2
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    29,
+    49
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2.4,
+    "d": 1.6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 3,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "carving.motor"
+  },
+  {
+   "name": "pipe",
+   "collection": "depot",
+   "scenes": [
+    "yard",
+    "court",
+    "gate",
+    "stand"
+   ],
+   "purpose": "pipe: straight, elbow, tee, valve, bracket",
+   "width": 54,
+   "height": 39,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0.7,
+    "h": 0.7
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    27,
+    26
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 0.7,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 6,
+   "priority": "P1",
+   "replaces": "carving.pipe, depot.pipes"
+  },
+  {
+   "name": "tin-shed",
+   "collection": "depot",
+   "scenes": [
+    "stand",
+    "yard"
+   ],
+   "purpose": "tin hut with a lit window",
+   "width": 100,
+   "height": 109,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 4,
+    "d": 3,
+    "h": 3.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    50,
+    84
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 4,
+    "d": 3,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "depot.tinShed"
+  },
+  {
+   "name": "fence-wire",
+   "collection": "depot",
+   "scenes": [
+    "yard"
+   ],
+   "purpose": "wire fence and gate",
+   "width": 44,
+   "height": 61,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 3,
+    "d": 0.1,
+    "h": 2.2
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    22,
+    50
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 3,
+    "d": 0.1,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "depot.wire"
+  },
+  {
+   "name": "lamp-post",
+   "collection": "depot",
+   "scenes": [
+    "yard",
+    "stand"
+   ],
+   "purpose": "yard lamp: on, off",
+   "width": 12,
+   "height": 93,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.4,
+    "d": 0.4,
+    "h": 5
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    6,
+    90
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 0.4,
+    "d": 0.4,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "depot.lampPost"
+  },
+  {
+   "name": "depot-things",
+   "collection": "depot",
+   "scenes": [
+    "stand",
+    "yard"
+   ],
+   "purpose": "drums, crates, gauge, stencilled boards, blue plastic sheet on poles",
+   "width": 38,
+   "height": 43,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.6,
+    "d": 1,
+    "h": 1.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    19,
+    34
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.6,
+    "d": 1,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 8,
+   "priority": "P3",
+   "replaces": "depot.drums, crates, gauge, stencil"
+  },
+  {
+   "name": "buffalo",
+   "collection": "animals",
+   "scenes": [
+    "velaneri",
+    "meadow"
+   ],
+   "purpose": "buffalo: stand, chew, tail",
+   "width": 50,
+   "height": 59,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2.4,
+    "d": 1,
+    "h": 2
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    25,
+    47
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 2.4,
+    "d": 1,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 6,
+   "fps": 6,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "countryside.buffalo"
+  },
+  {
+   "name": "goat",
+   "collection": "animals",
+   "scenes": [
+    "velaneri",
+    "village",
+    "meadow"
+   ],
+   "purpose": "goat: stand, graze, walk",
+   "width": 26,
+   "height": 34,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.2,
+    "d": 0.6,
+    "h": 1.2
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    13,
+    28
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.2,
+    "d": 0.6,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 10,
+   "fps": 8,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "countryside.goat"
+  },
+  {
+   "name": "hens-crows",
+   "collection": "animals",
+   "scenes": [
+    "velaneri",
+    "village",
+    "stand"
+   ],
+   "purpose": "hen, crow, mynah: stand, peck, fly",
+   "width": 16,
+   "height": 18,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.6,
+    "d": 0.4,
+    "h": 0.6
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    8,
+    14
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 10,
+   "fps": 8,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 3,
+   "priority": "P3",
+   "replaces": "countryside.hen, crow; birds"
+  },
+  {
+   "name": "dog-sleeping",
+   "collection": "animals",
+   "scenes": [
+    "velaneri",
+    "village"
+   ],
+   "purpose": "the sleeping dog: breathe, lift an ear",
+   "width": 30,
+   "height": 23,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 1.3,
+    "d": 0.7,
+    "h": 0.5
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    15,
+    16
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": {
+    "w": 1.3,
+    "d": 0.7,
+    "note": "already in the scene file; the picture must not suggest more"
+   },
+   "layer": "depth-sorted",
+   "frames": 4,
+   "fps": 3,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P2",
+   "replaces": "props.sleepingDog"
+  },
+  {
+   "name": "bats",
+   "collection": "animals",
+   "scenes": [
+    "cave",
+    "passage"
+   ],
+   "purpose": "bats: hang, fly",
+   "width": 14,
+   "height": 14,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.6,
+    "d": 0.3,
+    "h": 0.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    7,
+    11
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "depth-sorted",
+   "frames": 4,
+   "fps": 12,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 1,
+   "priority": "P3",
+   "replaces": "effects bats"
+  },
+  {
+   "name": "hills-day",
+   "collection": "far",
+   "scenes": [
+    "velaneri",
+    "village",
+    "meadow",
+    "stand"
+   ],
+   "purpose": "the bare hill and the fields under it",
+   "width": 640,
+   "height": 200,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0,
+    "d": 0,
+    "h": 0
+   },
+   "orientation": "straight on",
+   "anchor": [
+    320,
+    199
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "distance",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 2,
+   "priority": "P1",
+   "replaces": "countryside.js"
+  },
+  {
+   "name": "hills-night",
+   "collection": "far",
+   "scenes": [
+    "field",
+    "fork",
+    "yard"
+   ],
+   "purpose": "the same hill by night",
+   "width": 640,
+   "height": 200,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0,
+    "d": 0,
+    "h": 0
+   },
+   "orientation": "straight on",
+   "anchor": [
+    320,
+    199
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "distance",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and cool from the upper left, no lamp painted in (the game adds lamplight)",
+   "variants": 1,
+   "priority": "P1",
+   "replaces": "field.js"
+  },
+  {
+   "name": "cave-depth",
+   "collection": "far",
+   "scenes": [
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "court",
+    "gate"
+   ],
+   "purpose": "dark galleries going back, to fade into black",
+   "width": 480,
+   "height": 200,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0,
+    "d": 0,
+    "h": 0
+   },
+   "orientation": "straight on",
+   "anchor": [
+    240,
+    199
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "distance",
+   "frames": 1,
+   "fps": null,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "black"
+  },
+  {
+   "name": "fall-strands",
+   "collection": "water",
+   "scenes": [
+    "valley",
+    "cave",
+    "pool"
+   ],
+   "purpose": "falling water in strands, a loop that joins top to bottom",
+   "width": 28,
+   "height": 69,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 0,
+    "h": 4
+   },
+   "orientation": "straight front view; the game shears it on to a wall facing down-left",
+   "anchor": [
+    14,
+    68
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "effect",
+   "frames": 8,
+   "fps": 10,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 3,
+   "priority": "P1",
+   "replaces": "falls() in illustrated/valley.js"
+  },
+  {
+   "name": "foam",
+   "collection": "water",
+   "scenes": [
+    "valley",
+    "cave",
+    "pool",
+    "divide"
+   ],
+   "purpose": "foam where water lands: a loop",
+   "width": 50,
+   "height": 26,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 2,
+    "d": 1.4,
+    "h": 0.1
+   },
+   "orientation": "seen from above at the game's angle, lying on the ground",
+   "anchor": [
+    25,
+    14
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "effect",
+   "frames": 8,
+   "fps": 8,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 2,
+   "priority": "P3",
+   "replaces": "foam in code"
+  },
+  {
+   "name": "lamp-flames",
+   "collection": "water",
+   "scenes": [
+    "house",
+    "field",
+    "court",
+    "title"
+   ],
+   "purpose": "small flame: a loop",
+   "width": 6,
+   "height": 10,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0.2,
+    "d": 0.2,
+    "h": 0.4
+   },
+   "orientation": "isometric, front face down-left, side face down-right",
+   "anchor": [
+    3,
+    9
+   ],
+   "background": "transparent, hard edges only (alpha 0 or 255)",
+   "collision": null,
+   "layer": "effect",
+   "frames": 6,
+   "fps": 10,
+   "light": "dim and even, faint from above, no lamp painted in",
+   "variants": 1,
+   "priority": "P3",
+   "replaces": "effects flame"
+  },
+  {
+   "name": "diary-pictures",
+   "collection": "portraits",
+   "scenes": [
+    "velaneri",
+    "house",
+    "field",
+    "fork",
+    "valley",
+    "cave",
+    "passage",
+    "gallery",
+    "divide",
+    "pool",
+    "stand",
+    "yard",
+    "lesson",
+    "court",
+    "gate",
+    "village",
+    "meadow",
+    "home"
+   ],
+   "purpose": "the small pictures beside dialogue and in the diary, one for each subject in pictures.js",
+   "width": 112,
+   "height": 72,
+   "nativeResolution": "exactly this size, one picture pixel to one screen-art pixel, never scaled up",
+   "world": {
+    "w": 0,
+    "d": 0,
+    "h": 0
+   },
+   "orientation": "as each is now",
+   "anchor": [
+    0,
+    0
+   ],
+   "background": "opaque, and tiles on all sides",
+   "collision": null,
+   "layer": "interface",
+   "frames": 1,
+   "fps": null,
+   "light": "high and warm from the upper left, cool shadow falling to the lower right",
+   "variants": 40,
+   "priority": "P3",
+   "replaces": "pictures.js"
+  }
+ ]
+}
