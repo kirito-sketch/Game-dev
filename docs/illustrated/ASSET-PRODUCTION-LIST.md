@@ -1,17 +1,17 @@
 # What the Illustrated Edition still needs
 
-Made by `tools/inventory.mjs`, with `assets-needed.json` beside it for tools. Change the list there, not here. It holds 132 assets and 1788 single pictures, for the 17 places that are not painted yet and for what the Hidden Valley still lacks. The last chapters are named by place only; read `docs/STORY.md` before painting for them.
+Made by `tools/inventory.mjs`, with `assets-needed.json` beside it for tools. Change the list there, not here. It holds 132 assets and 2050 single pictures, for the 17 places that are not painted yet and for what the Hidden Valley still lacks. The last chapters are named by place only; read `docs/STORY.md` before painting for them.
 
 ## Order
 
 | | What | How much |
 |---|---|---|
-| P0 | Vinay in motion, and the things he uses | 38 assets, 340 pictures |
+| P0 | Vinay in motion, and the things he uses | 38 assets, 558 pictures |
 | P1 | Places and buildings, and the woman under the hill, who goes with him | 65 assets, 319 pictures |
-| P2 | Other people and animals | 15 assets, 896 pictures |
+| P2 | Other people and animals | 15 assets, 940 pictures |
 | P3 | Small things and polish | 14 assets, 233 pictures |
 
-Paint `vinay-walk` first. It is the largest gain in the whole game, because it is on the screen all the time and today his walk is the standing picture taken apart and moved by code. After that, the collections **Forest** and **Rock** finish the valley and nearly all of Chapters II and III.
+What to ask for first, ready to hand over: [BATCH-1.md](BATCH-1.md). Paint `vinay-walk` first. It is the largest gain in the whole game, because it is on the screen all the time and today his walk is the standing picture taken apart and moved by code. After that, the collections **Forest** and **Rock** finish the valley and nearly all of Chapters II and III.
 
 ## For every picture
 
@@ -21,7 +21,7 @@ Paint `vinay-walk` first. It is the largest gain in the whole game, because it i
 - The anchor is counted from the upper left, and stands at the middle of the foot. Sizes follow from the world sizes in the code, so an outline may reach a few pixels past them but the foot may not.
 - The footprint is what already stops him in the scene. The picture must not look wider at the ground than that.
 - Few colours in broad areas, one light edge, dark towards the ground. Compare with `boulders.png` and `fern.png`, and look at it once in gray.
-- Where the two directions are mirrored, his bag changes side with him, as in the approved standing pictures.
+- Vinay is painted in all four directions, never mirrored: his bag stays on its own side, as in the approved standing pictures. Other people and animals need two, and the game mirrors them.
 
 ## Vinay in motion
 
@@ -31,14 +31,14 @@ Light: high and warm from the upper left, cool shadow falling to the lower right
 
 | Name | | Where | For | Size | Anchor | Footprint | Frames | Variants | Layer | Stands in for it now |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `vinay-walk` | P0 | everywhere | walking | 64 x 88 | 32, 80 | none | 8 at 12 | 1 | character | legs cut from the standing picture in presentation/illustrated/hero.js |
-| `vinay-run` | P0 | everywhere | running | 64 x 88 | 32, 80 | none | 8 at 15 | 1 | character | the same, leaning |
+| `vinay-walk` | P0 | everywhere | walking | 64 x 88 | 32, 80 | none | 8 at 16 | 1 | character | legs cut from the standing picture in presentation/illustrated/hero.js |
+| `vinay-run` | P0 | everywhere | running | 64 x 88 | 32, 80 | none | 8 at 17 | 1 | character | the same, leaning |
 | `vinay-idle` | P0 | everywhere | breathing, and one glance aside | 64 x 88 | 32, 80 | none | 6 at 6 | 1 | character | a single still picture |
-| `vinay-walk-lantern` | P0 | everywhere | walking with the right arm held still for a lantern | 64 x 88 | 32, 80 | none | 8 at 12 | 1 | character | swing of one arm reduced in code |
+| `vinay-walk-lantern` | P0 | everywhere | walking with the right arm held still for a lantern | 64 x 88 | 32, 80 | none | 8 at 16 | 1 | character | swing of one arm reduced in code |
 | `vinay-crouch` | P0 | everywhere | going down to something on the ground, and up again | 64 x 88 | 32, 80 | none | 6 at 12 | 1 | character | body lowered and legs shortened in code |
 | `vinay-reach` | P0 | everywhere | working at a wall, a door or a gate with both hands | 64 x 88 | 32, 80 | none | 6 at 10 | 1 | character | forearms turned at the elbow in code |
 | `vinay-carry-idle` | P0 | everywhere | standing with something held in both arms | 64 x 88 | 32, 80 | none | 4 at 6 | 1 | character | forearms turned in code |
-| `vinay-carry-walk` | P0 | everywhere | walking with something held in both arms | 64 x 88 | 32, 80 | none | 8 at 12 | 1 | character | forearms turned in code |
+| `vinay-carry-walk` | P0 | everywhere | walking with something held in both arms | 64 x 88 | 32, 80 | none | 8 at 16 | 1 | character | forearms turned in code |
 | `vinay-talk` | P0 | everywhere | one hand moving as he speaks | 64 x 88 | 32, 80 | none | 6 at 8 | 1 | character | forearm turned in code |
 | `vinay-turn-wheel` | P0 | everywhere | turning a gate wheel | 64 x 88 | 32, 80 | none | 8 at 10 | 1 | character | grip pose of the jointed figure |
 | `vinay-push` | P0 | everywhere | leaning on a pillar or a slab | 64 x 88 | 32, 80 | none | 6 at 10 | 1 | character | reach and crouch pose |

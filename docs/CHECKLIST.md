@@ -1,6 +1,6 @@
 # KONERU checklist
 
-## Checkpoint 20: two editions, and the Hidden Valley painted (waiting for Arun's review)
+## Checkpoint 20: two editions, and the Hidden Valley painted (valley approved, 26 December 2026, not released)
 
 On `development` only. [What was built, measured and still wanting](illustrated/REVIEW.md).
 
@@ -10,7 +10,8 @@ On `development` only. [What was built, measured and still wanting](illustrated/
 - [x] Vinay is the approved picture, pixel for pixel and at its own height.
 - [x] `#compare`: both editions at once, with a line to drag.
 - [x] The list of every picture still needed, for all six chapters.
-- [ ] Arun's review of the valley, before more is painted.
+- [x] Arun approved the valley as the standard to carry on from.
+- [ ] [The first batch of pictures](illustrated/BATCH-1.md).
 - [ ] Painted frames for Vinay's movement.
 - [ ] The other seventeen places.
 - [ ] Comfort judged by people, in both editions.

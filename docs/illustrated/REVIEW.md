@@ -1,6 +1,6 @@
-# The Illustrated Edition: Hidden Valley, for review
+# The Illustrated Edition: Hidden Valley
 
-December 2026, on `development`. **Waiting for Arun's review.** The numbers say what the machine did. They are not a judgement of the picture or of comfort.
+December 2026, on `development`. **The valley was approved by Arun on 26 December 2026** as the standard for the other places. Not released. The numbers say what the machine did. They are not a judgement of the picture or of comfort.
 
 ## Try it
 
