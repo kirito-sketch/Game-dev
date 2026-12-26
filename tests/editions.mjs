@@ -16,6 +16,11 @@ export function editionTests({ test, ok, step, talk, URL_, browser }) {
   const act = (p, id, secs) => p.evaluate(([id, secs]) => { __koneru.use(id); __koneru.step(secs); }, [id, secs]);
   const files = p => p.asked.filter(u => /illustrated/.test(u));
   return [
+    test('editions: somebody new gets Illustrated, from the bus on, and a choice of Classic is kept', async () => {
+      const p = await start(null, { title: true, opts: { unchosen: true } }); ok(await p.evaluate(() => __koneru.art.wanted()) === 'illustrated', 'at the title'); await p.evaluate(() => __koneru.freeze(false)); await p.click('#new'); await p.waitForFunction(() => __koneru.mode === 'film'); await p.waitForFunction(() => __koneru.art.stateOf('velaneri') === 'ready', null, { timeout: 25000 });
+      await p.click('#skip'); await p.waitForFunction(() => __koneru.mode === 'play', null, { timeout: 25000 }); ok(await p.evaluate(() => __koneru.shown) === 'illustrated', 'the village is painted when he gets there');
+      await p.keyboard.press('g'); await p.waitForFunction(() => { __koneru.redraw(); return __koneru.shown === 'classic'; }); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); await p.reload(); await p.waitForSelector('[data-ready]'); ok(await p.evaluate(() => __koneru.art.wanted()) === 'classic', 'Classic was forgotten'); return p;
+    }),
     test('editions: lamps that stand still are worked out once, and the picture is the same to the pixel', async () => {
       const p = await start(SAVE('cross', 0, 2), { style: 'illustrated' }); await turn(p, 'illustrated');
       const wrong = await p.evaluate(() => { const { R } = __koneru, bad = []; R.onRiders(() => {}); let q = 11; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647, v = R.view;
@@ -59,7 +64,7 @@ export function editionTests({ test, ok, step, talk, URL_, browser }) {
     test('editions: the choice is kept by itself, old saves open, and a save never mentions it', async () => {
       const p = await start(SAVE('cross', 0, 2)); await turn(p, 'illustrated'); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); ok(!/style|illustrated/i.test(await p.evaluate(() => localStorage.getItem('koneru:save:v2'))), 'the save knows');
       await p.goto(URL_); await p.waitForSelector('[data-ready]'); ok(await p.evaluate(() => __koneru.shown) === 'illustrated', 'opened again as it was left'); const s = JSON.parse(await p.evaluate(() => localStorage.getItem('koneru:save:v2'))); ok(s.scene === 'valley' && Math.abs(s.y - 2) < .1, 'where he was');
-      await p.evaluate(() => { __koneru.freeze(); localStorage.setItem('koneru:art-style:v1', '{nonsense'); }); await p.goto(URL_); await p.waitForSelector('[data-ready]'); ok(await p.evaluate(() => __koneru.shown) === 'classic', 'a damaged choice means Classic'); return p;
+      await p.evaluate(() => { __koneru.freeze(); localStorage.setItem('koneru:art-style:v1', '{nonsense'); }); await p.goto(URL_); await p.waitForSelector('[data-ready]'); ok(await p.evaluate(() => __koneru.art.wanted()) === 'illustrated', 'a damaged choice means what everybody gets at first'); return p;
     }),
     test('editions: if the paintings do not come it says so, stays Classic, and tries again when asked', async () => {
       const p = await start(SAVE('cross', 0, 2), { block: '**/illustrated/valley/*.png' }); await p.keyboard.press('g'); await p.waitForFunction(() => { __koneru.redraw(); return /didn’t load/.test(document.getElementById('edition').textContent); }, null, { timeout: 25000 });
@@ -123,7 +128,7 @@ export function editionTests({ test, ok, step, talk, URL_, browser }) {
       const p = await start(SAVE('compass', 1, -7), { hash: '#compare' }); const at = () => p.evaluate(() => __koneru.compare.at); ok(await at() === 50, 'in the middle'); const two = await p.evaluate(() => { const [a, b] = [document.querySelector('#compare-left canvas'), document.getElementById('game')]; return [a.width, b.width, a.getBoundingClientRect().width, b.getBoundingClientRect().width]; }); ok(two[1] === two[0] * 2 && Math.abs(two[2] - two[3]) < 1, two.join());
       const i = await p.locator('#compare-line i').boundingBox(); await p.mouse.move(i.x + 9, i.y + 9); await p.mouse.down(); await p.mouse.move(320, 400, { steps: 4 }); await p.mouse.up(); ok(Math.abs(await at() - 25) < 1.5, `dragged to ${await at()}`); const was = await p.evaluate(() => __koneru.player.x); await p.keyboard.press('ArrowRight'); await step(p, .2); ok(Math.abs(await at() - 27) < 1.5 && await p.evaluate(() => __koneru.player.x) === was, 'the arrow keys move the line, not him');
       await p.click('#game', { position: { x: 640, y: 200 } }); await p.keyboard.press('c'); ok(await p.locator('#compare-bar').isHidden() && await p.locator('#compare-a').isVisible(), 'the controls go, the names stay'); await p.keyboard.press('c'); ok(await p.locator('#compare-bar').isVisible(), 'and come back');
-      const s = JSON.parse(await p.evaluate(() => localStorage.getItem('koneru:save:v2'))); ok(s.scenes.valley.step === 'compass' && await p.evaluate(() => localStorage.getItem('koneru:art-style:v1')) === null, 'the journey and the choice are left alone'); return p;
+      const s = JSON.parse(await p.evaluate(() => localStorage.getItem('koneru:save:v2'))); ok(s.scenes.valley.step === 'compass' && await p.evaluate(() => localStorage.getItem('koneru:art-style:v1')) === 'classic', 'the journey and the choice are left alone'); return p;
     }),
   ];
 }

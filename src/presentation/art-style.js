@@ -3,7 +3,7 @@
 // nothing of the journey: the choice is kept by itself, and a save never mentions it. See docs/illustrated/ARCHITECTURE.md
 import { release, unload } from './asset-loader.js';
 
-export const CLASSIC = 'classic', ILLUSTRATED = 'illustrated', STYLES = [CLASSIC, ILLUSTRATED];
+export const CLASSIC = 'classic', ILLUSTRATED = 'illustrated', STYLES = [CLASSIC, ILLUSTRATED], FIRST = ILLUSTRATED; // FIRST: what somebody gets who has not chosen
 // Each place is fetched, with its pictures, only when it is wanted. One has a painting of its own; the others share a set. `where`
 // gives the place itself, or nothing if there is none by that name (yet), and is told to this file by main.js
 let where = () => null;
@@ -16,10 +16,11 @@ let trial = null;
 export const tryOut = t => { trial = t; };
 const KEY = 'koneru:art-style:v1'; let unkept = null, shelf = '';
 const read = () => { try { return localStorage.getItem(shelf + KEY) || unkept; } catch { return unkept; } };
-let want = STYLES.includes(read()) ? read() : CLASSIC;
+let want = STYLES.includes(read()) ? read() : FIRST;
 export const wanted = () => want;
-export function choose(style) { want = STYLES.includes(style) ? style : CLASSIC; unkept = want; try { localStorage.setItem(shelf + KEY, want); } catch { /* it is remembered until the tab is closed */ } for (const f of listeners) f(); }
-export const apart = name => { shelf = name; unkept = null; want = STYLES.includes(read()) ? read() : CLASSIC; };
+export function choose(style) { want = STYLES.includes(style) ? style : FIRST; unkept = want; try { localStorage.setItem(shelf + KEY, want); } catch { /* it is remembered until the tab is closed */ } for (const f of listeners) f(); }
+export const apart = name => { shelf = name; unkept = null; want = STYLES.includes(read()) ? read() : FIRST; };
+export const plain = () => { want = CLASSIC; }; // the rooms for trying things are only in Classic. Nothing is remembered
 const listeners = [];
 export const onChange = f => { listeners.push(f); };
 

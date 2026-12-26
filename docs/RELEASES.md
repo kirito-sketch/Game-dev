@@ -4,8 +4,22 @@
 
 | Date | Commit on `main` | What |
 |---|---|---|
+| 26 December 2026 | see `git log main` | The same story in the painted look, which is now what a new player gets. Built from `5bd74ed` |
+| 25 December 2026 | `b174b5a` | The whole campaign, New Game to the credits |
 | 25 December 2026 | `899ff5c` | The lotus door, and help for a new player. Built from `b627712` |
 | 24 December 2026 | `4da9206` | Up to the hidden valley, with sound |
+
+## 26 December 2026
+
+The current story, unchanged, in the painted look. Somebody who never chose an art style now gets Illustrated; a choice of Classic is kept. The title and the films are drawn as before. The new opening (`#upstream`) is not in it.
+
+**To go back:** promote the deployment of `b174b5a` in Vercel, or revert this commit on `main`, which makes Classic the first look again. Journeys carry over both ways: no story file and nothing about saving has changed.
+
+**Checked before**
+- All 248 tests pass. Four failed in the full run: three expected Classic or a stored choice and were corrected, one timed out under load and passed by itself.
+- The files as Vercel would serve them: a new player, an old save and a player who chose Classic. No errors, nothing asked of any other site.
+
+**Not checked:** Safari, Firefox, real phones and tablets.
 
 ## 25 December 2026
 

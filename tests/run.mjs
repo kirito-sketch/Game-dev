@@ -15,6 +15,9 @@ const PORT = Number(process.env.PORT) || 5199, URL_ = `http://127.0.0.1:${PORT}/
 const server = spawn(process.execPath, [new URL('../tools/serve.mjs', import.meta.url).pathname, PORT], { stdio: 'pipe' });
 await new Promise(r => server.stdout.once('data', r));
 const browser = await chromium.launch(), results = [];
+// a player who has not chosen gets Illustrated. Most of these tests are about the world, which is the same in both, and look at it in
+// Classic; one that wants the first visit itself asks for { unchosen: true }
+const anew = browser.newContext.bind(browser); browser.newContext = async ({ unchosen = false, ...opts } = {}) => { const c = await anew(opts); if (!unchosen) await c.addInitScript(() => { try { if (!localStorage.getItem('koneru:art-style:v1')) localStorage.setItem('koneru:art-style:v1', 'classic'); } catch { /* no storage: it is Illustrated */ } }); return c; };
 
 const ALL = { move: true, talk: true, look: true, use: true, run: true, journal: true, ask: true, put: true };
 async function open(opts = {}, { arrive = true, save = null, save2 = null, title = false, keep = false } = {}) {
@@ -458,7 +461,7 @@ const tests = [
   }),
   /* ---------- somebody who does not know the answers ---------- */
   ...playerTests({ test, open, step, st, talk, meet, place, tapThing, ok, resumed, ALL }).map(t => ({ ...t, player: true })),
-  ...editionTests({ test, ok, step, talk, URL_, browser }), ...playtestTests({ test, step, ok, URL_, browser }), ...labTests({ test, ok, step, URL_, browser }), ...reviewTests({ test, ok, step, URL_, browser }), ...lookTests({ test, ok, step, URL_, browser }), ...passageTests({ test, open, step, st, talk, ok, resumed }), ...campaignTests({ test, open, step, st, talk, ok, resumed }),
+  ...upstreamTests({ test, ok, step, talk, URL_, browser }), ...editionTests({ test, ok, step, talk, URL_, browser }), ...playtestTests({ test, step, ok, URL_, browser }), ...labTests({ test, ok, step, URL_, browser }), ...reviewTests({ test, ok, step, URL_, browser }), ...lookTests({ test, ok, step, URL_, browser }), ...passageTests({ test, open, step, st, talk, ok, resumed }), ...campaignTests({ test, open, step, st, talk, ok, resumed }),
   /* ---------- the lotus door ---------- */
   ...[true, false].map(mouse => test(`the lotus door, ${mouse ? 'mouse' : 'keyboard, reduced motion, sound off'}: bridge, compass, chamber, two drawings, the stranger, once`, async () => {
     const p = await open(mouse ? {} : { reducedMotion: 'reduce' }, { save2: { scene: 'valley', x: 0, y: -.8, journal: true, clues: ['page', 'map'], scenes: { velaneri: { step: 'done', met: { kavya: 1, fold: 1 } }, valley: { step: 'cross', met: { came: 1 } } } } });
@@ -524,7 +527,7 @@ const tests = [
   }),
   test('storage: refused, full or missing, the game still plays and says so once', async () => {
     let p; for (const how of ['refused', 'missing', 'full']) { if (p) await p.context().close(); const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); p = await ctx.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); await p.addInitScript(how => { const no = () => { throw new DOMException('no', 'SecurityError'); }; if (how === 'missing') Object.defineProperty(window, 'localStorage', { get: no }); else { Storage.prototype.setItem = no; if (how === 'refused') Storage.prototype.getItem = no; } }, how);
-      await p.goto(URL_ + '=title'); await p.waitForSelector('[data-ready]'); await p.evaluate(() => __koneru.freeze()); ok(await p.locator('#unkept').isVisible(), how + ': said'); ok(await p.locator('#continue').isDisabled(), 'no Continue'); await p.click('#new'); await step(p, 1); if (await p.locator('#skip').isVisible()) await p.click('#skip'); await step(p, 30); await meet(p); await step(p, 2); ok((await st(p)).control && !p.errors.length, `${how}: ${p.errors}`); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); }
+      await p.goto(URL_ + '=title'); await p.waitForSelector('[data-ready]'); await p.evaluate(() => __koneru.freeze()); ok(await p.locator('#unkept').isVisible(), how + ': said'); ok(await p.locator('#continue').isDisabled(), 'no Continue'); await p.click('#new'); await step(p, 1); if (await p.locator('#skip').isVisible()) await p.click('#skip'); await p.waitForFunction(() => __koneru.mode === 'play', null, { timeout: 25000 }); await step(p, 30); await meet(p); await step(p, 2); ok((await st(p)).control && !p.errors.length, `${how}: ${p.errors}`); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); }
     return p;
   }),
   /* ---------- movement without jitter, and the bus ---------- */
