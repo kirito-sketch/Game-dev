@@ -2,6 +2,7 @@
 // Story logic lives in velaneri-story.js. open('now') is the village of the game; open('then') is the same place
 // years ago, when it was green, for the opening. open('after') is the green one again, to walk about in.
 import { PALETTE as C, PEOPLE, VIEW } from '../config.js';
+import { LOOK } from '../look.js';
 import * as R from '../renderer.js';
 import * as P from '../props.js';
 import * as L from '../countryside.js';
@@ -109,6 +110,7 @@ function bakeGround(stage, x0, y0, x1, y1) {
 const row = (v, size) => v / size - Math.floor(v / size);
 function fieldTone(f, x, y, ix, iy, fine) {
   const [x0, y0, x1, y1, kind, alongX] = f, e = Math.min(x - x0, x1 - x, y - y0, y1 - y) + (noise(x * 1.3, y * 1.3) - .5) * .3;
+  if (LOOK.art) return LOOK.art.field(f, x, y, ix, iy, e, now.stage);
   if (e < .5) { // the bund: sunlit on top, a dark foot, grass wherever it can hold on
     if (noise(x * .8 + 3, y * .8) > .5 && fine > .45) now.stage.tuft(ix, iy);
     return toneOf(C.bund, (e < .12 ? .5 : e < .34 ? .72 : .16) + (fine - .5) * .2, ix, iy);
@@ -136,7 +138,7 @@ function openGround(x, y, ix, iy, fine, edge) {
   // capstones over the culvert, crossing the road from the channel to the inspection slab
   if (Math.abs(x - CH.fork) < .48 && y > SLAB.y1 && y < CH.mouth) {
     const n = (y - SLAB.y1) / .69, f = n - Math.floor(n), rim = f < .1 || Math.abs(x - CH.fork) > .42;
-    now.cap.push({ ix, iy, y });
+    now.cap.push({ ix, iy, y }); if (LOOK.art) return shade(C.capstone, f < .28 ? 2 : 3);
     return shade(C.capstone, rim ? 1 : hash(Math.floor(n), 3) > .5 && fine > .2 ? 4 : 3);
   }
   if (muggu(x, y)) return fine > .1 ? rgb(252, 246, 232) : rgb(236, 220, 198);
@@ -144,6 +146,7 @@ function openGround(x, y, ix, iy, fine, edge) {
   let roadEdge = main;
   if (y > 3) roadEdge = Math.min(roadEdge, Math.abs(x - LANE.x - (noise(y * .15, 4) - .5) * (y > 8 ? 1.6 : 0)) - LANE.half + rough);
   else if (y < -10.2 && x > -4 && x < 4) roadEdge = Math.min(roadEdge, trailDistance(x, y).d - .75 + rough);
+  if (LOOK.art) return LOOK.art.yard(x, y, ix, iy, { road: roadEdge, main, edge, lane: LANE.x, swept: Math.hypot(x - MUGGU.x, (y - MUGGU.y) * 1.3), neem: Math.hypot(x - NEEM.x - 1, y - NEEM.y - 1) }, now.stage);
   if (edge > .86 + noise(x * .7, y * .7 + 3) * .1 && edge < 1.06 && roadEdge > -.1) now.stage.tuft(ix, iy);
   else if (roadEdge > .3 && noise(x * .55 + 20, y * .55 + 4) > (edge > 1 ? .6 : .72) && !(edge < 1 && y > -5.5 && y < -.2 && x > 2)) now.stage.tuft(ix, iy);
   if (hash(ix * 5 + 1, iy * 3) > (Math.hypot(x - NEEM.x - 1, y - NEEM.y - 1) < 5 ? .975 : .996)) return rgb(...(fine > .5 ? [204, 164, 74] : [140, 132, 62])); // fallen neem leaves
@@ -177,7 +180,7 @@ function ammaHouse() {
   // the lean-to over the verandah, a shade lower, on turned posts
   for (let x = x0 - .5; x <= x1 + .5; x += .04) for (let q = 0; q <= 1; q += .025) {
     const row = Math.floor(q * 4.4), f = q * 4.4 - row, col = Math.floor(x / .24 + (row % 2) * .5), gap = x / .24 + (row % 2) * .5 - col < .35, n = hash(col * 3 + 1, row);
-    R.plot(x, y1 + .1 + q * 1.2, h + .02 - q * .5, shade(C.tile, 3 - (gap ? 1 : 0) - (f > .78 ? 1 : 0) + (n > .88 ? 1 : 0)));
+    R.plot(x, y1 + .1 + q * 1.2, h + .02 - q * .5, LOOK.art ? LOOK.art.tile(x, q, 1.3, 3, C.tile) : shade(C.tile, 3 - (gap ? 1 : 0) - (f > .78 ? 1 : 0) + (n > .88 ? 1 : 0)));
   }
   for (const x of [x0 + .15, 4.75, 7.3, x1 - .15]) {
     R.box(x - .09, y1 + .95, .45, x + .09, y1 + 1.13, h - .4, C.wood, x);
@@ -301,6 +304,7 @@ let busOpen, busShut;
 export function open(era = 'now') {
   const me = { era, water: [], cap: [], slab: [], trail: [] }, withMe = fn => (...a) => { const was = now; now = me; fn(...a); now = was; };
   me.stage = makeStage({
+    name: era === 'now' ? 'velaneri' : '',
     rect: era === 'then' ? GREEN_RECT : VIEW.world, season: era === 'now' ? 'dry' : 'green',
     ground: withMe((stage, ...box) => { me.stage = stage; bakeGround(stage, ...box); }),
     place: withMe(stage => { me.stage = stage; placeVillage(); placeCountry(); }),
@@ -326,6 +330,7 @@ function drawWater(water, t) {
     }
     const along = p.q != null ? p.a * 1.6 : p.s, lane = p.q != null ? p.q * 5 : p.d * 7;
     const streak = noise(along * 1.7 - t * w.flow * 1.5, lane), edge = Math.abs(p.d) / half;
+    if (LOOK.art) { R.pix[i] = LOOK.art.channel(along, lane, edge, t, w.flow); continue; }
     let v = 1.3 + (1 - edge) * -.6 + (streak - .5) * 1.8 + (bayerAt(p.ix, p.iy) - .5) * .5;
     if (w.flow && streak > .8) v = 4; else if (w.flow && streak > .7) v = 3;
     if (edge > .92) v = Math.max(v, 2.4);
@@ -362,7 +367,7 @@ function drawAmbient(state, t, heroes = []) {
     }
   }
   now.stage.drawGrass(t); now.stage.drawTrees(t, heroes);
-  if (visible(NEEM.x + 1, NEEM.y + 2, 90, 60)) FX.leaves(NEEM.x - 2, NEEM.y - 1, NEEM.x + 4, NEEM.y + 5, 4.2, 9, t); // the neem lets go of a few
+  if (visible(NEEM.x + 1, NEEM.y + 2, 90, 60)) FX.leaves(NEEM.x - 2, NEEM.y - 1, NEEM.x + 4, NEEM.y + 5, 4.2, LOOK.art ? 3 : 9, t); // the neem lets go of a few
   for (const [x, y, draw] of ANIMALS) if (visible(x, y, 80)) draw(x, y, t);
   if (now.era === 'now') for (const p of farAway) if (visible(p.x, p.y)) { p.reach = p.stoop ? .7 + Math.sin(t * 1.4 + p.x) * .3 : 0; p.crouch = p.stoop * (.7 + Math.sin(t * 1.4 + p.x) * .3); drawPerson(p, t); }
   const wind = .6 + .4 * Math.sin(t * .5);

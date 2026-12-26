@@ -1,5 +1,6 @@
 // Ground that is not flat: stepped banks, pools and rivers cut below it, rock standing above it, and water lying in it.
 import { PALETTE as C } from './config.js';
+import { LOOK } from './look.js';
 import * as R from './renderer.js';
 const { hash, noise, rgb, shade, bayerAt, clamp } = R;
 
@@ -31,6 +32,7 @@ export function carved({ deep, max, near, surface = 0, wet = null, water = null,
 export const plain = top => carved({ deep: () => 0, max: 0, near: () => false, top });
 // moving water. flow: [x, y] units a second. tones run dark to light; glint: how readily it catches the light
 export function drawWater(list, t, { flow = [0, 0], tones = C.water, glint = .8, along = 'x' } = {}) {
+  if (LOOK.art) return LOOK.art.water(list, t, { flow, tones, along });
   const lit = tones.map(c => rgb(...c));
   for (const p of list) {
     const i = R.at(p.ix, p.iy); if (i < 0 || R.zb[i] !== R.groundZ[i]) continue; // something stands over it here
@@ -45,6 +47,7 @@ export function drawWater(list, t, { flow = [0, 0], tones = C.water, glint = .8,
 // side 'y' faces down-left and is lit, side 'x' faces down-right. hole(a, z) says where there is no rock
 const lump = (a, z, seed) => noise(a * .5 + seed, z * .7) * .7 + noise(a * 1.3 + seed, z * 1.8 + 7) * .3;
 export function rockFace(side, at, a0, a1, high, seed, { c = C.boulder, back = 5, hole = null, moss = 0 } = {}) {
+  const own = LOOK.art && LOOK.art.cliff;
   const swell = (a, z) => lump(a, z, seed) * 1.1 - z * .12, tall = a => high * (.86 + noise(a * .45, seed) * .28);
   for (let a = a0; a <= a1; a += .05) {
     const h = tall(a);
@@ -53,13 +56,13 @@ export function rockFace(side, at, a0, a1, high, seed, { c = C.boulder, back = 5
       const out = swell(a, z), slope = (swell(a - .12, z) - swell(a + .12, z)) * (side === 'y' ? 1 : -1), under = swell(a, z + .15) - swell(a, z - .15);
       const crack = Math.abs(noise(a * .8 + seed * 3, z * .5) - .5) < .022 || Math.abs(noise(a * .35, z * 1.4 + seed) - .5) < .014;
       let v = (side === 'y' ? 2.5 : 1.55) + slope * 2.6 - under * 2.1 + (hash(Math.floor(a * 9), Math.floor(z * 9)) - .5) * .7 - (z < .35 ? .7 : 0);
-      if (crack) v = .6; const green = moss && noise(a * .9 + 4, z * .9) + (h - z < .5 ? .25 : 0) > 1 - moss, col = shade(green ? C.leafDeep : c, clamp(Math.floor(v + .5), 0, 4));
+      if (crack) v = .6; const green = moss && noise(a * .9 + 4, z * .9) + (h - z < .5 ? .25 : 0) > 1 - moss, col = own ? own(side, a, z, h, slope, under, seed) : shade(green ? C.leafDeep : c, clamp(Math.floor(v + .5), 0, 4));
       if (side === 'y') R.plot(a, at + out, z, col); else R.plot(at + out, a, z, col);
     }
     const edge = at + swell(a, h);
     for (let q = 0; q < back; q += .05) { // the top, going back into the hill
       const m = at + swell(a, h) - q, x = side === 'y' ? a : m, y = side === 'y' ? m : a, n = noise(x * .8, y * .8) * .62 + noise(x * 2.6, y * 2.6) * .38, col = moss && n > .5 - moss * .4 ? shade(n > .62 ? C.leafMid : C.leafDeep, hash(Math.floor(x * 9), Math.floor(y * 9)) > .5 ? 3 : 2) : shade(c, q < .15 ? 4 : n > .5 ? 3 : 2);
-      R.plot(x, y, h - Math.min(.3, q * .06), col);
+      R.plot(x, y, h - Math.min(.3, q * .06), own ? own('top', x, y, q, 0, 0, seed) : col);
     }
     if (a % .4 < .05) for (let z = .2; z < h; z += .4) R.castShadow(side === 'y' ? a : edge, side === 'y' ? edge : a, z, .4);
   }

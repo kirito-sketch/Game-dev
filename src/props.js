@@ -1,4 +1,5 @@
 // Reusable South Indian village props, drawn straight into the pixel buffer. Nothing here knows about the story.
+import { LOOK } from './look.js';
 import * as R from './renderer.js';
 import { PALETTE as C } from './config.js';
 import { plot, stamp, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, rampOf, shade, hash, noise, lerp, clamp, rgb } from './renderer.js';
@@ -23,6 +24,7 @@ export function plaster(color, seed, base, skirt = .5) {
 }
 // rows of curved country tiles. u runs along the ridge, q is 0 at the ridge and 1 at the eave
 function tileColor(u, q, len, base, tile = C.tile) {
+  if (LOOK.art) return LOOK.art.tile(u, q, len, base, tile);
   const row = Math.floor(q * len / .3), f = q * len / .3 - row, col = Math.floor(u / .24 + (row % 2) * .5), g = u / .24 + (row % 2) * .5 - col;
   const patch = hash(col * 3, row * 7);
   let v = base + (g < .35 ? -1 : 0) + (f > .78 ? -1 : 0) + (patch > .88 ? 1 : 0) - (patch < .07 ? 1 : 0);
@@ -112,6 +114,7 @@ export function neem(x, y, scale) {
   const arms = [[-2.1, -.2, 4.3], [1.9, .6, 4.3], [.1, -1.7, 4.6], [-.3, 1.6, 4.2], [.3, 0, 5.2]];
   for (const a of arms) capsule(fork, [x + a[0] * k * .8, y + a[1] * k * .8, a[2] * k], .22 * k, .1 * k, C.bark, 'rough');
   const clumps = [[0, 0, 5.7, 1.75], [-2, -.4, 4.7, 1.45], [2.1, .6, 4.7, 1.45], [0, -1.9, 5, 1.35], [-.6, 1.9, 4.5, 1.25], [1.2, -1, 5.5, 1.3], [-1.2, .8, 5.5, 1.3]];
+  if (LOOK.art) return LOOK.art.neem(x, y, k, clumps);
   const leaves = [];
   for (let n = 0; n < 980; n++) {
     const [cx, cy, cz, r] = clumps[n % clumps.length], a = hash(n, 7) * 6.283, t = hash(n, 8) * 2 - 1, d = Math.cbrt(hash(n, 9)) * r, f = Math.sqrt(1 - t * t);

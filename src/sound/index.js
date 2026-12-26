@@ -1,5 +1,6 @@
 // The sound director. The game announces what happens (audio.js) and says once a frame where we are; this decides what is heard.
 import { onCue } from '../audio.js';
+import { LOOK } from '../look.js';
 import { settings, saveSettings } from '../save.js';
 import { EFFECTS, CUES, PHRASES, SILENT } from './effects.js';
 import { PLACES, SHOTS, FILM_CUES } from './places.js';
@@ -25,14 +26,15 @@ function heard(name, d) {
   const c = CUES[name]; if (!c) { E.state.failed.push(name); return; }
   if (name === 'goal' && E.phrasing()) return; // the phrase has said it already
   const to = typeof c === 'function' ? c(d) : c, how = placed(d); if (d && d.loud != null) how.gain = (how.gain == null ? 1 : how.gain) * d.loud; if (d && d.late) how.late = d.late; if (name === 'footstep' && d.running) { how.gain = 1.25; how.rate = 1.06; }
+  if (LOOK.mix) how.gain = (how.gain == null ? 1 : how.gain) * LOOK.mix.effect(name, to);
   E.play(to, how);
 }
 onCue(heard);
 // one small note for each syllable. The same letter always has the same pitch, and the end of the line rises or falls with its mood
 const TUNE = { a: 0, e: 2, i: 4, o: -2, u: -3, y: 3 };
 function syllable({ who, letter, through, mood }) {
-  if (spokenLine) return; const v = VOICES[who] || PLAIN, m = MOODS[mood] || MOODS.plain, turn = through > .72 ? (through - .72) / .28 : 0;
-  E.blip(VOICES[who] ? who : '', m.up + (TUNE[letter] || 0) / 4 * v.wander * m.wander + turn * m.end * .7 + (Math.random() - .5) * .5, m.loud);
+  if (spokenLine || LOOK.mix && LOOK.mix.skip(through)) return; const v = VOICES[who] || PLAIN, m = MOODS[mood] || MOODS.plain, turn = through > .72 ? (through - .72) / .28 : 0;
+  E.blip(VOICES[who] ? who : '', m.up + (TUNE[letter] || 0) / 4 * v.wander * m.wander + turn * m.end * .7 + (Math.random() - .5) * .5, m.loud * (LOOK.mix ? LOOK.mix.blips : 1));
 }
 
 /* ---------- where we are ---------- */
@@ -59,7 +61,7 @@ const WALLS = { house: .16, evening: .16, fork: .3, valley: .34, cave: .5, passa
 let lastSong = null;
 export function direct(dt, g) { // once a frame, paused or not
   if (!E.state.ctx) return; if (g.player) { ear.x = g.player.x; ear.y = g.player.y; }
-  const w = where(g); clock += dt;
+  const w = LOOK.mix ? LOOK.mix.choose(where(g), dt, g) : where(g); clock += dt;
   if (w.song !== undefined) lastSong = w.song;
   let ahead = NEXT[w.key]; if (w.film) { const all = g.film.reel.shots.map(s => SHOTS[s.id] && SHOTS[s.id].song), k = g.film.reel.shots.findIndex(s => s.id === g.film.shot); ahead = all.slice(k + 1).find(s => s && s !== w.song) || 'village'; }
   E.music(lastSong, w.level || 1, w.layer || 0, ahead); E.places(w.beds); E.room(WALLS[w.key] || .05);

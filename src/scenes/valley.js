@@ -1,6 +1,7 @@
 // Scene 05, the hidden valley by moonlight. A river across the picture, a granite bridge, and a carved door beyond it.
 // Everything here is green: it is the only place that has water. Story logic is in valley-story.js.
 import { PALETTE as C, inSeason } from '../config.js';
+import { LOOK } from '../look.js';
 import * as R from '../renderer.js';
 import * as L from '../countryside.js';
 import * as N from '../night.js';
@@ -35,9 +36,10 @@ function pier(y) { for (const x of [-.95, .95]) R.box(x - .2, y - .22, -DEEP, x 
 // carved over the door: a lotus, and a line of water under it.
 const LOTUS = ['..........a..........', '.........aba.........', '....aa..aabaa..aa....', '....aba.abbba.aba....', '.aa.abbaabbbaabba.aa.', '.abaabbaabbbaabbaaba.', '.abbaabbabbbabbaabba.', '..abbabbabbbabbabba..', '...aabbaabbbaabbaa...', '.....aaabbbbbaaa.....', '........aaaaa........', '.....................', '..aa...aaa...aaa..aa.', 'aa..aaa...aaa...aa..a'];
 export function open() {
-  const water = [], small = [], stage = makeStage({ season: 'green', rect: { x: -170, y: -150, w: 700, h: 566 },
+  const water = [], small = [], art = LOOK.art && LOOK.art.valley, stage = makeStage({ name: 'valley', season: 'green', rect: { x: -170, y: -150, w: 700, h: 566 },
     ground: T.carved({ deep: (x, y) => { const e = Math.min(near(x) - y, y - far(x)); return e < 0 ? trench(x, y) : Math.min(DEEP, .3 + e * .9); }, max: DEEP, near: (x, y) => y < 5.8 && y > -6 || y > -11 && y < 0 && (x > 5.6 && x < 9 || x > 1.9 && x < 4), surface: LOW, wet: wetAt, water: { push: p => (river(p.x, p.y) ? water : small).push(p) },
       top: (stage, x, y, ix, iy, fine) => {
+        if (art) return art.top(stage, x, y, ix, iy, fine, wetAt);
         const path = y > 0 ? Math.abs(x - Math.sin(y * .5) * .6) : Math.abs(x - Math.sin(y * .6) * .25), stone = Math.hypot(x, y - 3.9) < 1.7 || y < -5 && y > DOOR.y && Math.abs(x) < 1.7 || y < -4.4 && Math.abs(x - CUT) < .46 || y < -6.2 && y > -7.7 && Math.abs(x - 1.4) < .8;
         if (stone) { const row = Math.floor(y / .8), u = x / .95 + (row % 2) * .5; return T.mix(C.granite, (y / .8 - row < .08 || u - Math.floor(u) < .07 ? .62 : .84 + hash(Math.floor(u), row) * .12) + (fine - .5) * .06, ix, iy); }
         const lush = noise(x * .4, y * .4) * .7 + noise(x * 1.6, y * 1.6) * .3; if (path > .9 && fine > .35 && !wetAt(x, y)) stage.tuft(ix, iy);
@@ -45,7 +47,7 @@ export function open() {
         if (path < .8 + (noise(x, y) - .5) * .5) return T.mix(C.bed[2], .9 + (fine - .5) * .1, ix, iy);
         if (hash(Math.floor(x * 5), Math.floor(y * 5)) > .985) return T.mix([232, 226, 246], 1, ix, iy); // small night flowers
         return T.mix(lush > .6 ? TURF[2] : lush > .45 ? TURF[1] : TURF[0], .96 + (fine - .5) * .14, ix, iy);
-      }, cut: (x, y, h, steep, onX, ix, iy, fine) => T.mix(h < LOW ? C.boulder : BED, (steep ? onX ? .5 : .68 : .86) + (noise(x * 2.4, y * 2.4) - .5) * .3 + (fine - .5) * .08, ix, iy) }),
+      }, cut: (x, y, h, steep, onX, ix, iy, fine) => art ? art.cut(x, y, h, steep, onX, ix, iy) : T.mix(h < LOW ? C.boulder : BED, (steep ? onX ? .5 : .68 : .86) + (noise(x * 2.4, y * 2.4) - .5) * .3 + (fine - .5) * .08, ix, iy) }),
     place(stage) {
       const hole = (a, z) => Math.abs(a - DOOR.x) < 1.1 && z < 2.94;
       for (let a = -20; a < 27; a += 2) stage.put(a, DOOR.y - 10, a + 2, DOOR.y + 1.4, 7, () => T.rockFace('y', DOOR.y, a, a + 1.95, 5.4, 9, { back: 9, hole, moss: .52 }));
@@ -70,7 +72,8 @@ export function open() {
       stage.put(1.7, -7.7, 2.9, -6.2, .2, () => R.box(1.85, -7.6, -.06, 2.75, -6.3, .08, C.capstone, 7)); // a slab over the channel
       stage.put(BRIDGE.x0 - .3, BRIDGE.y0, BRIDGE.x1 + .3, BRIDGE.y1, 1, () => {
         for (const y of [-3, -.6, 1.8]) pier(y);
-        for (let y = BRIDGE.y0, n = 0; y < BRIDGE.y1 - .1; y += 1.1, n++) for (let k = 0; k < 2; k++) R.box(k ? .03 : BRIDGE.x0, y, -.02, k ? BRIDGE.x1 : -.03, y + 1.06, BRIDGE.z, C.granite, n * 3 + k);
+        for (let y = BRIDGE.y0, n = 0; y < BRIDGE.y1 - .1; y += 1.1, n++) for (let k = 0; k < 2; k++) R.box(k ? art ? 0 : .03 : BRIDGE.x0, y, -.02, k ? BRIDGE.x1 : art ? 0 : -.03, y + (art ? 1.1 : 1.06), BRIDGE.z, art ? art.slab : C.granite, n * 3 + k);
+        if (art) art.joints(BRIDGE);
         for (let y = -4.4; y < 3.7; y += 2.35) for (const x of [BRIDGE.x0 + .08, BRIDGE.x1 - .08]) R.box(x - .13, y - .13, BRIDGE.z, x + .13, y + .13, .62, C.capstone, y + x);
       });
       const rocks = [[-7.4, 2.6, .5, 2], [6.4, -3.4, .55, 3], [11.4, 3.4, .7, 4], [4.4, -.4, .34, 5], [-9.4, -2.2, .45, 6], [-13, 5.2, 1, 7], [16.4, -4.6, 1, 8], [-4.6, .4, .3, 9]];
@@ -80,8 +83,8 @@ export function open() {
     }, clear: (x, y) => Math.abs(x) < 1.7 && y < 5.4 && y > -9.5 || wetAt(x, y) });
   return { stage, drawAmbient(view, t, heroes) {
     R.beginAmbient(); T.drawWater(water, t, { flow: [1.7, 0], tones: MOONLIT, glint: .8 }); T.drawWater(small, t, { flow: [0, 1.2], tones: MOONLIT, glint: .72, along: 'y' }); inSeason('green', () => stage.drawGrass(t)); stage.drawTrees(t, heroes); R.endAmbient();
-    FX.fall(q => [FALLS.x + 1, FALLS.y0 + (FALLS.y1 - FALLS.y0) * q], FALLS.y1 - FALLS.y0, -LOW, FALLS.high, t, { tones: MOONLIT });
-    FX.mist(t, { colour: [170, 196, 214], amount: .5, top: .9, where: misty });
+    FX.fall(q => [FALLS.x + 1, FALLS.y0 + (FALLS.y1 - FALLS.y0) * q], FALLS.y1 - FALLS.y0, -LOW, FALLS.high, t, { tones: art ? art.falls : MOONLIT });
+    FX.mist(t, { colour: [170, 196, 214], amount: art ? .3 : .5, top: .9, where: misty });
   } };
 }
 const misty = R.remember({ x: -170, y: -150, w: 700, h: 566 }, (ix, iy) => { const g = R.unproject(ix, iy); return R.clamp((-5 - g.x) / 7, 0, 1) * (g.y > -7 && g.y < 6 ? 1 : .3) + (g.y > far(g.x) - 1 && g.y < near(g.x) + 1 ? .35 : 0); }); // where it hangs
@@ -111,8 +114,8 @@ export function drawActors(S, t) {
 // what he has in his arms, drawn with him so that it travels as smoothly as he does
 export const carry = (S, player) => { if (S.hands && !(S.moving && S.moving.id === S.hands)) { const [a, b] = player.hands; drawStone(S.hands, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 - .12); } };
 export function over(S, t) {
-  for (const y of [-3, -.6, 1.8]) FX.rings(1.25, y, -LOW, t + y, .9, { on: river, reach: .7, light: MOONLIT }); // the current round the piers
-  FX.rings(4.9, -.2, -LOW, t, .8, { on: river, reach: .9, light: MOONLIT }); FX.rings(CUT, far(CUT) + .5, -LOW, t, .7, { on: river, reach: .6, light: MOONLIT }); FX.rings(brookAt(-4.6), -4.1, -LOW, t, .6, { on: river, reach: .8, light: MOONLIT });
+  const quiet = LOOK.art; if (!quiet) for (const y of [-3, -.6, 1.8]) FX.rings(1.25, y, -LOW, t + y, .9, { on: river, reach: .7, light: MOONLIT }); // the current round the piers
+  if (!quiet) FX.rings(4.9, -.2, -LOW, t, .8, { on: river, reach: .9, light: MOONLIT }); FX.rings(CUT, far(CUT) + .5, -LOW, t, .7, { on: river, reach: .6, light: MOONLIT }); FX.rings(brookAt(-4.6), -4.1, -LOW, t, .6, { on: river, reach: .8, light: MOONLIT });
   FX.drip(-1.6, FRONT + .4, 2.9, SILL, t, 2.9, { on: () => false, light: MOONLIT }); FX.drip(4.9, DOOR.y + 1.3, 3.4, 0, t + 1, 3.7, { on: () => false, light: MOONLIT }); FX.drip(1.5, FRONT + .4, 2.6, .1, t + 2, 4.3, { on: () => false, light: MOONLIT });
   const low = GAP - S.drop;
   if (S.dust > 0) for (let k = 0; k < 34; k++) { const u = (t * 1.6 + hash(k, 1)) % 1, a = -1 + hash(k, 2) * 2, fall = k % 3 ? low + .1 : 2.9; FX.mote(a + Math.sin(k) * u * .1, FRONT - .05 + u * .16, SILL + (fall - SILL) * (1 - u * u), k % 4 ? [178, 168, 160] : [120, 112, 116], S.dust * (1 - u * .4)); }
@@ -121,8 +124,8 @@ export function over(S, t) {
 }
 export function light(S, t) {
   const door = R.project(DOOR.x, DOOR.y + 1.4, 3.6);
-  R.grade([.72, .82, .98], [{ x: door.sx, y: door.sy, r: 52, mul: [1.06, 1.1, 1.16] }, ...N.carried(S, t, 48)]);
-  N.lanternFlame(S, t); FX.fireflies([-12, 3.6, 15, 12], 20, t, 5); FX.fireflies([-9, -9, 12, -4.8], 14, t, 6);
+  const lit = LOOK.light && LOOK.light.valley; R.grade(lit ? lit.grade : [.72, .82, .98], [{ x: door.sx, y: door.sy, r: 52, mul: [1.06, 1.1, 1.16] }, ...N.carried(S, t, 48)]);
+  N.lanternFlame(S, t); FX.fireflies([-12, 3.6, 15, 12], LOOK.art ? 7 : 20, t, 5); FX.fireflies([-9, -9, 12, -4.8], LOOK.art ? 4 : 14, t, 6);
 }
 export const DUST = [150, 140, 120];
 export const underfoot = (x, y) => y < 5.4 && Math.abs(x) < 1.7 || y < -6.2 && y > -7.7 && Math.abs(x - 2) < 1 ? 'stone' : 'earth';

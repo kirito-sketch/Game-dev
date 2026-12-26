@@ -1,6 +1,7 @@
 // The country round the village: trees, houses, walls, farm things and animals of the Telangana Deccan.
 // Everything is generated here and placed by the scene. Trees are captured once and stamped wherever they are needed.
 import { PALETTE as C, SEASON } from './config.js';
+import { LOOK } from './look.js';
 import { plot, face, top, box, drum, sphere, capsule, castShadow, shadowBox, captured, shade, hash, noise, clamp, rgb, project, OX, OY } from './renderer.js';
 import { plaster, roof, door, windowBars, line } from './props.js';
 
@@ -93,7 +94,7 @@ const kinds = {}, makers = {
 };
 // [reach, height] are known in advance; the leaves are only drawn the first time a tree is needed
 const SIZES = { tamarind: [4.5, 7.8], tamarindDry: [3.7, 6.4], coconut: [4.1, 8.2], coconutTall: [3.9, 9.5], palmyra: [1.9, 8.3], palmyraShort: [1.9, 6.7], bush: [1, 1.2], scrub: [.9, 1.1], thorn: [1.2, 1.6] };
-export function kindOf(name) { const id = SEASON.now + name; if (!kinds[id]) { const k = kinds[id] = makers[name](); k.flat = pack(k.leaves); } return kinds[id]; }
+export function kindOf(name) { const id = LOOK.id + SEASON.now + name, own = LOOK.art && LOOK.art.trees[name]; if (!kinds[id]) { const k = kinds[id] = own ? own() : makers[name](); k.flat = pack(k.leaves); } return kinds[id]; }
 export const sizeOf = name => SIZES[name];
 export function placed(name, x, y) {
   const [reach, height] = SIZES[name], p = project(x, y, 0), dx = Math.round(p.sx - OX), dy = Math.round(p.sy - OY), r = reach * 10 + 4;
@@ -115,7 +116,7 @@ export function house({ x0, y0, x1, y1, h = 2.7, rise = 1.6, ridge = 'x', wall =
     box(x0, y1, 0, x1, y1 + 1, .35, C.ochre, seed);
     for (let x = x0 - .4; x <= x1 + .4; x += .04) for (let q = 0; q <= 1; q += .028) {
       const row = Math.floor(q * 4), f = q * 4 - row, col = Math.floor(x / .24 + (row % 2) * .5), gap = x / .24 + (row % 2) * .5 - col < .35;
-      plot(x, y1 + .1 + q * 1.05, h - q * .45, shade(tile || C.tile, 3 - (gap ? 1 : 0) - (f > .78 ? 1 : 0) + (hash(col * 3 + 1, row) > .88 ? 1 : 0)));
+      plot(x, y1 + .1 + q * 1.05, h - q * .45, LOOK.art ? LOOK.art.tile(x, q, 1.1, 3, tile || C.tile) : shade(tile || C.tile, 3 - (gap ? 1 : 0) - (f > .78 ? 1 : 0) + (hash(col * 3 + 1, row) > .88 ? 1 : 0)));
     }
     for (let x = x0 + .12; x <= x1; x += (x1 - x0 - .24) / 3) box(x - .08, y1 + .8, .35, x + .08, y1 + .96, h - .4, C.wood, x);
   }
@@ -151,6 +152,7 @@ export function haystack(x, y, r, h) {
 // dry-stone wall. Runs along whichever axis is longer
 export function wall(x0, y0, x1, y1, h = .85) {
   const stone = (a, z, base) => {
+    if (LOOK.art) return LOOK.art.rubble(a, z, base);
     const row = Math.floor(z / .26), f = a / .62 + (row % 2) * .5 + hash(row, 3) * .3, b = Math.floor(f), t = hash(b, row * 5 + 1);
     if (z / .26 - row < .16 || f - b < .1) return shade(C.stone, 0);
     return shade(t > .72 ? C.laterite : t > .4 ? C.stone : C.boulder, clamp(base + (t > .9 ? 1 : 0) - (t < .12 ? 1 : 0), 0, 4));
@@ -206,6 +208,7 @@ function rock(x, y, z, rx, rz, seed) {
   for (let q = 0; q < rz; q += .3) castShadow(x, y, z + q, rx);
 }
 export function boulders(x, y, k, seed) {
+  if (LOOK.art) return LOOK.art.boulders(x, y, k, seed);
   const at = (a, b, z, r, h, n) => rock(x + a * k, y + b * k, z * k, r * k, h * k, seed * 7 + n);
   at(0, 0, .3, 1.5, 1.25, 1); at(-2, .9, .1, .95, .75, 2); at(1.9, -.2, .15, 1.1, .8, 3); at(.9, 1.6, .05, .7, .5, 4);
   at(.15, 0, 2, .95, .7, 5);

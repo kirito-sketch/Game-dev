@@ -2,12 +2,13 @@
 // makeStage({ rect, ground, place, clear }) -> ground(stage, x0, y0, x1, y1) paints the floor of a pixel rectangle,
 // place(stage) says what stands where, shade darkens every plant (a yard seen past a lit room), clear(x, y) keeps grass off a spot. Baking can run for a place not on show.
 import { PALETTE as C, inSeason } from './config.js';
+import { LOOK } from './look.js';
 import * as R from './renderer.js';
 import * as L from './countryside.js';
 const { clamp, hash, rgb, bayerAt } = R;
 const SIZE = { w: 50, h: 52 };
 
-export function makeStage({ rect, ground, place, clear, season = 'dry', shade = null, around = fn => fn() }) {
+export function makeStage({ name = '', rect, ground, place, clear, season = 'dry', shade: deep = null, around = fn => fn() }) {
   const objects = [], trees = [], sections = [], surface = R.surface(rect.x, rect.y, rect.w, rect.h);
   let tufts = null, tones = null, whole = false;
   const stage = {
@@ -20,9 +21,9 @@ export function makeStage({ rect, ground, place, clear, season = 'dry', shade = 
       objects.push({ box: [a - 9, b - 9, c + 9, d + 9], draw });
     },
     near: (x, y, r, h, draw) => stage.put(x - r, y - r, x + r, y + r, h, draw),
-    plant(name, x, y) { // a tree or bush: its trunk and shadow are baked, its leaves sway
-      const [reach, height] = L.sizeOf(name); const tree = L.placed(name, x, y), low = shade && { ...tree.flat, c: tree.flat.c.map(c => rgb((c & 255) * shade[0], (c >> 8 & 255) * shade[1], (c >> 16 & 255) * shade[2])) }; trees.push(low ? { ...tree, flat: low } : tree);
-      stage.near(x, y, reach, height, () => shade ? R.dim(shade, () => L.kindOf(name).trunk(x, y)) : L.kindOf(name).trunk(x, y));
+    plant(kind, x, y) { // a tree or bush: its trunk and shadow are baked, its leaves sway
+      const [reach, height] = L.sizeOf(kind), lit = LOOK.light && LOOK.light[name], dark = lit && lit.tree ? lit.tree(kind, x, y) : null, shade = dark || deep; const tree = L.placed(kind, x, y), low = shade && { ...tree.flat, c: tree.flat.c.map(c => rgb((c & 255) * shade[0], (c >> 8 & 255) * shade[1], (c >> 16 & 255) * shade[2])) }; trees.push(low ? { ...tree, flat: low } : tree);
+      stage.near(x, y, reach, height, () => shade ? R.dim(shade, () => L.kindOf(kind).trunk(x, y)) : L.kindOf(kind).trunk(x, y));
     },
     tuft(ix, iy) { tufts.push([ix, iy]); },
     // everything touching this world-pixel box must exist now
@@ -40,9 +41,9 @@ export function makeStage({ rect, ground, place, clear, season = 'dry', shade = 
     },
     covers: (x0, y0, x1, y1) => sections.every(s => s.done || s.x0 >= x1 || s.x1 <= x0 || s.y0 >= y1 || s.y1 <= y0),
     drawGrass(t) {
-      tones = tones || [C.dryGrass, [C.leafDeep, C.leafDeep, C.leafMid, C.leafMid, C.leafLight]].map(a => a.map(c => rgb(...c.map((v, k) => v * (shade ? shade[k] : 1)))));
+      tones = tones || [C.dryGrass, [C.leafDeep, C.leafDeep, C.leafMid, C.leafMid, C.leafLight]].map(a => a.map(c => rgb(...c.map((v, k) => v * (deep ? deep[k] : 1)))));
       for (const s of sections) if (s.done && R.inView(s.x0 - 4, s.y0 - 6, s.x1 + 4, s.y1 + 2)) for (const b of s.blades) {
-        const gust = Math.sin(t * .8 + b.phase) + .5 * Math.sin(t * 2.1 + b.phase * 2.3), tone = tones[b.green ? 1 : 0];
+        const gust = Math.sin(t * .8 + b.phase) + .5 * Math.sin(t * 2.1 + b.phase * 2.3), tone = b.tone || tones[b.green ? 1 : 0];
         for (let k = 0; k <= b.h; k++) {
           const j = R.at(b.ix + Math.round(gust * .3 * k), b.iy - k);
           if (j >= 0 && R.zb[j] === R.groundZ[j]) R.pix[j] = tone[clamp(b.base + k, 0, 4)];
@@ -55,7 +56,7 @@ export function makeStage({ rect, ground, place, clear, season = 'dry', shade = 
     s.tufts = [];
     for (let y = s.y0; y < s.y1; y += 13) { tufts = s.tufts; ground(stage, s.x0, y, s.x1, Math.min(s.y1, y + 13)); yield; }
     for (const o of objects) if (!o.done && o.box[0] < s.x1 + 5 && o.box[2] > s.x0 - 5 && o.box[1] < s.y1 + 5 && o.box[3] > s.y0 - 5) { o.done = true; o.draw(); yield; }
-    R.finishSection(s); growGrass(s); s.done = true;
+    R.finishSection(s); const lit = LOOK.light && LOOK.light[name]; if (lit) R.paintLight(lit.at, s); growGrass(s); s.done = true;
   }
   const advance = s => (s.work || (s.work = build(s))).next().done, building = fn => { R.into(surface); around(() => inSeason(season, fn)); };
   function growGrass(s) {
@@ -64,7 +65,8 @@ export function makeStage({ rect, ground, place, clear, season = 'dry', shade = 
       if (R.zb[i] !== R.groundZ[i] || hash(ix * 3, iy * 5) > .2) continue;
       const g = R.unproject(ix, iy);
       if (clear && clear(g.x, g.y)) continue;
-      s.blades.push({ ix, iy, h: 1 + (hash(ix, iy * 2) * 3.4 | 0), base: hash(ix, iy * 9) * 2 | 0, phase: ix * .11 + iy * .19, green: hash(ix * 7, iy) > .86 });
+      const own = LOOK.art && LOOK.art.blade ? { tone: LOOK.art.blade(name, g.x, g.y, ix, iy) } : null;
+      s.blades.push({ ...own, ix, iy, h: 1 + (hash(ix, iy * 2) * 3.4 | 0), base: hash(ix, iy * 9) * 2 | 0, phase: ix * .11 + iy * .19, green: hash(ix * 7, iy) > .86 });
     }
     s.tufts = null;
   }
@@ -79,7 +81,7 @@ function drawFoliage(q, t, heroes) {
   const mine = heroes.filter(h => h.sx > q.box[0] - 20 && h.sx < q.box[2] + 20 && h.sy > q.box[1] - 20 && h.sy < q.box[3] + 20), { pix, zb, W, H, X0, Y0 } = R, f = q.flat, { ix: fx, iy: fy, d: fd, c: fc, start } = f;
   const sway = (x, z, k) => (Math.sin(t * .8 + x * .5 + z * .6) + .5 * Math.sin(t * 2.1 + k * 1.7)) * clamp((z - .9) / 5, .1, 1);
   for (let n = 0; n < f.count; n++) {
-    const reach = clamp((f.z[n] - .9) / 5, .1, 1), dx = q.dx + Math.round(sway(f.x[n] + q.x, f.z[n], f.k[n]) * .8) - X0, dy = q.dy + Math.round(Math.sin(t * 1.2 + f.y[n] + q.y + f.k[n]) * reach * .42) - Y0;
+    const reach = clamp((f.z[n] - .9) / 5, .1, 1), dx = q.dx + Math.round(sway(f.x[n] + q.x, f.z[n], f.k[n]) * (LOOK.art ? .55 : .8)) - X0, dy = q.dy + Math.round(Math.sin(t * 1.2 + f.y[n] + q.y + f.k[n]) * reach * .42) - Y0;
     const cx = f.sx[n] + dx, cy = f.sy[n] + dy;
     if (cx < -40 || cy < -40 || cx > W + 40 || cy > H + 40) continue;
     let part = null; for (const h of mine) if (Math.abs(cx + X0 - h.sx) < 60 && Math.abs(cy + Y0 - h.sy) < 60) part = h;

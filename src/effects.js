@@ -2,6 +2,7 @@
 // How these move is adapted from PixelFX, Copyright (c) 2026 Patch, and Sprite Fusion VFX, Copyright (c) 2026 Hugo Duprez,
 // both MIT (see THIRD_PARTY_NOTICES.md). They are rewritten for this renderer: world units, its depth buffer, its dither and
 // its colours, and every one is a function of the time it is given, so pausing and reduced motion need nothing special.
+import { LOOK } from './look.js';
 import * as R from './renderer.js';
 import { PALETTE as C } from './config.js';
 const { clamp, lerp, hash, noise, rgb, bayerAt } = R;
@@ -70,7 +71,7 @@ export function fall(at, wide, z0, z1, t, { tones = C.water } = {}) {
     for (let z = z0; z < z1; z += .1) {
       const d = z1 - z, v = d / H, s = Math.sqrt(d + .3) * 5;
       if (v > .5 && noise(n * .55 + Math.sin(t * .4) * .3, s * .6 - t * 2) < (v - .5) * .7 || edge < .1 + noise(s - t * 5, 4) * .25 * v) continue;
-      const dash = noise(n * 1.618, s - t * 6);
+      const dash = LOOK.art ? noise((n >> 1) * .8, s * .5 - t * 2.6) - .06 : noise(n * 1.618, s - t * 6);
       mote(x + (hash(n, 6) - .5) * v * .3, y + v * .25, z, tones[dash > .74 - v * .14 ? 4 : dash > .5 || v > .85 ? 3 : lane > .55 ? 2 : 1]);
     }
   }

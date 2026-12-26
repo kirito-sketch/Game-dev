@@ -40,6 +40,7 @@ import { sound, direct, mute } from './sound/index.js';
 import { makeCamera, viewFor } from './camera.js';
 import { LINES, SPEAKERS } from './data/velaneri-dialogue.js';
 import { CHAPTER } from './data/opening.js';
+import { LOOK } from './look.js';
 import { RECAP } from './data/guidance.js';
 import { PLACES, NEW_JOURNEY, UNKEPT, UNFETCHED, HINTS_OFF } from './data/interface.js';
 
@@ -60,7 +61,8 @@ const canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), $
 const query = new URLSearchParams(location.search), testing = query.has('test');
 const watched = location.hash === '#playtest'; let playtest = null; if (watched) setApart(); // somebody is watching a first-time player. See docs/PLAYTEST.md
 const labs = /^#(water|river|companion|together)lab$/, inLab = labs.test(location.hash); let panel = null; if (inLab) setApart('koneru:lab:'); // rooms for trying new mechanics. See docs/CHAPTER-3-PROTOTYPES.md
-addEventListener('hashchange', () => { if (watched || inLab || location.hash === '#playtest' || labs.test(location.hash)) location.reload(); });
+const reviewing = location.hash === '#visualreview'; if (reviewing) setApart('koneru:review:'); // comparing ways to draw, follow and sound. See docs/VISUAL-REVIEW.md
+addEventListener('hashchange', () => { if (watched || inLab || reviewing || ['#playtest', '#visualreview'].includes(location.hash) || labs.test(location.hash)) location.reload(); });
 
 let mode = 'title', journey = blank(), scene = 'velaneri', opened = {}, titlePlace = null, film = null, replaying = false;
 let player, people, story, world, bus = null, birds = [], time = 0, ambientClock = 1, tap = null, marker = null, near = null, control = false, turned = -9, ready = false;
@@ -82,7 +84,7 @@ function persist() {
 let moving = false; // on the way out of a place, when where she is has been settled already
 const context = () => ({
   company: () => journey.company,
-  player, people, persist, go: travel, finish: endIt,
+  player, people, persist, go: reviewing ? () => panel.again() : travel, finish: endIt,
   learn(id) { if (!journey.clues.includes(id)) { journey.clues.push(id); guideNow.progress(); noted('further'); showJournalButton(journey.journal, true); cue('clue', id); persist(); } },
   tell(id, patch) { journey.scenes[id] = { ...(journey.scenes[id] || {}), ...patch }; persist(); },
   watch: watchStory, chapter(c) { chapterCard(c); cue('chapter'); },
@@ -196,6 +198,15 @@ function openLab(id, lab) {
   const show = to => { if (shift || paused || to === scene) return; history.replaceState(null, '', location.pathname + location.search + '#' + to); travel(to, 'door'); };
   panel = lab.makePanel({ here: () => scene, story: () => ready && story, go: show, back: () => canvas.focus({ preventScroll: true }), leave: () => { location.hash = ''; },
     reset: () => { if (shift || paused) return; ready = false; delete journey.scenes[scene]; enter(scene, 'door'); if (story.begin) story.begin(); persist(); } });
+  canvas.focus({ preventScroll: true });
+}
+
+// two places to compare in, with a journey of their own that never meets the player's
+function openReview(review) {
+  journey = blank(); mode = 'play'; frameUp(); document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; $('restart').hidden = $('to-title').hidden = true; hideHud(false); veil = 0;
+  panel = review.startReview({ opened, here: () => scene, player: () => player, story: () => story, camera, stats, dress, showSettings,
+    go(id, state, at) { shift = null; ready = false; hush(); journey.learned = { move: true, talk: true, look: true, use: true, run: true, ask: true }; journey.scenes = { [id]: state }; [journey.x, journey.y] = at; guideNow = makeGuide(journey.learned, () => {}, {}); enter(id, null); },
+    swap() { open(scene).stage.enter(); ambientClock = 1; }, back: () => canvas.focus({ preventScroll: true }), leave: () => { location.hash = ''; } });
   canvas.focus({ preventScroll: true });
 }
 
@@ -362,7 +373,7 @@ function draw(dt) {
   if (mode === 'film') { film.draw(dt, camera); cover(); return show(); }
   if (mode === 'title') return drawTitle(dt);
   ambientClock += dt;
-  const v = R.view, here = open(scene), t = calm.matches ? 1.2 : time, S = story.S;
+  const v = R.view, here = open(scene), t = calm.matches || LOOK.hold ? 1.2 : time, S = story.S;
   if (camera.apply() || ambientClock >= 1 / TIMING.ambientFps) {
     ambientClock = 0; here.stage.ensure(...around(v));
     here.drawAmbient(S.view, t, [heroAt(player), ...(S.step === 'under' ? [heroAt(people.kavya)] : [])]);
@@ -492,15 +503,15 @@ if (watched) import('./playtest.js').then(m => { playtest = m.startPlaytest({ st
 let last = performance.now(), frozen = false, baking = true, waited = 0;
 const t0 = performance.now();
 dress();
-let wait = null; if (inLab) frozen = true; else if (testing && query.get('test') !== 'title') { if (load()) wait = carryOn(); else begin(); } else showTitle();
+let wait = null; if (inLab || reviewing) frozen = true; else if (testing && query.get('test') !== 'title') { if (load()) wait = carryOn(); else begin(); } else showTitle();
 const upAndRunning = () => { started = true; draw(0); stats.bake = performance.now() - t0; stats.ready = last = performance.now(); if (mode === 'play') canvas.focus({ preventScroll: true }); document.documentElement.dataset.ready = '1'; };
-if (inLab) import('./lab/index.js').then(lab => { lab.join(SCENES); openLab(location.hash.slice(1), lab); frozen = false; upAndRunning(); }); else if (wait) { frozen = true; wait.then(() => { frozen = false; upAndRunning(); }); } else upAndRunning();
+if (reviewing) import('./review/index.js').then(m => { openReview(m); frozen = false; upAndRunning(); }); else if (inLab) import('./lab/index.js').then(lab => { lab.join(SCENES); openLab(location.hash.slice(1), lab); frozen = false; upAndRunning(); }); else if (wait) { frozen = true; wait.then(() => { frozen = false; upAndRunning(); }); } else upAndRunning();
 // whatever will be needed next is built in the time a frame has left over
 function bakeAhead(ms) {
   if (mode === 'play') {
     const c = camera.centre();
     if (open(scene).stage.bakeMore(c.x, c.y, ms)) return true;
-    if (bus || moved) return true; // the next place can wait until he stands still
+    if (bus || moved || reviewing) return true; // the next place can wait until he stands still
     const ahead = story.ahead ? story.ahead() : null;
     if (ahead === 'story') { lend('home', open('house')); return prepare(FOLKLORE, 0, ms); }
     if (ahead === 'ending') { lend('green', open('restored')); return prepare(theEnd().ENDING, 0, ms); }
@@ -529,7 +540,7 @@ if (testing) window.__koneru = {
   sound, stats, R, camera, get scene() { return { ...place(), ...open(scene), ...open(scene).stage }; }, get at() { return scene; }, get mode() { return mode; }, get baking() { return baking; }, use: id => use(story.things.find(t => t.id === id)),
   get player() { return player; }, get story() { return story; }, get people() { return people; }, get world() { return world; }, get bus() { return bus; }, get near() { return near && near.id; }, get guide() { return guideNow; }, get going() { return !!tap; }, get help() { return help; }, askForHelp, get control() { return control; }, get paused() { return paused; }, get journey() { return journey; }, get film() { return film; }, talking, advance,
   freeze(on = true) { frozen = on; last = performance.now(); },
-  get playtest() { return playtest; },
+  get playtest() { return playtest; }, get review() { return reviewing && panel; },
   step(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) { if (playtest) playtest.tick(dt); if (!paused) update(dt); } ambientClock = 1; draw(dt); },
   listen, redraw() { ambientClock = 1; draw(0); },
   // where a point in the world is on the page, for real clicks

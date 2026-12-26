@@ -1,5 +1,6 @@
 // A gently following camera. It only ever slides: the angle and the scale are fixed.
 import { VIEW, CAMERA as K } from './config.js';
+import { LOOK } from './look.js';
 import { WORLD, view, look, project, clamp } from './renderer.js';
 
 // how many game pixels fit the window, and how big one is. A game pixel is always a whole number of device pixels
@@ -22,10 +23,11 @@ export function makeCamera(calm) {
   };
   return {
     slide: { x: 0, y: 0 }, // the part of a pixel the finished picture is moved by
-    snap(p) { at(p); x = px; y = py; hold = lift = 0; bound(); },
+    snap(p) { at(p); if (LOOK.drive) LOOK.drive.snap(); x = px; y = py; hold = lift = 0; bound(); },
     // focus: a place in the world to share the view with, or null. covered: game pixels hidden by a dialogue box
     update(dt, p, focus, covered) {
       at(p);
+      if (LOOK.drive) { [x, y] = LOOK.drive.move(dt, { x, y, px, py, focus: focus && project(focus[0], focus[1], .6), covered, w: view.w, h: view.h, calm: calm.matches, bound(a, b) { x = a; y = b; bound(); return [x, y]; } }); return; }
       const ease = rate => calm.matches ? 1 : 1 - Math.exp(-dt * rate);
       lift += ((calm.matches ? 0 : Math.min(covered * .5, view.h * .16)) - lift) * ease(4);
       hold += ((focus ? 1 : 0) - hold) * ease(K.story * 2);

@@ -4,6 +4,7 @@
 // KONERU changes: ES module, a scrolling camera over a baked world, three cached surfaces, outlines limited to
 // actors, shadow de-duplication, sunken ground, sprite capture and the hidden-player silhouette.
 import { VIEW } from './config.js';
+import { LOOK } from './look.js';
 
 /* ---------- surfaces ----------
    Everything is drawn in world pixels: (0, 0) is a fixed spot in the village and never moves, so dither and
@@ -19,7 +20,8 @@ export const R2 = Math.SQRT2;
 export const OX = 180;
 export const OY = 153;
 const COOL = [46, 38, 84], WARM = [255, 232, 180];
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16), SIEVE = [...BAYER]; // BAYER grains colours together; SIEVE is for fading one picture into another
+export const setDither = on => SIEVE.forEach((v, k) => { BAYER[k] = on ? v : .5; });
 const GRADIENT_Y = COS / (S * SIN), EDGE = .28, NOTHING = -1e9;
 const PAD = 2, MARGIN = 14; // hidden rims: outlines read their neighbours, and the ambient layer outlives small camera moves
 
@@ -64,8 +66,8 @@ export function ride(k, box, off, draw, soft = false) {
   r.x0 = x0; r.y0 = y0; r.off = off; r.on = true; r.soft = soft; r.zb.fill(NOTHING); r.gz.fill(NOTHING); r.mask.fill(0); r.lines.fill(0);
   const a = Math.max(0, frame.x0 - x0), b = Math.min(w, frame.x0 + frame.w - x0); // what stands there already, for its depth
   if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; r.pix.set(frame.pix.subarray(o + a, o + b), y * w + a); r.zb.set(frame.zb.subarray(o + a, o + b), y * w + a); r.gz.set(frame.gz.subarray(o + a, o + b), y * w + a); }
-  const was = drawn, lines = rows; drawn = r.mask; rows = r.lines; use(r); hiddenPlayer.length = 0; unlit = true; draw(); unlit = false;
-  for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) outline(i);
+  const was = drawn, lines = rows; drawn = r.mask; rows = r.lines; use(r); hiddenPlayer.length = 0; unlit = true; draw(); unlit = false; const clear = LOOK.clear && !LOOK.clear.plain && LOOK.clear; if (clear) clear.begin(drawn);
+  for (let iy = 1; iy < H - 1; iy++) if (rows[iy]) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) if (drawn[i]) { if (clear && drawn[i] === 2) clear.rim(i, drawn); else if (drawn[i] !== 4) outline(i); }
   const f = riders[0]; if (k && f && f.on && f.soft) for (let n = hiddenPlayer.length - 1; n >= 0; n--) { const i = hiddenPlayer[n], x = i % w + x0 - f.x0, y = (i / w | 0) + y0 - f.y0; if (x >= 0 && y >= 0 && x < f.w && y < f.h && f.mask[y * f.w + x]) { hiddenPlayer[n] = hiddenPlayer[hiddenPlayer.length - 1]; hiddenPlayer.pop(); } }
   veilPlayer(); drawn = was; rows = lines; use(frame);
   if (b > a) for (let y = 0; y < h; y++) { const fy = y + y0 - frame.y0; if (fy < 0 || fy >= frame.h) continue; const o = fy * frame.w + x0 - frame.x0; for (let x = a; x < b; x++) if (r.mask[y * w + x] === 1 || r.mask[y * w + x] === 2) frame.zb[o + x] = r.zb[y * w + x]; }
@@ -224,7 +226,7 @@ export function sphere(x, y, z, r, c, mode) {
     if (nn > 1) continue;
     const nz = Math.sqrt(1 - nn), d = p.d + r * nz;
     let l = clamp(-.55 * dx - .6 * dy + .58 * nz, 0, 1);
-    if (mode === 'rough') l += (hash(ix, iy) - .5) * .55;
+    if (mode === 'rough') l += (hash(ix, iy) - .5) * .55 * LOOK.grain;
     if (dy > .35) l = Math.max(l, .12 + dy * .24); // light bouncing off the ground
     let c2;
     if ((mode === 'gloss') && l > .9) c2 = rgb(255, 250, 232);
@@ -258,7 +260,7 @@ export function top(x0, y0, x1, y1, z, colorAt) {
 }
 export function box(x0, y0, z0, x1, y1, z1, c, seed = 0) {
   const ramp = rampOf(c), longX = x1 - x0 >= y1 - y0;
-  const tone = (base, grain) => ramp[clamp(Math.floor(base + (grain - .5) * 1.3), 0, 4)];
+  const tone = (base, grain) => ramp[clamp(Math.floor(base + (grain - .5) * 1.3 * LOOK.grain), 0, 4)];
   top(x0, y0, x1, y1, z1, (a, b) => tone(3.5, longX ? noise(a * .8 + seed, b * 9) : noise(a * 9, b * .8 + seed)));
   face('y', y1, x0, x1, z0, z1, (a, z) => tone(2.8, noise(a * .8 + seed, z * 9)));
   face('x', x1, y0, y1, z0, z1, (a, z) => tone(1.6, noise(a * .8 + seed, z * 9)));
@@ -319,10 +321,12 @@ function settleShadows(x0 = 0, y0 = 0, x1 = W, y1 = H) {
     else tint(i, .4, .37, .58);
   }
 }
+let drawnHere = true; // people and moving things, rather than the scenery
 // an object darkens its own silhouette against the ground and gets a warm rim over another object
 function outline(i) {
   const d = zb[i];
   if (d < -1e8 || d === groundZ[i]) return;
+  if (LOOK.art && !drawnHere) return LOOK.art.edge(i);
   const a = i - W, b = i + W, c = i - 1, e = i + 1;
   if (zb[a] === groundZ[a] || zb[b] === groundZ[b] || zb[c] === groundZ[c] || zb[e] === groundZ[e]) tint(i, .66, .62, .74);
   else if (d - zb[a] - GRADIENT_Y > EDGE || d - zb[c] > EDGE) {
@@ -356,6 +360,13 @@ export function putGround(ix, iy, d, c) {
   if (d > zb[i]) { zb[i] = d; pix[i] = c; }
 }
 // once a section's ground and every object touching it are in place
+// what a rule says about the light at each spot, laid over what has been built. A pixel's place is found again from its depth
+export function paintLight(rule, b) {
+  for (let iy = b.y0 - Y0; iy < b.y1 - Y0; iy++) for (let ix = b.x0 - X0; ix < b.x1 - X0; ix++) {
+    const i = iy * W + ix, d = zb[i]; if (d < -1e8) continue; const a = (iy + Y0 + .5 - OY) / S, z = d === groundZ[i] ? 0 : d * SIN - a * COS, v = a * SIN + d * COS, u = (ix + X0 + .5 - OX) / S, m = rule((u + v) / R2, (v - u) / R2, z, ix + X0, iy + Y0);
+    if (m) tint(i, m[0], m[1], m[2]);
+  }
+}
 export function finishSection(b) { settleShadows(b.x0 - X0, b.y0 - Y0, b.x1 - X0, b.y1 - Y0); occlude(b.x0 - X0, b.y0 - Y0, b.x1 - X0, b.y1 - Y0); }
 function copy(from, to) { // the part of `from` that `to` looks at
   const dx = to.x0 - from.x0, dy = to.y0 - from.y0;
@@ -375,8 +386,9 @@ export function beginAmbient() {
   copy(world, ambient); use(ambient); ambient.valid = true; castTop = H; castEnd = 0;
 }
 export function endAmbient() {
-  settleShadows(0, castTop, W, castEnd);
+  settleShadows(0, castTop, W, castEnd); drawnHere = false;
   for (let iy = 1; iy < H - 1; iy++) for (let i = iy * W + 1, e = i + W - 2; i < e; i++) outline(i);
+  drawnHere = true;
 }
 export function beginActors() {
   const dx = frame.x0 - ambient.x0, dy = frame.y0 - ambient.y0, start = ambient.w * ambient.h, { pix, zb, gz, settled } = both;
@@ -448,18 +460,18 @@ export function grade(mul, lights = []) {
   }
 }
 const INKY = rgb(34, 22, 40);
-export function fade(k) { if (k > 0) for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (BAYER[(iy & 3) * 4 + (ix & 3)] < k) pix[i] = INKY; }
+export function fade(k) { if (k > 0) for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (SIEVE[(iy & 3) * 4 + (ix & 3)] < k) pix[i] = INKY; }
 // heavy eyes: two dark lids that meet in the middle of the picture. open: 0 shut, 1 out of the way
 export function lids(open) {
   if (open >= 1) return; const cx = view.x + view.w / 2, cy = view.y + view.h * .46, tall = view.h * .78 * open;
-  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) { const nx = (ix + X0 - cx) / view.w, edge = tall * (1 - nx * nx * 1.9), d = Math.abs(iy + Y0 - cy) - edge; if (open <= 0 || d + (BAYER[(iy & 3) * 4 + (ix & 3)] - .5) * 16 > 0) pix[i] = INKY; }
+  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) { const nx = (ix + X0 - cx) / view.w, edge = tall * (1 - nx * nx * 1.9), d = Math.abs(iy + Y0 - cy) - edge; if (open <= 0 || d + (SIEVE[(iy & 3) * 4 + (ix & 3)] - .5) * 16 > 0) pix[i] = INKY; }
 }
 // keep the picture as it is now, to dissolve from later
 let kept = null;
 export function keep() { flatten(); kept = frame.pix.slice(); }
 export function dissolve(k) {
   if (!kept || kept.length !== frame.w * frame.h || k >= 1) return; const dx = X0 - frame.x0, dy = Y0 - frame.y0;
-  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (BAYER[(iy & 3) * 4 + (ix & 3)] > k) { const a = ix + dx, b = iy + dy; if (a >= 0 && b >= 0 && a < frame.w && b < frame.h) pix[i] = kept[b * frame.w + a]; }
+  for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (SIEVE[(iy & 3) * 4 + (ix & 3)] > k) { const a = ix + dx, b = iy + dy; if (a >= 0 && b >= 0 && a < frame.w && b < frame.h) pix[i] = kept[b * frame.w + a]; }
 }
 export function dot(ix, iy, c) {
   const i = at(Math.floor(ix), Math.floor(iy));
