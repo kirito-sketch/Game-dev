@@ -291,10 +291,12 @@ export function drum(x, y, r, z0, z1, c, colorAt, open) {
 }
 
 /* ---------- shadows and outlines ---------- */
+let floor = 0; // how high the ground is that shadows fall on just now: below nothing, for somebody walking down steps
+export const onFloor = z => { floor = z; };
 export function castShadow(x, y, z, r, strength = 1, dither = .4) {
   if (unlit) return;
   if (capture) { if (casts) casts.push([castShadow, [x, y, z, r, strength, dither]]); return; }
-  const p = project(x + VIEW.shadow.x * z, y + VIEW.shadow.y * z, 0), rx = r * S * 1.05, ry = rx * SIN + 1;
+  const h = floor && z ? z - floor : z, p = project(x + VIEW.shadow.x * h, y + VIEW.shadow.y * h, floor), rx = r * S * 1.05, ry = rx * SIN + 1;
   const y0 = Math.max(Y0, Math.floor(p.sy - ry)), y1 = Math.min(Y0 + H - 1, Math.ceil(p.sy + ry));
   const x0 = Math.max(X0, Math.floor(p.sx - rx)), x1 = Math.min(X0 + W - 1, Math.ceil(p.sx + rx));
   castTop = Math.min(castTop, y0 - Y0); castEnd = Math.max(castEnd, y1 - Y0 + 1);

@@ -14,7 +14,7 @@ export function slab(x, y, h, w, thin = .035, dark = .22) {
 // a ground painter for makeStage. Everything is asked about a place (x, y):
 //   deep     how far below the ground it is, 0 on the level. max: the deepest anything goes
 //   near     could the view ray meet a hole here? Keeps the search off open ground
-//   surface  how far down the water lies, wet(x, y) whether there is any there; pixels of it are added to `water`
+//   surface  how far down the water lies (or a rule, where it differs from place to place), wet(x, y) whether there is any there; pixels of it are added to `water`
 //   top      the colour of level ground; cut(x, y, h, steep, onX) the colour of whatever is below it
 export function carved({ deep, max, near, surface = 0, wet = null, water = null, top, cut }) {
   return (stage, x0, y0, x1, y1) => {
@@ -28,8 +28,8 @@ export function carved({ deep, max, near, surface = 0, wet = null, water = null,
       else {
         const px = x - h * R.SINK, py = y - h * R.SINK, d = deep(px, py), steep = h - d > .045;
         c = cut(px, py, h, steep, steep && Math.abs(deep(px - .12, py) - d) > Math.abs(deep(px, py - .12) - d), ix, iy, fine);
-        const wx = x - surface * R.SINK, wy = y - surface * R.SINK;
-        if (water && h > surface - .02 && wet(wx, wy)) { water.push({ ix, iy, x: wx, y: wy, low: clamp((h - surface) / .5, 0, 1) }); h = surface; }
+        const lies = typeof surface === 'function' ? surface(px, py) : surface, wx = x - lies * R.SINK, wy = y - lies * R.SINK;
+        if (water && h > lies - .02 && wet(wx, wy)) { water.push({ ix, iy, x: wx, y: wy, low: clamp((h - lies) / .5, 0, 1) }); h = lies; }
       }
       R.putGround(ix, iy, (x + y - 2 * h * R.SINK) / R.R2 * (Math.sqrt(3) / 2) - h * .5, c);
     }

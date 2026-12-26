@@ -19,7 +19,7 @@ export function makeCamera(calm) {
   // everything here is in game pixels, however finely the picture is drawn, so that every edition is framed the same
   const view = { get w() { return R.view.w / R.FINE; }, get h() { return R.view.h / R.FINE; } }, project = (x, y, z) => { const q = R.project(x, y, z); return { sx: q.sx / R.FINE, sy: q.sy / R.FINE }; };
   const rim = () => { const f = R.FINE; return { x: WORLD.x / f, y: WORLD.y / f, w: WORLD.w / f, h: WORLD.h / f }; };
-  const at = p => { const q = project(p.x, p.y, K.head); px = q.sx; py = q.sy; };
+  const at = p => { const q = project(p.x, p.y, K.head + (p.low || 0)); px = q.sx; py = q.sy; };
   const zone = (c, p, z) => clamp(c, p - z, p + z);
   const bound = () => {
     const w = rim(); x = clamp(x, w.x + RIM + view.w / 2, w.x + w.w - RIM - view.w / 2);

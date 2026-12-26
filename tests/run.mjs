@@ -9,6 +9,7 @@ import { lookTests } from './look.mjs';
 import { passageTests } from './passage.mjs';
 import { campaignTests } from './campaign.mjs';
 import { editionTests } from './editions.mjs';
+import { upstreamTests } from './upstream.mjs';
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
 const PORT = Number(process.env.PORT) || 5199, URL_ = `http://127.0.0.1:${PORT}/?test`;
 const server = spawn(process.execPath, [new URL('../tools/serve.mjs', import.meta.url).pathname, PORT], { stdio: 'pipe' });
