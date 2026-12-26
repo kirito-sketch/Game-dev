@@ -10,7 +10,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent / 'assets/illustrated'
 W, H, HEAD, SOLE = 64, 88, 33, 84      # his hair is centred on 33, and the near boot ends at 84: 4 under the anchor, as when he stands
 TALL = 64                              # hair to boot
-NUDGE = {'vinay-walk-se': ([0, 0, 0, 0, -1, 0, -1, -1], [1, 0, 0, -1, 1, 0, 0, -1])}   # across, down: he is lowest as a foot lands
+NUDGE = {'vinay-walk-se': ([0, 0, 0, 0, -1, 0, -1, -1], [1, 0, 0, -1, 1, 0, 0, -1]),
+         'vinay-walk-se-v2': ([0, 0, 0, 0, 0, 0, 1, 1], [1, 0, 0, -1, 1, 0, 0, -3])}   # across, down: he is lowest as a foot lands. The new frame 8 was painted 3 lower than the rest
+KEEP = {'vinay-walk-se-v2': ('vinay-walk-se', [0, 1, 2, 3, 5])}   # frames already good, taken from the earlier strip as they are
 STRIDE = 1.55 / 8 * 20 / 2 ** .5       # how far he moves across the screen in a frame. Half as much down it
 
 
@@ -91,8 +93,12 @@ def apart(a, b):   # how different two pairs of legs are. 0 is the same
 
 def report(frames, dx, dy):
     feet = []
-    for f, x, y in zip(frames, dx, dy):
+    for i, (f, x, y) in enumerate(zip(frames, dx, dy)):
         xs = np.where((f[SOLE - 4:SOLE, :, 3] > 0).any(0))[0]
+        both = np.split(xs, np.where(np.diff(xs) > 1)[0] + 1)
+        if len(both) > 1:   # as a foot lands it is the one in front. After that it is the one behind
+            print(f'frame {i + 1} has two feet down,', ' and '.join(f'{(b[0] + b[-1] + 1) / 2 - 32 + x:+.1f}' for b in both))
+        xs = both[0 if i % 4 else -1]
         feet.append(((xs[0] + xs[-1] + 1) / 2 - 32 + x, y))
     for a in (0, 4):
         g = [(feet[a + i][0] + STRIDE * i - feet[a][0], feet[a + i][1] + STRIDE / 2 * i - feet[a][1]) for i in range(4)]
@@ -104,17 +110,27 @@ def report(frames, dx, dy):
                 print(f'frame {j + 1} has the legs of frame {i + 1} ({d:.0f}; two different steps are over 120)')
 
 
-if __name__ == '__main__':
-    source, model = Path(sys.argv[1]), sys.argv[2]
+def cut(source):
     figs = figures(np.asarray(Image.open(source).convert('RGB')).astype(float))
     scale = np.median([s - t for _, _, t, s in figs]) / TALL
-    frames = [small(f, scale) for f in figs]
+    return [small(f, scale) for f in figs]
+
+
+if __name__ == '__main__':
+    source, model = Path(sys.argv[1]), np.asarray(Image.open(ROOT / f'valley/{sys.argv[2]}.png').convert('RGBA')).astype(float)
+    first, kept = KEEP.get(source.stem, (None, []))
+    frames, new = cut(source), [i for i in range(8) if i not in kept]
+    if first:
+        old = cut(source.with_name(first + source.suffix))
+        frames = [old[i] if i in kept else f for i, f in enumerate(frames)]
+        toned(old, model)
     dx, dy = NUDGE.get(source.stem, ([0] * 8, [0] * 8))
     report(frames, dx, dy)
-    toned(frames, np.asarray(Image.open(ROOT / f'valley/{model}.png').convert('RGBA')).astype(float))
+    toned([frames[i] for i in new], model)
     strip = np.zeros((H, W * 8, 4), 'uint8')
     for i, f in enumerate(frames):
         y, x = np.where(f[..., 3] > 0)
         strip[y + dy[i], x + dx[i] + W * i] = f[y, x]
-    Image.fromarray(strip).save(ROOT / f'trial/{source.name}')
-    print(f'trial/{source.name}: 8 frames of {W} x {H}')
+    name = (first or source.stem) + '.png'
+    Image.fromarray(strip).save(ROOT / 'trial' / name)
+    print(f'trial/{name}: 8 frames of {W} x {H}, new: {", ".join(str(i + 1) for i in new)}')

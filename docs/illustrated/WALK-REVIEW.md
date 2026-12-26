@@ -1,66 +1,53 @@
-# The first painted walk: south-east, tried in the game
+# The painted walk, south-east, tried in the game
 
-26 December 2026. **Not in the game yet.** The ordinary game still moves the approved picture by code. The painted steps are only in `#steps`: `node tools/serve.mjs`, then `http://127.0.0.1:5173/#steps`. Its first two buttons change between the two walks and between full and quarter speed.
+26 December 2026, second strip. **Not in the game yet.** The ordinary game still moves the approved picture by code. The painted steps are only in `#steps`: `node tools/serve.mjs`, then `http://127.0.0.1:5173/#steps`. The first two buttons change between the two walks, and between full and quarter speed. He is never mirrored: going any way but south-east he keeps the walk the game has.
 
-**Frames 5, 7 and 8 have to be made again.** 1, 2, 3, 4 and 6 are good.
+**The limp is gone. Frame 8 has to be made once more**, and the back foot of frame 5 could be better.
 
-## Frame by frame
+## The second strip, frame by frame
 
 | Frame | Legs | Arms | Verdict |
 |---|---|---|---|
-| 1 | Near foot lands in front, far foot behind | Near arm back, far arm forward | Good |
-| 2 | Near leg stands, far foot lifts behind | Coming down | Good |
-| 3 | Legs pass | Straight down | Good |
-| 4 | Far knee comes forward | Straight down | Good |
-| 5 | The foot that lands is again on the near leg: lit, and in front of the other. It should be the far one | Near arm forward, as it should be | **Again** |
-| 6 | Far leg stands, near foot lifts behind | Near arm forward | Good |
-| 7 | The legs of frame 2 once more: the near leg stands, the far one is behind. The standing foot jumps forward | Arm has not moved since frame 5 | **Again** |
-| 8 | The legs of frame 4 once more | Arm still across his belly, then all the way back in frame 1 | **Again** |
-
-So he limps: the same leg lands twice, and in between he changes legs for one frame.
+| 1 to 4 | As approved, the same to the pixel | | Kept |
+| 5 | The far foot lands, dark and behind, as asked. The back foot is about 6 pixels further back than where it stood in frame 4 | Near arm forward | Good enough. Better with a shorter step |
+| 6 | As approved, the same to the pixel | | Kept |
+| 7 | The far leg stands, the near knee comes through in front | Near arm down | Good |
+| 8 | The right legs, but the step is far too wide. It looks like a second landing, and the foot he stands on jumps back 6 pixels in one frame | Near arm back, far arm forward: right | **Again** |
 
 ## Measured
 
-Difference between two pairs of legs, where 0 is the same and two different steps are over 120: frames 2 and 7 are 57 apart, frames 4 and 8 are 61.
-
-The standing foot, against the ground, in pixels of the picture:
+The standing foot against the ground, in pixels of the picture, counted from the landing:
 
 | | After one frame | Two | Three |
 |---|---|---|---|
 | Frames 1 to 4, across | 0.3 | 0.5 | 0.8 |
-| Frames 5 to 8, across | 2.3 | 0.0 | 2.3 |
-| Both halves, down | 0.4 | 1.7 | 2.1 |
+| Frames 5 to 8, first strip | 2.3 | 0.0 | 2.3 |
+| Frames 5 to 8, second strip | 0.3 | 0.5 | **6.8** |
+| Frames 5 to 8, second strip, down | 0.4 | 1.7 | 0.1 |
 
-The first half hardly slips at all. The slip downwards is the fault of the first brief, which asked for the feet on one line. He walks down the picture as well as across it, so the standing foot has to climb a little. The brief is corrected.
+- **Legs:** they take turns. No frame repeats the legs of another.
+- **Arms:** they go against the legs all the way round. The near arm is the same in 5 and 6, then drops at once in 7.
+- **Bag:** the same hip in all eight, within about 2 pixels across. It hangs a little lower in 5 for one frame.
+- **From 8 to 1:** the leg and the arms lead on rightly, and the near foot comes down where frame 1 has it. The back foot moves 2 pixels forward and lifts, which is right for a foot leaving the ground. What shows is the wide step before it, and his head dropping 4 pixels as he lands (2 on the other side).
 
 ## What was done to it
 
-- Magenta taken out, with the tint it leaves on the edges. Eight figures cut, all brought down by one scale, 64 high. Frames of 64 x 88, near boot at 84, anchor 32, 80, as the standing picture has it.
-- **Colours brought to the approved picture.** The strip came lighter: hair, skin and shirt would have jumped in tone each time he stopped. Only the middle tone of each stuff was moved. The strip as it came is kept in `assets/illustrated/incoming/`.
-- Whole frames moved by one pixel: 5, 7 and 8 back; 1 and 5 down, 4 and 8 up, so that he sinks as a foot lands and rises between.
-- The frame depends on the ground covered: 1.55 units for all eight. A foot lands when the step is heard.
-- Nothing was painted, and no leg was moved. That is for new artwork.
-
-The bag stays on the same hip in all eight. His lantern hangs from the far hand, and goes behind him while that hand is hidden.
-
-## The bridge
-
-The bridge runs from south-west to north-east. South-east goes across it, not along it. For the film he comes down the bridge south-west with this strip **in a mirror**, so his bag is on the wrong side there. The meadow shows the true direction. The game will never mirror him.
+- Frames 1 to 4 and 6 are the ones from the first strip, not one pixel changed.
+- 5, 7 and 8 are cut from the large picture with `tools/steps.py`. The small strip that came with it has purple edges on those three, so it is not used.
+- Their colours are brought to the approved picture, as before. They came a little more orange than the others.
+- Whole frames moved: 5 down by 1; 7 and 8 forward by 1; 8 up by 3, because it was painted 3 lower than the rest. No leg was moved and nothing was painted.
+- The lantern follows the far hand, which can now be seen in 7 and 8.
 
 ## To ask for
 
-Give the painter the strip as it came and `assets/illustrated/valley/vinay-se.png`.
+Give the painter `assets/illustrated/incoming/vinay-walk-se-v2.png`.
 
-> Redraw this 8-frame walking strip. Keep frames 1, 2, 3, 4 and 6 exactly as they are. Replace only frames 5, 7 and 8, in the same style, size, spacing and flat magenta background (#ff00ff).
+> Redraw this 8-frame walking strip. Keep frames 1 to 7 exactly as they are. Replace only frame 8, in the same style, size, spacing and flat magenta background (#ff00ff).
 >
-> His near leg is on the side of the bag. His far leg is behind it, darker, and partly hidden by the near leg. In frames 5 to 8 it is the FAR leg that carries him.
+> Frame 8 is the moment BEFORE the near foot lands, not the landing. Use the pose of frame 4 with the legs exchanged. The far leg, dark and partly hidden, stands upright and almost straight, its foot flat on the ground directly below his hips. The near leg, lit and in front, has its knee lifted forward and its foot hanging well off the ground, close to the standing leg. The feet are close together. This is not a long step.
 >
-> Frame 5: the far foot lands in front, heel first, the far leg darker and passing behind the near thigh. The near leg is stretched out behind him, its toe still on the ground. Near arm forward, bent a little, the hand in front of the belt and not flat across the belly.
->
-> Frame 7: the far leg stands straight under him, darker, half hidden. The near leg swings past in front of it, knee bent, the foot just off the ground beside the standing ankle. Near arm hanging straight down.
->
-> Frame 8: the far leg still stands, now a little behind him. The near leg is in front, lit, knee lifted forward, foot off the ground, about to land. Near arm going back, behind the bag.
->
-> Frame 8 must lead into frame 1, where the near foot lands. Same head, hair, face, shirt and bag in every frame.
+> Keep the arms of the present frame 8: near arm going back behind the bag, far arm a little forward. His head is as high as in frame 4. Same head, hair, face, shirt and bag.
 
-If only the whole strip can be made again, use the corrected prompt in [BATCH-1.md](BATCH-1.md). No other direction should be made until this one walks well.
+Worth asking for at the same time, if the painter can do it safely: in frame 5, bring the back foot in towards him by about a quarter of the distance between the feet, toe still on the ground.
+
+No other direction should be made until this one walks well.

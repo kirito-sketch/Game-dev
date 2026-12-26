@@ -23,4 +23,4 @@ export const COMPARE = {
   waiting: 'Getting both editions ready…', failed: 'The paintings didn’t load.', again: 'Try again', leave: 'Leave',
 };
 // #steps, for judging a painted walk before it goes into the game
-export const STEPS = { painted: 'Painted steps', now: 'As it is now', full: 'Full speed', slow: 'Quarter speed', bridge: 'Bridge', meadow: 'Meadow', leave: 'Leave' };
+export const STEPS = { painted: 'Painted steps', now: 'As it is now', full: 'Full speed', slow: 'Quarter speed', again: 'Back to the start', leave: 'Leave' };

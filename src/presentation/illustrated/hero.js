@@ -19,8 +19,8 @@ function facing(yaw) {
   if (Math.abs(right) > .3) h = right > 0 ? 'e' : 'w'; if (Math.abs(down) > .3) v = down > 0 ? 's' : 'n'; return way = v + h;
 }
 // a painted walk: eight frames, the first as the near foot lands and the fifth as the other does, so each landing is where the step is
-// heard. Which frame it is depends on the ground covered and on nothing else. hand: where his lantern hangs; behind him from the fifth on
-const HANDS = [[46, 56], [45, 56], [44, 56], [43, 55], [41, 56], [40, 56], [41, 56], [43, 55]];
+// heard. Which frame it is depends on the ground covered and on nothing else. hand: where his lantern hangs; behind him in the fifth and sixth
+const HANDS = [[46, 56], [45, 56], [44, 56], [43, 55], [41, 56], [40, 56], [43, 56], [44, 51]];
 export function makeHero(p, trial = null) {
   const sheets = { se: p['vinay-se'], sw: p['vinay-sw'], ne: p['vinay-ne'], nw: p['vinay-nw'] }, lamp = sized(p.lantern, .72);
   // draws him into the small sheet, and gives back where his hand is on it
@@ -54,10 +54,10 @@ export function makeHero(p, trial = null) {
   }
   function painted(q) { // the frame he is in, or null where there is none
     if (!trial || !trial.on || !trial.strips || q.move < .5 || q.run > .5 || q.crouch > .05 || Math.max(q.reach, q.carry, q.grip) > .05) return null;
-    const dir = facing(q.yaw), back = dir[1] === 'w', strip = trial.strips[dir] || trial.strips[dir[0] + 'e'], s = sheets[dir]; if (!strip) return null;
-    const n = trial.hold ?? (Math.floor(q.phase * 8) % 8 + 8) % 8, flip = x => back ? SHEET - 1 - x : x, dx = 20, dy = 20; ink.fill(0);
-    for (let y = 0; y < strip.h; y++) for (let x = 0; x < 64; x++) { const c = strip.px[y * strip.w + n * 64 + x]; if (c) set(flip(x - dx), y - dy, c); }
-    return { hand: [flip(HANDS[n][0] - dx), HANDS[n][1] - dy], belt: [flip(29 - dx), 55 - dy], s, behind: n > 3 };
+    const dir = facing(q.yaw), strip = trial.strips[dir], s = sheets[dir]; if (!strip) return null; // a direction that is not painted keeps the walk he has
+    const n = trial.hold ?? (Math.floor(q.phase * 8) % 8 + 8) % 8, dx = 20, dy = 20; ink.fill(0);
+    for (let y = 0; y < strip.h; y++) for (let x = 0; x < 64; x++) { const c = strip.px[y * strip.w + n * 64 + x]; if (c) set(x - dx, y - dy, c); }
+    return { hand: [HANDS[n][0] - dx, HANDS[n][1] - dy], belt: [29 - dx, 55 - dy], s, behind: n === 4 || n === 5 };
   }
   return function draw(S, q, t) {
     const near = R.snapped(q.x, q.y, q.z), x = q.x + near.x, y = q.y + near.y, foot = R.project(x, y, q.z), ix = Math.floor(foot.sx), iy = Math.floor(foot.sy);

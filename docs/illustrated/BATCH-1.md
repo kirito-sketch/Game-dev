@@ -4,7 +4,7 @@ For whoever paints them. The Hidden Valley, as approved, is the standard. Every 
 
 ## Step 1: one row, to see if it holds
 
-**Vinay walking, facing south-east, 8 frames.** Nothing else until this one has been tried in the game. **Tried on 26 December 2026: frames 1 to 4 and 6 are good, 5, 7 and 8 are to be made again.** See [WALK-REVIEW.md](WALK-REVIEW.md) for what to ask for. The prompt below has been corrected since. If the face, the hair or the bag drift from frame to frame, it is better to know now than after 32 frames.
+**Vinay walking, facing south-east, 8 frames.** Nothing else until this one has been tried in the game. **Tried twice on 26 December 2026: only frame 8 is still to be made again.** See [WALK-REVIEW.md](WALK-REVIEW.md) for what to ask for. The prompt below has been corrected since. If the face, the hair or the bag drift from frame to frame, it is better to know now than after 32 frames.
 
 Give the painter these with the request: `assets/illustrated/valley/vinay-se.png` and the other three directions, and `docs/illustrated/valley.webp`.
 
