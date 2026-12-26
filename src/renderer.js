@@ -461,6 +461,61 @@ function shine(P, from, t, first, row, a, z, l, dyy, wy, map) {
     P[row + ix] = (r1 > r0 ? r1 : r0) | (g1 > g0 ? g1 : g0) | (b1 > b0 ? b1 : b0) | OPAQUE;
   }
 }
+// lamps of one colour are joined first, the brightest at each spot, and laid over once: the same picture for a fraction of the work
+let joined = new Uint8Array(0);
+function join(l, dy, wy, a, z, map) {
+  const lx = l.x, r = l.r, rr = r * r, dyy = dy * dy, at = map && map.at, shift = map ? (wy - map.y0) * map.w - map.x0 + X0 : 0;
+  for (let ix = a; ix < z; ix++) {
+    let v; if (at) v = at[ix + shift]; else { const d = ix + X0 - lx, far = d * d + dyy; if (far >= rr) continue; v = level(far, r, ix + X0, wy); }
+    if (v > joined[ix]) joined[ix] = v;
+  }
+}
+// Lamps that have stood still for a while are worked out together, once: for each spot of the world, which table its colour goes
+// through. It is built a few rows a frame, and gives what laying them over one by one gives. A lamp that has ever moved stays out
+export const laid = { made: [], who: '', bed: null };
+function settled(mul, lights) {
+  if (pix === frame.pix) {
+    const who = `${lights.length} ${FINE} ${LOOK.dot} ${rim === GRAINY} ${mul}`; if (who !== laid.who) { laid.who = who; laid.made = []; laid.bed = null; }
+    if (laid.made.length && lights.filter((l, n) => laid.made[n].x !== l.x || laid.made[n].y !== l.y).length > 3) { laid.made = []; laid.bed = null; } // another place
+    lights.forEach((l, n) => { const m = laid.made[n]; if (!m) { laid.made[n] = { x: l.x, y: l.y, r: l.r, mul: l.mul, still: 0, moves: false }; return; }
+      if (m.x !== l.x || m.y !== l.y) m.moves = true; if (m.moves || m.r !== l.r || m.mul.some((v, i) => v !== l.mul[i])) { m.x = l.x; m.y = l.y; m.r = l.r; m.mul = l.mul; if (m.still >= STILL) laid.bed = null; m.still = 0; } else m.still++; });
+    const still = laid.made.map((m, n) => m.still >= STILL ? n : -1).filter(n => n >= 0), key = still.join();
+    if (still.length < 2) laid.bed = null; else if (!laid.bed || laid.bed.key !== key) laid.bed = bedOf(mul, still.map(n => laid.made[n]), key, still);
+    if (laid.bed && laid.bed.row < laid.bed.h) lay(laid.bed);
+  }
+  return laid.bed && laid.bed.row >= laid.bed.h && !laid.bed.full ? laid.bed : null;
+}
+const STILL = 20, ROWS = 24, MOST = 1500;
+function bedOf(mul, lamps, key, still) {
+  const x0 = Math.floor(Math.min(...lamps.map(l => l.x - l.r))) - 1, y0 = Math.floor(Math.min(...lamps.map(l => l.y - l.r / 1.5))) - 1, w = Math.ceil(Math.max(...lamps.map(l => l.x + l.r))) + 2 - x0, h = Math.ceil(Math.max(...lamps.map(l => l.y + l.r / 1.5))) + 2 - y0;
+  return { mul, lamps, key, still, x0, y0, w, h, row: 0, at: new Uint16Array(w * h), tables: new Int32Array(TABLE * 32), kinds: new Map(), mixes: new Map(), full: lamps.length > 19 };
+}
+function tableOf(b, seen) { // the brightest of each colour, as when each is laid over the last
+  const c = b.mul.slice(); seen.forEach((v, n) => { if (v) for (let i = 0; i < 3; i++) c[i] = Math.max(c[i], b.mul[i] + (b.lamps[n].mul[i] - b.mul[i]) * (v / 5)); });
+  const name = c.join(); let k = b.kinds.get(name); if (k !== undefined) return k;
+  k = b.kinds.size; if (k >= MOST) { b.full = true; return 0; } b.kinds.set(name, k);
+  if (b.tables.length < (k + 1) * TABLE) { const t = new Int32Array(b.tables.length * 2); t.set(b.tables); b.tables = t; }
+  for (let v = 0, o = k * TABLE; v < 256; v++, o++) { b.tables[o] = Math.min(255, v * c[0]); b.tables[o + 256] = Math.min(255, v * c[1]) << 8; b.tables[o + 512] = Math.min(255, v * c[2]) << 16; }
+  return k;
+}
+function lay(b) {
+  const seen = b.lamps.map(() => 0), end = Math.min(b.h, b.row + ROWS); if (b.full) { b.row = b.h; return; } if (!b.kinds.size) tableOf(b, seen);
+  for (; b.row < end && !b.full; b.row++) {
+    const wy = b.row + b.y0, near = b.lamps.map((l, n) => ({ l, n, dy: ((wy - l.y) * 1.5) ** 2 })).filter(q => q.dy < q.l.r * q.l.r); let was = -1, kind = 0; if (!near.length) continue;
+    for (let x = 0; x < b.w; x++) {
+      const wx = x + b.x0; let mix = 0; for (const { l, dy, n } of near) { const d = wx - l.x, far = d * d + dy, v = far < l.r * l.r ? level(far, l.r, wx, wy) : 0; mix += v * 6 ** n; }
+      if (mix !== was) { was = mix; kind = b.mixes.get(mix); if (kind === undefined) { let m = mix; for (let n = 0; n < seen.length; n++) { seen[n] = m % 6; m = Math.floor(m / 6); } b.mixes.set(mix, kind = tableOf(b, seen)); } }
+      b.at[b.row * b.w + x] = kind;
+    }
+  }
+}
+// a row as the lamps that stand still leave it
+function under0(P, row, w, wy, bed) {
+  const y = bed ? wy - bed.y0 : -1; if (y < 0 || y >= bed.h) return flat(P, tables, row, row + w);
+  const a = Math.min(w, Math.max(0, bed.x0 - X0)), z = Math.max(a, Math.min(w, bed.x0 + bed.w - X0)), at = bed.at, t = bed.tables, shift = y * bed.w - bed.x0 + X0; flat(P, tables, row, row + a); flat(P, tables, row + z, row + w);
+  for (let ix = a; ix < z; ix++) { const c = P[row + ix], o = at[ix + shift] * TABLE; P[row + ix] = t[o + (c & 255)] | t[o + 256 + (c >> 8 & 255)] | t[o + 512 + (c >> 16 & 255)] | OPAQUE; }
+}
+const GROUP = { x: 0, r: 0 }, JOINED = { x0: 0, y0: 0, w: 0, at: null };
 function flat(P, t, a, z) { for (let i = a; i < z; i++) { const c = P[i]; P[i] = t[c & 255] | t[256 + (c >> 8 & 255)] | t[512 + (c >> 16 & 255)] | OPAQUE; } }
 export let spared = false; // while this is so nothing is graded: Vinay's own picture is shown as it was painted
 export function sparing(fn) { spared = true; try { fn(); } finally { spared = false; } }
@@ -469,16 +524,26 @@ export function grade(mul, lights = []) {
   const P = pix, w = W, [r, g, b] = mul; fill(0, r, g, b);
   lights.forEach((l, n) => { for (let q = 1; q < LEVELS; q++) { const v = q / 5, m = l.mul; fill(n * LEVELS + q, Math.max(r, r + (m[0] - r) * v), Math.max(g, g + (m[1] - g) * v), Math.max(b, b + (m[2] - b) * v)); } });
   if (!lights.length) return flat(P, tables, 0, w * H);
-  if (under.length < w) under = new Uint32Array(w); const maps = lights.map((l, n) => poolOf(n, l));
+  const bed = settled(mul, lights), kept = bed ? new Set(bed.still) : null;
+  const mates = lights.map((l, n) => kept && kept.has(n) ? -1 : lights.findIndex((o, k) => !(kept && kept.has(k)) && o.mul[0] === l.mul[0] && o.mul[1] === l.mul[1] && o.mul[2] === l.mul[2])), alone = mates.map((m, n) => m === n && mates.lastIndexOf(n) === n);
+  if (under.length < w) { under = new Uint32Array(w); joined = new Uint8Array(w); } const maps = lights.map((l, n) => poolOf(n, l));
   for (let iy = 0; iy < H; iy++) {
     const row = iy * w, wy = iy + Y0; let lit = false;
     for (let n = 0; n < lights.length; n++) {
+      if (mates[n] !== n) continue; // laid over with the first of its colour
+      if (!alone[n]) {
+        let from = w, to = 0;
+        for (let k = n; k < lights.length; k++) { if (mates[k] !== n) continue; const l = lights[k], dy = (wy - l.y) * 1.5, left = l.r * l.r - dy * dy; if (left <= 0) continue; const half = Math.sqrt(left), a = Math.max(0, Math.floor(l.x - X0 - half)), z = Math.min(w, Math.ceil(l.x - X0 + half)); if (z <= a) continue; if (a < from) from = a; if (z > to) to = z; join(l, dy, wy, a, z, maps[k]); }
+        if (to <= from) continue;
+        if (!lit) { lit = true; for (let ix = 0; ix < w; ix++) under[ix] = P[row + ix]; under0(P, row, w, wy, bed); }
+        JOINED.x0 = X0; JOINED.y0 = wy; JOINED.w = w; JOINED.at = joined; shine(P, under, tables, n * LEVELS * TABLE, row, from, to, GROUP, 0, wy, JOINED); joined.fill(0, from, to); continue;
+      }
       const l = lights[n], dy = (wy - l.y) * 1.5, left = l.r * l.r - dy * dy; if (left <= 0) continue;
       const half = Math.sqrt(left), a = Math.max(0, Math.floor(l.x - X0 - half)), z = Math.min(w, Math.ceil(l.x - X0 + half)); if (z <= a) continue;
-      if (!lit) { lit = true; for (let ix = 0; ix < w; ix++) under[ix] = P[row + ix]; flat(P, tables, row, row + w); }
+      if (!lit) { lit = true; for (let ix = 0; ix < w; ix++) under[ix] = P[row + ix]; under0(P, row, w, wy, bed); }
       shine(P, under, tables, n * LEVELS * TABLE, row, a, z, l, dy * dy, wy, maps[n]);
     }
-    if (!lit) flat(P, tables, row, row + w);
+    if (!lit) under0(P, row, w, wy, bed);
   }
 }
 const INKY = rgb(34, 22, 40);

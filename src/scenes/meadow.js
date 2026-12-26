@@ -23,6 +23,7 @@ export const net = makeWater(PLAN), bed = W.makeBed(net, RECT), ford = null, mos
 export const HERS = { lane: { x: HERS_AT[0], y: HERS_AT[1], yaw: 2.8 } }, sights = [[-7, 2], [11, 3]];
 const field = (x, y) => PADDY.find(f => x > f[0] && x < f[2] && y > f[1] && y < f[3]), path = (x, y) => Math.min(y > -2.6 && y < 1 && x < 3.8 ? Math.abs(y + 1.35) : 9, y < 3 && x > 2.6 ? Math.hypot(Math.max(0, x - 12), y - 1.7 - Math.sin(x * .7) * .15) : 9, x > 2.4 && x < 4.4 && y > -2 && y < 2 ? Math.abs(x - 3.4) : 9);
 let wetland = null;
+const slip = (a, b) => LOOK.art && LOOK.art.beyond ? (hash(a, b) - .5) * .5 : 0; // set by hand, not by a ruler
 function paddyGround(stage, x, y, ix, iy, fine) {
   bed.note(ix, iy, x, y, 0); const f = field(x, y), e = bed.off(x, y);
   if (f) { const edge = Math.min(x - f[0], f[2] - x, y - f[1], f[3] - y); if (edge < .32) return T.mix(C.bund[edge < .1 ? 3 : 1], .96 + (fine - .5) * .12, ix, iy); wetland.push({ ix, iy, x, y, at: f[4], edge, fine }); const r = ((y / .62) % 1 + 1) % 1; return T.mix(C.chalka[r < .3 ? 0 : r < .7 ? 1 : 2], .95 + (noise(x, y) - .5) * .2 + (fine - .5) * .1, ix, iy); }
@@ -33,7 +34,7 @@ function paddyGround(stage, x, y, ix, iy, fine) {
 // what never changes about a wet spot, worked out the first time water comes near it
 function settle(p, green) {
   const col = Math.round(p.x / .5), row = Math.round(p.y / .5); p.late = noise(p.x * .8, p.y * .8) * 1.1; p.far = Math.abs(p.x - GATE[0]) * .04; p.curl = noise(p.x, p.y) * 4;
-  p.plant = p.edge > .4 && Math.hypot(p.x - col * .5, p.y - row * .5) < (green ? .19 : .1) && hash(col, row) > .1;
+  p.plant = p.edge > .4 && Math.hypot(p.x - (col + slip(col, row)) * .5, p.y - (row + slip(row, col + 7)) * .5) < (green ? .19 : .1) && hash(col, row) > .1;
 }
 export function open(era = 'now') {
   if (era === 'after') { net.restore({ gates: { field: 1 }, springs: { lane: 1 } }); net.settle(); }

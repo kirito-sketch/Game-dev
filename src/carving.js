@@ -28,7 +28,7 @@ function pillar(x, y, faces, turn, shine, shake) {
 }
 // a lion with an elephant's trunk, up on its back legs, in front of a square pillar
 const YALI = ['....aaaa......', '...aabaaaa....', '..aaaaaaaaa...', '.aabbbaaaaaa..', '.ab..aaaaaaaa.', 'ab..aaaaaaaaa.', 'a...aaaaaaaaa.', 'aa.aaaaaaaaaa.', '.aaa.aaaaaaaa.', '..a..aaaaaaaa.', '.aaaaaaaaaaaa.', 'aa...aaaaaaaa.', '.....aaaaaaaa.', '..aaaaaaaaaaa.', '.aa...aaaaaaa.', '......aaa.aaa.', '.....aaa..aaa.', '....aaa..aaa..', '...aaaa.aaaa..'];
-export function yali(x, y, flip = 1, h = 3.3) { if (own('yali', x, y, flip, h)) return;
+export function yali(x, y, flip = 1, h = 3.3, aside = 0) { if (own('yali', x, y, flip, h, aside)) return; // aside: how far a painted one makes room for what is beside it
   R.box(x - .42, y - .42, 0, x + .42, y + .3, .3, C.granite, 3); R.box(x - .3, y - .36, .3, x + .3, y + .06, h, C.granite, 5); R.box(x - .46, y - .5, h, x + .46, y + .3, h + .24, C.capstone, 2);
   YALI.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') for (let q = 0; q < 1; q += .4) for (let w = 0; w < 1; w += .4) for (const d of [.1, .22, .34]) R.plot(x + flip * (i + q - 7) * .085, y + d - .04 * Math.abs(i - 7) * .2, 2.15 - (j + w) * .1, shade(C.granite, c === 'b' ? 0 : d < .3 ? 1 : row[i - 1] === '.' ? 4 : 3)); })); R.boxShadow(x - .42, y - .42, x + .42, y + .3, h);
 }

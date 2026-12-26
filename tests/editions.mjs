@@ -16,6 +16,17 @@ export function editionTests({ test, ok, step, talk, URL_, browser }) {
   const act = (p, id, secs) => p.evaluate(([id, secs]) => { __koneru.use(id); __koneru.step(secs); }, [id, secs]);
   const files = p => p.asked.filter(u => /illustrated/.test(u));
   return [
+    test('editions: lamps that stand still are worked out once, and the picture is the same to the pixel', async () => {
+      const p = await start(SAVE('cross', 0, 2), { style: 'illustrated' }); await turn(p, 'illustrated');
+      const wrong = await p.evaluate(() => { const { R } = __koneru, bad = []; R.onRiders(() => {}); let q = 11; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647, v = R.view;
+        for (const count of [3, 9, 16]) for (const mul of [[.3, .35, .6], [.95, .9, 1]]) {
+          const lights = Array.from({ length: count }, (_, n) => ({ x: v.x + rnd() * v.w, y: v.y + rnd() * v.h, r: 15 + rnd() * 60, mul: n % 3 ? [.5, .84, .92] : [.6 + rnd() * .6, .6 + rnd() * .5, .5 + rnd() * .7] })), own = lights[0]; if (count > 9) lights.length = 16;
+          const picture = R.pix.map(() => (rnd() * 0xffffff | 0) | 255 << 24), lay = () => { R.pix.set(picture); R.grade(mul, lights); }; for (let n = 0; n < 120; n++) { own.r = 40 + n % 5; own.x += .3; lay(); }
+          if (!R.laid.bed || R.laid.bed.full || R.laid.bed.row < R.laid.bed.h) { bad.push(`${count} lamps were never joined`); continue; }
+          const kept = R.pix.slice(); R.laid.who = ''; lay(); let off = 0; for (let i = 0; i < kept.length; i++) if (kept[i] !== R.pix[i]) off++; if (off) bad.push(`${count} lamps: ${off} pixels differ`);
+        } return bad; });
+      ok(!wrong.length, wrong.join('; ')); return p;
+    }),
     test('editions: a Classic player fetches nothing of the other, and G turns the page without a moment passing', async () => {
       const p = await start(SAVE('cross', 0, 2)); await step(p, .5); ok(await p.evaluate(() => __koneru.shown + __koneru.R.FINE) === 'classic1' && !files(p).length, 'Classic asked for ' + files(p));
       const was = await state(p), heard = await p.evaluate(() => JSON.stringify(__koneru.sound.state.song)); await p.keyboard.press('g'); await p.waitForFunction(() => { __koneru.redraw(); return __koneru.shown === 'illustrated'; });
