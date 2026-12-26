@@ -87,7 +87,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `assets/audio/voice/` | The spoken lines, made by `tools/voices.py` |
 | `src/data/` | Every word: dialogue for each scene, `guidance.js` (help, its waits, and the lines on Continue), `opening.js` and `story.js` (lines and timing), `journal.js`, `interface.js`. `chapter-*.js` hold the later names, diary entries and heard lines |
 
-Three layers keep it fast. A place is baked once in small sections, nearest first, the rest in spare time. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame.
+Three layers keep it fast. A place is baked once in small sections, nearest first, the rest in spare time. Plants, water, cloth and animals in view redraw at 8 fps. People, boat and bus draw every frame. Something solid that seldom moves (a pillar, a wheel, a door) is drawn through `R.still(key, sign, draw)`, which lays the same pixels down again until `sign` changes: put everything its look depends on into `sign`. `R.remember(rect, rule)` keeps what a rule says about each spot of ground.
 
 All drawing uses world pixels, which can be negative, so use `Math.floor` and never `| 0`. Dither and noise are anchored to world pixels so nothing shimmers when the view moves. Read `R.pix`, `R.zb`, `R.W` and the rest through the namespace each time, because they change with the layer being drawn.
 
@@ -110,6 +110,7 @@ node tests/run.mjs            # or a word from a test's name; PART=1/3 PORT=5301
 node tests/run.mjs player     # only the pretend players, in tests/player.mjs; tests/walk.mjs plays the whole game
 node tests/perf.mjs
 node tools/bundle.mjs
+node tools/preload.mjs        # after adding or removing an import: the list of files in index.html
 node tools/cues.mjs
 python3 tools/font.py
 ```

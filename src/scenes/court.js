@@ -17,9 +17,12 @@ export const FACES = ['river', 'lotus', 'yali', 'sun'];
 const granite = Object.fromEntries(Object.entries(PEOPLE.stranger).map(([k, v]) => [k, Array.isArray(v) ? k === 'hair' ? [112, 104, 108] : k === 'skin' ? [186, 178, 174] : k === 'border' ? [120, 112, 114] : [158, 150, 148] : v]));
 export const HERS_POSE = { sit: 1, z: -.12, grip: 1, bow: .22 }, stone = Object.assign(newPerson(granite, RELIEF[0], RELIEF[1] + .1, 1.35), HERS_POSE, { z: .52 });
 // the woman in the wall: cut deep, and until the water comes, under a year's thickness of silt
-export function relief(silt, t) {
+function woman(silt) {
   const [x, y] = RELIEF; if (silt < .95) { drawPerson(stone, 0); const h = stone.hands[0], g = stone.hands[1]; const m = [(h[0] + g[0]) / 2, (h[1] + g[1]) / 2 + .1, (h[2] + g[2]) / 2]; for (let a = -.24; a <= .24; a += .04) for (let q = 0; q < .16; q += .04) if (Math.abs(a) < .24 - q * .9) R.plot(m[0] + a, m[1] + .1, m[2] + q, shade(C.granite, 4)); }
   if (silt > .02) for (let a = -1.15; a <= 1.15; a += .045) for (let z = .5; z < 2.7; z += .045) { const edge = Math.hypot(a / 1.15, (z - 1.5) / 1.25), n = noise((x + a) * 2.2, z * 2.2); if (edge > 1 || n * .5 + (2.7 - z) / 2.2 * .6 < 1.02 - silt * 1.02) continue; R.plot(x + a, y + .3 + (1 - edge) * .3 + n * .1, z, shade([128, 96, 74], clamp(Math.floor(1 + n * 3), 0, 4))); }
+}
+export function relief(silt, t) {
+  const [x, y] = RELIEF; R.still('relief', silt, () => woman(silt));
   if (silt < 1 && silt > 0 || S0.pour > .05) for (let n = 0; n < 60; n++) { const u = (t * 1.3 + n * .137) % 1, a = Math.sin(n * 7.3) * .8; R.plot(x + a, y + .62, 2.9 - u * 2.8, R.rgb(...W.TONES[n % 3 ? 3 : 4])); }
 }
 const S0 = { pour: 0 };

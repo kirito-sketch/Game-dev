@@ -16,7 +16,8 @@ export const elephants = (x0, x1, y, z) => { for (let n = 0, x = x0; x + 1.4 < x
 export const sign = (id, x, y, z, k = .1, tone = 0, ramp = C.granite) => SIGNS[id].forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') for (const q of [.25, .75]) for (const w of [.25, .75]) R.plot(x + (i + q - 5.5) * k, y, z - (j + w - 5.5) * k, shade(ramp, tone)); }));
 // a round pillar that turns. faces: the four signs on it; turn: how many quarters it has gone; shine: the face in front lit up
 const TAU = Math.PI * 2;
-export function turning(x, y, faces, turn, { shine = 0, shake = 0 } = {}) {
+export function turning(x, y, faces, turn, { shine = 0, shake = 0 } = {}) { R.still(`turning ${x} ${y}`, `${turn} ${shine} ${shake} ${faces}`, () => pillar(x, y, faces, turn, shine, shake)); }
+function pillar(x, y, faces, turn, shine, shake) {
   const r = .78, k = .128, a0 = Math.PI / 4 - turn * Math.PI / 2; R.drum(x, y, r + .2, 0, .22, C.granite, null, false); R.box(x - .1, y + r, .3, x + .1, y + r + .5, .44, C.wood, 3);
   R.drum(x + shake, y, r, .22, 2.3, C.granite, (a, z, lv) => {
     const u = (((a - a0) / (TAU / 4)) % 4 + 4 + .5) % 4, f = Math.floor(u), off = (u - f - .5) * (TAU / 4) * r, i = Math.floor(off / k + 5.5), j = Math.floor((1.95 - z) / k), c = SIGNS[faces[f]][j]; let v = lv;
@@ -35,5 +36,6 @@ export function shrine(x, y) { R.box(x - .8, y - .5, 0, x + .8, y + .5, .3, C.gr
 // blue machines on old stone
 export function motor(x, y) { R.box(x - .9, y - .5, 0, x + .9, y + .5, .2, C.steel, 1); R.capsule([x - .6, y, .68], [x + .5, y, .68], .44, .44, D.BLUE, 'solid'); for (let q = x - .5; q < x + .4; q += .2) R.capsule([q, y, .68], [q + .05, y, .68], .48, .48, D.BLUE, 'solid'); R.capsule([x + .5, y, .68], [x + .8, y, .68], .2, .2, C.steel, 'solid'); P.vardhanaMark(x - .1, y + .52, .7); R.boxShadow(x - .9, y - .5, x + .9, y + .5, 1); }
 export function pipe(points, r = .24, band = null) { points.slice(1).forEach((b, k) => { const a = points[k]; R.capsule(a, b, r, r, C.steel, 'solid'); R.sphere(...b, r + .03, C.steel, 'solid'); }); if (band) { const [a, b] = band; R.capsule(a, b, r + .015, r + .015, C.band, 'solid'); } }
-export function brassLever(x, y, down) { R.drum(x, y, .34, 0, .34, C.granite, null, false); R.box(x - .09, y - .2, .34, x + .09, y + .2, .74, C.brass, 2); const a = -.75 + down * 1.5, tip = [x + Math.sin(a) * 1.15, y + .02, .62 + Math.cos(a) * 1.15]; R.capsule([x, y, .62], tip, .055, .05, C.brass, 'solid'); R.sphere(...tip, .13, C.brass, 'solid'); R.castShadow(x, y, 0, .35); }
+export const brassLever = (x, y, down) => R.still(`lever ${x} ${y}`, down, () => lever(x, y, down));
+function lever(x, y, down) { R.drum(x, y, .34, 0, .34, C.granite, null, false); R.box(x - .09, y - .2, .34, x + .09, y + .2, .74, C.brass, 2); const a = -.75 + down * 1.5, tip = [x + Math.sin(a) * 1.15, y + .02, .62 + Math.cos(a) * 1.15]; R.capsule([x, y, .62], tip, .055, .05, C.brass, 'solid'); R.sphere(...tip, .13, C.brass, 'solid'); R.castShadow(x, y, 0, .35); }
 export { noise };

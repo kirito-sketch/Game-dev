@@ -432,6 +432,15 @@ const tests = [
     const all = walk('src').map(f => [f, readFileSync(root + f, 'utf8')]), dashes = all.filter(([, t]) => /[\u2014\u2013]/.test(t)).map(([f]) => f); ok(!bad.length, bad.join('; ')); ok(!dashes.length, 'dashes in ' + dashes);
     const p = await open({}), asked = []; p.on('request', r => asked.push(r.url())); await step(p, 5); ok(!(await p.evaluate(() => performance.getEntriesByType('resource').map(r => r.name))).concat(asked).some(u => late.test((u.split('/src/')[1] || ''))), 'the last chapters are not fetched at the start'); return p;
   }),
+  test('loading: every file the title needs is named in the page, and no later chapter is', async () => {
+    const { needed, listed } = await import('../tools/preload.mjs'), { readFileSync } = await import('node:fs'), have = listed(readFileSync(new URL('../index.html', import.meta.url), 'utf8')), want = needed();
+    ok(have.join() === want.join(), 'out of date: run node tools/preload.mjs'); ok(want.length > 60 && !have.some(f => /chapters\/(three|four|five|six)|scenes\/(court|gate|meadow|home)|data\/(chapter-|ending|gate-)/.test(f)), have.join());
+    const p = await open({}, { title: true }), got = await p.evaluate(() => performance.getEntriesByType('resource').map(r => new URL(r.name).pathname.slice(1)).filter(f => f.startsWith('src/'))); ok(got.every(f => want.includes(f)), got.filter(f => !want.includes(f)).join()); p.note = want.length + ' files'; return p;
+  }),
+  test('still things: laid down again they are the same to the pixel, shadows and all, and a change shows at once', async () => {
+    const p = await open({}), r = await p.evaluate(async () => { const R = __koneru.R, K = await import('/src/carving.js'), F = ['river', 'lotus', 'yali', 'sun'], q = __koneru.player, shot = turn => { R.beginActors(); R.asActor(1, () => K.turning(q.x + 1, q.y, F, turn)); R.endActors(); return R.pix.join(); }; const a = shot(0), b = shot(0), c = shot(0), d = shot(.5), e = shot(0); return { same: a === b && b === c && a === e, moved: a !== d }; });
+    ok(r.same && r.moved, JSON.stringify(r)); return p;
+  }),
   test('the single-file build starts, and every scene and film in it runs', async () => {
     const { execFileSync } = require('node:child_process'), { tmpdir } = require('node:os'), file = `${tmpdir()}/koneru-test-${process.pid}.html`, root = new URL('..', import.meta.url).pathname; execFileSync(process.execPath, [root + 'tools/bundle.mjs', file]);
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message || 'would not start')); p.setDefaultTimeout(8000);

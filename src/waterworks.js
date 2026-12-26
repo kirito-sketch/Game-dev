@@ -81,7 +81,8 @@ export function ironWheel(x, y, turn, red) { // faces down-left. A painted spoke
   for (let n = 0; n < 4; n++) { const a = a0 + n * Math.PI / 2; for (let q = 0; q < r; q += .045) R.plot(x + Math.cos(a) * q, y + .2, z + Math.sin(a) * q, n ? shade(C.steel, 2) : shade(C.brass, 4)); } R.sphere(x, y + .2, z, .08, C.brass, 'solid');
 }
 // a stone wheel on a post, a bronze peg through its rim worn bright by hands. Faces down-left
-export function stoneWheel(x, y, turn) {
+export const stoneWheel = (x, y, turn) => R.still(`wheel ${x} ${y}`, turn, () => stone(x, y, turn));
+function stone(x, y, turn) {
   const z = .98, r = .58, a0 = turn * 4.4 - .7; for (let q = 0; q < .16; q += .045) for (let a = -r; a <= r; a += .045) for (let h = -r; h <= r; h += .045) { const d = Math.hypot(a, h); if (d > r || d < .07) continue; if (q < .13 && d < r - .07) continue;
     const spoke = Math.abs(((Math.atan2(h, a) - a0) * 4 / Math.PI % 1 + 1) % 1 - .5) > .44 && d < r - .1; R.plot(x + a, y + .16 + q, z + h, shade(C.granite, d > r - .06 ? 4 : d > r - .11 ? 1 : spoke ? 0 : d < .15 ? 4 : h > 0 ? 3 : 2)); }
   const c = Math.cos(a0) * .42, s = Math.sin(a0) * .42; R.capsule([x + c, y + .3, z + s], [x + c, y + .56, z + s], .06, .055, C.brass, 'solid'); R.sphere(x, y + .34, z, .08, C.brass, 'solid');

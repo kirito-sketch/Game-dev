@@ -9,7 +9,7 @@ const SIZE = { w: 50, h: 52 };
 
 export function makeStage({ rect, ground, place, clear, season = 'dry', shade = null, around = fn => fn() }) {
   const objects = [], trees = [], sections = [], surface = R.surface(rect.x, rect.y, rect.w, rect.h);
-  let tufts = null, tones = null;
+  let tufts = null, tones = null, whole = false;
   const stage = {
     surface, trees, season,
     enter() { R.enter(surface); },
@@ -26,16 +26,17 @@ export function makeStage({ rect, ground, place, clear, season = 'dry', shade = 
     },
     tuft(ix, iy) { tufts.push([ix, iy]); },
     // everything touching this world-pixel box must exist now
-    ensure(x0, y0, x1, y1) { for (const s of sections) if (!s.done && s.x0 < x1 && s.x1 > x0 && s.y0 < y1 && s.y1 > y0) while (!advance(s)); },
+    ensure(x0, y0, x1, y1) { const left = sections.filter(s => !s.done && s.x0 < x1 && s.x1 > x0 && s.y0 < y1 && s.y1 > y0); if (left.length) building(() => { for (const s of left) while (!advance(s)); }); },
     // spend a few spare milliseconds on the nearest unfinished section. False when the whole place is ready
     bakeMore(cx, cy, ms) {
-      const t0 = performance.now(); let best = null, bd = 1e9;
-      do {
+      if (whole || (whole = sections.every(s => s.done))) return false;
+      const t0 = performance.now(); let best = null, bd = 1e9, more = true;
+      building(() => { do {
         if (!best || best.done) { best = null; bd = 1e9; for (const s of sections) if (!s.done) { const d = s.work ? -1 : Math.hypot((s.x0 + s.x1) / 2 - cx, (s.y0 + s.y1) / 2 - cy); if (d < bd) { bd = d; best = s; } } }
-        if (!best) return false;
+        if (!best) { more = false; return; }
         advance(best);
-      } while (performance.now() - t0 < ms);
-      return true;
+      } while (performance.now() - t0 < ms); });
+      return more;
     },
     covers: (x0, y0, x1, y1) => sections.every(s => s.done || s.x0 >= x1 || s.x1 <= x0 || s.y0 >= y1 || s.y1 <= y0),
     drawGrass(t) {
@@ -56,7 +57,7 @@ export function makeStage({ rect, ground, place, clear, season = 'dry', shade = 
     for (const o of objects) if (!o.done && o.box[0] < s.x1 + 5 && o.box[2] > s.x0 - 5 && o.box[1] < s.y1 + 5 && o.box[3] > s.y0 - 5) { o.done = true; o.draw(); yield; }
     R.finishSection(s); growGrass(s); s.done = true;
   }
-  const advance = s => { let end; R.into(surface); around(() => inSeason(season, () => { end = (s.work || (s.work = build(s))).next().done; })); return end; };
+  const advance = s => (s.work || (s.work = build(s))).next().done, building = fn => { R.into(surface); around(() => inSeason(season, fn)); };
   function growGrass(s) {
     for (const [ix, iy] of s.tufts) {
       const i = R.at(ix, iy);

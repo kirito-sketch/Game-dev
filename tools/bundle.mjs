@@ -33,7 +33,7 @@ function add(file) {
 const licences = () => readFileSync(resolve(root, 'THIRD_PARTY_NOTICES.md'), 'utf8').split('MIT License\n').slice(1).map(t => 'MIT License\n' + t.split('\n## ')[0].trim()).join('\n\n');
 add(resolve(root, 'src/main.js'));
 const said = resolve(root, 'assets/audio/voice'), voices = Object.fromEntries(readdirSync(said).filter(f => f.endsWith('.mp3')).map(f => [f.slice(0, -4), readFileSync(resolve(said, f)).toString('base64')])); // a page opened from a disk cannot fetch
-const html = readFileSync(resolve(root, 'index.html'), 'utf8')
+const html = readFileSync(resolve(root, 'index.html'), 'utf8').replace(/<link rel="modulepreload"[^>]*>\n/g, '')
   .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${readFileSync(resolve(root, 'style.css'), 'utf8').replace(/url\("([^"]+\.woff2)"\)/g, (_, f) => `url("data:font/woff2;base64,${readFileSync(resolve(root, f)).toString('base64')}")`)}</style>`)
   .replace('<script type="module" src="src/main.js"></script>', () => `<script type="application/json" id="voices">${JSON.stringify(voices)}</script>\n<script>\n/* KONERU. Renderer adapted from Pixel Plays, Copyright (c) 2026 Amir Mushich.\nEffects adapted from PixelFX, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez.\nSound maker adapted from ZzFX, Copyright (c) 2019 Frank Force.\n${licences()}\n*/\n'use strict';\nconst M = {};\n${order.join('\n')}\n</script>`);
 mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, html);

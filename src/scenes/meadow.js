@@ -26,6 +26,11 @@ function paddyGround(stage, x, y, ix, iy, fine) {
   if (path(x, y) < .72 + (noise(x * 1.3, y * 1.3) - .5) * .4) return T.mix(C.road[2], .94 + (noise(x * .7, y) - .5) * .16 + (fine - .5) * .06, ix, iy);
   if (fine > .5 && noise(x * .5, y * .5) > (e < 2 ? .34 : .46)) stage.tuft(ix, iy); return T.mix(noise(x * .4 + 9, y * .4) > .5 ? C.grass[2] : C.earth[2], .94 + (noise(x * .7, y * .7) - .5) * .2 + (fine - .5) * .08, ix, iy);
 }
+// what never changes about a wet spot, worked out the first time water comes near it
+function settle(p, green) {
+  const col = Math.round(p.x / .5), row = Math.round(p.y / .5); p.late = noise(p.x * .8, p.y * .8) * 1.1; p.far = Math.abs(p.x - GATE[0]) * .04; p.curl = noise(p.x, p.y) * 4;
+  p.plant = p.edge > .4 && Math.hypot(p.x - col * .5, p.y - row * .5) < (green ? .19 : .1) && hash(col, row) > .1;
+}
 export function open(era = 'now') {
   if (era === 'after') { net.restore({ gates: { field: 1 }, springs: { lane: 1 } }); net.settle(); }
   const mine = [], green = era === 'after', season = green ? 'green' : 'dry', here = fn => (...a) => { const was = wetland; wetland = mine; try { return fn(...a); } finally { wetland = was; } };
@@ -38,10 +43,11 @@ export function open(era = 'now') {
     for (const [k, x, y] of [['coconutTall', 7, -5.6], ['coconut', 16.6, -2], ['palmyra', -16.6, -5], ['tamarind', -1, -14], ['palmyra', 3, -13.6], ['bush', -3, -2.8], ['bush', 5.2, -.6], ['coconut', -21, -3.6], ['tamarind', 17.4, -8], ['coconutTall', 22, 2], ['palmyra', -14.8, 10.4], ['palmyra', 26, 13], ['tamarind', 10, -13], ['bush', 16, 1.6], ['palmyra', 27, -4], ['coconut', -24, 12], ['bush', 1.9, 20]]) stage.plant(k, x, y);
   }, clear: (x, y) => path(x, y) < 1 });
   const sky = [[92, 132, 158], [126, 168, 182], [170, 204, 200], [236, 232, 206]], rice = green ? [[60, 122, 58], [104, 164, 66], [156, 200, 88]] : [[92, 132, 62], [128, 160, 72], [150, 178, 84]];
+  const glass = sky.map(c => rgb(...c)), crop = rice.map(c => rgb(...c));
   return { stage, drawAmbient: (S, t) => inSeason(season, () => { R.beginAmbient(); const fill = S && S.fill != null ? S.fill : green ? 2 : 0; if (fill > 0) for (const p of mine) {
-    const i = R.at(p.ix, p.iy); if (i < 0 || R.zb[i] !== R.groundZ[i]) continue; const k = (fill - p.at) * 3.2 - noise(p.x * .8, p.y * .8) * 1.1 - Math.abs(p.x - GATE[0]) * .04; if (k < 0) { if (k > -.2) R.tint(i, .66, .66, .72); continue; } // it creeps out from the gate
-    const col = Math.round(p.x / .5), row = Math.round(p.y / .5), plant = Math.hypot(p.x - col * .5, p.y - row * .5) < (green ? .19 : .1) && hash(col, row) > .1; if (plant && p.edge > .4 && k > .5) { R.pix[i] = rgb(...rice[clamp(Math.floor(p.fine * 2 + (Math.sin(t * 1.2 + p.x * .5) + 1) * .5), 0, 2)]); continue; }
-    const v = 1 + (noise(p.x * .5 + t * .12, p.y * 1.4) - .5) * 2.2 + (R.bayerAt(p.ix, p.iy) - .5) * .7 + (Math.sin(p.y * 3 + t * .8 + noise(p.x, p.y) * 4) > .95 ? 1.4 : 0); R.pix[i] = rgb(...sky[clamp(Math.floor(v), 0, 3)]);
+    const i = R.at(p.ix, p.iy); if (i < 0 || R.zb[i] !== R.groundZ[i]) continue; if (p.late == null) settle(p, green); const k = (fill - p.at) * 3.2 - p.late - p.far; if (k < 0) { if (k > -.2) R.tint(i, .66, .66, .72); continue; } // it creeps out from the gate
+    if (p.plant && k > .5) { R.pix[i] = crop[clamp(Math.floor(p.fine * 2 + (Math.sin(t * 1.2 + p.x * .5) + 1) * .5), 0, 2)]; continue; }
+    const v = 1 + (noise(p.x * .5 + t * .12, p.y * 1.4) - .5) * 2.2 + (R.bayerAt(p.ix, p.iy) - .5) * .7 + (Math.sin(p.y * 3 + t * .8 + p.curl) > .95 ? 1.4 : 0); R.pix[i] = glass[clamp(Math.floor(v), 0, 3)];
   } bed.draw(t); stage.drawGrass(t); stage.drawTrees(t, []); for (const [x, y, k] of [[-10.6, 5, 1], [6.4, 8.4, 2], [-6, 13.4, 3]]) if (fill > .8 && visible(x, y)) egret(x, y, t, k); if (visible(-12.4, -2.4, 80)) L.buffalo(-12.6, -2.7, t); if (visible(4.8, 1)) { L.goat(5.4, 2.5, t, 1, C.goatPale); L.goat(6.6, 2.4, t, 2, C.goatBrown, -1); } R.endAmbient(); }) };
 }
 const egret = (x, y, t, k) => { const w = [250, 248, 240], dip = Math.sin(t * .6 + k * 2) > .7 ? 1 : 0; for (const s of [-.05, .05]) for (let z = 0; z < .4; z += .05) R.plot(x + s, y, z, rgb(70, 62, 60)); R.sphere(x, y, .5, .15, w, 'solid'); R.capsule([x + .1, y, .55], [x + .26, y, dip ? .3 : .92], .04, .04, w, 'solid'); R.plot(x + .34, y, dip ? .24 : .94, rgb(230, 170, 60)); };

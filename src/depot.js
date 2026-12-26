@@ -40,11 +40,15 @@ export function wire(x0, y0, x1, y1, h = 1.9) { // posts and diamond mesh
   for (let u = 0; u < long; u += .05) for (let z = .12; z < h; z += .05) { const a = (u + z) * 1.5 % 1, b = (u - z + 40) * 1.5 % 1; if (a > .1 && b > .1 && Math.abs(z - h + .05) > .04) continue; const x = x0 + (x1 - x0) * u / long, y = y0 + (y1 - y0) * u / long; R.plot(on ? x : x, y, z, shade(TIN, z > h - .1 ? 4 : 2)); }
 }
 export function lampPost(x, y, h = 4.2, on = true) { R.box(x - .07, y - .07, 0, x + .07, y + .07, h, C.concrete, 3); R.capsule([x, y, h], [x + .6, y + .4, h + .1], .05, .05, C.steel, 'solid'); R.sphere(x + .68, y + .45, h, .16, on ? [255, 244, 206] : C.steel, 'solid'); R.castShadow(x, y, 0, .3); }
+function dial(x, y) {
+  R.box(x - .09, y - .09, 0, x + .09, y + .09, 1.1, C.steel, 2); const z = 1.6, r = .56; for (let q = 0; q < .16; q += .045) for (let a = -r; a <= r; a += .045) for (let b = -r; b <= r; b += .045) { const d = Math.hypot(a, b); if (d > r || q < .1 && d < r - .06) continue; const t = Math.atan2(b, -a); R.plot(x + a, y + q, z + b, d > r - .07 ? shade(C.steel, b > 0 ? 4 : 1) : d > r - .17 && b > -.12 ? shade(t < .95 ? C.red : t < 1.6 ? C.brass : [78, 158, 92], 3) : shade([240, 236, 222], 4)); }
+}
 // a dial on a stand: value 0..1. name: a letter or two under it
 export function gauge(x, y, value, name) {
-  R.box(x - .09, y - .09, 0, x + .09, y + .09, 1.1, C.steel, 2); const z = 1.6, r = .56; for (let q = 0; q < .16; q += .045) for (let a = -r; a <= r; a += .045) for (let b = -r; b <= r; b += .045) { const d = Math.hypot(a, b); if (d > r || q < .1 && d < r - .06) continue; const t = Math.atan2(b, -a); R.plot(x + a, y + q, z + b, d > r - .07 ? shade(C.steel, b > 0 ? 4 : 1) : d > r - .17 && b > -.12 ? shade(t < .95 ? C.red : t < 1.6 ? C.brass : [78, 158, 92], 3) : shade([240, 236, 222], 4)); }
+  R.still(`gauge ${x} ${y}`, 0, () => dial(x, y)); const z = 1.6;
   const a = Math.PI * (1 - value), n = 12; for (let k = 0; k < n; k++) for (const w of [0, .03]) R.plot(x + Math.cos(a) * k * .036, y + .2, z - .06 + Math.sin(a) * k * .036 + w, R.rgb(44, 32, 48)); R.sphere(x, y + .2, z - .06, .06, C.dark, 'solid'); if (name) stencil(x, y + .2, z - .2, name, R.rgb(60, 70, 96), .07);
 }
-export function hatch(x, y, turn) { // an inspection gate over a pipe in the ground: an iron box with a red wheel on it
+export const hatch = (x, y, turn) => R.still(`hatch ${x} ${y}`, turn, () => wheelBox(x, y, turn));
+function wheelBox(x, y, turn) { // an inspection gate over a pipe in the ground: an iron box with a red wheel on it
   R.box(x - .55, y - .4, 0, x + .55, y + .4, .7, BLUE, 4); R.box(x - .06, y - .06, .7, x + .06, y + .06, .98, C.steel, 1); for (let a = 0; a < 6.283; a += .09) for (const r of [.38, .43]) R.plot(x + Math.cos(a) * r, y + Math.sin(a) * r, 1, shade(C.red, a > 3 ? 4 : 2)); for (let k = 0; k < 4; k++) { const a = turn * 5 + k * Math.PI / 2; for (let r = 0; r < .4; r += .045) R.plot(x + Math.cos(a) * r, y + Math.sin(a) * r, 1, shade(C.red, k ? 3 : 4)); }
 }

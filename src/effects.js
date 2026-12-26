@@ -124,10 +124,10 @@ export function mist(t, { colour = [150, 160, 196], amount = .5, top = 1.1, wher
   for (let iy = 0, i = 0; iy < H; iy++) {
     const wy = iy + Y0, a = ((wy % FH) + FH) % FH * FW, b2 = (((wy * 2 + 40) % FH) + FH) % FH * FW;
     for (let ix = 0; ix < W; ix++, i++) {
-      const wx = ix + X0, rise = (zb[i] - groundZ[i]) * .5; if (rise > top) continue; // how far off the ground this pixel is
+      const wx = ix + X0, rise = (zb[i] - groundZ[i]) * .5; if (rise > top) continue; const here = where ? where(wx, wy) : 1; if (here <= 0) continue; // how far off the ground this pixel is
       const u = Math.floor(wx - drift), v = Math.floor(wx + drift * .6 + 70);
       let f = field[a + ((u % FW) + FW) % FW] * .65 + field[b2 + ((v % FW) + FW) % FW] * .35;
-      f = (f - low * .62 - .14) * 3 * (1 - Math.max(0, rise) / top); if (where) f *= where(wx, wy); if (f <= 0) continue;
+      f = (f - low * .62 - .14) * 3 * (1 - Math.max(0, rise) / top); f *= here; if (f <= 0) continue;
       const k = Math.min(3, Math.floor(f * 3.4 + bayerAt(wx, wy))) * .15; if (!k) continue;
       const c = pix[i], cr = c & 255, cg = c >> 8 & 255, cb = c >> 16 & 255;
       pix[i] = (255 << 24 | (cb + (b - cb) * k) << 16 | (cg + (g - cg) * k) << 8 | (cr + (r - cr) * k)) >>> 0;

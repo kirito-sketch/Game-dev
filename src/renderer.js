@@ -106,14 +106,18 @@ export function noise(x, y) {
 }
 export const bayerAt = (ix, iy) => BAYER[(iy & 3) * 4 + (ix & 3)];
 // five shades per colour: shadows drift to violet, lights to warm yellow
-const ramps = new WeakMap();
+// A colour is asked for again and again, so it carries its own shades. One written out in place finds them by its value
+const ramps = new Map();
+const mix = (c, m, t, k) => rgb(lerp(c[0] * m, t[0], k), lerp(c[1] * m, t[1], k), lerp(c[2] * m, t[2], k));
 export function rampOf(c) {
-  let r = ramps.get(c);
-  if (r) return r;
-  const mix = (m, t, k) => rgb(lerp(c[0] * m, t[0], k), lerp(c[1] * m, t[1], k), lerp(c[2] * m, t[2], k));
-  r = [mix(.4, COOL, .34), mix(.62, COOL, .18), mix(.84, COOL, .05), mix(1, WARM, 0), mix(1.1, WARM, .22)];
-  ramps.set(c, r);
-  return r;
+  if (c.ramp) return c.ramp;
+  const [r, g, b] = c, whole = (r & 255) === r && (g & 255) === g && (b & 255) === b, key = whole ? r | g << 8 | b << 16 : -1;
+  let out = whole && ramps.get(key);
+  if (!out) {
+    out = [mix(c, .4, COOL, .34), mix(c, .62, COOL, .18), mix(c, .84, COOL, .05), mix(c, 1, WARM, 0), mix(c, 1.1, WARM, .22)];
+    if (whole) { if (ramps.size > 4000) ramps.clear(); ramps.set(key, out); }
+  }
+  return c.ramp = out;
 }
 export const shade = (c, level) => rampOf(c)[clamp(level | 0, 0, 4)];
 export function tint(i, r, g, b) {
@@ -136,6 +140,30 @@ let capture = null, actor = 0, dimmed = null, blind = false, unlit = false; // b
 const hiddenPlayer = [];
 // records what fn draws as [ix, iy, depth, colour, worldX] instead of drawing it
 export function captured(fn) { capture = []; fn(); const out = capture; capture = null; return out; }
+// Something that seldom changes, drawn among the people. `sign` says how it stands now: while that stays the same,
+// what was drawn the first time is laid down again, pixel for pixel, with its shadows. While it moves it is simply drawn
+const stills = new Map(); let casts = null;
+export function still(key, sign, draw) {
+  if (blind || unlit || capture || dimmed || actor === 2) return draw();
+  let s = stills.get(key); if (!s) stills.set(key, s = { sign: null, art: null, casts: null });
+  if (s.sign !== sign) { s.sign = sign; s.art = null; return draw(); }
+  if (!s.art) {
+    capture = []; casts = []; draw(); const all = capture, near = new Map(); s.casts = casts; capture = casts = null;
+    for (let n = 0; n < all.length; n += 5) { const k = (all[n] + 32768) * 65536 + all[n + 1] + 32768, was = near.get(k); if (was === undefined || all[n + 2] > Math.fround(all[was + 2])) near.set(k, n); }
+    const at = [...near.values()]; s.art = { at: Int16Array.from({ length: at.length * 2 }, (_, k) => all[at[k >> 1] + (k & 1)]), d: Float64Array.from(at, n => all[n + 2]), c: Uint32Array.from(at, n => all[n + 3]) };
+  }
+  const { at, d, c } = s.art;
+  for (let n = 0; n < d.length; n++) {
+    const ix = at[n * 2] - X0, iy = at[n * 2 + 1] - Y0; if (ix < 0 || iy < 0 || ix >= W || iy >= H) continue;
+    const i = iy * W + ix; if (d[n] <= zb[i]) continue;
+    zb[i] = d[n]; pix[i] = c[n]; if (actor) { drawn[i] = actor; rows[iy] = 1; }
+  }
+  for (const [f, a] of s.casts) f(...a);
+}
+// what a rule says about a spot in the world that never changes, worked out once. rect: where it can be asked
+export function remember(rect, rule) {
+  let kept = null; return (ix, iy) => { const x = ix - rect.x, y = iy - rect.y; if (x < 0 || y < 0 || x >= rect.w || y >= rect.h) return rule(ix, iy); if (!kept) kept = new Float64Array(rect.w * rect.h).fill(-1); const i = y * rect.w + x; return kept[i] < 0 ? kept[i] = rule(ix, iy) : kept[i]; };
+}
 export function asActor(id, fn) { actor = id; fn(); actor = 0; }
 // everything fn draws is darkened, for rooms and corners out of the light
 export function dim(rgbMul, fn) { const was = dimmed; dimmed = rgbMul; fn(); dimmed = was; }
@@ -249,8 +277,8 @@ export function drum(x, y, r, z0, z1, c, colorAt, open) {
 /* ---------- shadows and outlines ---------- */
 export function castShadow(x, y, z, r, strength = 1, dither = .4) {
   if (unlit) return;
+  if (capture) { if (casts) casts.push([castShadow, [x, y, z, r, strength, dither]]); return; }
   const p = project(x + VIEW.shadow.x * z, y + VIEW.shadow.y * z, 0), rx = r * S * 1.05, ry = rx * SIN + 1;
-  if (capture) return;
   const y0 = Math.max(Y0, Math.floor(p.sy - ry)), y1 = Math.min(Y0 + H - 1, Math.ceil(p.sy + ry));
   const x0 = Math.max(X0, Math.floor(p.sx - rx)), x1 = Math.min(X0 + W - 1, Math.ceil(p.sx + rx));
   castTop = Math.min(castTop, y0 - Y0); castEnd = Math.max(castEnd, y1 - Y0 + 1);
@@ -264,6 +292,7 @@ export function castShadow(x, y, z, r, strength = 1, dither = .4) {
 // the shadow of a plain box (light falls towards +x and -y), worked out for each ground pixel. For big things that move
 export function boxShadow(x0, y0, x1, y1, h) {
   if (unlit) return;
+  if (casts) { casts.push([boxShadow, [x0, y0, x1, y1, h]]); return; }
   const sx = VIEW.shadow.x, sy = VIEW.shadow.y, a = project(x0, y1, 0), b = project(x1 + sx * h, y0 + sy * h, 0), c = project(x0, y0 + sy * h, 0), d = project(x1 + sx * h, y1, 0);
   const l = Math.max(X0, Math.floor(a.sx)), r = Math.min(X0 + W - 1, Math.ceil(b.sx)), t = Math.max(Y0, Math.floor(c.sy)), e = Math.min(Y0 + H - 1, Math.ceil(d.sy));
   castTop = Math.min(castTop, t - Y0); castEnd = Math.max(castEnd, e - Y0 + 1);
@@ -319,7 +348,7 @@ function occlude(x0, y0, x1, y1) {
 
 /* ---------- layers ---------- */
 export const into = s => use(s); // bake into a place, whether or not it is on show
-export function enter(s) { world = s; Object.assign(WORLD, { x: s.x0, y: s.y0, w: s.w, h: s.h }); if (ambient) ambient.valid = false; }
+export function enter(s) { world = s; stills.clear(); Object.assign(WORLD, { x: s.x0, y: s.y0, w: s.w, h: s.h }); if (ambient) ambient.valid = false; }
 // objects may be drawn before the ground under a neighbouring section, so ground is depth-tested too
 export function putGround(ix, iy, d, c) {
   const i = (iy - Y0) * W + ix - X0;
@@ -370,31 +399,52 @@ function veilPlayer() {
 /* ---------- light and transitions, laid over the finished frame ---------- */
 // mul: what the whole picture is multiplied by. lights: [{ x, y (world pixels), r, mul }] pools of lamplight with dithered rims
 // Pixels no lamp reaches go through three small tables; only the rows and columns a lamp covers are worked out one by one
-const OPAQUE = 255 << 24, LEVELS = 6, tables = []; // for each level of light: what every value of red, green and blue becomes, already in its place
-const table = k => tables[k] || (tables[k] = new Int32Array(768));
-function fill(t, r, g, b) { for (let v = 0; v < 256; v++) { t[v] = Math.min(255, v * r); t[256 + v] = Math.min(255, v * g) << 8; t[512 + v] = Math.min(255, v * b) << 16; } }
+const OPAQUE = 255 << 24, LEVELS = 6, TABLE = 768; let tables = new Int32Array(TABLE * LEVELS * 8), made = [], under = new Uint32Array(0); // for each level of light: what every value of red, green and blue becomes, already in its place
+function fill(k, r, g, b) { // tables that would come out the same as last time are kept
+  const was = made[k]; if (was) { if (was[0] === r && was[1] === g && was[2] === b) return; was[0] = r; was[1] = g; was[2] = b; } else made[k] = [r, g, b];
+  if (tables.length < (k + 1) * TABLE) { const t = new Int32Array((k + LEVELS * 4) * TABLE); t.set(tables); tables = t; }
+  for (let v = 0, o = k * TABLE; v < 256; v++, o++) { tables[o] = Math.min(255, v * r); tables[o + 256] = Math.min(255, v * g) << 8; tables[o + 512] = Math.min(255, v * b) << 16; }
+}
+// how brightly a lamp falls on one spot of the world: 0 not at all, 5 in full, with a grainy edge between the steps
+const level = (far, r, wx, wy) => { const v = (1 - Math.sqrt(far) / r) * 8.5 + BAYER[(wy & 3) * 4 + (wx & 3)] | 0; return v > 5 ? 5 : v; };
+// most lamps stand still and burn evenly, so the shape of their light is kept from one frame to the next
+const pools = [];
+function poolOf(n, l) {
+  let p = pools[n]; if (!p) p = pools[n] = { x: 0, y: 0, r: -1, map: null }; const same = p.x === l.x && p.y === l.y && p.r === l.r;
+  if (pix !== frame.pix) return same ? p.map : null;
+  if (!same) { p.x = l.x; p.y = l.y; p.r = l.r; p.map = null; return null; }
+  if (!p.map) {
+    const x0 = Math.floor(l.x - l.r) - 1, y0 = Math.floor(l.y - l.r / 1.5) - 1, w = Math.ceil(l.r * 2) + 4, h = Math.ceil(l.r * 2 / 1.5) + 4, at = new Uint8Array(w * h), rr = l.r * l.r;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = x + x0 - l.x, dy = (y + y0 - l.y) * 1.5, far = dx * dx + dy * dy; if (far < rr) at[y * w + x] = level(far, l.r, x + x0, y + y0); }
+    p.map = { x0, y0, w, h, at };
+  }
+  return p.map;
+}
+// one lamp on one row: `from` is that row before any light, P what the lamps so far have made of it. The brighter lamp wins
+function shine(P, from, t, first, row, a, z, l, dyy, wy, map) {
+  const lx = l.x, r = l.r, rr = r * r, at = map && map.at, shift = map ? (wy - map.y0) * map.w - map.x0 + X0 : 0;
+  for (let ix = a; ix < z; ix++) {
+    let v; if (at) v = at[ix + shift]; else { const d = ix + X0 - lx, far = d * d + dyy; if (far >= rr) continue; v = level(far, r, ix + X0, wy); }
+    if (v === 0) continue;
+    const c = from[ix], o = first + v * TABLE, was = P[row + ix], r1 = t[o + (c & 255)], g1 = t[o + 256 + (c >> 8 & 255)], b1 = t[o + 512 + (c >> 16 & 255)], r0 = was & 255, g0 = was & 65280, b0 = was & 16711680;
+    P[row + ix] = (r1 > r0 ? r1 : r0) | (g1 > g0 ? g1 : g0) | (b1 > b0 ? b1 : b0) | OPAQUE;
+  }
+}
+function flat(P, t, a, z) { for (let i = a; i < z; i++) { const c = P[i]; P[i] = t[c & 255] | t[256 + (c >> 8 & 255)] | t[512 + (c >> 16 & 255)] | OPAQUE; } }
 export function grade(mul, lights = []) {
-  const P = pix, w = W, base = table(0), [r, g, b] = mul, x0 = X0; fill(base, r, g, b);
-  const flat = (a, z) => { for (let i = a; i < z; i++) { const c = P[i]; P[i] = base[c & 255] | base[256 + (c >> 8 & 255)] | base[512 + (c >> 16 & 255)] | OPAQUE; } };
-  lights.forEach((l, n) => { for (let q = 1; q < LEVELS; q++) { const v = q / 5, m = l.mul; fill(table(n * LEVELS + q), Math.max(r, r + (m[0] - r) * v), Math.max(g, g + (m[1] - g) * v), Math.max(b, b + (m[2] - b) * v)); } });
+  const P = pix, w = W, [r, g, b] = mul; fill(0, r, g, b);
+  lights.forEach((l, n) => { for (let q = 1; q < LEVELS; q++) { const v = q / 5, m = l.mul; fill(n * LEVELS + q, Math.max(r, r + (m[0] - r) * v), Math.max(g, g + (m[1] - g) * v), Math.max(b, b + (m[2] - b) * v)); } });
+  if (!lights.length) return flat(P, tables, 0, w * H);
+  if (under.length < w) under = new Uint32Array(w); const maps = lights.map((l, n) => poolOf(n, l));
   for (let iy = 0; iy < H; iy++) {
-    let from = w, to = 0; const row = iy * w, wy = iy + Y0, near = []; // the stretch of this row that any lamp reaches
+    const row = iy * w, wy = iy + Y0; let lit = false;
     for (let n = 0; n < lights.length; n++) {
       const l = lights[n], dy = (wy - l.y) * 1.5, left = l.r * l.r - dy * dy; if (left <= 0) continue;
-      const half = Math.sqrt(left), a = Math.max(0, Math.floor(l.x - x0 - half)), z = Math.min(w, Math.ceil(l.x - x0 + half)); if (z <= a) continue;
-      near.push([l, n * LEVELS, dy * dy, a, z]); from = Math.min(from, a); to = Math.max(to, z);
+      const half = Math.sqrt(left), a = Math.max(0, Math.floor(l.x - X0 - half)), z = Math.min(w, Math.ceil(l.x - X0 + half)); if (z <= a) continue;
+      if (!lit) { lit = true; for (let ix = 0; ix < w; ix++) under[ix] = P[row + ix]; flat(P, tables, row, row + w); }
+      shine(P, under, tables, n * LEVELS * TABLE, row, a, z, l, dy * dy, wy, maps[n]);
     }
-    if (!near.length) { flat(row, row + w); continue; }
-    flat(row, row + from); flat(row + to, row + w);
-    for (let ix = from; ix < to; ix++) {
-      const c = P[row + ix], cr = c & 255, cg = 256 + (c >> 8 & 255), cb = 512 + (c >> 16 & 255), grain = BAYER[(wy & 3) * 4 + (ix + x0 & 3)]; let R1 = base[cr], G1 = base[cg], B1 = base[cb];
-      for (let k = 0; k < near.length; k++) {
-        const e = near[k]; if (ix < e[3] || ix >= e[4]) continue; const l = e[0], dx = ix + x0 - l.x, far = dx * dx + e[2]; if (far >= l.r * l.r) continue;
-        const v = Math.min(5, Math.floor((1 - Math.sqrt(far) / l.r) * 8.5 + grain)); if (!v) continue;
-        const t = tables[e[1] + v]; if (t[cr] > R1) R1 = t[cr]; if (t[cg] > G1) G1 = t[cg]; if (t[cb] > B1) B1 = t[cb]; // each only grows, so the brighter lamp wins
-      }
-      P[row + ix] = R1 | G1 | B1 | OPAQUE;
-    }
+    if (!lit) flat(P, tables, row, row + w);
   }
 }
 const INKY = rgb(34, 22, 40);

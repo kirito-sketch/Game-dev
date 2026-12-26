@@ -46,7 +46,7 @@ const hall = makeHall({
       stage.put(-3, Y0, 3, Y0 + .5, 3, () => { const y = Y0 + .3; R.box(-2.7, Y0, .5, 1.7, y, 2.6, C.granite, 9); picture(-.5, y + .02, 1.55); });
     },
     sights: [[2.1, -3.4], [-.5, Y0 + .3], [5.8, -4.2]],
-    draw(S, t) { drum(S.turn, S.shake * Math.sin(t * 46) * .03); bar(S.bar); slab(S.door, S.turn); },
+    draw(S, t) { const shake = S.shake * Math.sin(t * 46) * .03; R.still('drum', `${S.turn} ${shake || 0}`, () => drum(S.turn, shake)); R.still('bar', S.bar, () => bar(S.bar)); R.still('slab', `${S.door} ${S.turn}`, () => slab(S.door, S.turn)); },
     over(S, t) { const k = hall.net.level[hall.net.cellOn(['race', 11])]; if (k > .5) for (let n = 0; n < 5; n++) { const u = (t * (S.spin > .1 ? 1.6 : .8) + n / 5) % 1; FX.mote(3.45 + n % 2 * .16, -1.9 + (n - 2) * .32, u * .35 * (1 - u) * 2, W.TONES[3], .9 - u); }
       if (S.tell < 3.6) for (let k = 0; k < 40; k++) { const u = k / 40, w = S.tell * 1.6 - u * 1.6; if (w > 0 && w < 1.1) FX.mote(-2.7 + u * 4.4, Y0 + .36, .92 + Math.sin(k) * .03, W.TONES[3], 1 - w); } },
     light: S => [lampAt(2.1, -1.9, .9, 64, [.8, .84, .96]), lampAt(-.5, Y0 + .6, 1.5, 50, [.74, .84, 1.02]), ...(S.door > .05 ? [lampAt(5.8, Y0 + .4, .5, 60 * S.door, [.7, .94, 1.06])] : [])],

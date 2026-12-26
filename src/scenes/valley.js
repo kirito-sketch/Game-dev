@@ -81,9 +81,10 @@ export function open() {
   return { stage, drawAmbient(view, t, heroes) {
     R.beginAmbient(); T.drawWater(water, t, { flow: [1.7, 0], tones: MOONLIT, glint: .8 }); T.drawWater(small, t, { flow: [0, 1.2], tones: MOONLIT, glint: .72, along: 'y' }); inSeason('green', () => stage.drawGrass(t)); stage.drawTrees(t, heroes); R.endAmbient();
     FX.fall(q => [FALLS.x + 1, FALLS.y0 + (FALLS.y1 - FALLS.y0) * q], FALLS.y1 - FALLS.y0, -LOW, FALLS.high, t, { tones: MOONLIT });
-    FX.mist(t, { colour: [170, 196, 214], amount: .5, top: .9, where: (ix, iy) => { const g = R.unproject(ix, iy); return R.clamp((-5 - g.x) / 7, 0, 1) * (g.y > -7 && g.y < 6 ? 1 : .3) + (g.y > far(g.x) - 1 && g.y < near(g.x) + 1 ? .35 : 0); } });
+    FX.mist(t, { colour: [170, 196, 214], amount: .5, top: .9, where: misty });
   } };
 }
+const misty = R.remember({ x: -170, y: -150, w: 700, h: 566 }, (ix, iy) => { const g = R.unproject(ix, iy); return R.clamp((-5 - g.x) / 7, 0, 1) * (g.y > -7 && g.y < 6 ? 1 : .3) + (g.y > far(g.x) - 1 && g.y < near(g.x) + 1 ? .35 : 0); }); // where it hangs
 export const people = () => ({});
 // the three loose stones. Each is itself wherever it is: on the ground, in his arms, on the rest
 export function drawStone(id, x, y, z, turn = 0) {
@@ -104,8 +105,8 @@ function drawDoor(S, t) {
 }
 export function drawActors(S, t) {
   T.hanging(-1.2, 1.2, 10.9, .5, 3.6, t, .75); T.hanging(-1.72, -1.1, FRONT + .32, 1.5, 3.4, t, .1); T.hanging(1.3, 1.9, FRONT + .32, .9, 3.5, t + 4, .1); T.hanging(4.2, 6, DOOR.y + 1.15, 1.4, 4.6, t + 2, 0);
-  drawDoor(S, t);
-  for (const id of Object.keys(HOME)) { const m = S.moving && S.moving.id === id ? S.moving : null; if (m || S.hands !== id && !(id === 'flat' && S.held)) drawStone(id, ...(m ? [m.x, m.y, m.z, m.turn] : [...S.stones[id], 0])); }
+  R.still('door', `${S.drop} ${S.has} ${S.tug} ${S.held} ${S.slide}`, () => drawDoor(S, t));
+  for (const id of Object.keys(HOME)) { const m = S.moving && S.moving.id === id ? S.moving : null; if (m || S.hands !== id && !(id === 'flat' && S.held)) { const at = m ? [m.x, m.y, m.z, m.turn] : [...S.stones[id], 0]; R.still('stone ' + id, at.join(), () => drawStone(id, ...at)); } }
 }
 // what he has in his arms, drawn with him so that it travels as smoothly as he does
 export const carry = (S, player) => { if (S.hands && !(S.moving && S.moving.id === S.hands)) { const [a, b] = player.hands; drawStone(S.hands, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 - .12); } };
