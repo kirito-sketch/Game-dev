@@ -15,7 +15,7 @@ export function reviewTests({ test, ok, step, URL_, browser }) {
       const mine = { 'koneru:save:v2': JSON.stringify({ v: 2, scene: 'house', x: 1, y: 2, scenes: {}, clues: [], learned: {} }), 'koneru:settings:v1': JSON.stringify({ calm: false, voice: .3 }) };
       const plain = await (await browser.newContext()).newPage(), asked = []; plain.on('request', r => asked.push(r.url())); await plain.goto(URL_ + '=title'); await plain.waitForSelector('[data-ready]'); ok(!asked.some(u => /src\/review\/|data\/review/.test(u)), 'the game itself never asks for it'); ok(await plain.evaluate(() => !__koneru.review), 'and has no review'); await plain.context().close();
       const p = await visit('velaneri', {}, mine); await p.click('#review >> text=Hidden Valley'); await p.click('#review >> text=Reduced motion'); await p.evaluate(() => __koneru.step(1)); const kept = await p.evaluate(() => ({ ...localStorage }));
-      for (const k in mine) ok(kept[k] === mine[k], k + ' as it was'); ok(Object.keys(kept).filter(k => !mine[k]).every(k => k.startsWith('koneru:review:')), 'its own shelf'); return p;
+      for (const k in mine) ok(kept[k] === mine[k], k + ' as it was'); ok(Object.keys(kept).filter(k => !mine[k]).every(k => k.startsWith('koneru:review:') || k === 'koneru:art-style:v1' && kept[k] === 'classic'), 'its own shelf'); return p;
     }),
     ...['velaneri', 'valley'].map(place => test(`visual review: every switch in ${place} changes the picture, and changes it back`, async () => {
       const p = await visit(place); await change(p, { moving: false, art: 'old', light: false, clear: false, larger: false, dither: true }); const first = await print(p), seen = [first];

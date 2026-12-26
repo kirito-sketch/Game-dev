@@ -64,8 +64,8 @@ const SCENES = {
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), testing = query.has('test');
 const watched = location.hash === '#playtest'; let playtest = null; if (watched) setApart(); // somebody is watching a first-time player. See docs/PLAYTEST.md
-const labs = /^#(water|river|companion|together)lab$/, inLab = labs.test(location.hash); let panel = null; if (inLab) setApart('koneru:lab:'); // rooms for trying new mechanics. See docs/CHAPTER-3-PROTOTYPES.md
-const reviewing = location.hash === '#visualreview'; if (reviewing) setApart('koneru:review:'); // comparing ways to draw, follow and sound. See docs/VISUAL-REVIEW.md
+const labs = /^#(water|river|companion|together)lab$/, inLab = labs.test(location.hash); let panel = null; if (inLab) { setApart('koneru:lab:'); art.plain(); } // rooms for trying new mechanics. See docs/CHAPTER-3-PROTOTYPES.md
+const reviewing = location.hash === '#visualreview'; if (reviewing) { setApart('koneru:review:'); art.plain(); } // comparing ways to draw, follow and sound. See docs/VISUAL-REVIEW.md
 const comparing = location.hash === '#compare'; if (comparing) { setApart('koneru:compare:'); art.apart('koneru:compare:'); } // both editions at once, for showing. See docs/illustrated/COMPARE.md
 const stepping = location.hash === '#steps'; let pace = 1; if (stepping) { setApart('koneru:steps:'); art.apart('koneru:steps:'); } // a painted walk on trial. See docs/illustrated/WALK-REVIEW.md
 addEventListener('hashchange', () => { if (watched || inLab || reviewing || comparing || stepping || ['#playtest', '#visualreview', '#compare', '#steps'].includes(location.hash) || labs.test(location.hash)) location.reload(); });
@@ -215,7 +215,9 @@ function showFinale(credits = false) {
 }
 const lastPart = then => need(SCENES, 'restored').then(then, () => { $('unkept').hidden = false; $('unkept').textContent = UNFETCHED; });
 // the bus pulls in while the chapter card is still on the screen
+let starting = false; // he skipped the film before the paintings came: it plays on until they do
 function begin() {
+  if (film && !fetched('velaneri')) { if (!starting) { starting = true; art.fetchPlace('velaneri').then(() => { starting = false; if (mode === 'film') begin(); }); } return; }
   noted('begun'); mode = 'play'; frameUp(); film = null; titlePlace = null; document.body.dataset.mode = 'play'; $('skip').hidden = true; ui.title.hidden = true; hideHud(false); veil = testing ? 0 : 1;
   journey = blank(); journey.opening = true; guideNow = makeGuide(journey.learned, persist, journey.guide); recap = 0;
   enter('velaneri', 'bus'); control = false; setObjective();
@@ -591,10 +593,11 @@ function bakeAhead(ms) {
     if (ahead === 'ending') { lent('green', 'restored'); return prepare(theEnd().ENDING, 0, ms); }
     return (ahead || SCENES[scene].beside).some(id => { if (!SCENES[id]) { need(SCENES, id).catch(() => {}); return false; } const all = Object.values(SCENES[id].place.ENTRIES), order = Object.keys(SCENES), e = order.indexOf(id) > order.indexOf(scene) ? all[0] : all[all.length - 1]; if (!fetched(id)) return false; const s = open(id).stage, p = spotIn(s.fine, e.x, e.y); return s.bakeMore(p.sx, p.sy, ms); });
   }
-  const p = R.project(velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y, 0), stop = () => open('velaneri', art.CLASSIC).stage.bakeMore(p.sx, p.sy, ms);
-  if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; if (load()) return stop(); lent('dry', 'velaneri'); return prepare(OPENING, 0, ms); }
+  // the bus stop, in the edition he will see it in, so that he does not arrive in one and find himself in the other
+  const stop = () => { if (!fetched('velaneri')) return true; const { stage } = open('velaneri', art.styleFor('velaneri')), p = spotIn(stage.fine, velaneri.ENTRIES.bus.x, velaneri.ENTRIES.bus.y); return stage.bakeMore(p.sx, p.sy, ms); };
+  if (mode === 'title') { const c = title.centre(R.view); if (titlePlace.stage.bakeMore(c[0], c[1], ms)) return true; const saved = load(); if (saved) return saved.scene === 'velaneri' ? stop() : !!SCENES[saved.scene] && !fetched(saved.scene); fetched('velaneri'); lent('dry', 'velaneri'); return prepare(OPENING, 0, ms); }
   if (film.reel !== OPENING) return prepare(film.reel, film.now, ms);
-  return prepare(OPENING, film.now, ms) || stop();
+  fetched('velaneri'); return prepare(OPENING, film.now, ms) || stop();
 }
 const listen = dt => direct(dt, { mode, scene, S: story && story.S, player: mode === 'play' ? player : null, bus, film: mode === 'film' ? film : null, paused, talking: mode === 'play' && !!speaker() });
 function frame(now) {
