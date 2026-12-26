@@ -1,0 +1,120 @@
+"""Cuts a painted walk into frames: python3 tools/steps.py assets/illustrated/incoming/vinay-walk-se.png vinay-se
+Takes eight figures on flat magenta, brings them to 64 x 88 with one scale for all, sets the feet by the anchor 32, 80, gives each stuff
+the middle tone it has in the approved standing picture, and says what is wrong with the steps. Needs Pillow and numpy.
+Nothing is painted here. NUDGE moves whole frames by a pixel, and is the only correction made by hand."""
+import sys
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent / 'assets/illustrated'
+W, H, HEAD, SOLE = 64, 88, 33, 84      # his hair is centred on 33, and the near boot ends at 84: 4 under the anchor, as when he stands
+TALL = 64                              # hair to boot
+NUDGE = {'vinay-walk-se': ([0, 0, 0, 0, -1, 0, -1, -1], [1, 0, 0, -1, 1, 0, 0, -1])}   # across, down: he is lowest as a foot lands
+STRIDE = 1.55 / 8 * 20 / 2 ** .5       # how far he moves across the screen in a frame. Half as much down it
+
+
+def magenta(p):
+    return np.minimum(p[..., 0], p[..., 2]) - p[..., 1]
+
+
+def figures(a):
+    there = magenta(a) <= 70
+    cols = np.where(there.sum(0) > 2)[0]
+    runs = [r for r in np.split(cols, np.where(np.diff(cols) > 1)[0] + 1) if len(r) > 40]
+    if len(runs) != 8:
+        sys.exit(f'{len(runs)} figures, not 8')
+    out = []
+    for r in runs:
+        l, e = max(0, r[0] - 20), r[-1] + 21
+        rows = np.where(there[:, l:e].sum(1) > 4)[0]
+        out.append((a[:, l:e], there[:, l:e], rows[0], rows[-1] + 1))
+    return out
+
+
+def small(fig, scale):
+    f, there, top, sole = fig
+    ys, xs = np.where(there[:top + round(12 * scale)])
+    cx, out = (xs.min() + xs.max()) / 2, np.zeros((H, W, 4))
+    for y in range(H):
+        for x in range(W):
+            x0, y0 = cx + (x - HEAD) * scale, sole + (y - SOLE) * scale
+            at = slice(max(0, round(y0)), max(0, round(y0 + scale))), slice(max(0, round(x0)), max(0, round(x0 + scale)))
+            c = there[at]
+            if c.size and c.mean() >= .5:
+                p = f[at][c]
+                k = magenta(p)
+                out[y, x] = [*np.median(p[k <= np.quantile(k, .6)], 0), 255]   # what the background has tinted is left out
+    return out
+
+
+def stuff(c, y):   # 0 hair, 1 skin, 2 shirt, 3 leather, 4 trousers
+    r, g, sat = c[:, 0], c[:, 1], c[:, 0] - c[:, 2]
+    o = np.full(len(c), 4)
+    o[(y < 18) & (sat < 45)] = 0
+    o[(sat >= 70) & (g > r * .62)] = 2
+    o[(sat >= 38) & (g <= r * .62) & (o != 2)] = 3
+    o[(sat >= 60) & (g <= r * .70) & (g > r * .5) & (r > 125) & (o != 2)] = 1
+    return o
+
+
+def toned(frames, model):
+    ry, rx = np.where(model[..., 3] > 0)
+    rc = model[ry, rx][:, :3]
+    rk = stuff(rc, ry)
+    spots = [np.where(f[..., 3] > 0) for f in frames]
+    c = np.concatenate([f[p][:, :3] for f, p in zip(frames, spots)])
+    k = stuff(c, np.concatenate([p[0] - 20 for p in spots]))
+    out = c.copy()
+    for n in range(5):
+        a, b = c[k == n], rc[rk == n]
+        if not len(a) or not len(b):
+            continue
+        gain = np.median(b, 0) / np.median(a, 0)
+        gain = np.full(3, .88) if n == 4 else gain * .6 + gain.mean() * .4
+        out[k == n] = np.where((a.min(1) > 120)[:, None], a * .92, np.clip(a * gain, 0, 255))   # the white of his eye stays white
+    i = 0
+    for f, p in zip(frames, spots):
+        f[p[0], p[1], :3] = out[i:i + len(p[0])].round()
+        i += len(p[0])
+    return frames
+
+
+def apart(a, b):   # how different two pairs of legs are. 0 is the same
+    best = 1e9
+    for d in range(-4, 5):
+        q = np.roll(b, d, 1)
+        one, two = a[..., 3] > 0, q[..., 3] > 0
+        best = min(best, (np.abs(a[..., :3] - q[..., :3]).sum(2) * (one | two) + 300 * (one != two)).sum() / (one | two).sum())
+    return best
+
+
+def report(frames, dx, dy):
+    feet = []
+    for f, x, y in zip(frames, dx, dy):
+        xs = np.where((f[SOLE - 4:SOLE, :, 3] > 0).any(0))[0]
+        feet.append(((xs[0] + xs[-1] + 1) / 2 - 32 + x, y))
+    for a in (0, 4):
+        g = [(feet[a + i][0] + STRIDE * i - feet[a][0], feet[a + i][1] + STRIDE / 2 * i - feet[a][1]) for i in range(4)]
+        print(f'frames {a + 1} to {a + 4}: the standing foot slips', ', '.join(f'{x:+.1f} across {y:+.1f} down' for x, y in g[1:]))
+    for i in range(4):
+        for j in range(4, 8):
+            d = apart(frames[i][62:SOLE], frames[j][62:SOLE])
+            if d < 90:
+                print(f'frame {j + 1} has the legs of frame {i + 1} ({d:.0f}; two different steps are over 120)')
+
+
+if __name__ == '__main__':
+    source, model = Path(sys.argv[1]), sys.argv[2]
+    figs = figures(np.asarray(Image.open(source).convert('RGB')).astype(float))
+    scale = np.median([s - t for _, _, t, s in figs]) / TALL
+    frames = [small(f, scale) for f in figs]
+    dx, dy = NUDGE.get(source.stem, ([0] * 8, [0] * 8))
+    report(frames, dx, dy)
+    toned(frames, np.asarray(Image.open(ROOT / f'valley/{model}.png').convert('RGBA')).astype(float))
+    strip = np.zeros((H, W * 8, 4), 'uint8')
+    for i, f in enumerate(frames):
+        y, x = np.where(f[..., 3] > 0)
+        strip[y + dy[i], x + dx[i] + W * i] = f[y, x]
+    Image.fromarray(strip).save(ROOT / f'trial/{source.name}')
+    print(f'trial/{source.name}: 8 frames of {W} x {H}')

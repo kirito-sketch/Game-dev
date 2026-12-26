@@ -13,6 +13,7 @@
 | `src/presentation/illustrated/valley.js` | The Hidden Valley, painted |
 | `src/presentation/illustrated/hero.js` | Vinay, from the approved picture |
 | `src/presentation/illustrated/paint.js`, `sprites.js`, `look.js` | Painted ground, rock and moss; laying a picture into the depth of the scene; the look they share |
+| `src/presentation/steps.js`, `assets/illustrated/trial/` | `#steps`: a painted walk on trial beside the one the game has. Never fetched in ordinary play. `tools/steps.py` cuts the strips, and `incoming/` holds them as they came |
 | `src/data/presentation.js` | Every word about the editions |
 | `assets/illustrated/valley/`, `ui/` | The pictures, with `manifest.json`: size, anchor, name |
 

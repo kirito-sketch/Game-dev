@@ -14,6 +14,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - `kirito-sketch/koneru-gmae` is read-only. Never push there.
 - Plain JavaScript modules and Canvas. No runtime dependencies and no build step.
 - Desktop only for now. Keep what exists for phones and tablets working, but do not extend it.
+- Illustrated is the chosen look, and becomes the default once it is complete and Arun approves it. Until then the default stays Classic, and Classic stays exactly as it is: do not begin redesigning its characters. That comes last. Read `docs/ART-DIRECTION.md`.
 - There are two editions of one game. **Classic** is drawn wholly in code and stays as it is. **Illustrated** is painted, and only it may use pictures, all of them in `assets/illustrated/`. Both come from the same renderer, with one world, one save, one set of colliders and puzzles. An edition never has rules of its own. No pixel filter over 3D. Read `docs/illustrated/ARCHITECTURE.md` before touching either.
 - Never pass Classic off as Illustrated: a place that is not painted, or whose pictures did not come, says so. Do not invent missing final artwork; add it to `tools/inventory.mjs`. A Classic player downloads nothing of the other edition.
 - In the Illustrated Edition Vinay is the approved picture itself, pixel for pixel and at its own height (25 x 64). Never recolour, rescale or outline him. His movement may only take that picture apart, until painted walking frames come.
@@ -63,7 +64,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/box.js` | The puzzle box, close up |
 | `src/journal.js`, `pictures.js` | The diary, and the small drawings used there and in dialogue |
 | `src/guide.js` | Help: the four steps, whether he is getting anywhere, notes about the controls |
-| `src/presentation/`, `src/data/presentation.js` | The two editions: which is wanted, fetching the pictures, the choice in the menus, `#compare`, and the Hidden Valley painted. G turns between them. See `docs/illustrated/ARCHITECTURE.md` |
+| `src/presentation/`, `src/data/presentation.js` | The two editions: which is wanted, fetching the pictures, the choice in the menus, `#compare`, `#steps` (a painted walk on trial), and the Hidden Valley painted. G turns between them. See `docs/illustrated/ARCHITECTURE.md` |
 | `src/playtest.js`, `playtest-count.js`, `notes.js` | `#playtest`, for watching first-time players. Fetched only when asked for, local only. See `docs/PLAYTEST.md` |
 | `src/water.js`, `waterworks.js` | Water that runs through channels and gates: the rules, and the look |
 | `src/companion.js` | Somebody who goes along with Vinay, wherever her water reaches, and from place to place |
@@ -125,6 +126,7 @@ node tools/bundle.mjs           # with --review: #visualreview in one file
 node tools/preload.mjs        # after adding or removing an import: the list of files in index.html
 node tools/cues.mjs
 node tools/thumbnails.mjs     # the two pictures in the art style choice, after either valley changes
+python3 tools/steps.py assets/illustrated/incoming/<strip>.png vinay-se   # cuts a painted walk for #steps, and measures it
 node tools/inventory.mjs      # the list of pictures still to be painted
 python3 tools/font.py
 ```

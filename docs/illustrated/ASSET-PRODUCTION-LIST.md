@@ -25,7 +25,7 @@ What to ask for first, ready to hand over: [BATCH-1.md](BATCH-1.md). Paint `vina
 
 ## Vinay in motion
 
-Same boy, clothes, bag and height as the approved standing pictures (64 px from hair to boot). Every sheet: one row per direction, feet on the same line in each frame, hand position marked in a second file or a note so the lantern can be hung there.
+Same boy, clothes, bag and height as the approved standing pictures (64 px from hair to boot). Every sheet: one row per direction, the same leg order in each, the standing foot moving back against the way he walks (about 2.7 pixels across and 1.4 up or down a frame when walking), hand position marked in a second file or a note so the lantern can be hung there.
 
 Light: high and warm from the upper left, cool shadow falling to the lower right.
 

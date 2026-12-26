@@ -4,11 +4,11 @@ For whoever paints them. The Hidden Valley, as approved, is the standard. Every 
 
 ## Step 1: one row, to see if it holds
 
-**Vinay walking, facing south-east, 8 frames.** Nothing else until this one has been tried in the game. If the face, the hair or the bag drift from frame to frame, it is better to know now than after 32 frames.
+**Vinay walking, facing south-east, 8 frames.** Nothing else until this one has been tried in the game. **Tried on 26 December 2026: frames 1 to 4 and 6 are good, 5, 7 and 8 are to be made again.** See [WALK-REVIEW.md](WALK-REVIEW.md) for what to ask for. The prompt below has been corrected since. If the face, the hair or the bag drift from frame to frame, it is better to know now than after 32 frames.
 
 Give the painter these with the request: `assets/illustrated/valley/vinay-se.png` and the other three directions, and `docs/illustrated/valley.webp`.
 
-> Pixel art animation strip for a 2D isometric game. The same boy as in the reference picture, exactly: same height, proportions, tousled black hair, face, mustard shirt with rolled sleeves, brown cross-body bag and strap, dark trousers, brown boots. A walk cycle of 8 frames in one row, facing the same way as the reference, seen from the same high three-quarter angle. Order: left foot lands, weight goes down, legs pass, body rises, right foot lands, weight goes down, legs pass, body rises. Calm walk, small arm swing, head level. The bag stays on the same side and moves a little late. He walks on the spot: every frame has the hips in the same place across, and the foot on the ground sits on the same line. Hard pixel edges, few colours, no outline, no glow, no shadow on the ground, no lantern, no text, no frame numbers. Plain flat magenta background (#ff00ff). Equal spacing between frames.
+> Pixel art animation strip for a 2D isometric game. The same boy as in the reference picture, exactly: same height, proportions, tousled black hair, face, mustard shirt with rolled sleeves, brown cross-body bag and strap, dark trousers, brown boots. A walk cycle of 8 frames in one row, facing the same way as the reference, seen from the same high three-quarter angle. Two legs that take turns: his near leg is the one on the side of the bag, his far leg is behind it, darker, and partly hidden by it. Frame 1 the near foot lands in front, the far foot behind. Frames 2, 3 and 4 the near leg stands and the far leg swings through from behind to the front. Frame 5 the far foot lands in front, the near foot behind. Frames 6, 7 and 8 the far leg stands and the near leg swings through from behind to the front. The arms go against the legs: the near arm is back in frame 1, straight down in frames 3 and 7, forward in frame 5. Calm walk, small arm swing, head level. The bag stays on the same side and moves a little late. He walks on the spot: every frame has the hips in the same place across, and he walks down and to the right across the picture, so the standing foot slides back up and to the left, one step up for every two across. Hard pixel edges, few colours, no outline, no glow, no shadow on the ground, no lantern, no text, no frame numbers. Plain flat magenta background (#ff00ff). Equal spacing between frames.
 
 ## Step 2: the rest of him
 
@@ -39,7 +39,7 @@ The four directions are four pictures. Never mirror one: his bag would change si
 - In the game a frame of Vinay is 64 x 88, his feet at 32, 80, and he is 64 high from hair to boot.
 - Painting programs seldom hit an exact pixel grid. Send the picture as large as it was made, uncut and not made smaller. Cutting, removing the background, bringing it to size and lining up the feet are done on our side.
 - One subject in a picture, on flat magenta, with space round it.
-- A walk covers 1.55 units of ground in 8 frames, about 22 pixels across and 11 down. The game moves him by the distance walked, so the feet do not slide if the stride is near that.
+- A walk covers 1.55 units of ground in 8 frames, about 22 pixels across and 11 down. The game moves him by the distance walked, so the feet do not slide if the stride is near that: the standing foot goes back about 2.7 pixels across and 1.4 up in each frame. `python3 tools/steps.py` cuts a strip and measures this.
 - Name it as in the tables, with the direction: `vinay-walk-se.png`. Put it in `assets/illustrated/incoming/` on `development`, or attach it to the chat.
 
 ## How each one is judged

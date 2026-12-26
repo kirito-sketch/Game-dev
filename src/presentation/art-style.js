@@ -8,6 +8,9 @@ export const CLASSIC = 'classic', ILLUSTRATED = 'illustrated', STYLES = [CLASSIC
 const PAINTED = { valley: () => import('./illustrated/valley.js') };
 export const isPainted = id => id in PAINTED;
 
+// something painted that is being judged, handed to the places. See steps.js
+let trial = null;
+export const tryOut = t => { trial = t; };
 const KEY = 'koneru:art-style:v1'; let unkept = null, shelf = '';
 const read = () => { try { return localStorage.getItem(shelf + KEY) || unkept; } catch { return unkept; } };
 let want = STYLES.includes(read()) ? read() : CLASSIC;
@@ -26,7 +29,7 @@ export function fetchPlace(id, again = false) {
   if (!isPainted(id)) return Promise.resolve(); const was = known.get(id);
   if (was && (was.state !== 'failed' || !again && performance.now() - was.at < AGAIN)) return was.promise;
   const k = { state: 'loading', face: null, at: performance.now() }; known.set(id, k);
-  k.promise = PAINTED[id]().then(async m => { const face = await m.dress(); if (known.get(id) !== k) { release(face.pack); return; } k.face = face; k.state = 'ready'; }).catch(e => { if (known.get(id) === k) { k.state = 'failed'; k.why = String(e && e.message || e); k.at = performance.now(); } });
+  k.promise = PAINTED[id]().then(async m => { const face = await m.dress(trial); if (known.get(id) !== k) { release(face.pack); return; } k.face = face; k.state = 'ready'; }).catch(e => { if (known.get(id) === k) { k.state = 'failed'; k.why = String(e && e.message || e); k.at = performance.now(); } });
   return k.promise;
 }
 // how a place is to be drawn: as asked, unless it has not been painted or its pictures could not be had

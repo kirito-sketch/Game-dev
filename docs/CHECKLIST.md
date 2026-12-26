@@ -1,5 +1,16 @@
 # KONERU checklist
 
+## Checkpoint 21 · Illustrated becomes the main look
+
+Decided by Arun on 26 December 2026. See [ART-DIRECTION.md](ART-DIRECTION.md). In this order:
+
+- [x] Approve the Hidden Valley and Vinay as the standard.
+- [ ] Vinay in motion, south-east walk first. Frames 5, 7 and 8 are to be made again.
+- [ ] Every other place, person and thing in [the list](illustrated/ASSET-PRODUCTION-LIST.md).
+- [ ] Arun: approve the complete Illustrated Edition.
+- [ ] Make Illustrated the default. Classic stays as a choice.
+- [ ] Redesign the Classic characters from their Illustrated counterparts. **Not to be started before the approval above.**
+
 ## Checkpoint 20: two editions, and the Hidden Valley painted (valley approved, 26 December 2026, not released)
 
 On `development` only. [What was built, measured and still wanting](illustrated/REVIEW.md).
@@ -12,7 +23,7 @@ On `development` only. [What was built, measured and still wanting](illustrated/
 - [x] The list of every picture still needed, for all six chapters.
 - [x] Arun approved the valley as the standard to carry on from.
 - [ ] [The first batch of pictures](illustrated/BATCH-1.md).
-- [ ] Painted frames for Vinay's movement.
+- [ ] Painted frames for Vinay's movement. South-east walk tried in `#steps`: [frames 5, 7 and 8 to be made again](illustrated/WALK-REVIEW.md).
 - [ ] The other seventeen places.
 - [ ] Comfort judged by people, in both editions.
 

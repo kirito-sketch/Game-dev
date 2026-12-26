@@ -22,3 +22,5 @@ export const COMPARE = {
   spots: { bank: 'Near bank', bridge: 'Bridge', door: 'Door' }, turn: 'Turn Vinay', hide: 'Hide controls (C)', back: 'Press C to bring the controls back',
   waiting: 'Getting both editions ready…', failed: 'The paintings didn’t load.', again: 'Try again', leave: 'Leave',
 };
+// #steps, for judging a painted walk before it goes into the game
+export const STEPS = { painted: 'Painted steps', now: 'As it is now', full: 'Full speed', slow: 'Quarter speed', bridge: 'Bridge', meadow: 'Meadow', leave: 'Leave' };

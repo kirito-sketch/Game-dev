@@ -18,7 +18,10 @@ function facing(yaw) {
   const right = Math.cos(yaw) - Math.sin(yaw), down = Math.cos(yaw) + Math.sin(yaw); let [v, h] = way;
   if (Math.abs(right) > .3) h = right > 0 ? 'e' : 'w'; if (Math.abs(down) > .3) v = down > 0 ? 's' : 'n'; return way = v + h;
 }
-export function makeHero(p) {
+// a painted walk: eight frames, the first as the near foot lands and the fifth as the other does, so each landing is where the step is
+// heard. Which frame it is depends on the ground covered and on nothing else. hand: where his lantern hangs; behind him from the fifth on
+const HANDS = [[46, 56], [45, 56], [44, 56], [43, 55], [41, 56], [40, 56], [41, 56], [43, 55]];
+export function makeHero(p, trial = null) {
   const sheets = { se: p['vinay-se'], sw: p['vinay-sw'], ne: p['vinay-ne'], nw: p['vinay-nw'] }, lamp = sized(p.lantern, .72);
   // draws him into the small sheet, and gives back where his hand is on it
   function compose(q, t) {
@@ -49,14 +52,21 @@ export function makeHero(p) {
     });
     const belt = [cut.belt[0] + over(cut.belt[1]), cut.belt[1] + drop - bob], flip = ([x, y]) => [back ? SHEET - 1 - x : x, y]; return { hand: flip(hand), belt: flip(belt), s };
   }
+  function painted(q) { // the frame he is in, or null where there is none
+    if (!trial || !trial.on || !trial.strips || q.move < .5 || q.run > .5 || q.crouch > .05 || Math.max(q.reach, q.carry, q.grip) > .05) return null;
+    const dir = facing(q.yaw), back = dir[1] === 'w', strip = trial.strips[dir] || trial.strips[dir[0] + 'e'], s = sheets[dir]; if (!strip) return null;
+    const n = trial.hold ?? (Math.floor(q.phase * 8) % 8 + 8) % 8, flip = x => back ? SHEET - 1 - x : x, dx = 20, dy = 20; ink.fill(0);
+    for (let y = 0; y < strip.h; y++) for (let x = 0; x < 64; x++) { const c = strip.px[y * strip.w + n * 64 + x]; if (c) set(flip(x - dx), y - dy, c); }
+    return { hand: [flip(HANDS[n][0] - dx), HANDS[n][1] - dy], belt: [flip(29 - dx), 55 - dy], s, behind: n > 3 };
+  }
   return function draw(S, q, t) {
     const near = R.snapped(q.x, q.y, q.z), x = q.x + near.x, y = q.y + near.y, foot = R.project(x, y, q.z), ix = Math.floor(foot.sx), iy = Math.floor(foot.sy);
     for (const [z, r] of [[.1, .3], [.5, .26], [1, .28], [1.5, .3], [2, .3], [2.6, .28], [3.1, .26]]) R.castShadow(q.x, q.y, q.z + z * (1 - q.crouch * .25), r, 1, 0);
-    const { hand, belt, s } = compose(q, t), up = .5 / (R.S * Math.sqrt(3) / 2), down = Math.sqrt(3) / R.S, body = foot.d + .3;
+    const { hand, belt, s, behind } = painted(q) || compose(q, t), up = .5 / (R.S * Math.sqrt(3) / 2), down = Math.sqrt(3) / R.S, body = foot.d + .3;
     const world = ([px, py], fwd = 0) => { const u = (px - s.ax) / R.S / R.R2; return [x + u + Math.cos(q.yaw) * fwd, y - u + Math.sin(q.yaw) * fwd, q.z + (s.ay - py) / (R.S * Math.sqrt(3) / 2)]; };
     for (let j = 0; j < H; j++) { const above = s.ay - (j - TOP), d = above > 0 ? body + above * up : body - above * down; for (let i = 0; i < W; i++) { const c = ink[j * W + i]; if (c) R.put(ix + i - LEFT - s.ax, iy - above, d, c, x); } }
     if (S.lantern) { // from his hand, or on his belt when he needs both
-      const [hx, hy] = S.belt ? belt : hand, a = lamp.ay; for (let j = 0; j < lamp.h; j++) for (let i = 0; i < lamp.w; i++) { const c = lamp.px[j * lamp.w + i]; if (c) R.put(ix + Math.round(hx) - s.ax + i - lamp.ax, iy - s.ay + Math.round(hy) + j - a, body + 1.4 + (way[0] === 'n' && S.belt ? -4 : 0), c, x); }
+      const [hx, hy] = S.belt ? belt : hand, a = lamp.ay; for (let j = 0; j < lamp.h; j++) for (let i = 0; i < lamp.w; i++) { const c = lamp.px[j * lamp.w + i]; if (c) R.put(ix + Math.round(hx) - s.ax + i - lamp.ax, iy - s.ay + Math.round(hy) + j - a, body + (behind && !S.belt ? -1.2 : 1.4) + (way[0] === 'n' && S.belt ? -4 : 0), c, x); }
       S.flame = world([hx, hy + lamp.h * .6], .1);
     }
     const f = .52, w = .24, z = q.z + 1.78 - q.crouch * .5; q.hands = [1, -1].map(k => [x + Math.cos(q.yaw) * f - Math.sin(q.yaw) * w * k, y + Math.sin(q.yaw) * f + Math.cos(q.yaw) * w * k, z]); // what he carries is held between these

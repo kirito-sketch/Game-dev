@@ -166,6 +166,6 @@ function light(S, t, player, his) {
   if (S.flame) FX.moths(...S.flame, t); FX.fireflies([-12, 3.6, 15, 12], 5, t, 5); FX.fireflies([-9, -9, 12, -4.8], 4, t, 6);
 }
 // fetches the pictures, and gives back how this place is to be drawn
-export async function dress() {
-  art = prepare(await pack(PACK)); return { pack: PACK, hero: makeHero(art), look: ILLUSTRATED_LOOK, worn: illustratedLook, open: () => build(art), drawActors, over, light, carry };
+export async function dress(trial) {
+  art = prepare(await pack(PACK)); return { pack: PACK, hero: makeHero(art, trial), look: ILLUSTRATED_LOOK, worn: illustratedLook, open: () => build(art), drawActors, over, light, carry };
 }

@@ -67,7 +67,8 @@ const watched = location.hash === '#playtest'; let playtest = null; if (watched)
 const labs = /^#(water|river|companion|together)lab$/, inLab = labs.test(location.hash); let panel = null; if (inLab) setApart('koneru:lab:'); // rooms for trying new mechanics. See docs/CHAPTER-3-PROTOTYPES.md
 const reviewing = location.hash === '#visualreview'; if (reviewing) setApart('koneru:review:'); // comparing ways to draw, follow and sound. See docs/VISUAL-REVIEW.md
 const comparing = location.hash === '#compare'; if (comparing) { setApart('koneru:compare:'); art.apart('koneru:compare:'); } // both editions at once, for showing. See docs/illustrated/COMPARE.md
-addEventListener('hashchange', () => { if (watched || inLab || reviewing || comparing || ['#playtest', '#visualreview', '#compare'].includes(location.hash) || labs.test(location.hash)) location.reload(); });
+const stepping = location.hash === '#steps'; let pace = 1; if (stepping) { setApart('koneru:steps:'); art.apart('koneru:steps:'); } // a painted walk on trial. See docs/illustrated/WALK-REVIEW.md
+addEventListener('hashchange', () => { if (watched || inLab || reviewing || comparing || stepping || ['#playtest', '#visualreview', '#compare', '#steps'].includes(location.hash) || labs.test(location.hash)) location.reload(); });
 
 let mode = 'title', journey = blank(), scene = 'velaneri', opened = {}, painted = {}, shown = art.CLASSIC, titlePlace = null, film = null, replaying = false;
 let player, people, story, world, bus = null, birds = [], time = 0, ambientClock = 1, tap = null, marker = null, near = null, control = false, turned = -9, ready = false;
@@ -252,6 +253,14 @@ async function openCompare(c) {
   frozen = false; upAndRunning(); c.waiting(null);
 }
 
+// the painted walk that is on trial, in the valley, with the walk he has now one press away
+async function openSteps(c) {
+  await c.fetchStrips(); art.choose(art.ILLUSTRATED); art.tryOut(c.trial); await art.fetchPlace('valley', true);
+  journey = blank(); journey.learned = { move: true, talk: true, look: true, use: true, run: true, ask: true, put: true, journal: true }; journey.scenes = { valley: c.STATE }; [journey.x, journey.y] = c.START; guideNow = makeGuide(journey.learned, () => {}, {});
+  mode = 'play'; document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; $('restart').hidden = $('to-title').hidden = true; hideHud(false); veil = 0; enter('valley', null); recap = 0; player.yaw = c.START[2]; camera.snap(player);
+  panel = c.startSteps({ pace: k => { pace = k; }, back: () => canvas.focus({ preventScroll: true }), leave: () => { location.hash = ''; }, moveTo(x, y, yaw) { if (story.busy() || player.job) return; tap = null; Object.assign(player, { x, y, yaw }); camera.snap(player); ambientClock = 1; } });
+  frozen = false; upAndRunning();
+}
 // two places to compare in, with a journey of their own that never meets the player's
 function openReview(review) {
   journey = blank(); mode = 'play'; frameUp(); document.body.dataset.mode = 'play'; ui.title.hidden = true; $('skip').hidden = true; $('restart').hidden = $('to-title').hidden = true; hideHud(false); veil = 0;
@@ -566,9 +575,9 @@ if (watched) import('./playtest.js').then(m => { playtest = m.startPlaytest({ st
 let last = performance.now(), frozen = false, baking = true, waited = 0;
 const t0 = performance.now();
 dress();
-let wait = null; if (inLab || reviewing || comparing) frozen = true; else if (testing && query.get('test') !== 'title') { if (load()) wait = carryOn(); else begin(); } else showTitle();
+let wait = null; if (inLab || reviewing || comparing || stepping) frozen = true; else if (testing && query.get('test') !== 'title') { if (load()) wait = carryOn(); else begin(); } else showTitle();
 const upAndRunning = () => { started = true; draw(0); stats.bake = performance.now() - t0; stats.ready = last = performance.now(); if (mode === 'play') canvas.focus({ preventScroll: true }); document.documentElement.dataset.ready = '1'; };
-if (comparing) import('./presentation/compare.js').then(openCompare); else if (reviewing) import('./review/index.js').then(m => { openReview(m); frozen = false; upAndRunning(); }); else if (inLab) import('./lab/index.js').then(lab => { lab.join(SCENES); openLab(location.hash.slice(1), lab); frozen = false; upAndRunning(); }); else if (wait) { frozen = true; wait.then(() => { frozen = false; upAndRunning(); }); } else upAndRunning();
+if (stepping) import('./presentation/steps.js').then(openSteps); else if (comparing) import('./presentation/compare.js').then(openCompare); else if (reviewing) import('./review/index.js').then(m => { openReview(m); frozen = false; upAndRunning(); }); else if (inLab) import('./lab/index.js').then(lab => { lab.join(SCENES); openLab(location.hash.slice(1), lab); frozen = false; upAndRunning(); }); else if (wait) { frozen = true; wait.then(() => { frozen = false; upAndRunning(); }); } else upAndRunning();
 // whatever will be needed next is built in the time a frame has left over
 function bakeAhead(ms) {
   if (mode === 'play') {
@@ -591,7 +600,7 @@ const listen = dt => direct(dt, { mode, scene, S: story && story.S, player: mode
 function frame(now) {
   requestAnimationFrame(frame);
   if (frozen) return;
-  const gap = Math.max(0, now - last), begin = performance.now(); last = now;
+  const gap = Math.max(0, now - last) * pace, begin = performance.now(); last = now;
   if (playtest) playtest.tick(gap / 1000);
   if (!paused) { update(Math.min(TIMING.maxStep, gap / 1000)); draw(Math.min(TIMING.maxStep, gap / 1000)); }
   else if (mode === 'play' && ready && !shift && !pair && !reviewing && art.styleFor(scene) !== shown) draw(0); // chosen in a menu: the picture behind it changes too
@@ -606,7 +615,7 @@ if (testing) window.__koneru = {
   sound, stats, R, camera, get scene() { return { ...place(), ...open(scene), ...open(scene).stage }; }, get at() { return scene; }, get mode() { return mode; }, get baking() { return baking; }, use: id => use(story.things.find(t => t.id === id)),
   get player() { return player; }, get story() { return story; }, get people() { return people; }, get world() { return world; }, get bus() { return bus; }, get near() { return near && near.id; }, get guide() { return guideNow; }, get going() { return !!tap; }, get help() { return help; }, askForHelp, get control() { return control; }, get paused() { return paused; }, get journey() { return journey; }, get film() { return film; }, talking, advance,
   freeze(on = true) { frozen = on; last = performance.now(); },
-  get compare() { return comparing && panel; }, get playtest() { return playtest; }, get review() { return reviewing && panel; },
+  get compare() { return comparing && panel; }, get steps() { return stepping && panel; }, get playtest() { return playtest; }, get review() { return reviewing && panel; },
   step(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) { if (playtest) playtest.tick(dt); if (!paused) update(dt); } ambientClock = 1; draw(dt); },
   art, switchStyle, switches, get shown() { return shown; }, get turning() { return turning; },
   listen, redraw() { ambientClock = 1; draw(0); },
