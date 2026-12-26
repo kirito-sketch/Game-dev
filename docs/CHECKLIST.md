@@ -6,8 +6,8 @@ Decided by Arun on 26 December 2026. See [ART-DIRECTION.md](ART-DIRECTION.md). I
 
 - [x] Approve the Hidden Valley and Vinay as the standard.
 - [x] Vinay walking south-east: approved.
-- [ ] Vinay walking north-west: [ready to be asked for](illustrated/BATCH-1.md).
-- [ ] Arun: may the two left over be mirrored, as the standing pictures are?
+- [ ] Vinay walking north-west: first strip tried. [Frames 1, 4 and 7, and the arms in 2 and 8, to be made again](illustrated/WALK-REVIEW-NW.md).
+- [x] South-west and north-east are mirrored, as the standing pictures are. Decided by Arun, 26 December 2026.
 - [ ] The painted walk in ordinary play, once all four directions are there. Then the rest of his movement.
 - [ ] Every other place, person and thing in [the list](illustrated/ASSET-PRODUCTION-LIST.md).
 - [ ] Arun: approve the complete Illustrated Edition.

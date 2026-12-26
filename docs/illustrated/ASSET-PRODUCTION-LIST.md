@@ -1,14 +1,14 @@
 # What the Illustrated Edition still needs
 
-Made by `tools/inventory.mjs`, with `assets-needed.json` beside it for tools. Change the list there, not here. It holds 132 assets and 2050 single pictures, for the 17 places that are not painted yet and for what the Hidden Valley still lacks. The last chapters are named by place only; read `docs/STORY.md` before painting for them.
+Made by `tools/inventory.mjs`, with `assets-needed.json` beside it for tools. Change the list there, not here. It holds 132 assets and 1788 single pictures, for the 17 places that are not painted yet and for what the Hidden Valley still lacks. The last chapters are named by place only; read `docs/STORY.md` before painting for them.
 
 ## Order
 
 | | What | How much |
 |---|---|---|
-| P0 | Vinay in motion, and the things he uses | 38 assets, 558 pictures |
+| P0 | Vinay in motion, and the things he uses | 38 assets, 340 pictures |
 | P1 | Places and buildings, and the woman under the hill, who goes with him | 65 assets, 319 pictures |
-| P2 | Other people and animals | 15 assets, 940 pictures |
+| P2 | Other people and animals | 15 assets, 896 pictures |
 | P3 | Small things and polish | 14 assets, 233 pictures |
 
 What to ask for first, ready to hand over: [BATCH-1.md](BATCH-1.md). Paint `vinay-walk` first. It is the largest gain in the whole game, because it is on the screen all the time and today his walk is the standing picture taken apart and moved by code. After that, the collections **Forest** and **Rock** finish the valley and nearly all of Chapters II and III.
@@ -21,7 +21,7 @@ What to ask for first, ready to hand over: [BATCH-1.md](BATCH-1.md). Paint `vina
 - The anchor is counted from the upper left, and stands at the middle of the foot. Sizes follow from the world sizes in the code, so an outline may reach a few pixels past them but the foot may not.
 - The footprint is what already stops him in the scene. The picture must not look wider at the ground than that.
 - Few colours in broad areas, one light edge, dark towards the ground. Compare with `boulders.png` and `fern.png`, and look at it once in gray.
-- Vinay is counted here as painted in all four directions. Whether south-west and north-east are painted or mirrored is for Arun to say: the approved standing pictures are mirrors of each other, so his bag changes hip there. See BATCH-1.md. Other people and animals need two, and the game mirrors them.
+- Vinay is painted south-east and north-west. The game mirrors those for south-west and north-east, as Arun decided on 26 December 2026. Other people and animals need two, and the game mirrors them.
 
 ## Vinay in motion
 

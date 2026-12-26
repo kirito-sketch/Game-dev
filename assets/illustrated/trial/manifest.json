@@ -1,4 +1,27 @@
 {
-  "about": "On trial, not approved. Fetched only by #steps. Made from ../incoming/vinay-walk-se.png by tools/steps.py",
-  "sprites": { "vinay-walk-se": { "file": "vinay-walk-se.png", "width": 512, "height": 88, "anchor": [32, 80], "frames": 8, "frameWidth": 64 } }
+  "about": "On trial. Fetched only by #steps. Made from the pictures in ../incoming by tools/steps.py. South-east is approved, north-west is not.",
+  "sprites": {
+    "vinay-walk-se": {
+      "file": "vinay-walk-se.png",
+      "width": 512,
+      "height": 88,
+      "anchor": [
+        32,
+        80
+      ],
+      "frames": 8,
+      "frameWidth": 64
+    },
+    "vinay-walk-nw": {
+      "file": "vinay-walk-nw.png",
+      "width": 512,
+      "height": 88,
+      "anchor": [
+        32,
+        80
+      ],
+      "frames": 8,
+      "frameWidth": 64
+    }
+  }
 }

@@ -33,24 +33,23 @@ Give the painter `assets/illustrated/valley/vinay-nw.png` as the reference for t
 
 Name it `vinay-walk-nw.png`.
 
-### The question for Arun: the other two
+**First strip tried on 26 December 2026.** What to ask for now is in [WALK-REVIEW-NW.md](WALK-REVIEW-NW.md).
 
-The approved standing pictures are mirrors of each other, almost to the pixel: south-west is south-east turned round, and north-east is north-west. So his bag is on his right hip going south-east and north-west, and on his left hip going the other two ways. It has been like that in the game since they were put in. This page used to say that he must never be mirrored because of the bag. That was a mistake.
+### The other two
 
-- **Mirror them.** South-west from south-east, north-east from north-west. It agrees with the approved standing pictures, and nothing more has to be painted. The bag goes on changing hip as he turns.
-- **Paint them.** The bag stays on his right hip. That takes two more walks, two new standing pictures, and twice as many pictures for everything he does later.
+Decided by Arun on 26 December 2026: south-west is south-east in a mirror, and north-east is north-west in a mirror. The approved standing pictures are the same. His bag changes hip as he turns, as it always has.
 
 ## Step 3: the rest of him
 
 | Sheet | Frames | Directions | Notes |
 |---|---|---|---|
-| `vinay-run` | 8 | four | leans forward, both feet off the ground twice |
-| `vinay-crouch` | 6 | four | both hands to the ground in front of him; played backwards to stand up |
-| `vinay-reach` | 6 | four | both hands to a wall at chest height |
-| `vinay-carry-idle` | 4 | four | both arms holding something the size of a loaf at his waist, which is **not** painted |
-| `vinay-carry-walk` | 8 | four | the same arms, walking legs |
+| `vinay-run` | 8 | two | leans forward, both feet off the ground twice |
+| `vinay-crouch` | 6 | two | both hands to the ground in front of him; played backwards to stand up |
+| `vinay-reach` | 6 | two | both hands to a wall at chest height |
+| `vinay-carry-idle` | 4 | two | both arms holding something the size of a loaf at his waist, which is **not** painted |
+| `vinay-carry-walk` | 8 | two | the same arms, walking legs |
 
-Whether these are four pictures or two follows from the question in step 2.
+Two directions are painted, south-east and north-west. The game mirrors them.
 
 ## Step 4: what finishes the valley
 

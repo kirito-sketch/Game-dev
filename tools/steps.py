@@ -13,6 +13,7 @@ TALL = 64                              # hair to boot
 NUDGE = {'vinay-walk-se': ([0, 0, 0, 0, -1, 0, -1, -1], [1, 0, 0, -1, 1, 0, 0, -1]),
          'vinay-walk-se-v2': ([0, 0, 0, 0, 0, 0, 1, 1], [1, 0, 0, -1, 1, 0, 0, -3]),
          'vinay-walk-se-v3': ([0, 0, 0, 0, 0, 0, 1, 0], [1, 0, 0, -1, 1, 0, 0, -1])}   # across, down: he is lowest as a foot lands. Frame 8 of v2 was painted 3 lower than the rest
+NUDGE['vinay-walk-nw'] = ([0] * 8, [2, 0, 0, -1, 1, 0, -1, -1])   # only so that his head keeps the beat of the approved walk
 # for a strip that mends an earlier one: which, the frames kept from it as they are, and those that share one set of colours
 MENDS = {'vinay-walk-se-v2': ('vinay-walk-se', [0, 1, 2, 3, 5], [4, 6, 7]), 'vinay-walk-se-v3': ('vinay-walk-se-v2', [0, 1, 2, 3, 4, 5, 6], [4, 6, 7])}
 STRIDE = 1.55 / 8 * 20 / 2 ** .5       # how far he moves across the screen in a frame. Half as much down it
@@ -52,23 +53,23 @@ def small(fig, scale):
     return out
 
 
-def stuff(c, y):   # 0 hair, 1 skin, 2 shirt, 3 leather, 4 trousers
+def stuff(c, y, nape=18):   # nape: how far down his hair goes. 0 hair, 1 skin, 2 shirt, 3 leather, 4 trousers
     r, g, sat = c[:, 0], c[:, 1], c[:, 0] - c[:, 2]
     o = np.full(len(c), 4)
-    o[(y < 18) & (sat < 45)] = 0
+    o[(y < nape) & (sat < 45)] = 0
     o[(sat >= 70) & (g > r * .62)] = 2
     o[(sat >= 38) & (g <= r * .62) & (o != 2)] = 3
     o[(sat >= 60) & (g <= r * .70) & (g > r * .5) & (r > 125) & (o != 2)] = 1
     return o
 
 
-def toned(frames, model):
+def toned(frames, model, nape=18):
     ry, rx = np.where(model[..., 3] > 0)
     rc = model[ry, rx][:, :3]
-    rk = stuff(rc, ry)
+    rk = stuff(rc, ry, nape)
     spots = [np.where(f[..., 3] > 0) for f in frames]
     c = np.concatenate([f[p][:, :3] for f, p in zip(frames, spots)])
-    k = stuff(c, np.concatenate([p[0] - 20 for p in spots]))
+    k = stuff(c, np.concatenate([p[0] - 20 for p in spots]), nape)
     out = c.copy()
     for n in range(5):
         a, b = c[k == n], rc[rk == n]
@@ -91,6 +92,19 @@ def apart(a, b):   # how different two pairs of legs are. 0 is the same
         one, two = a[..., 3] > 0, q[..., 3] > 0
         best = min(best, (np.abs(a[..., :3] - q[..., :3]).sum(2) * (one | two) + 300 * (one != two)).sum() / (one | two).sum())
     return best
+
+
+def behind(frames, dx, dy):   # seen from behind he goes up and to the left, so the foot on the ground goes down and to the right
+    at = []
+    for f, x in zip(frames, dx):
+        xs = np.where((f[SOLE - 4:SOLE, :, 3] > 0).any(0))[0]
+        at.append((xs[0] + xs[-1] + 1) / 2 - 32 + x)
+    print('the lowest foot stands at', ', '.join(f'{x:+.1f}' for x in at), f'and should go {STRIDE:+.1f} each frame until the other lands')
+    for i in range(8):
+        for j in range(i + 1, 8):
+            d = apart(frames[i][62:SOLE], frames[j][62:SOLE])
+            if d < 90:
+                print(f'frame {j + 1} has the legs of frame {i + 1} ({d:.0f}; two different steps are over 100)')
 
 
 def report(frames, dx, dy):
@@ -121,7 +135,7 @@ def cut(source):
 def made(source, model):   # its frames, in the right colours, and which are its own
     frames = cut(source)
     first, kept, alike = MENDS.get(source.stem, (None, [], range(8)))
-    toned([frames[i] for i in alike], model)
+    toned([frames[i] for i in alike], model, 24 if '-n' in source.stem else 18)
     if first:
         old, _ = made(source.with_name(first + source.suffix), model)
         frames = [old[i] if i in kept else f for i, f in enumerate(frames)]
@@ -132,7 +146,7 @@ if __name__ == '__main__':
     source, model = Path(sys.argv[1]), np.asarray(Image.open(ROOT / f'valley/{sys.argv[2]}.png').convert('RGBA')).astype(float)
     frames, own = made(source, model)
     dx, dy = NUDGE.get(source.stem, ([0] * 8, [0] * 8))
-    report(frames, dx, dy)
+    (behind if '-n' in source.stem else report)(frames, dx, dy)
     strip = np.zeros((H, W * 8, 4), 'uint8')
     for i, f in enumerate(frames):
         y, x = np.where(f[..., 3] > 0)
