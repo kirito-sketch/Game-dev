@@ -1,29 +1,34 @@
-# Playtest 01 · Where did the boat go?
+# The first descent · Chapter I
 
-Test this on paper while the rendering trial runs. These are proposed beats for the eventual opening. Do not add them to the bridge benchmark.
+[Current story](STORY.md) · [Route and mechanics](UPSTREAM.md)
 
-## Set the table
+Target beats for first-time play. Timings are proposals. The player can pause, skip the memory or take longer.
 
-Draw a bus door, a trough with one loose board, a shallow return loop, a dark culvert and a red tanker. Use one paper boat. Put an empty brass pot across the lane. The player may point, talk or move the board. The facilitator reads only quoted lines and describes visible changes. Hide the rest of this page. The clock is a pacing target.
-
-| Time | What the player sees or does | Response |
+| Time | What happens | What it teaches |
 |---|---|---|
-| 0–15 s | Bus stops fully. Vinay steps down from inside, clear of the door, facing Kavya. The camera follows the boat. | “Catch it, Vinay!” Hand over control before the bus leaves. Objective **Keep the boat moving**. |
-| 15–45 s | Run after it, examine the pots or speak to Kavya. | The boat sticks against a reed. Kavya points to the red handle. “I want to see where this goes.” The boat waits indefinitely. |
-| 45–90 s | Approach the board. Show one contextual action, **Turn board**. The next tap reverses it. | Drain side loops the boat back to the reed. The stones darken in sequence. Culvert side pulls it under the street. No reset or loss. |
-| 90–120 s | Kavya closes the tanker valve in view. | The hose slackens. The culvert pushes the boat back out. It spins and disappears into a side grate. Hold the shot long enough to read the reversal. |
-| 2–3 min | Follow wet stone to the inspection slab. Brush the mud away. | Three cuts emerge. A short memory has young Vinay trace them with a finger. “What do they mean, Thatha?” “I measured here. You should check my work.” |
-| 3–5 min | Dev offers a plausible explanation. Look at the disconnected hose or question Kavya. | Both lead to the same contradiction. “Then what's still pushing it?” Amma recognises the cuts and takes out the diary. |
-| 5–8 min | Match the fork on the page to the lane. Hear Amma's short tale. Take the lantern. | Suri shows the wet tracks. Objective **Follow the wet trail**. Save before the patrol. |
+| 0–20 s | In childhood, three soft knocks and an answer. Match the rhythm to bus wheels on the bridge. A stream roars below. | The family signal. Replay it later at the pipe. |
+| 20–50 s | The bus stops, door opens, Vinay steps from the stair. Kavya waits with a pole and pots. | Hand over movement immediately. One device-appropriate cue fades on movement. No escort timer. |
+| 1–2 min | Follow Kavya past the marked channel to the communal well. Lali counts the newly exposed steps. | Movement, facing, talking. Anyone arriving early can start at the steps. |
+| 2–4 min | Find last season's wet line. Look over the parapet at the running stream. | Compare two observations in either order. Kavya asks why the feeder is quiet. |
+| 4–6 min | Clear the pocket at the feeder. The short flush exposes three cuts. The blue receipt boat tests the trickle and disappears. | Water can be stored even when supply has stopped. The player earns a clue. |
+| 6–9 min | Follow the cuts to the house. Listen at the bedside pipe, repeat the knock and recover the half-map. Amma points out the banyan. | Journal, sound with visual equivalent, family history and next destination. |
 
-## If the player does something unexpected
+Draft exchanges for performance review
 
-- At the pot, tipping it reveals dry sediment, with the handle still visible over Vinay’s shoulder. No fetch quest.
-- At the grate early, show dust. After reversal, reveal the wet seam. Never require examining it twice.
-- When a hand reaches the handle, rotate from the hinge and show water moving before releasing control. Tap or press once. No dragging or timing check.
-- If the player stops, let them observe. At 12 seconds of inactivity, pulse the moving reed once. At 25, offer an optional hint. Disable hints in Seeker. The current must be readable without audio or colour alone.
-- Save board orientation and whether the reversal has happened. Reloading after the reversal starts with the wet seam visible and no repeated tanker scene.
+> Kavya — Give me a hand? We used to fill both pots from here.
+>
+> Lali — Eleven. Yesterday it was ten.
+>
+> Vinay — I can hear the stream from down here.
+>
+> Kavya — Then listen to this one.
 
-## Observe before coaching
+Let the silence at the dry spout answer. Dev appears as a familiar neighbour. No signature close-up, villain cue or early confirmation. The earlier 131-second film can remain accessible as a legacy recording pending an edit. Do not overwrite approved recordings.
 
-Ask “What would you do now?” after the boat returns. Do not suggest a cause. Record time to first action, wrong turns, unsolicited help, what they think happened and whether they want the diary. Test with three fresh people. Proposed pass condition is two independently explain that water is still moving with the supply disconnected and choose to investigate. If they simply follow a marker, revise the staging. No playtest results yet.
+**Acceptance** — Given a skipped intro and no hints, can a first-time player identify the contradiction, locate the feeder and explain why they are going upstream? Test both routes to the stair, repeated talk, leaving mid-flush, reloading during the cuts and reaching the box before hearing the knock. No opening paddle, compulsory board turn, timed catch or permanent missed clue.
+
+## Proposed level layout
+
+![Velaneri opening route](Velaneri-Level-Map.png)
+
+Use this as a spatial guide. The yellow route is one walkthrough only. Keep both approaches to the well open. Preserve the view from the north landing to the stream. Run the covered feed below the stream crossing on a separate level. Suri's field and the dam begin the transition to Chapter II. Keep his local blockage independent of the missing village supply. The annotated map stays out of the game.
