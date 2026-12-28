@@ -9,11 +9,11 @@
   },
   {
     "file": "verandah-east-1.png",
-    "baseline": 406
+    "baseline": 390
   },
   {
     "file": "verandah-east-2.png",
-    "baseline": 383
+    "baseline": 358
   },
   {
     "file": "rim-west-1.png",
@@ -45,15 +45,15 @@
   },
   {
     "file": "rim-front-1.png",
-    "baseline": 553
+    "baseline": 543
   },
   {
     "file": "rim-front-2.png",
-    "baseline": 578
+    "baseline": 565
   },
   {
     "file": "rim-front-3.png",
-    "baseline": 599
+    "baseline": 589
   },
   {
     "file": "rim-front-4.png",
@@ -93,7 +93,7 @@
   },
   {
     "file": "banana-2.png",
-    "baseline": 334
+    "baseline": 267
   },
   {
     "file": "post-244.png",
@@ -118,5 +118,9 @@
   {
     "file": "leaves-right.png",
     "baseline": 720
+  },
+  {
+    "file": "bank-stone.png",
+    "baseline": 639
   }
 ]
