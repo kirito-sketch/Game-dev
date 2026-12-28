@@ -39,6 +39,8 @@ A trial, on `development` only. It keeps its own journey and its own choice of l
 
 The living stream by the stop, Amma's memory of how Raghava slept to the waterfall, the quiet channel, the wet line and the leaf blockage. These take the place of the earlier tank, board and receipt boat. What can be played after the first steps is still the earlier block-out and is not up for review.
 
+Arun approved this direction on 28 December 2026, and decided that Vinay will walk inside the painted places. Building waits for the art asked for in [WATERFALL-ASSET-BRIEF.md](illustrated/WATERFALL-ASSET-BRIEF.md).
+
 ## Where it is
 
 `src/upstream/film.js` (the film and the captions), `arrival.js` (the landing and the parked bus), `index.js` (how it plugs in), words in `src/data/upstream.js`, pictures and film in `assets/illustrated/opening/`, tests in `tests/upstream.mjs` ("new film").
