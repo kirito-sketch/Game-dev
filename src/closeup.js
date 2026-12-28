@@ -5,9 +5,9 @@ export const W = 160;
 export const H = 84;
 const canvas = document.getElementById('closeup');
 let now = null, from = 0, running = false;
-export function closeup(draw) {
+export function closeup(draw, w = W, h = H) { // w, h: for a picture that was painted finer
   now = draw; canvas.hidden = !draw; if (!draw) return;
-  if (canvas.width !== W) { canvas.width = W; canvas.height = H; } from = performance.now(); paint(from); if (!running) { running = true; requestAnimationFrame(frame); }
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } from = performance.now(); paint(from); if (!running) { running = true; requestAnimationFrame(frame); }
 }
 export const lookingClose = () => !!now;
 function paint(at) { const g = canvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); now(g, calm.matches ? 9 : (at - from) / 1000); }
@@ -47,8 +47,13 @@ function palm(g, y) { // an open hand below
 }
 const dark = (g, a = '#241c30', b = '#2c2338') => { px(g, 0, 0, W, H, a); for (let y = 0; y < H; y += 2) for (let x = (y % 4); x < W; x += 4) px(g, x, y, 2, 1, b); };
 export const showBoat = folding => closeup((g, t) => { px(g, 0, 0, W, H, '#c99a68'); for (let y = 0; y < H; y += 2) for (let x = y % 4; x < W; x += 4) px(g, x, y, 2, 1, '#d2a573'); palm(g, 58); receiptBoat(g, 80, 49, 1, folding ? Math.min(1, t / 1.2) : 0); });
-// as the stranger holds it: at first by its side, then turned over in her fingers
-export const showFound = () => closeup((g, t) => { const u = Math.max(0, Math.min(1, (t - .4) / 1.4)), turn = Math.cos(u * Math.PI * 2); dark(g, '#152632', '#1a303d'); for (let k = 0; k < 5; k++) px(g, 8 + k * 31 + Math.sin(t + k) * 3, 70 + (k % 3) * 4, 18, 1, '#3f8a94'); palm(g, 60); receiptBoat(g, 80, 50, 1, 1, turn); });
+// the leaf cup, as the stranger holds it
+export const showFound = () => closeup((g, t) => { dark(g, '#152632', '#1a303d'); for (let k = 0; k < 5; k++) px(g, 8 + k * 31 + Math.sin(t + k) * 3, 70 + (k % 3) * 4, 18, 1, '#3f8a94'); palm(g, 60); cup(g, 80, 30, Math.max(0, Math.min(1, (t - .4) / 1.4))); });
+const LEAF = ['#2f4f28', '#446f30', '#5f8f3a', '#7fae48', '#a9d064'];
+function cup(g, cx, y, u) { // three leaves and a red thread, turned round once in her fingers
+  for (let h = 0; h < 32; h++) { const half = 13 + (32 - h) * .72 - (h > 26 ? (h - 26) * 1.5 : 0); for (let i = -half; i <= half; i++) { const a = Math.asin(i / half) + u * 6.283, lobe = Math.abs(Math.sin(a * 1.5)), top = 6 - lobe * 6; if (h < top) continue; const q = i / half; px(g, cx + i, y + h, 1, 1, LEAF[Math.max(0, Math.min(4, Math.round((h < top + 1.5 ? 4 : lobe < .1 ? 0 : 2.6 - q * 1.3 + (grain(i >> 1, h >> 1) - .5)))))]); } }
+  for (let n = 0; n < 12; n++) { const a = n * .5236 - u * 6.283, c = Math.cos(a); if (c < .1) continue; const off = n === 1 ? 5 : 0; for (let k = 0; k < 5; k++) px(g, Math.round(cx + Math.sin(a) * 28 + k * .6), y + 11 + k + off, 2, 1, '#c23a34'); }
+}
 
 const BRASS = ['#6e4a22', '#a5742f', '#d2a044', '#f0c868', '#ffeeb0'];
 function brassCase(g, x, y, r) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = Math.hypot(i, j) / r; if (q > 1) continue; const l = -(i * .6 + j * .8) / r, v = q > .86 ? 2 + l * 2.2 : q > .78 ? 1 : 2.2 + l * 1.4 + (grain(x + i >> 1, y + j) - .5) * .7; px(g, x + i, y + j, 1, 1, BRASS[Math.max(0, Math.min(4, Math.round(v)))]); } }

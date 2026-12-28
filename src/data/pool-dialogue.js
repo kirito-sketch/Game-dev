@@ -10,8 +10,8 @@ export const SURVEY = {
 };
 export const LINES = {
   catch: [['Vinay', 'Thatha’s diary!', '', 'surprised'], ['Nerali', 'It doesn’t float.'], ['Vinay', 'No. It really doesn’t. Thank you.']],
-  // she folds the corner of her own paper
-  folded: [['Nerali', 'Mine doesn’t mind the water.'], ['Vinay', 'You tore it. Wasn’t that something?'], ['Nerali', 'Only the corner. There was nothing on it.', '', 'happy'], ['Vinay', 'Hold on. Can I see the rest?']],
+  // she stitches a cup from the leaf that was wrapped round her drawing
+  folded: [['Nerali', 'Mine doesn’t mind the water.'], ['Vinay', 'Where did you find a leaf down here?'], ['Nerali', 'It was round this. To keep it dry.', '', 'happy'], ['Vinay', 'Hold on. Can I see what was in it?']],
   hand: [['Vinay', 'That’s Thatha’s handwriting. He crosses his sevens like that.'], ['Nerali', 'He drew it for me. I know where the water goes. I wanted to know what it’s called.'], ['Vinay', 'It’s this room. Three ways out, and he’s marked them.']],
   which: [['Vinay', 'Three sluices, and they all look the same.'], ['Vinay', 'His drawing will know which.']],
   aligned: [['Vinay', 'So that’s how it lies. One of them’s the old road, and it goes to our well.']],
@@ -31,7 +31,7 @@ export const LINES = {
   dark: [['Vinay', 'There’s something big and round up there. It’s too dark to say what.']],
   rungsLook: [['Vinay', 'Iron rungs. These aren’t old. There’s sky at the top.']],
   fallen: [['Vinay', 'A whole pillar. It must have made some noise.']], steps: [['Vinay', 'Broken steps. They don’t go anywhere now.']], roots: [['Vinay', 'The roots have come right down beside that sluice.']],
-  her: { survey: [[['Vinay', 'Do you know which one it is?'], ['Nerali', 'I only know where it used to go. The gates all look alike to me.']]], open: [[['Nerali', 'Go on. I’ll stay with the boat.']]], pipe: [[['Nerali', 'I don’t like that one. It hums.', '', 'sad']]], call: [[['Vinay', 'I need to talk to Kavya.'], ['Nerali', 'The one with the star.', '', 'happy']]], leave: [[['Nerali', 'Go on up. I’ll be where the water is.']]] },
+  her: { survey: [[['Vinay', 'Do you know which one it is?'], ['Nerali', 'I only know where it used to go. The gates all look alike to me.']]], open: [[['Nerali', 'Go on. I’ll stay with the cup.']]], pipe: [[['Nerali', 'I don’t like that one. It hums.', '', 'sad']]], call: [[['Vinay', 'I need to talk to Kavya.'], ['Nerali', 'The one who counts everything.', '', 'happy']]], leave: [[['Nerali', 'Go on up. I’ll be where the water is.']]] },
   turnBack: { end: [['Vinay', 'That’s as far as the floor goes.']] },
 };
 export const GUIDE = {

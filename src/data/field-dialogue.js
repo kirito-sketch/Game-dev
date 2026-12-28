@@ -45,10 +45,10 @@ export const LINES = {
     ['Kavya', 'This field hasn’t had water in it since Dasara.'],
     ['Vinay', 'So they brought it with them. From up there.'],
     ['Kavya', 'There’s nothing up there. It’s rock.'],
-    ['Kavya', 'And I’ll tell you something else. Our boat turned up in the drain again. I put my hand down for it and it slipped away from me.'],
+    ['Kavya', 'And I’ll tell you something else. I saw your leaf cup in the drain. The crooked stitch gave it away. I put my hand down for it, and it slipped away from me.'],
     ['Vinay', 'Which way?'],
     ['Kavya', 'Up.'],
-    ['Vinay', '“First the boat. Then the fork.”', 'fork'],
+    ['Vinay', '“Follow it when it stops.”', 'fork'],
     ['Kavya', 'I’ll stay with the little ones until Suri’s mended this. Go while the tracks are wet.'],
   ],
 };

@@ -17,7 +17,11 @@ export const BEDS = {
 // song, how loud (1 is its usual level); beds: how loud each is; life: [sound, shortest and longest wait in seconds]
 const DAY = [['koel', 14, 34], ['myna', 7, 18], ['sparrow', 5, 14], ['crow', 16, 40], ['goat', 22, 55], ['cowbell', 18, 44], ['pots', 20, 50]], DARK = [['owl', 16, 38], ['frog', 6, 16], ['dog', 30, 70]];
 export const PLACES = {
-  title: { song: 'title', beds: { wind: .6, crickets: .55, stream: .25 }, life: [['owl', 20, 45], ['frog', 9, 22]] },
+  // Chapter I. The tune is played on real instruments, and stays away from the waterfall: there it has to be quiet enough to notice
+  busstop: { song: 'morning', level: .75, soon: true, long: 116, beds: { wind: .35, leaves: .7, stream: .3 }, life: DAY }, lane: { song: 'morning', level: .7, long: 116, beds: { wind: .3, leaves: .6 }, life: DAY },
+  courtyard: { song: null, beds: { wind: .25, leaves: .45, stream: 0, falls: 0 }, life: [['sparrow', 9, 22], ['koel', 24, 50], ['crow', 26, 60]] },
+  channel: { song: null, beds: { wind: .3, leaves: .7, stream: .1 }, life: [['myna', 9, 24], ['koel', 18, 44], ['sparrow', 9, 24]] }, 'channel-runs': { song: 'morning', level: .7, soon: true, long: 116, beds: { wind: .3, leaves: .7, stream: .6 }, life: DAY },
+  title: { song: null, beds: { wind: .6, crickets: .55, stream: .25 }, life: [['owl', 20, 45], ['frog', 9, 22]] },
   // the village: evening replaces the birds once dusk has come; the channel is heard by how near he stands
   velaneri: { song: 'village', beds: { wind: .8, leaves: .7, cicadas: .5 }, life: DAY }, dusk: { song: 'house', level: .8, beds: { wind: .6, leaves: .5, crickets: .8 }, life: DARK },
   house: { song: 'house', beds: { room: 1, leaves: .2 }, life: [['sparrow', 9, 22], ['tile', 14, 36], ['koel', 22, 50], ['drip', 12, 30]], indoors: true }, evening: { song: 'house', level: .8, beds: { room: 1, crickets: .4 }, life: [['owl', 24, 50], ['tile', 18, 44], ['drip', 12, 30]], indoors: true },
@@ -40,6 +44,7 @@ export const PLACES = {
 };
 // the films, shot by shot. A song name carries on until another one comes; null lets it fade away
 export const SHOTS = {
+  waterfall: { song: null, beds: {} }, // the painted opening brings its own sound
   lane: { song: 'childhood', beds: { leaves: .7, stream: .7, wind: .3 }, life: DAY }, lesson: { song: 'childhood', beds: { leaves: .6, stream: 1 }, life: DAY }, stone: { song: 'childhood', beds: { leaves: .6, stream: .5 } }, box: { song: 'childhood', beds: { room: 1 } }, staff: { song: 'childhood', beds: { leaves: .7, wind: .4 } },
   dusk: { song: 'title', level: .8, beds: { crickets: .7, stream: .4, wind: .3 }, life: [['frog', 5, 9]] }, dust: { song: 'tale', beds: { dust: 1 } }, deep: { song: 'tale', beds: { deep: 1 }, life: [['bubbles', 2, 5]] }, ask: { song: 'tale', level: .6, beds: { dust: .45 } }, stir: { song: 'tale', level: .8, beds: { deep: 1 }, life: [['bubbles', .4, 1.4]] },
   rise: { song: 'river', level: .8, beds: { stream: .6, dust: .3 } }, walk: { song: 'river', beds: { stream: .9 } }, doors: { song: 'river', beds: { stream: 1, leaves: .5 }, life: [['myna', 1, 3], ['sparrow', 1, 3]] }, dusk2: { song: 'title', level: .7, beds: { crickets: .7, stream: .4 }, life: [['frog', 3, 6]] },

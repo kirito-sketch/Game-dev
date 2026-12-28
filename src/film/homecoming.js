@@ -3,7 +3,7 @@
 // Classic, and anybody whose film does not come, read the same six lines on the dark instead.
 import * as art from '../presentation/art-style.js';
 import { settings } from '../save.js';
-import { FILM } from '../data/upstream.js';
+import { FILM } from '../data/chapter-one.js';
 
 const HOME = 'assets/illustrated/opening/', PATIENCE = 8; // seconds without a new picture before it is given up
 export const painted = () => art.wanted() === art.ILLUSTRATED;
@@ -16,6 +16,8 @@ export const fetchPictures = () => coming = coming || Promise.all(['arrival', 'b
 }))).then(all => { if (!all.every(Boolean)) coming = null; });
 export const havePictures = () => ['arrival', 'bus', 'vinay-1', 'vinay-2', 'vinay-3'].every(n => pictures[n]);
 
+let first = () => Promise.resolve(); // makes the first place ready
+export const before = f => { first = f; };
 export function playFilm(reel, onEnd) {
   const dark = document.createElement('div'); dark.className = 'reel'; document.getElementById('stage').append(dark);
   let video = null, said = 0, over = false, gone = false, held = false, still = 0, was = 0;
@@ -39,7 +41,7 @@ export function playFilm(reel, onEnd) {
     seek() {}, draw() {}, drop,
     end() { // once, however it is reached. The dark stays until there is something to see behind it
       if (over) return; over = true; letGo(); document.getElementById('skip').hidden = true;
-      const ready = painted() ? Promise.all([fetchPictures(), art.fetchPlace('up-village')]) : Promise.resolve();
+      const ready = painted() ? Promise.all([fetchPictures(), first()]) : first();
       Promise.race([ready, new Promise(r => setTimeout(r, 6000))]).catch(() => {}).then(() => { if (gone) return; drop(); onEnd(); });
     },
     line() { if (video || over) return null; const k = Math.floor(said / FILM.each), l = FILM.lines[k]; return l && said - k * FILM.each < FILM.each - .4 ? { id: 'up-' + k, voice: '', quiet: true, start: k * FILM.each, text: l[2] } : null; },

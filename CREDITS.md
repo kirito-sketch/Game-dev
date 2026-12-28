@@ -16,7 +16,13 @@ Created and directed by Arun. Story and game direction by Arun with ChatGPT. Pro
 | Telugu title | `src/data/lettering.js` | Traced from Ramaraja, Silicon Andhra | OFL 1.1 |
 
 Original to KONERU: all music, all ambience, the other instruments, every sound's settings, the pixel font, the pictures.
-There are no music files and no sound effect files. Both are made in the browser from `src/sound/`.
+There is one music file, below. All other music, and every sound effect, is made in the browser from `src/sound/`.
+
+| File | What it is | Rights |
+|---|---|---|
+| `assets/illustrated/chapter-one/village-morning.mp3` | The village morning tune. Original instrumental made for KONERU by ChatGPT's Sound tool, with no outside samples, supplied by Arun in `docs/illustrated/opening-drafts/`. Re-encoded to MP3, otherwise unchanged | Made for this game |
+| `assets/illustrated/chapter-one/` | Places, people and things painted for this game by ChatGPT, cut and re-encoded without loss by `tools/rooms.py` | Made for this game |
+| `assets/illustrated/opening/opening.mp4` | The opening film, its music and its voice, supplied by Arun | **Not confirmed.** It shows a small mark that looks like the generator's own. Confirm the licence and replace it with a clean copy before release |
 
 ## Used to make it, not included
 

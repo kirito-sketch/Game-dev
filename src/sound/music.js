@@ -48,3 +48,6 @@ export const SONGS = {
   chapter: { once: true, bpm: 84, sa: 220, raga: SAVERI, beats: 9, air: .35, rms: .11, parts: [{ ins: 'reed', v: .1, notes: '.:1 2 2 2:1 ~4:3' }, { ins: 'veena', up: -1, v: .3, notes: '0:4' }, { ins: 'veena', v: .2, notes: '.:4 4:2' }, { beat: 'D...........D...', v: .4, till: 4 }] },
   arrived: { once: true, bpm: 70, sa: 220, raga: MOHANAM, beats: 14, air: .45, rms: .12, parts: [{ ins: 'flute', up: 1, v: .2, notes: '2 2 2:1 5:1 4 3 ~4:1 ~7:4' }, { ins: 'pad', v: .12, notes: '0:8' }, { ins: 'pad', v: .12, notes: '4:8' }, { ins: 'bell', up: 1, v: .1, notes: '.:4 4 5 7:3' }] },
 };
+
+// tunes that were recorded instead of being made here. See CREDITS.md
+export const TUNES = { morning: 'assets/illustrated/chapter-one/village-morning.mp3' };

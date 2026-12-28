@@ -8,27 +8,10 @@
 // show: what it is about. The name of a thing in the scene, or a place [x, y, height]. The story may work it out instead.
 // at: seconds without getting any further before each step. A wrong try brings the next step nearer.
 export const WAITS = [20, 45, 75, 110];
+import { STOP, LANE, YARD, CHANNEL } from './chapter-one.js';
+import * as EVENING from './evening-dialogue.js';
 export const GUIDE = {
-  velaneri: {
-    meet: { at: [8, 25, 50, 80], show: 'kavya', notice: [['Kavya', 'Vinay! Over here! By the water!', '', 'happy']], suggest: [['Vinay', 'That’s Kavya, by the channel. She’ll wear her arm out.']] },
-    basin: { show: 'board', notice: [['Kavya', 'It always turns into the basin. What if it couldn’t?']], suggest: [['Kavya', 'Try that board, the one with the red handle. It decides which way the water goes.']] },
-    stuck: { at: [15, 35, 60, 90], show: 'choke', notice: [['Kavya', 'It’s stopped. Something’s packed in the mouth.']], suggest: [['Kavya', 'It’s only leaves. Can you get your hands in there?']] },
-    clear: { at: [15, 35, 60, 90], show: 'board', notice: [['Kavya', 'There’s a way under the road now. It just needs the water.']], suggest: [['Kavya', 'Turn the board. Send it under.']] },
-    slab: { at: [15, 35, 60, 90], show: 'slab', notice: [['Vinay', 'It came from the other side of the road.']], suggest: [['Kavya', 'Look at that big slab. It was bone dry this morning.']] },
-    amma: { at: [20, 40, 65, 95], show: 'amma', notice: [['Vinay', 'Amma will know what he was measuring.']], suggest: [['Vinay', 'She’s in front of the house, by the muggu.']] },
-    house: { at: [20, 40, 65, 95], show: 'door', notice: [['Vinay', 'She said it’s on Thatha’s desk.']], suggest: [['Vinay', 'Wash my hands. Go inside. In that order.']] },
-    well: { show: 'well', notice: [['Vinay', '“Listen before you look.” He marked the old well.']], suggest: [['Vinay', 'It’s just over the road, by the neem tree.']] },
-    done: { show: 'door', notice: [['Vinay', 'It’s nearly dark. She’ll have my plate covered.']], suggest: [['Vinay', 'Home. Amma’s waiting for me.']] },
-  },
-  house: {
-    enter: { at: [10, 25, 50, 80], show: 'amma', notice: [['Lakshmi Amma', 'Don’t stand in the doorway, Vinay.']], suggest: [['Lakshmi Amma', 'Come here and let me look at you.']] },
-    diary: { show: 'desk', notice: [['Vinay', 'His diary. After all this time.']], suggest: [['Lakshmi Amma', 'By the window. It won’t bite.']] },
-    box: { show: 'box', notice: [['Vinay', 'Nobody but me ever got that box open.']], suggest: [['Lakshmi Amma', 'His box is where he left it. On the low table.']] },
-    well: { show: 'door', notice: [['Vinay', 'The old well. “Listen before you look.”']], suggest: [['Lakshmi Amma', 'You won’t hear a well from in here.']] },
-    dark: { show: 'lamp', notice: [['Vinay', 'It’s dark in here. She’s waiting for the lamp.']], suggest: [['Lakshmi Amma', 'The brass lamp, by the wall. The matches are where they always are.']] },
-    lamp: { show: 'amma', notice: [['Lakshmi Amma', 'Sit. It’s a long one.']], suggest: [['Vinay', 'She’s kept a place for me beside her.']] },
-    plate: { show: 'door', notice: [['Vinay', 'He’s still banging that plate.']], suggest: [['Lakshmi Amma', 'Out of the door, and follow the noise.']] },
-  },
+  busstop: STOP.GUIDE, lane: LANE.GUIDE, courtyard: YARD.GUIDE, channel: CHANNEL.GUIDE, house: EVENING.GUIDE, // beside their own lines
   field: {
     suri: { at: [15, 35, 60, 90], show: 'suri', notice: [['Suri', 'Over here! By the gate!']], suggest: [['Vinay', 'He wants something. I’d better ask him what.']] },
     boars: { show: 'kavya', notice: [['Suri', 'Get round behind them. Then walk at them, nice and slow.']], suggest: [['Kavya', 'Keep them between you and me. Then come towards me!']], last: [['Suri', 'Stand there, with the light. Or come and ask me for a hand.']] },
@@ -74,15 +57,41 @@ export const GUIDE = {
 };
 // On Continue: one line, so that it is clear where things stand. Nothing is said where there is nothing to recall.
 export const RECAP = {
+  busstop: STOP.RECAP, lane: LANE.RECAP, courtyard: YARD.RECAP, channel: CHANNEL.RECAP, house: EVENING.RECAP,
+  field: { boars: [['Vinay', 'Three boars. Walk them out past Kavya.']], one: [['Vinay', 'One out. Two to go.']], two: [['Vinay', 'Just the one left.']], tracks: [['Vinay', 'The boars are out. Kavya’s found something.']], hill: [['Vinay', 'Water in the boars’ tracks. They came down from up there.']] },
+  fork: { up: [['Vinay', 'Wet tracks, on a dry hill. I want to see where they start.']], leaf: [['Vinay', 'A green leaf, coming out of bare rock.']], listen: [['Vinay', 'Something’s knocking, inside the hill.']], tap: [['Vinay', 'This is where it’s clearest. I know that knock.']], roots: [['Vinay', 'Three back. And cold air, from behind the roots.']] },
+  valley: { bridge: [['Vinay', 'A river. Up here, all this time.']], cross: [['Vinay', 'There’s a door on the far side.']], door: [['Vinay', 'That door’s propped open on something.']], pull: [['Vinay', 'Thatha’s compass. It’s holding up the door.']], stones: [['Vinay', 'The compass is holding that door up. I need something to take its place.']], take: [['Vinay', 'The stone’s holding. I can take his compass.']], open: [['Vinay', 'I’ve got his compass. And he went in under there.']] },
+  cave: { look: [['Vinay', 'He was in here. He must have left something.']], cord: [['Vinay', 'His cord, and his marks. What was he measuring?']], page: [['Vinay', 'The missing page. I should lay it out on his table.']], map: [['Vinay', 'The page fits. Now the survey, on top of it.']], follow: [['Vinay', 'There’s somebody else in here.']], met: [['Vinay', 'She said I’d stitched it badly. She’s still up there.']], lead: [['Vinay', 'Nerali. She knows Thatha. And she went through that arch.']] },
+  passage: { follow: [['Vinay', 'Nerali’s gone on ahead.']], road: [['Vinay', 'I can walk across. She can’t. She says she needs a road.']], cross: [['Vinay', 'There’s water all the way through now.']], done: [['Vinay', 'We’re both across. The passage goes on.']] },
+};
+// Chapter I as it was released, for src/released.js
+export const FIRST_GUIDE = {
+  velaneri: {
+    meet: { at: [8, 25, 50, 80], show: 'kavya', notice: [['Kavya', 'Vinay! Over here! By the water!', '', 'happy']], suggest: [['Vinay', 'That’s Kavya, by the channel. She’ll wear her arm out.']] },
+    basin: { show: 'board', notice: [['Kavya', 'It always turns into the basin. What if it couldn’t?']], suggest: [['Kavya', 'Try that board, the one with the red handle. It decides which way the water goes.']] },
+    stuck: { at: [15, 35, 60, 90], show: 'choke', notice: [['Kavya', 'It’s stopped. Something’s packed in the mouth.']], suggest: [['Kavya', 'It’s only leaves. Can you get your hands in there?']] },
+    clear: { at: [15, 35, 60, 90], show: 'board', notice: [['Kavya', 'There’s a way under the road now. It just needs the water.']], suggest: [['Kavya', 'Turn the board. Send it under.']] },
+    slab: { at: [15, 35, 60, 90], show: 'slab', notice: [['Vinay', 'It came from the other side of the road.']], suggest: [['Kavya', 'Look at that big slab. It was bone dry this morning.']] },
+    amma: { at: [20, 40, 65, 95], show: 'amma', notice: [['Vinay', 'Amma will know what he was measuring.']], suggest: [['Vinay', 'She’s in front of the house, by the muggu.']] },
+    house: { at: [20, 40, 65, 95], show: 'door', notice: [['Vinay', 'She said it’s on Thatha’s desk.']], suggest: [['Vinay', 'Wash my hands. Go inside. In that order.']] },
+    well: { show: 'well', notice: [['Vinay', '“Listen before you look.” He marked the old well.']], suggest: [['Vinay', 'It’s just over the road, by the neem tree.']] },
+    done: { show: 'door', notice: [['Vinay', 'It’s nearly dark. She’ll have my plate covered.']], suggest: [['Vinay', 'Home. Amma’s waiting for me.']] },
+  },
+  house: {
+    enter: { at: [10, 25, 50, 80], show: 'amma', notice: [['Lakshmi Amma', 'Don’t stand in the doorway, Vinay.']], suggest: [['Lakshmi Amma', 'Come here and let me look at you.']] },
+    diary: { show: 'desk', notice: [['Vinay', 'His diary. After all this time.']], suggest: [['Lakshmi Amma', 'By the window. It won’t bite.']] },
+    box: { show: 'box', notice: [['Vinay', 'Nobody but me ever got that box open.']], suggest: [['Lakshmi Amma', 'His box is where he left it. On the low table.']] },
+    well: { show: 'door', notice: [['Vinay', 'The old well. “Listen before you look.”']], suggest: [['Lakshmi Amma', 'You won’t hear a well from in here.']] },
+    dark: { show: 'lamp', notice: [['Vinay', 'It’s dark in here. She’s waiting for the lamp.']], suggest: [['Lakshmi Amma', 'The brass lamp, by the wall. The matches are where they always are.']] },
+    lamp: { show: 'amma', notice: [['Lakshmi Amma', 'Sit. It’s a long one.']], suggest: [['Vinay', 'She’s kept a place for me beside her.']] },
+    plate: { show: 'door', notice: [['Vinay', 'He’s still banging that plate.']], suggest: [['Lakshmi Amma', 'Out of the door, and follow the noise.']] },
+  },
+};
+export const FIRST_RECAP = {
   velaneri: {
     basin: [['Vinay', 'Right. Kavya’s boat, and where the water goes.']], stuck: [['Vinay', 'Kavya’s boat. It’s stuck against those leaves.']], clear: [['Vinay', 'The leaves are out. The boat could go under now.']],
     slab: [['Vinay', 'The tap was shut, and the water still came back.']], amma: [['Vinay', 'Three cuts on the slab. I was going to ask Amma.']], house: [['Vinay', 'Amma’s waiting indoors. Something on Thatha’s desk.']],
     well: [['Vinay', 'The map in the box. He marked the old well.']], done: [['Vinay', 'There’s water moving under that well. I should tell Amma.']],
   },
   house: { diary: [['Vinay', 'She found his diary. It’s on the desk.']], box: [['Vinay', 'His diary, and a page torn out. And then there’s the box.']], well: [['Vinay', 'Half a map, and the old well marked on it.']], dark: [['Vinay', 'Amma’s got a story for me, once the lamp’s lit.']], lamp: [['Vinay', 'The lamp’s lit. She’s waiting to begin.']], plate: [['Vinay', 'Boars in Suri’s millet. I said I’d go.']] },
-  field: { boars: [['Vinay', 'Three boars. Walk them out past Kavya.']], one: [['Vinay', 'One out. Two to go.']], two: [['Vinay', 'Just the one left.']], tracks: [['Vinay', 'The boars are out. Kavya’s found something.']], hill: [['Vinay', 'Water in the boars’ tracks. They came down from up there.']] },
-  fork: { up: [['Vinay', 'Wet tracks, on a dry hill. I want to see where they start.']], leaf: [['Vinay', 'A green leaf, coming out of bare rock.']], listen: [['Vinay', 'Something’s knocking, inside the hill.']], tap: [['Vinay', 'This is where it’s clearest. I know that knock.']], roots: [['Vinay', 'Three back. And cold air, from behind the roots.']] },
-  valley: { bridge: [['Vinay', 'A river. Up here, all this time.']], cross: [['Vinay', 'There’s a door on the far side.']], door: [['Vinay', 'That door’s propped open on something.']], pull: [['Vinay', 'Thatha’s compass. It’s holding up the door.']], stones: [['Vinay', 'The compass is holding that door up. I need something to take its place.']], take: [['Vinay', 'The stone’s holding. I can take his compass.']], open: [['Vinay', 'I’ve got his compass. And he went in under there.']] },
-  cave: { look: [['Vinay', 'He was in here. He must have left something.']], cord: [['Vinay', 'His cord, and his marks. What was he measuring?']], page: [['Vinay', 'The missing page. I should lay it out on his table.']], map: [['Vinay', 'The page fits. Now the survey, on top of it.']], follow: [['Vinay', 'There’s somebody else in here.']], met: [['Vinay', 'She said I’d folded it badly. She’s still up there.']], lead: [['Vinay', 'Nerali. She knows Thatha. And she went through that arch.']] },
-  passage: { follow: [['Vinay', 'Nerali’s gone on ahead.']], road: [['Vinay', 'I can walk across. She can’t. She says she needs a road.']], cross: [['Vinay', 'There’s water all the way through now.']], done: [['Vinay', 'We’re both across. The passage goes on.']] },
 };

@@ -1,4 +1,4 @@
-// The last pictures: some weeks later, in the rain, and then a paper boat all the way down. Words and times are in ../data/ending.js.
+// The last pictures: some weeks later, in the rain, and then a leaf cup all the way down. Words and times are in ../data/ending.js.
 import * as R from '../renderer.js';
 import * as FX from '../effects.js';
 import { PALETTE as C, PEOPLE } from '../config.js';
@@ -16,7 +16,7 @@ for (const k of ['suri', 'chinna', 'kavya', 'teaSeller', 'potWoman']) cast[k] = 
 const share = makeShare(); share.settle(.5); const WET = share.view;
 const along = (pts, k) => { const lens = [0]; for (let q = 1; q < pts.length; q++) lens.push(lens[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1])); const want = clamp(k, 0, 1) * lens.at(-1); let n = 1; while (n < pts.length - 1 && lens[n] < want) n++; const u = (want - lens[n - 1]) / (lens[n] - lens[n - 1] || 1), [ax, ay] = pts[n - 1], [bx, by] = pts[n]; return [lerp(ax, bx, u), lerp(ay, by, u), Math.atan2(by - ay, bx - ax)]; };
 function rain(t, k = 1) { const v = R.view; for (let n = 0; n < 150 * k; n++) { const x = v.x + hash(n, 1) * v.w, y = v.y + ((hash(n, 2) + t * (1.5 + hash(n, 3) * .5)) % 1) * v.h; for (let q = 0; q < 5; q++) R.dot(x - q * .3, y + q, rgb(196, 216, 226)); } }
-const boat = (at, t, z = -.17) => P.paperBoat(at[0], at[1], z + Math.sin(t * 3) * .02, at[2], Math.sin(t * 2.4) * .1, false);
+const boat = (at, t, z = -.17) => P.leafCup(at[0], at[1], z + Math.sin(t * 3) * .02, at[2], Math.sin(t * 2.4) * .1, false);
 const ladder = (x, y0, y1, h) => { for (const s of [-.24, .24]) R.capsule([x + s, y0, 0], [x + s, y1, h], .05, .05, C.wood, 'solid'); for (let q = .1; q < .98; q += .12) R.capsule([x - .24, lerp(y0, y1, q), h * q], [x + .24, lerp(y0, y1, q), h * q], .035, .035, C.straw, 'solid'); };
 const RUN = [[CH.fork, 4.5], [CH.fork, CH.y], [.6, CH.y + .1], [-1.5, 6.1], [-2, 6.9]], FIELD = [[-9, 0], [2, 0], [2, 3.4], [11, 3.4], [11, 5.4]], OUT = [[11, 5.2], [9.6, 7], [8.2, 8.6], [6.4, 9.4]];
 const SHOTS = [

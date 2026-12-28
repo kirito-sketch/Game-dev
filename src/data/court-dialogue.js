@@ -12,7 +12,7 @@ export const LINES = {
   sun: [['Vinay', 'The sun again. That’s the king’s mark. It sends everything down to the palace.']], where: [['Nerali', 'That’s the old palace drain. Nobody’s had a bath there for four hundred years.']],
   palace: [['Vinay', 'A sun over the outlet. This is where the water goes when it’s wrong.']], motor: [['Vinay', 'It’s bolted straight into the floor. Into the carving.']], pipe: [['Vinay', 'It’s been drinking from here all year.']], elephants: [['Vinay', 'Seven elephants, all carrying water. The last one’s spilling his.']], mud: [['Vinay', 'There’s something under all that mud. A shape.']], tank: [['Vinay', 'You can see how high it used to be. There’s a line on the stone.']],
   goes: [['Vinay', 'It’s through! It’s going all the way.']],
-  carving: [['Vinay', 'There’s somebody there. Under the mud.'], ['Vinay', 'She’s sitting with one foot over the other. She’s… mending a boat.']], quiet: [['Vinay', 'It’s you.', null, 'surprised'], ['Nerali', 'They made my nose too big.']],
+  carving: [['Vinay', 'There’s somebody there. Under the mud.'], ['Vinay', 'She’s sitting with one foot over the other. She’s… mending a leaf cup.']], quiet: [['Vinay', 'It’s you.', null, 'surprised'], ['Nerali', 'They made my nose too big.']],
   known: [['Vinay', 'Did he know?'], ['Nerali', 'He asked me why I never got older.'], ['Vinay', 'What did you say?'], ['Nerali', 'I asked him why he did.']],
   relief: [['Vinay', 'It’s her. It’s been her the whole time.']], dev: [['Dev', 'Vinay! Come away from there, please. It isn’t safe.'], ['Vinay', 'That’s Dev uncle.'], ['Nerali', 'He’s at the last gate.']],
   turnBack: { end: [['Vinay', 'It only gets darker that way.']] }, upNo: [['Vinay', 'I haven’t come all this way to go back up.']],

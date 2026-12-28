@@ -224,6 +224,16 @@ export function paperBoat(x, y, z, yaw, roll, kavyas = false, k = 1) { // k: its
   }
   if (kavyas) { const red = shade(C.star, 3), faint = shade(C.band, 3); for (const s of [-.03, .03, ...(k < 1 ? [.12] : [])]) { for (const [u, h] of [[-.06, .5], [.04, .5], [-.01, .6], [-.01, .4], [-.01, .5]]) for (const q of k < 1 ? [0, .07] : [0]) at(u + q, s, h, red); for (const [u, h] of [[-.42, .16], [-.36, .1], [-.3, .16]]) if (Math.abs(s) < .1) at(u, s * 9, h, faint); } }
 }
+// a cup stitched from three green leaves with red thread. crooked: Vinay's own, with the one stitch that wanders. k: its size, smaller in someone's hands
+export function leafCup(x, y, z, yaw, roll = 0, crooked = true, k = 1) {
+  const leaf = rampOf([104, 156, 62]), dark = rampOf([66, 112, 52]), red = shade([196, 44, 46], 3);
+  for (let a = 0; a < 6.283; a += .035) {
+    const petal = Math.abs(Math.sin((a + yaw) * 1.5)), rim = .3 + petal * .12, front = Math.cos(a - Math.PI / 4);
+    for (let h = 0; h <= rim; h += .03) { const r = (.2 + h * .85) * k; plot(x + Math.cos(a) * r, y + Math.sin(a) * r, z + (h + Math.cos(a) * roll) * k, h > rim - .05 ? leaf[4] : (petal < .12 ? dark : leaf)[front > 0 ? front > .7 ? 3 : 2 : 1]); }
+    for (let r = 0; r < .22; r += .05) plot(x + Math.cos(a) * r * k, y + Math.sin(a) * r * k, z + .03 * k, dark[1]);
+  }
+  for (let n = -4; n <= 4; n++) for (const q of [0, .03]) { const a = Math.PI / 4 + n * .17, h = .2 + (crooked && n === 2 ? .1 : 0) + (n & 1 ? .04 : 0) + q, r = (.23 + h * .85) * k; plot(x + Math.cos(a) * r, y + Math.sin(a) * r, z + h * k, red); }
+}
 // the village bus, its nose at x = 0 and pointing towards -x. The door is a real opening on the near side
 // Built round the people in it: the floor is a metre up, there is headroom inside, and the front door has two steps down
 export const BUS = { length: 11.4, half: 1.42, doorX: 2.41, doorW: 1.6, floor: 1, height: 4.75, steps: [[.4, .42], [.8, .72]], wheels: [.95, 8.7] }; // steps: how far in from the side, and how high

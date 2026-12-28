@@ -2,7 +2,7 @@
 // and speech that everything else makes room for. Nothing is opened until the player has pressed something.
 import { make, RATE } from './synth.js';
 import { EFFECTS } from './effects.js';
-import { SONGS } from './music.js';
+import { SONGS, TUNES } from './music.js';
 import { BEDS } from './places.js';
 import { VOICES, PLAIN, MOODS } from './voices.js';
 import { settings } from '../save.js';
@@ -68,11 +68,19 @@ export function blip(who, semis, loud) {
 export const moods = MOODS;
 
 /* ---------- loops: music and places ---------- */
-const recent = [];
+const recent = [], LAP = 1.5; // the end of a recorded tune is laid under its own beginning, for so many seconds, so that it goes round without a gap
+function tune(id) {
+  const key = `song/${id}/0`, inside = document.getElementById('art'), url = TUNES[id];
+  if (!asked.has(key)) asked.set(key, fetch(inside && JSON.parse(inside.textContent)[url] || url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(d => ctx.decodeAudioData(d)).then(b => {
+    const lap = Math.floor(LAP * b.sampleRate), n = b.length - lap, out = new AudioBuffer({ length: n, numberOfChannels: b.numberOfChannels, sampleRate: b.sampleRate });
+    for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c), o = d.slice(0, n); for (let i = 0; i < lap; i++) o[i] += d[n + i]; out.copyToChannel(o, c); } if (!asked.has(key)) return null; buffers.set(key, out); return out;
+  }).catch(e => { state.failed.push(id + ' ' + e.message); setTimeout(() => asked.delete(key), 20000); return null; }));
+  return asked.get(key);
+}
 function askSong(id) {
   const k = recent.indexOf(id); if (k >= 0) recent.splice(k, 1); recent.push(id);
   while (recent.length > 4) { const old = recent.findIndex(r => r !== song.id && r !== id); if (old < 0) break; for (const l of [0, 1]) { const key = `song/${recent[old]}/${l}`; asked.delete(key); buffers.delete(key); } recent.splice(old, 1); }
-  const spec = SONGS[id], layers = spec.parts.some(p => p.layer) ? [0, 1] : [0];
+  if (TUNES[id]) return tune(id).then(b => [b]); const spec = SONGS[id], layers = spec.parts.some(p => p.layer) ? [0, 1] : [0];
   return Promise.all(layers.map(l => want(`song/${id}/${l}`, { kind: 'song', spec, layer: l })));
 }
 const song = { id: null, level: 1, layer: 0, live: null }; state.song = song;

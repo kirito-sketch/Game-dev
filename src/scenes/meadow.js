@@ -58,7 +58,7 @@ export function open(era = 'now') {
 const egret = (x, y, t, k) => { const w = [250, 248, 240], dip = Math.sin(t * .6 + k * 2) > .7 ? 1 : 0; for (const s of [-.05, .05]) for (let z = 0; z < .4; z += .05) R.plot(x + s, y, z, rgb(70, 62, 60)); R.sphere(x, y, .5, .15, w, 'solid'); R.capsule([x + .1, y, .55], [x + .26, y, dip ? .3 : .92], .04, .04, w, 'solid'); R.plot(x + .34, y, dip ? .24 : .94, rgb(230, 170, 60)); };
 const at = (look, x, y, yaw, more) => Object.assign(newPerson(PEOPLE[look], x, y, yaw), more);
 export const people = () => ({ stranger: Object.assign(newPerson(PEOPLE.stranger, ...HERS_AT, 2.8), { own: true, away: true }), suri: at('suri', -6, -.95, 1.6), lali: at('lali', -10.6, -1.1, 1.4), chinna: at('chinna', -11.6, -1, 1.4) });
-export function drawActors(S, t, calm) { for (const g of net.doors) for (const w of g.ways) W.gateBoard(w, g.at); const b = S.boat; if (b && b.seen) P.paperBoat(b.x, b.y, -.1 + (calm ? 0 : Math.sin(t * 3)) * .02, b.yaw, b.stuck ? .25 : calm ? 0 : Math.sin(t * 3) * .1, false); drawRoot(); }
+export function drawActors(S, t, calm) { for (const g of net.doors) for (const w of g.ways) W.gateBoard(w, g.at); const b = S.boat; if (b && b.seen) P.leafCup(b.x, b.y, -.1 + (calm ? 0 : Math.sin(t * 3)) * .02, b.yaw, b.stuck ? .25 : calm ? 0 : Math.sin(t * 3) * .1, false); drawRoot(); }
 const drawRoot = () => { R.capsule([11.5, 3.9, .1], [10.75, 3.25, -.02], .05, .04, C.bark, 'solid'); R.capsule([11.2, 3.6, .04], [10.95, 3.9, .12], .035, .03, C.bark, 'solid'); };
 export function over(S, t, v) {
   const on = { on: bed.wet, light: W.TONES }, b = S.boat; if (S.her && !S.her.p.away) bed.mirror(R.rider(0), S.her.p.x, S.her.p.y, S.her.bond, t); if (v) bed.mirror(R.rider(1), v.x, v.y, 1, t);

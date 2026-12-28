@@ -8,8 +8,8 @@ import { VOICES, PLAIN, MOODS, SPOKEN } from './voices.js';
 import { KNOCKS, ASKING } from '../data/opening.js';
 import * as E from './engine.js';
 
-const FILMS = { opening: [...FILM_CUES.opening, ...KNOCKS.map((t, k) => [t, k < 3 ? 'pipe' : 'pipe-far']), ...ASKING.map(t => [t, 'stone-knock'])], folklore: FILM_CUES.folklore, ending: FILM_CUES.ending };
-const NEXT = { title: 'childhood', velaneri: 'house', dusk: 'night', house: 'village', evening: 'night', field: 'hill', fork: 'river', valley: null };
+const FILMS = { waterfall: [], opening: [...FILM_CUES.opening, ...KNOCKS.map((t, k) => [t, k < 3 ? 'pipe' : 'pipe-far']), ...ASKING.map(t => [t, 'stone-knock'])], folklore: FILM_CUES.folklore, ending: FILM_CUES.ending };
+const NEXT = { title: 'morning', courtyard: 'house', channel: 'morning', velaneri: 'house', dusk: 'night', house: 'village', evening: 'night', field: 'hill', fork: 'river', valley: null };
 const ear = { x: 0, y: 0 }; let spokenLine = false, here = null, lifeAt = {}, filmAt = 0, filmWas = null, clock = 0;
 export const sound = { ...E, FILMS, get on() { return !!E.state.ctx; } };
 
@@ -42,7 +42,7 @@ const near = (d, r) => 1 / (1 + (d / r) ** 2);
 function where(g) {
   if (g.mode === 'title') return { key: 'title', ...PLACES.title };
   if (g.mode === 'film') { const old = g.film.reel.name === 'folklore', id = g.film.shot; return { key: 'film', film: true, ...(SHOTS[old && id === 'rise' ? 'rise-old' : id] || SHOTS.lane) }; }
-  const S = g.S, key = g.scene === 'velaneri' && S.dusk > .5 ? 'dusk' : g.scene === 'house' && S.evening ? 'evening' : g.scene, p = PLACES[key], beds = { ...p.beds }; let layer = 0;
+  const S = g.S, key = g.scene === 'velaneri' && S.dusk > .5 ? 'dusk' : g.scene === 'house' && S.evening ? 'evening' : g.scene === 'channel' && S.tune ? 'channel-runs' : g.scene, p = PLACES[key], beds = { ...p.beds }; let layer = 0;
   if (g.scene === 'velaneri') {
     const wet = S.step === 'under' && S.view.water.main.flow === 0 ? 0 : 1, dx = Math.max(0, 1 - ear.x, ear.x - 10); beds.stream = wet * near(Math.hypot(dx, ear.y - 6.2), 3) * .9;
     layer = S.step !== 'boat' && S.step !== 'under' ? 1 : 0;

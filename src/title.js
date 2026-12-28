@@ -2,7 +2,7 @@
 import { PALETTE as C } from './config.js';
 import * as R from './renderer.js';
 import * as L from './countryside.js';
-import { paperBoat } from './props.js';
+import { leafCup } from './props.js';
 import { makeStage } from './stage.js';
 import { lay } from './look/light.js';
 import { LOOK } from './look.js';
@@ -94,7 +94,7 @@ export const centre = v => v.w > v.h * 1.15 ? [180 - Math.min(64, v.w * .17), 11
 const EVENING = [[92, 68, 112], [164, 92, 118], [226, 122, 104], [250, 190, 130], [255, 236, 186]], inPool = (x, y) => Math.max(Math.abs(x), Math.abs(y)) < POOL;
 export function drawActors(t, still) {
   const a = still ? 1 : t * .11, x = Math.cos(a) * 1.5 + .2, y = Math.sin(a * 1.4) * 1.3, bob = still ? 0 : Math.sin(t * 1.7);
-  paperBoat(x, y, -WATER + bob * .03, a * .8 + 2.2, bob * .06);
+  leafCup(x, y, -WATER + bob * .03, a * .8 + 2.2, bob * .06);
   // a small oil lamp somebody has left on the steps
   R.sphere(-4, -.2, -1.2 + .08, .16, C.clay, 'solid');
 }

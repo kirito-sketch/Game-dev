@@ -13,9 +13,9 @@ function mix({ music, loud, life, beds, blips, every }) {
     choose(w, dt, g) {
       if (g.paused) dt = 0; clock += dt; const now = g.S && g.S.step;
       if (clock < until && song) last[song] = clock;
-      if (w.key !== key) { const on = clock < until && w.song === song; key = w.key; step = now; song = w.song; if (!on) { from = until = -1; next = music ? Math.max(clock + FIRST, (last[song] ?? -1e9) + REST[0]) : Infinity; } } // the same piece goes on from one place to the next, and none is repeated at every door
+      if (w.key !== key) { const on = clock < until && w.song === song; key = w.key; step = now; song = w.song; if (!on) { from = until = -1; next = music ? w.soon ? clock + 2 : Math.max(clock + FIRST, (last[song] ?? -1e9) + REST[0]) : Infinity; } } // the same piece goes on from one place to the next, and none is repeated at every door
       if (now !== step) { step = now; if (clock >= until && clock - (last[song] ?? -1e9) > APART && (music || (GREAT[key] || []).includes(now))) next = Math.min(next, clock + 1); }
-      if (clock >= next && clock >= until) { from = clock; until = clock + LENGTH; next = music ? until + REST[0] + Math.random() * (REST[1] - REST[0]) : Infinity; }
+      if (clock >= next && clock >= until) { from = clock; until = clock + (w.long || LENGTH); next = music ? until + REST[0] + Math.random() * (REST[1] - REST[0]) : Infinity; }
       const swell = Math.max(0, Math.min(1, (clock - from) / 5, (until - clock) / 9)), on = clock < until && from >= 0; // it comes in over five seconds and leaves over nine
       const level = (w.level || 1) * loud * Math.max(.02, Math.round(swell * 24) / 24), out = {}; for (const b in w.beds) out[b] = Math.min(1.2, w.beds[b] * beds * (HIGH[b] || LOW[b] || 1));
       return { ...w, song: on ? w.song : null, level, layer: 0, beds: out, life: (w.life || []).map(([n, a, b]) => [n, a * life, b * life]) };

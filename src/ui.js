@@ -53,9 +53,9 @@ export function advance() {
 export function hush() { typing = false; closeup(null); if (queue) cue('voice-stop'); queue = null; done = null; ui.box.hidden = true; }
 export function tickDialogue(dt) { type(dt); if (queue && auto && (clock -= dt) <= 0) { openedAt = 0; advance(); } }
 // small original icons, one letter per colour
-const INK = { k: '#3b2430', w: '#fffaec', s: '#d8cbb4', b: '#2f7f8c', c: '#8fd0c8', r: '#c0503a', o: '#e0a24a', g: '#8b7f78', y: '#ffd56a' };
-const ICONS = {
-  boat: ['......k......', '.....kwk.....', '....kwwsk....', '....kwwsk....', '...kwwwssk...', '...kwwwssk...', 'kkkkkkkkkkkkk', 'kwwwwwwwwwssk', '.kwwwwwwwssk.', '..kkkkkkkkk..', 'bbcbbbcbbbcbb', '.bbbcbbbcbbb.'],
+const INK = { k: '#3b2430', w: '#fffaec', s: '#d8cbb4', b: '#2f7f8c', c: '#8fd0c8', r: '#c0503a', o: '#e0a24a', g: '#8b7f78', y: '#ffd56a', l: '#7fae48' };
+export const ICONS = {
+  boat: ['.............', '.............', '..kk.kkk.kk..', '.kllklllkllk.', 'kwlllwlllwllk', 'krlrlrlrlrlrk', '.kllllrllllk.', '.klllllllllk.', '..klllllllk..', 'bbckkkkkkkcbb', '.bbbcbbbcbbb.'],
   drop: ['......k......', '.....kck.....', '.....kck.....', '....kcbbk....', '...kccbbbk...', '...kcbbbbk...', '..kccbbbbbk..', '..kcbbbbbbk..', '..kcbbbbbbk..', '..kwcbbbbbk..', '...kwcbbbk...', '....kkkkk....'],
   stone: ['..kkkkkkkkk..', '.ksssssssssk.', 'kssskssksskgk', 'kssskssksskgk', 'ksskssksskgk.', 'ksskssksskgk.', 'kskssksskggk.', 'kskssksskggk.', 'ksssssssgggk.', '.kggggggggk..', '..kkkkkkkk...', '.............'],
   person: ['....kkkkk....', '...kggggggk..', '..kggwwwggk..', '..kgooooogk..', '..kgokokogk..', '...kooooook..', '....kooook...', '...krrwwrrk..', '..krrwwrrrrk.', '.krrwwrrrrrk.', '.krwwrrrrrrk.', '.kkkkkkkkkkk.'],
@@ -68,7 +68,7 @@ const ICONS = {
   lotus: ['......k......', '.....kwk.....', '..k.kwwwk.k..', '.kwkkwwwkkwk.', '.kwwkwwwkwwk.', 'kwwwkwwwkwwwk', 'kwwwwkwkwwwwk', '.kwwwwwwwwwk.', '..kkwwwwwkk..', '....kkkkk....', '..ccccccccc..', '.............'],
   well: ['..kkkkkkkkk..', '..kgkkkkkgk..', '..kg..r..gk..', '..kg..r..gk..', '..kg..r..gk..', '.kkkkkkkkkkk.', '.kbbbbbbbbbk.', '.kkkkkkkkkkk.', '.ksssksssksk.', '.kskssskssgk.', '.kkkkkkkkkkk.', '.............'],
 };
-function drawIcon(c, rows) {
+export function drawIcon(c, rows) {
   const g = c.getContext('2d'); c.width = 13; c.height = 12;
   rows.forEach((row, y) => [...row].forEach((k, x) => { if (k !== '.') { g.fillStyle = INK[k]; g.fillRect(x, y, 1, 1); } }));
 }
@@ -106,11 +106,11 @@ export function subtitle(c) { // a line from data/opening.js, or null
 }
 export function chapterCard(c) { chapterLeft = c ? c.seconds : 0; chapter.hidden = !c; if (c) { $('chapter-over').textContent = c.over; $('chapter-title').textContent = c.title; } }
 chapterCard.tick = dt => { if (chapterLeft > 0 && (chapterLeft -= dt) <= 0) chapter.hidden = true; };
-export function travelCard(name, t = 0) { // a boat on its way, shown only while the next place is being built
+export function travelCard(name, t = 0) { // a leaf cup on its way, shown only while the next place is being built
   way.hidden = !name; if (!name) return;
   $('travel-name').textContent = name; const c = $('travel-art'), g = c.getContext('2d'); c.width = 48; c.height = 16;
   g.fillStyle = '#2f7f8c'; for (let x = 0; x < 48; x++) g.fillRect(x, 12 + Math.round(Math.sin(x * .5 + t * 6)), 1, 1);
-  const x = 4 + (t * 14 % 30 | 0); g.fillStyle = '#fffaec'; [[5, 0, 1], [4, 2, 3], [3, 4, 5], [0, 6, 11], [1, 7, 9], [2, 8, 7]].forEach(([a, b, w]) => g.fillRect(x + a, b + 2, w, 2));
+  const x = 4 + (t * 14 % 30 | 0); for (const [c, a, b, w] of [['#9cc655', 0, 3, 13], ['#6b9c3e', 1, 5, 11], ['#4f7d34', 2, 7, 9], ['#4f7d34', 3, 9, 7]]) { g.fillStyle = c; g.fillRect(x + a, b, w, 2); } g.fillStyle = '#c23a34'; for (let k = 0; k < 4; k++) g.fillRect(x + 2 + k * 3, 6, 1, 1);
 }
 export function hideHud(on) { document.body.classList.toggle('no-hud', on); }
 // a yes or no question. Resolves to true or false

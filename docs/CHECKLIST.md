@@ -1,5 +1,18 @@
 # KONERU checklist
 
+## Checkpoint 24 · Chapter I rebuilt (waits for Arun's approval to release, 28 December 2026)
+
+[What is played, how it is made, what is open](CHAPTER-ONE.md).
+
+- [x] Film, landing, bus stop, lane, courtyard, quiet channel, evening, and the way into Chapter II.
+- [x] Masks, foreground and walls of the bus stop and the lane, cut from the supplied paintings.
+- [x] The leaf cup in place of the paper boat, in every chapter.
+- [x] Old journeys: begun again with a copy kept, or left alone if they were further on.
+- [x] Keyboard, mouse, both editions, reduced motion, a reload at every step, places that do not load.
+- [ ] **Arun: a clean, licensed opening film**, or a release without it.
+- [ ] Arun: play it through, and listen to the tune.
+- [ ] Arun and ChatGPT: how the later chapters meet the new look.
+
 ## Checkpoint 23 · Moving the campaign to Upstream 02 (plan waits for Arun, 26 December 2026)
 
 Nothing is rebuilt yet. [The migration plan](MIGRATION.md).

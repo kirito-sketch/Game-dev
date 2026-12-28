@@ -1,5 +1,7 @@
 # KONERU Chapter I • consolidated review and execution
 
+> Built on 28 December 2026. What was made, and what is open: [CHAPTER-ONE.md](../CHAPTER-ONE.md). Kept as the brief it was built from.
+
 Producer has accepted the courtyard and the current 94 px Vinay. Preserve them exactly. This checkpoint supplies the next quiet-channel room and courtyard water overlays. The separate opening-drafts folder holds original art prepared for the remaining Chapter I work; its lane and arrival maps are composition drafts, not yet walkable. Do not spend Claude's context on regenerating art.
 
 ## Current pass (one implementation batch)

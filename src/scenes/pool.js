@@ -36,7 +36,7 @@ const hall = makeHall({
     sights: [[-1.8, 1.2], [-1, -4.4], [6.4, 2.9], [9.1, -4.8]],
     draw(S, t) {
       const lit = .3 + .7 * S.lit; R.dim([lit, lit, lit + (1 - S.lit) * .06], () => pipeline());
-      if (S.boat) { const { x, y, yaw } = S.boat; P.paperBoat(x, y, -BRIM + .02 + Math.sin(t * 2) * .012, yaw || .5, Math.sin(t * 1.3) * .05, false, .9); }
+      if (S.boat) { const { x, y, yaw } = S.boat; P.leafCup(x, y, -BRIM + .02 + Math.sin(t * 2) * .012, yaw || .5, Math.sin(t * 1.3) * .05, false, .9); }
       if (S.book) { const b = S.book; R.box(b.x - .16, b.y - .12, b.z, b.x + .16, b.y + .12, b.z + .09, C.wood, 2); }
       if (S.tape) { const [a, b] = S.tape, n = 60; for (let k = 0; k <= n; k++) { const u = k / n; R.plot(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u - Math.sin(u * Math.PI) * .1, shade(C.brass, k % 6 ? 4 : 1)); } }
       if (S.length) { const p = S.length; R.capsule([p.x, p.y - .9, p.z], [p.x, p.y + .9, p.z], .2, .2, C.steel, 'solid'); R.capsule([p.x, p.y + .1, p.z], [p.x, p.y + .45, p.z], .215, .215, C.band, 'solid'); }
