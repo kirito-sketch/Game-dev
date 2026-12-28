@@ -143,13 +143,13 @@ Where Vinay lands, on the big canvas: feet at (650, 481).
 
 ## 10. What takes the place of the boat
 
-**Arun decided on 28 December 2026: the paper boat is replaced, all through the story.** The campaign on the live site keeps it until the new opening joins the rest.
+**Arun decided on 28 December 2026: a stitched leaf cup replaces the paper boat, all through the story.** The campaign on the live site keeps it until the new opening joins the rest.
 
 The new thing must be: made by Vinay with a fault only he makes, able to float, small enough for one hand, and something a person could have made four hundred years ago, because it is also carved in stone.
 
-**Proposed, for Arun and ChatGPT to settle: a stitched leaf cup.** Leaves pinned into a bowl with slivers of stick, as people make for food. Thatha taught him, and Vinay's last stitch is always crooked. It comes out of the same leaves he clears from the channel, it needs no paper or receipt, and it belongs beside old water better than paper does. It is an everyday thing, not a sacred one.
+**The stitched leaf cup.** Leaves pinned into a bowl with slivers of stick, as people make for food. Thatha taught him, and Vinay's last stitch is always crooked. It comes out of the same leaves he clears from the channel, it needs no paper or receipt, and it belongs beside old water better than paper does. It is an everyday thing, not a sacred one.
 
-| Where | With the boat, as built | With the leaf cup, proposed |
+| Where | With the boat, as built | With the leaf cup. The words are drafts for ChatGPT |
 |---|---|---|
 | I, opening | Folded from a receipt, floated on the trickle | Pinned from the cleared leaves, set on the trickle, carried off before the water dies |
 | I, house | Diary: "First the boat. Then the fork. Then check my work." | The page draws a leaf cup. The line needs new words. The disc is already going |
@@ -161,7 +161,7 @@ The new thing must be: made by Vinay with a fault only he makes, able to float, 
 
 For the code, later: older saves hold a clue and a step called `boat`. Those names stay inside, so that every journey still opens.
 
-**Art, only once the thing is agreed:** floating, 20 x 14, seen from above at the scene's angle, whole and torn. Held in one hand, 12 x 10. Close up in his hands, 320 x 180. The journal drawing, 56 x 36. The carved woman in Chapter V, repainted at her present 62 x 63.
+**Art, after the first check below:** floating, 20 x 14, seen from above at the scene's angle, whole and torn. Held in one hand, 12 x 10. Close up in his hands, 320 x 180. The journal drawing, 56 x 36. The carved woman in Chapter V, repainted at her present 62 x 63.
 
 ## To deliver
 
@@ -169,7 +169,6 @@ Folders `bus-stop/`, `lane/`, `house/`, `channel/`, `people/`, `things/`, with f
 
 **Paint first, for one check before the rest:** the house background, its foreground files, its walk mask, and Vinay walking to the right. If those four work together, the other places follow the same pattern.
 
-## Two answers needed
+## One answer needed
 
-1. **Arun:** may the walk to the right be mirrored for the left? His bag would change sides, as in the mirrors already approved.
-2. **Arun and ChatGPT:** is the leaf cup the right thing to take the boat's place?
+**Arun:** may the walk to the right be mirrored for the left? His bag would change sides, as in the mirrors already approved.
