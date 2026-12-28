@@ -90,7 +90,7 @@ In a strip, 8 frames to a walk, feet planted, with the number of pixels travelle
 
 | Order | What | Frames |
 |---|---|---|
-| 1 | Vinay walks to the right (mirrored for left, if Arun agrees) | 8 + 1 |
+| 1 | Vinay walks to the right (mirrored for left, approved by Arun on 28 December 2026) | 8 + 1 |
 | 2 | Vinay walks towards us | 8 + 1 |
 | 3 | Vinay walks away | 8 + 1 |
 | 4 | Landing, approved head: reach, step down, land, stand, listen | 5, cell 64 x 88 |
@@ -168,7 +168,3 @@ For the code, later: older saves hold a clue and a step called `boat`. Those nam
 Folders `bus-stop/`, `lane/`, `house/`, `channel/`, `people/`, `things/`, with file names as above, in `docs/illustrated/waterfall-pack/` on `development`. A small text file in each gives base lines, travel per walk cycle and anything that differs from this brief.
 
 **Paint first, for one check before the rest:** the house background, its foreground files, its walk mask, and Vinay walking to the right. If those four work together, the other places follow the same pattern.
-
-## One answer needed
-
-**Arun:** may the walk to the right be mirrored for the left? His bag would change sides, as in the mirrors already approved.
