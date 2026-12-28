@@ -73,7 +73,7 @@ const upstream = location.hash === '#upstream'; if (upstream) { setApart('koneru
 const released = testing && query.has('released') && !inLab || reviewing || comparing || stepping; START.first = released; if (released) START.scene = 'velaneri'; // Chapter I as it was before. See released.js
 addEventListener('hashchange', () => { if (watched || inLab || reviewing || comparing || stepping || upstream || ['#playtest', '#visualreview', '#compare', '#steps', '#upstream'].includes(location.hash) || labs.test(location.hash)) location.reload(); });
 
-const FILM_CLEARED = released || testing && query.has('film'); // not for players until there is a clean copy with its rights confirmed: New Game begins at the landing. The tests still play it. See docs/CHAPTER-ONE.md
+const FILM_CLEARED = true; // false: New Game begins at the landing, without the film. See docs/CHAPTER-ONE.md
 let first = { scene: START.scene, reel: REEL, wakes: REEL.length, card: CHAPTER, lends() {}, film: playFilm, arrive: getDown }; // where a journey starts, the film before it, and when in that film he is there already
 let mode = 'title', journey = blank(), scene = 'velaneri', opened = {}, painted = {}, shown = art.CLASSIC, titlePlace = null, film = null, replaying = false;
 let player, people, story, world, bus = null, birds = [], time = 0, ambientClock = 1, tap = null, marker = null, near = null, control = false, turned = -9, ready = false;

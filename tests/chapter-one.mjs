@@ -39,17 +39,13 @@ export function chapterOneTests({ test, ok, step, talk, URL_, browser }) {
   const title = async (o = {}) => {
     const c = await browser.newContext({ viewport: o.size || { width: 1280, height: 720 }, reducedMotion: o.calm ? 'reduce' : 'no-preference' }), p = await c.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); p.asked = []; p.on('request', r => p.asked.push(r.url()));
     if (o.miss) await p.route(o.miss, r => r.abort()); await p.addInitScript(([k, s, style]) => { if (sessionStorage.seeded) return; sessionStorage.seeded = 1; localStorage.setItem('koneru:art-style:v1', style); if (s) localStorage.setItem(k, s); }, [SHELF, o.save && JSON.stringify(o.save), o.style || 'illustrated']);
-    await p.goto(URL_ + '=title' + (o.bare ? '' : '&film')); await p.waitForSelector('[data-ready]'); return p;
+    await p.goto(URL_ + '=title'); await p.waitForSelector('[data-ready]'); return p;
   };
   const film = p => p.evaluate(() => { const v = document.querySelector('.reel video'), f = __koneru.film; return { mode: __koneru.mode, now: f && f.now, captions: f && f.captions, paused: v && v.paused, loud: v && v.volume, song: __koneru.sound.state.song.id, reels: document.querySelectorAll('.reel').length, videos: document.querySelectorAll('video').length }; });
   const New = async p => { await p.click('#new'); await p.waitForFunction(() => __koneru.film && __koneru.film.now > .3, null, { timeout: 9000 }); }, near = (p, f, a) => p.waitForFunction(f, a, { timeout: 12000 });
   const landed = async p => { await near(p, () => __koneru.mode === 'play' && __koneru.control); const r = await p.evaluate(() => [document.querySelectorAll('.reel, video').length, __koneru.at, __koneru.control, document.getElementById('skip').hidden]); ok(r.join() === '0,busstop,true,true', 'left behind: ' + r); ok(!p.errors.length, p.errors.join()); };
   const FILM = 'assets/illustrated/opening/opening.mp4';
   return [
-    test('new film: without it New Game begins with the bus, nothing offers or asks for it, on both styles', async () => {
-      const all = await Promise.all(['illustrated', 'classic'].map(async style => { const p = await title({ bare: true, style }); ok(await p.evaluate(() => document.getElementById('watch').hidden), 'the menu offers it'); await p.click('#new'); if (style === 'illustrated') await near(p, () => __koneru.bus && __koneru.bus.painted); await landed(p); ok(!p.asked.some(u => u.includes('opening.mp4')), 'asked for'); return p; }));
-      await all[0].context().close(); return all[1];
-    }),
     test('new film: nothing of it before New Game, then its own sound alone, to its own end, and he can walk', async () => {
       const p = await title(); ok(!p.asked.some(u => u.includes('opening.mp4')), 'fetched too early'); await New(p); let f = await film(p); ok(f.loud > 0 && !f.paused && !f.captions && !f.song, JSON.stringify(f));
       await p.evaluate(() => { document.querySelector('.reel video').currentTime = 44.6; }); await landed(p); const was = await p.evaluate(() => __koneru.player.y); await p.keyboard.down('s'); await p.waitForTimeout(500); await p.keyboard.up('s'); ok(await p.evaluate(() => __koneru.player.y) !== was, 'he did not move'); return p;
