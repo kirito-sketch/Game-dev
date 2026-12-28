@@ -49,3 +49,4 @@ The paper boat is gone from the words and pictures of every chapter: the field, 
 
 - The small notes under everybody's words are gone, in every chapter. Spoken lines stay.
 - In the supplied layout the leaves sat on the rim of the basin, outside the stream, and the water stopped short of the cave, the basin and the walls. `tools/rooms.py` (`BED`, `SILL`, `stream`) now lays the supplied water over the whole stone bed, folding its own pattern over where it had none, and splits it at the slot where the leaves lie. The supplied leaves are used as they are, several of them together. When it empties, the level sinks from the top end; it is never cut across.
+- Released on 28 December 2026 without the film, at Arun's word. New Game begins at the landing. `.vercelignore` keeps the film off the live site. When a clean copy comes: replace the file, take that line out, and set `FILM_CLEARED` in `src/main.js` to true.

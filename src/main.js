@@ -20,7 +20,7 @@ import { makeStory as passageStory } from './scenes/passage-story.js';
 import { need, later, theEnd } from './chapters/index.js';
 import { goesWith } from './companion.js';
 import { makeBus, makeBirds, updateBirds } from './scenes/arrival.js';
-import { REEL, playFilm, before } from './film/homecoming.js';
+import { REEL, playFilm, before, painted as inPaint, fetchPictures } from './film/homecoming.js';
 import { getDown } from './scenes/landing.js';
 import { heroAt, visible } from './stage.js';
 import * as title from './title.js';
@@ -73,7 +73,7 @@ const upstream = location.hash === '#upstream'; if (upstream) { setApart('koneru
 const released = testing && query.has('released') && !inLab || reviewing || comparing || stepping; START.first = released; if (released) START.scene = 'velaneri'; // Chapter I as it was before. See released.js
 addEventListener('hashchange', () => { if (watched || inLab || reviewing || comparing || stepping || upstream || ['#playtest', '#visualreview', '#compare', '#steps', '#upstream'].includes(location.hash) || labs.test(location.hash)) location.reload(); });
 
-const FILM_CLEARED = true; // false: New Game begins at the landing, without the film. See docs/CHAPTER-ONE.md
+const FILM_CLEARED = released || testing && query.has('film'); // not for players until there is a clean copy with its rights confirmed: New Game begins at the landing. The tests still play it. See docs/CHAPTER-ONE.md
 let first = { scene: START.scene, reel: REEL, wakes: REEL.length, card: CHAPTER, lends() {}, film: playFilm, arrive: getDown }; // where a journey starts, the film before it, and when in that film he is there already
 let mode = 'title', journey = blank(), scene = 'velaneri', opened = {}, painted = {}, shown = art.CLASSIC, titlePlace = null, film = null, replaying = false;
 let player, people, story, world, bus = null, birds = [], time = 0, ambientClock = 1, tap = null, marker = null, near = null, control = false, turned = -9, ready = false;
@@ -573,7 +573,10 @@ function setPaused(on) { if (!on) return ui.pause.close(); if (paused) return; o
 function showJournal() { if (mode !== 'play' || paused || talking() || !journey.journal || !control) return; guideNow.did('journal'); cue('journal'); noted('journal'); paused = true; input.release(); openJournal(journey.clues, journey.items); }
 const SWITCHES = ['hints', 'calm', 'large', 'gentle', 'sound'], FADERS = ['music', 'effects', 'voices'];
 function showSettings() { inSettings.open(); for (const k of SWITCHES) $('set-' + k).checked = settings[k]; for (const k of FADERS) $('set-' + k).value = Math.round(settings[k] * 10); openDialog(ui.settings); }
-async function newJourney() { if (load() && !await ask(...NEW_JOURNEY)) return; clear(); if (!first.film) cue('start'); if (first.film && !FILM_CLEARED) begin(); else startFilm(false); }
+let coming = false;
+async function newJourney() { if (load() && !await ask(...NEW_JOURNEY)) return; clear(); if (!first.film) cue('start'); if (!first.film || FILM_CLEARED) return startFilm(false);
+  if (coming) return; coming = true; if (inPaint()) await Promise.race([fetchPictures(), new Promise(go => setTimeout(go, 6000))]); coming = false; if (mode === 'title') { skipped = false; begin(); } // the pictures of the landing, which the film would have fetched
+}
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('pause', () => setPaused(true)); on('resume', () => ui.pause.close());
 on('restart', async () => { if (!await ask(...NEW_JOURNEY)) return; if (roomOf(first.scene)) { await getReady(first.scene); if (lost(first.scene)) return say([['', UNFETCHED]], null, { auto: true }); } ui.pause.close(); clear(); shift = null; skipped = true; begin(); paused = false; canvas.focus(); });
