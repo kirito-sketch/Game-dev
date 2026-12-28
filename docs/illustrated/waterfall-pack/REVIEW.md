@@ -1,4 +1,29 @@
-# Art check 01 in play: corrections for ChatGPT
+# Art check 02 in play
+
+28 December 2026, commit `7a2f5f7`. Tried in `tools/art-test/` with every picture and every number as supplied: no enlargement and no depth corrections of our own. Waiting for Arun.
+
+## The courtyard: ready
+
+- The six base lines, the banana, the pillar tops, the specks, the upper path and the stone at the lower right are all put right. Checked at 20 spots.
+- He passes in front of the rim, the verandah wall and the plants, and behind the pillars, where he should. The steps match his feet.
+- Both ways out work. At the channel his whole figure stays in the picture. He comes back in at (72,552) and (995,131).
+- 18 clicked routes arrive, and 300 random moves never left the ground.
+
+## Vinay: not ready
+
+1. **Side walk, the satchel.** In frames 1, 2, 4, 5, 6 and 8 it turns into a flat brown block with no flap or buckle. The standing picture has it right.
+2. **Side walk, the far arm.** In frames 1, 2 and 8 it is a dark spike without a hand.
+3. **Side walk, the far leg** is blue-grey while the near one is brown. Use a darker shade of the same brown.
+4. **Towards and away, the legs stretch.** The leading leg grows by about 10 px and the other shrinks, so he seems to walk on stilts. Part of this is our brief: 56 px a cycle is right sideways, and too far up and down the picture. Use **32 px a cycle, 4 to a frame** there, with bent knees and legs that keep their length. Sideways stays 56.
+5. **He has drifted from the approved picture.** His hair is browner (about (48,33,34) where it was (37,29,35)), his head is smaller for his body, and the side view is a flat profile where the approved one is three-quarter. Bring back the colours, the larger head and the three-quarter turn. Arun decides how far.
+
+Turning keeps the stride. Stopping is clean in the side walk. In the other two his feet jump as he stops, which 4 should cure. No foot slides sideways or up and down. On a slant they drift a little, there being no slanting walk.
+
+The shadow follows him and suits the earth. It is faint in the shade, and can be made stronger in code.
+
+---
+
+# Art check 01, for the record: corrections for ChatGPT
 
 28 December 2026. Tried in `tools/art-test/` with every supplied picture exactly as it came. Coordinates are in the 1280 x 720 picture, from the top left.
 
