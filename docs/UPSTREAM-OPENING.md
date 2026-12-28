@@ -4,7 +4,7 @@ A trial, on `development` only. It keeps its own journey and its own choice of l
 
 ## First checkpoint · film to first steps, 28 December 2026
 
-**Waiting for Arun.** Made from `docs/illustrated/koneru-opening/`, following its README. Nothing in the pictures, the film or its sound was changed.
+**Approved by Arun on 28 December 2026**, from New Game to the first steps. This is not approval to release it: the mark on the film, the rights and the three days are still open. Made from `docs/illustrated/koneru-opening/`, following its README. Nothing in the pictures, the film or its sound was changed.
 
 | Moment | What happens |
 |---|---|
