@@ -5,7 +5,7 @@ import * as R from '../renderer.js';
 import * as I from '../interior.js';
 import * as FX from '../effects.js';
 import { mix } from '../terrain.js';
-export { ART, DESK, LAMP, HOLE, COT, PIPE, TRUNK, people, colliders, inBounds, turnBack, underfoot, GRID, ENTRIES } from '../scenes/house.js';
+export const { ART, DESK, LAMP, HOLE, COT, PIPE, TRUNK, people, colliders, inBounds, turnBack, underfoot, GRID, ENTRIES } = house;
 const { rgb, shade } = R;
 export const TILES = { tileA: [10.7, 3.4], tileB: [12.1, 4.7], tileC: [10.9, 6.3] }, HOLLOW = 'tileB', HALF = .46; // each a floor slab a little newer than the ones beside it
 export const open = () => house.open('now', 'green');

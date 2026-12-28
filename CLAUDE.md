@@ -89,6 +89,7 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/look/index.js` | Which look the title, play and the films wear, by day and by night; the melt used for Reduced Motion |
 | `src/look/paint.js`, `light.js`, `people.js` | How trees, rock, tiles, water and ground are painted; the light each place stands in; clearer people |
 | `src/look/cameras.js`, `mixes.js` | How the view follows; how often music is heard and how much room sounds leave each other |
+| `src/upstream/`, `src/data/upstream.js` | `#upstream`: the new opening on trial, with its own save. A painted film, the landing, then the village. Not on the live site. See `docs/UPSTREAM-OPENING.md` |
 | `src/review/`, `src/data/review.js` | `#visualreview`: Velaneri and the Hidden Valley, every change on its own switch, beside how it was released. Fetched only when asked for, own save. See `docs/VISUAL-REVIEW.md` |
 | `src/save.js` | The journey, settings, and carrying over first-build saves |
 | `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |

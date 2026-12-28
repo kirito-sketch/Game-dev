@@ -97,7 +97,7 @@ export function makeStory(ctx) {
     ahead: () => ['up-home'],
     solids: () => [],
     focus: () => S.boat ? [S.boat.x, S.boat.y] : S.flush > .05 ? [V.SPOUT.x, V.SPOUT.y + .8] : null,
-    arrive() { S.met.hello = 1; tale.go('carry'); quietly(T.hello, leads); jobs.add(9, null, () => { if (!k.path && S.step === 'carry' && !S.met.there) leads(); }); },
+    arrive(skipped) { S.met.hello = 1; tale.go('carry'); quietly(skipped ? [...T.helloSkipped, ...T.hello.slice(1)] : T.hello, leads); jobs.add(9, null, () => { if (!k.path && S.step === 'carry' && !S.met.there) leads(); }); },
     helped(step, key) { if (step === 2 && key === 'line') people.lali.beckon = 2; },
     restore(d) {
       tale.back(d); if (knows('up-home').done) { S.step = 'after'; S.dusk = 1; } if (S.step === 'after') S.dusk = 1;

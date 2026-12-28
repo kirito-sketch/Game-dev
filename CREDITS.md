@@ -12,6 +12,7 @@ Created and directed by Arun. Story and game direction by Arun with ChatGPT. Pro
 | Water, flame and small effects | `src/effects.js` | PixelFX, Patch and Hugo Duprez | MIT |
 | Sample builder for sound effects | `zz()` in `src/sound/synth.js` | ZzFX 1.4.0, Frank Force | MIT |
 | 46 spoken lines | `assets/audio/voice/*.mp3` | Made offline with Kokoro-82M, hexgrad | Apache 2.0 |
+| Painted opening film and arrival, on trial | `assets/illustrated/opening/` | Footage supplied by Arun from Google Flow, instrumental made for it, pictures by ChatGPT from that footage | To be checked before release |
 | Telugu title | `src/data/lettering.js` | Traced from Ramaraja, Silicon Andhra | OFL 1.1 |
 
 Original to KONERU: all music, all ambience, the other instruments, every sound's settings, the pixel font, the pictures.

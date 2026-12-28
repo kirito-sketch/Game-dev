@@ -1,5 +1,7 @@
 # From the released campaign to Upstream 02
 
+> 26 December 2026: Arun approved the nine recommended decisions and Stage 1. 28 December 2026: the pack in `docs/illustrated/koneru-opening/` takes the place of the proposed memory, tank, board and receipt boat in the opening. See `UPSTREAM-OPENING.md`.
+
 **A plan for approval. Nothing here is built.** Team only: full spoilers.
 
 [Story](STORY.md) · [World and puzzles](UPSTREAM.md) · [Opening](OPENING.md) · [Production](PRODUCTION.md) · [Art still needed](illustrated/ART-UPSTREAM-02.md) · [Review of art pack 02](illustrated/art-pack-02/REVIEW.md) · [History](STORY-CHANGES.md)

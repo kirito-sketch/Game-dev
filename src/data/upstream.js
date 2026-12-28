@@ -1,14 +1,19 @@
 // Every word of the new opening, behind #upstream. Edit freely: nothing here is code. WORKING DRAFT, waiting for Arun and ChatGPT.
 // A line: [who, what they say, extra, mood]. An empty name is a line nobody speaks. The story it follows is docs/OPENING.md.
 
-/* ---------- the memory, about twenty seconds ---------- */
-export const MEMORY = {
-  length: 18.9,
-  // his three on the pipe, and the three that come back. The bus knocks the same three out of the joints of a bridge
-  knocks: [1.7, 2.1, 2.5], answer: [3.9, 4.3, 4.7], bridge: [11.1, 11.55, 12],
-  cues: [{ id: 'op-19', voice: 'Conductor', start: 13.8, end: 16.6, text: 'Velaneri! Who’s getting down at Velaneri?' }], // the recording that is approved already
+/* ---------- the film ---------- */
+// Its words are in the picture already. These are the same ones, for Classic and for when the film does not come: [from, to, line], in the film's seconds
+export const FILM = {
+  length: 46, each: 3.2, // how long each line stays when it is read on the dark
+  lines: [
+    [1.3, 5.7, 'I grew up in the fold of these hills.'],
+    [6.65, 12.9, 'Wherever Thatha went, I followed.'],
+    [14.75, 20.9, 'He taught me to listen to the water.'],
+    [22.5, 27.65, 'I used to fall asleep to that sound.'],
+    [29.35, 33.75, 'Then one morning, Thatha disappeared.'],
+    [35.2, 39.95, 'Three days later, I came home.'],
+  ],
 };
-export const CHAPTER = { over: 'Chapter I', title: 'The Thirsty Village', seconds: 4 };
 
 /* ---------- names ---------- */
 export const PLACES = { 'up-village': 'Velaneri', 'up-home': 'Grandfather’s house' };
@@ -32,6 +37,7 @@ export const VILLAGE = {
   },
   LINES: {
     // off the bus. Nobody has to stand and listen: these go by while he walks
+    helloSkipped: [['Kavya', 'Vinay! You came. Three days now, and still no word from your Thatha.']], // for whoever passed over the film
     hello: [['Kavya', 'Vinay! You’re late and I’ve run out of hands.', '', 'happy'], ['Kavya', 'Take this one? We used to fill both from here.']],
     walking: [['Vinay', 'You still fill for the whole lane?'], ['Kavya', 'Only the ones who can’t manage the steps. There’s more of them than there were.']],
     steps: [['Lali', 'Nine… ten… eleven!'], ['Lali', 'Eleven. When the mangoes came it was six.']],

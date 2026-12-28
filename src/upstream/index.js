@@ -4,7 +4,8 @@ import * as village from './village.js';
 import * as home from './home.js';
 import { makeStory as villageStory } from './village-story.js';
 import { makeStory as homeStory } from './home-story.js';
-import { REEL, HEARD, SHOTS } from './memory.js';
+import { REEL, playFilm, painted, fetchPictures } from './film.js';
+import { getDown } from './arrival.js';
 import * as W from '../data/upstream.js';
 import { GUIDE, RECAP } from '../data/guidance.js';
 import { CLUES } from '../data/journal.js';
@@ -30,6 +31,8 @@ export function join(scenes) {
   VOICES.Yellamma = VOICES['Lakshmi Amma']; VOICES.Mallesh = VOICES.Suri;
   // long stretches with no music at all: the stream has to be heard before anybody says a word about it
   sounds.PLACES['up-village'] = { song: 'village', level: .7, beds: { wind: .4, leaves: .6, stream: .3, river: 0 }, life: sounds.PLACES.velaneri.life }; sounds.PLACES['up-home'] = { ...sounds.PLACES.house, level: .7 };
-  Object.assign(sounds.SHOTS, SHOTS); sound.FILMS.memory = HEARD;
-  return { scene: 'up-village', reel: REEL, wakes: W.MEMORY.length - 1.5, card: W.CHAPTER, lends() {} };
+  // the film brings its own sound, and nothing plays under it, before it or over the first steps
+  sounds.SHOTS.waterfall = { song: null, beds: {} }; sound.FILMS[REEL.name] = []; sounds.PLACES.title = { ...sounds.PLACES.title, song: null }; sounds.PLACES['up-village'].song = null;
+  if (painted()) fetchPictures();
+  return { scene: 'up-village', reel: REEL, wakes: REEL.length, lends() {}, film: playFilm, arrive: getDown };
 }

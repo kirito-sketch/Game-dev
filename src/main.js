@@ -177,8 +177,9 @@ function switchStyle(style = art.wanted() === art.CLASSIC || art.stateOf(scene) 
 }
 
 /* ---------- title, opening, play ---------- */
+const dropAll = () => { for (const x of [film, bus]) if (x && x.drop) x.drop(); }; // a film or an arrival with a sheet of its own takes it away
 function showTitle() {
-  persist(); mode = 'title'; frameUp(); ready = false; film = null; story = null; paused = false; veil = 1; time = 0;
+  dropAll(); persist(); mode = 'title'; frameUp(); ready = false; film = null; story = null; paused = false; veil = 1; time = 0;
   help = null; hush(); setPrompt(null); setObjective(); subtitle(null); chapterCard(null); guideNow.hide(); hideHud(true); showJournalButton(false);
   titlePlace = titlePlace || title.open(); titlePlace.stage.enter(); ambientClock = 1;
   const saved = load(); $('continue').disabled = !saved; $('ending').hidden = !(saved && saved.done); $('unkept').hidden = keeps(); $('unkept').textContent = UNKEPT; ui.title.hidden = false; document.body.dataset.mode = 'title';
@@ -187,7 +188,7 @@ function showTitle() {
 function startFilm(again) {
   replaying = again; skipped = false; mode = 'film'; frameUp(); ui.title.hidden = true; hideHud(true); document.body.dataset.mode = 'film'; paused = false; veil = 0;
   hush(); setPrompt(null); setObjective(); first.lends();
-  film = makeFilm(first.reel, () => { filmed('opening', first.reel); subtitle(null); release(); if (replaying) showTitle(); else begin(); });
+  film = (first.film || makeFilm)(first.reel, () => { filmed('opening', first.reel); subtitle(null); release(); if (replaying) showTitle(); else begin(); });
   $('skip').hidden = false; canvas.focus({ preventScroll: true });
 }
 const filmed = (name, reel) => { noted('film', { name, at: Math.min(film.now, reel.length), of: reel.length, how: cut ? 'skipped' : 'watched' }); cut = false; };
@@ -220,11 +221,12 @@ const lastPart = then => need(SCENES, 'restored').then(then, () => { $('unkept')
 let starting = false; // he skipped the film before the paintings came: it plays on until they do
 function begin() {
   if (film && !fetched(first.scene)) { if (!starting) { starting = true; art.fetchPlace(first.scene).then(() => { starting = false; if (mode === 'film') begin(); }); } return; }
-  noted('begun'); mode = 'play'; frameUp(); film = null; titlePlace = null; document.body.dataset.mode = 'play'; $('skip').hidden = true; ui.title.hidden = true; hideHud(false); veil = testing ? 0 : 1;
+  dropAll(); noted('begun'); mode = 'play'; frameUp(); film = null; titlePlace = null; document.body.dataset.mode = 'play'; $('skip').hidden = true; ui.title.hidden = true; hideHud(false); veil = testing ? 0 : 1;
   journey = blank(); journey.opening = true; guideNow = makeGuide(journey.learned, persist, journey.guide); recap = 0;
   enter(first.scene, 'bus'); control = false; setObjective();
-  bus = makeBus(player, () => { control = true; setObjective(...story.objective()); if (story.arrive) story.arrive(skipped); persist(); });
-  chapterCard(first.card); cue('chapter');
+  const down = () => { hideHud(false); control = true; setObjective(...story.objective()); if (story.arrive) story.arrive(skipped); persist(); };
+  if (first.arrive) { hideHud(true); bus = first.arrive({ player, camera, unit: () => unit * R.FINE, toPage, onDown: down }); return; }
+  bus = makeBus(player, down); chapterCard(first.card); cue('chapter');
 }
 function carryOn() {
   const saved = load(); if (!saved) return showTitle();
@@ -447,7 +449,7 @@ let pair = null; // the second sheet, in #compare
 function sideOf(style, sheet) { page = sheet; shown = style; frameUp(); open(scene).stage.enter(true); }
 function drawOnce(dt) {
   R.dropRiders();
-  if (mode === 'film') { film.draw(dt, camera); cover(); return show(); }
+  if (mode === 'film') { if (film.screen) return; film.draw(dt, camera); cover(); return show(); }
   if (mode === 'title') return drawTitle(dt);
   if (darkness() !== dressed) dressUp();
   ambientClock += dt;
@@ -542,7 +544,7 @@ function setPaused(on) { if (!on) return ui.pause.close(); if (paused) return; o
 function showJournal() { if (mode !== 'play' || paused || talking() || !journey.journal || !control) return; guideNow.did('journal'); cue('journal'); noted('journal'); paused = true; input.release(); openJournal(journey.clues, journey.items); }
 const SWITCHES = ['hints', 'calm', 'large', 'gentle', 'sound'], FADERS = ['music', 'effects', 'voices'];
 function showSettings() { inSettings.open(); for (const k of SWITCHES) $('set-' + k).checked = settings[k]; for (const k of FADERS) $('set-' + k).value = Math.round(settings[k] * 10); openDialog(ui.settings); }
-async function newJourney() { if (load() && !await ask(...NEW_JOURNEY)) return; clear(); cue('start'); startFilm(false); }
+async function newJourney() { if (load() && !await ask(...NEW_JOURNEY)) return; clear(); if (!first.film) cue('start'); startFilm(false); }
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('pause', () => setPaused(true)); on('resume', () => ui.pause.close());
 on('restart', async () => { if (!await ask(...NEW_JOURNEY)) return; ui.pause.close(); clear(); shift = null; skipped = true; begin(); paused = false; canvas.focus(); });
@@ -616,12 +618,14 @@ function frame(now) {
   if (playtest) playtest.tick(gap / 1000);
   if (!paused) { update(Math.min(TIMING.maxStep, gap / 1000)); draw(Math.min(TIMING.maxStep, gap / 1000)); }
   else if (mode === 'play' && ready && !shift && !pair && !reviewing && art.styleFor(scene) !== shown) draw(0); // chosen in a menu: the picture behind it changes too
+  if (film && film.hold) film.hold(paused);
   listen(Math.min(TIMING.maxStep, gap / 1000));
   const spare = 11 - (performance.now() - begin);
   if (spare > 4 || ++waited > 6) { waited = 0; baking = bakeAhead(Math.min(4, spare)); if (!baking && !stats.whole) stats.whole = performance.now(); }
   if (stats.on) { stats.frames.push(gap); stats.work.push(performance.now() - begin); }
 }
 requestAnimationFrame(frame);
+function toPage(x, y, z = 0) { const p = R.project(x, y, z), r = canvas.getBoundingClientRect(), v = R.view; return [r.left + (p.sx - v.x) / v.w * r.width, r.top + (p.sy - v.y) / v.h * r.height]; }
 // a handle for the automated tests, only with ?test in the address
 if (testing) window.__koneru = {
   sound, stats, R, camera, get scene() { return { ...place(), ...open(scene), ...open(scene).stage }; }, get at() { return scene; }, get mode() { return mode; }, get baking() { return baking; }, use: id => use(story.things.find(t => t.id === id)),
@@ -632,5 +636,5 @@ if (testing) window.__koneru = {
   art, switchStyle, switches, get shown() { return shown; }, get turning() { return turning; },
   listen, redraw() { ambientClock = 1; draw(0); },
   // where a point in the world is on the page, for real clicks
-  toPage(x, y, z = 0) { const p = R.project(x, y, z), r = canvas.getBoundingClientRect(), v = R.view; return [r.left + (p.sx - v.x) / v.w * r.width, r.top + (p.sy - v.y) / v.h * r.height]; },
+  toPage,
 };

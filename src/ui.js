@@ -102,7 +102,7 @@ export function subtitle(c) { // a line from data/opening.js, or null
   if (!c) return cue('voice-stop');
   if (note) { cue('subtitle', c.id); $('letter-who').textContent = c.voice; $('letter-text').textContent = c.text; return; }
   const told = c.voice.includes('narration'); $('sub-who').textContent = told ? '' : c.voice; $('sub-text').textContent = c.text;
-  cue('subtitle', c.id);
+  if (!c.quiet) cue('subtitle', c.id);
 }
 export function chapterCard(c) { chapterLeft = c ? c.seconds : 0; chapter.hidden = !c; if (c) { $('chapter-over').textContent = c.over; $('chapter-title').textContent = c.title; } }
 chapterCard.tick = dt => { if (chapterLeft > 0 && (chapterLeft -= dt) <= 0) chapter.hidden = true; };
