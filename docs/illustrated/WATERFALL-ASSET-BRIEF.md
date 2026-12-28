@@ -1,6 +1,6 @@
 # Art brief · walking inside the painted places
 
-> **Figure size under review, 28 December 2026.** 64 px is too small beside a door of 100. See the first section of `waterfall-pack/REVIEW.md`, which proposes 94. Paint no more people at 64 for these places until Arun decides.
+> **Figure size, approved by Arun on 28 December 2026: Vinay is 94 px tall in these places**, not 64, which was too small beside a door of 100. The table below has the new sizes. The game as it is now, and the landing already approved, keep the picture they have.
 
 For ChatGPT, 28 December 2026. **Specification only. Nothing here is built.** Contains story spoilers.
 
@@ -26,11 +26,11 @@ Arun decided: Vinay walks inside the painted environments. The film and `docs/il
 
 | Who | Cell | Feet at | Height |
 |---|---|---|---|
-| Vinay, walking and standing | 64 x 88 | (32, 80) | 64 |
-| Adults | 64 x 88 | (32, 80) | 60 to 68 |
-| Children | 48 x 64 | (24, 58), proposed | 42 to 48 |
+| Vinay, walking and standing | 96 x 128 | (48, 116) | 94 |
+| Adults | 96 x 128 | (48, 116) | 88 to 98 |
+| Children | 72 x 96 | (36, 88), proposed | 62 to 70 |
 
-- The approved Vinay picture (25 x 64) is not recoloured, rescaled or outlined. Every new pose keeps **his** head, hair, face and bag. The four supplied landing poses have a smaller head, so they need repainting to match.
+- Vinay is painted again at 94 px from the approved picture (25 x 64): the same person and colours, in hard pixels the size of the background's, not the small picture enlarged. Every new pose keeps **his** head, hair, face and bag. The four supplied landing poses have a smaller head, so they need repainting to match.
 - Feet are where the weight meets the ground, between the shoes. That point never moves inside a cell.
 - Doors about 100 pixels high, steps about 10 high, a seat about 28.
 
