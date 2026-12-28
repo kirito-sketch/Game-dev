@@ -7,6 +7,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #a9744f; col
 #game { position: absolute; top: 0; display: block; image-rendering: pixelated; touch-action: none; outline: none; cursor: pointer; will-change: transform; }
 .melt { position: absolute; inset: 0; pointer-events: none; opacity: 1; transition: opacity .38s linear; z-index: 2; } .melt.gone { opacity: 0; } .melt canvas { visibility: inherit; }
 .rider { position: absolute; top: 0; left: 0; display: block; image-rendering: pixelated; pointer-events: none; will-change: transform; visibility: hidden; }
+.reel { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: #091a1c; } .reel video { width: 100%; height: 100%; object-fit: contain; display: block; } .reel canvas { position: absolute; image-rendering: pixelated; }
 /* parchment with a dark brown border and stepped corners */
 .frame { --b: 3px; border: 0; background: var(--paper); color: var(--ink); box-shadow: 0 calc(var(--b) * -1) 0 0 var(--ink), 0 var(--b) 0 0 var(--ink), calc(var(--b) * -1) 0 0 0 var(--ink), var(--b) 0 0 0 var(--ink), inset 0 calc(var(--b) * -1) 0 0 var(--shade), inset 0 var(--b) 0 0 var(--light), 0 calc(var(--b) * 2) 0 0 rgba(44, 26, 40, .28); }
 button { font: inherit; color: inherit; cursor: pointer; }

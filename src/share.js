@@ -1,4 +1,4 @@
-// The village channel once water comes down from the hill for good: which way the board sends it, and a paper boat to go with it.
+// The village channel once water comes down from the hill for good: which way the board sends it, and a leaf cup to go with it.
 import { CH, LEN } from './scenes/velaneri.js';
 import { lerp, clamp } from './renderer.js';
 // where the board can be: 1 gives it all to the village, 0 shuts it out, .5 lets both have it
@@ -12,7 +12,7 @@ export const makeShare = () => {
     settle(board, on = true) { for (let k = 0; k < 200; k++) share.update(.1, board, on); },
   }; draw({}); return share;
 };
-// carries a boat along a line of points. b: { x, y, yaw, seen }
+// carries a cup along a line of points. b: { x, y, yaw, seen }
 export function sail(b, path, secs, then) { const pts = [[b.x, b.y], ...path], lens = [0]; for (let k = 1; k < pts.length; k++) lens.push(lens[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); b.seen = true; b.trip = { pts, lens, secs, t: 0, then }; }
 export function sailing(b, dt) {
   const tr = b.trip; if (!tr) return; tr.t = Math.min(1, tr.t + dt / tr.secs); const want = tr.t * tr.lens.at(-1); let k = 1; while (k < tr.lens.length - 1 && tr.lens[k] < want) k++;

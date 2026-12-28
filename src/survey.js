@@ -9,7 +9,7 @@ const along = (d, r) => { const l = Math.hypot(...d); return [d[0] / l * r, d[1]
 let paper = null;
 function drawing() { // drawn once, the way it lies when it is right
   const c = document.createElement('canvas'), w = c.width = 112, h = c.height = 92, g = c.getContext('2d'), o = [w / 2, h / 2], at = (d, r) => { const p = along(d, r); return [o[0] + p[0], o[1] + p[1]]; }; sheetOf(g, 1, 1, w - 4, h - 4, '#e8ecd9', '#d3dccb');
-  px(g, w - 22, 1, 20, 12, 'rgba(0,0,0,0)'); g.clearRect(w - 20, 0, 20, 13); stroke(g, [[w - 20, 0], [w - 20, 13], [w, 13]], '#b9c2ac'); // the corner that is a boat now
+  px(g, w - 22, 1, 20, 12, 'rgba(0,0,0,0)'); g.clearRect(w - 20, 0, 20, 13); stroke(g, [[w - 20, 0], [w - 20, 13], [w, 13]], '#b9c2ac'); // a corner that went long ago
   for (let a = 0; a < 6.3; a += .05) px(g, o[0] + Math.cos(a) * 13, o[1] + Math.sin(a) * 9, 1, 1, BLUE); for (let y = -7; y < 8; y += 3) px(g, o[0] - 8 + Math.abs(y), o[1] + y, 16 - Math.abs(y) * 2, 1, '#7fb3b4');
   stroke(g, [o, at([-2, -1], 40)], BLUE); for (let k = 0; k < 3; k++) stroke(g, [[10, 10 + k * 3], [14, 8 + k * 3], [18, 10 + k * 3], [22, 8 + k * 3]], BLUE); // where it comes in: the river
   const n = at(ROUTES.north, 34), e = at(ROUTES.east, 36), s = at(ROUTES.south, 34); stroke(g, [at(ROUTES.north, 14), n], INK); stroke(g, [[n[0] - 4, n[1] - 4], [n[0] + 4, n[1] + 4]], RED, 2); stroke(g, [[n[0] + 4, n[1] - 4], [n[0] - 4, n[1] + 4]], RED, 2);

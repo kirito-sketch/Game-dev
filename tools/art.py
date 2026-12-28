@@ -58,6 +58,10 @@ THINGS = {
 FAR = {'halls': ('depth.png', (0, 0, 2172, 724), 1629), 'hill': ('forest.png', (0, 150, 2172, 724), 1520)}
 CAST = {'cast': ['kavya', 'amma', 'amma-sit', 'dev', 'suri', 'tea-seller', 'pot-woman', 'lali', 'chinna', 'person-villagers-farmer', 'person-villagers-neighbour'],
         'cast-2': ['stranger', 'stranger-kneel', 'raghava', 'vinay-small', 'watchman', 'drivers', 'person-drivers-2']}  # fetched only where they are met
+# The second pack, for the new Velaneri. These were painted at the size they are seen at, so they are only laid on a sheet. The ones left
+# out are guides, or wait for a test: docs/illustrated/art-pack-02/REVIEW.md
+SPRING = ['banyan', 'banana', 'wild-jasmine', 'bank-reeds', 'lotus-pads', 'wet-rocks', 'clay-pots', 'brass-pots', 'reed-basket', 'turn-slate', 'high-water-marker', 'low-parapet', 'lotus-pillar', 'dry-debris', 'silt', 'cut-stone', 'stone-grate', 'brass-cup']
+SPRING_FOOT = {'banyan': .05, 'banana': .06, 'wild-jasmine': .12, 'bank-reeds': .06, 'lotus-pads': .5, 'wet-rocks': .2, 'clay-pots': .18, 'brass-pots': .18, 'reed-basket': .24, 'turn-slate': .1, 'high-water-marker': .06, 'low-parapet': .2, 'lotus-pillar': .05, 'dry-debris': .3, 'silt': .5, 'cut-stone': .16, 'stone-grate': .5, 'brass-cup': .1}
 RISE = .5  # how steeply the game's ground lines climb across the screen
 sheets = {}
 
@@ -131,7 +135,7 @@ def cut(name, width, ends=None, foot=0, top=0):
     return s, [round((at[0] - x0) * k), round((at[1] - y0) * k * tall)] if at else [width // 2, round(s.shape[0] * (1 - foot)) - 1]
 
 
-def pack(name, pictures):   # rows of pictures, tallest first, on one sheet
+def pack(name, pictures, number=1):   # rows of pictures, tallest first, on one sheet
     wide, x, y, row, where = 512, 0, 0, 0, {}
     wide = max(wide, max(p.shape[1] for p, _ in pictures.values()))
     for n, (p, at) in sorted(pictures.items(), key=lambda q: -q[1][0].shape[0]):
@@ -157,7 +161,7 @@ def pack(name, pictures):   # rows of pictures, tallest first, on one sheet
         im.save(folder / 'sheet.png', optimize=True, transparency=255)
     else:
         im.save(folder / 'sheet.png', optimize=True)
-    about = {'about': 'Made from docs/illustrated/art-pack-01 by tools/art.py.', 'sheet': {'file': 'sheet.png', 'width': wide, 'height': s.shape[0]}, 'sprites': where}
+    about = {'about': f'Made from docs/illustrated/art-pack-0{number} by tools/art.py.', 'sheet': {'file': 'sheet.png', 'width': wide, 'height': s.shape[0]}, 'sprites': where}
     (folder / 'manifest.json').write_text(json.dumps(about, separators=(',', ':')) + '\n')
     print(f'{name}: {len(where)} pictures, {wide} x {s.shape[0]}, {(folder / "sheet.png").stat().st_size / 1024:.0f} KB')
 
@@ -196,7 +200,20 @@ def walk(way, neck):   # the painted walk, with the head he has when he stands, 
     return strip.round().astype(np.uint8), [32, 80]
 
 
+def spring():
+    zipped = zipfile.ZipFile(ROOT / 'docs/illustrated/art-pack-02/Velaneri-Stepwell.zip')
+    names, out = {n.rsplit('/', 1)[-1]: n for n in zipped.namelist()}, {}
+    for n in SPRING:
+        a = np.asarray(Image.open(io.BytesIO(zipped.read(names[n + '.png']))).convert('RGBA')).copy()
+        a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
+        a[a[..., 3] == 0] = 0
+        out['new-' + n if n in ('banyan', 'banana') else n] = (few(a), [a.shape[1] // 2, round(a.shape[0] * (1 - SPRING_FOOT[n])) - 1])
+    pack('spring', out, 2)
+
+
 if __name__ == '__main__':
+    if len(sys.argv) < 2 or 'spring' in sys.argv[1:]:
+        spring()
     for name, things in THINGS.items():
         if len(sys.argv) > 1 and name not in sys.argv[1:]:
             continue

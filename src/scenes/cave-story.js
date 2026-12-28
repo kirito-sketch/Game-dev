@@ -3,6 +3,8 @@ import * as place from './cave.js';
 import { TABLE, NICHE, SEAT, FOOT, ARCH, HERS } from './cave.js';
 import { LINES as T, OBJECTIVES, PROMPTS, CHAPTER } from '../data/cave-dialogue.js';
 import { say, setObjective, talking } from '../ui.js';
+import { LOOK } from '../look.js';
+import { showLeafCup, fetchLeafCup } from '../rooms/cup.js';
 import { closeup, showFound, showNeedle } from '../closeup.js';
 import { openPages } from '../pages.js';
 import { cue } from '../audio.js';
@@ -30,11 +32,11 @@ export function makeStory({ player, people, persist, learn, go: travel, knows, c
   }
   function walkIn() { let n = Math.floor(S.shown); jobs.add(FOOT.trail.length * .42, u => { S.shown = u * FOOT.trail.length; if (Math.floor(S.shown) > n && n < FOOT.trail.length) { n = Math.floor(S.shown); cue('wet-foot', { x: FOOT.trail[n - 1][0], y: FOOT.trail[n - 1][1] }); } if (n > 3) S.scene = false; }, () => { S.shown = FOOT.trail.length; S.scene = false; S.quiet = .35; }); }
   // the one time they meet. Everything holds still round it
-  function meet() {
+  function meet() { if (LOOK.art) fetchLeafCup();
     S.scene = true; S.met.stranger = 1; S.quiet = 1; her.away = false; S.boat = her; player.job = 'still'; player.face = Math.atan2(SEAT.y - player.y, SEAT.x - player.x);
     jobs.add(calm.matches ? .3 : 2.6, u => { S.reveal = ease(u); }, () => { S.reveal = 1; jobs.add(.7, null, () => { player.job = null;
       say(T.boat.concat(knows('velaneri').met && knows('velaneri').met.fold ? [] : T.recall), () => { player.job = 'still'; learn('blueboat');
-        jobs.add(1.3, u => { her.bow = .55 * (1 - ease(u)); her.yaw = .1 + .55 * ease(u); }, () => jobs.add(.5, null, () => { showFound(); cue('paper');
+        jobs.add(1.3, u => { her.bow = .55 * (1 - ease(u)); her.yaw = .1 + .55 * ease(u); }, () => jobs.add(.5, null, () => { LOOK.art ? showLeafCup(true, showFound) : showFound(); cue('paper');
           jobs.add(calm.matches ? 1.2 : 2.6, u => { S.turnBoat = u * 6.283; }, () => { closeup(null); S.turnBoat = 0; player.job = null;
             say(T.stranger, () => { player.job = 'still'; S.step = 'met'; persist(); S.silent = 1; jobs.add(3.4, null, () => { chapter(CHAPTER); jobs.add(3.6, u => { S.silent = u < .5 ? 1 : 0; }, () => { S.silent = 0; talkOn(T.taught); }); }); }); }); }));
       }); }); });

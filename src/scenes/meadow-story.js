@@ -1,4 +1,4 @@
-// What happens in the fields: a gate that needs two, a goodbye at the boundary stone, and a boat to see home.
+// What happens in the fields: a gate that needs two, a goodbye at the boundary stone, and a leaf cup to see home.
 import * as place from './meadow.js';
 import { net, GATE, STONE, BEND, HERS, HERS_AT, MOUTH } from './meadow.js';
 import * as words from '../data/meadow-dialogue.js';

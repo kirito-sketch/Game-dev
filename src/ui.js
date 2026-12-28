@@ -22,16 +22,15 @@ function show() {
   if (!ui.picture.hidden && !lookingClose()) drawPicture(ui.picture, extra); else ui.picture.hidden = true;
   clock = 1.5 + text.length * .045;
   cue('line', { who, text, extra });
-  mood = moodOf(text, said); const v = VOICES[who] || PLAIN; pace = v.pace * MOODS[mood].pace * (extra === 'memory' && SPOKEN[text] ? .5 : 1); shown = 0; typing = true; since = 9; letters(calm.matches ? text.length : 0);
+  mood = moodOf(text, said); const v = VOICES[who] || PLAIN; pace = v.pace * MOODS[mood].pace * (extra === 'memory' && SPOKEN[text] ? .5 : 1); shown = 0; typing = true; letters(calm.matches ? text.length : 0);
 }
 // the words arrive at the speaker's own pace. All of them are in the page from the start, so nothing moves and nothing is read out in pieces
-let mood = 'plain', pace = 44, shown = 0, typing = false, since = 0;
+let mood = 'plain', pace = 44, shown = 0, typing = false;
 const said = document.createElement('span'), rest = document.createElement('span'); rest.className = 'rest'; ui.line.append(said, rest);
 function letters(n) { const text = queue[0][1]; said.textContent = text.slice(0, n); rest.textContent = text.slice(n); ui.next.hidden = auto || n < text.length; }
 function type(dt) {
-  if (!typing) return; const text = queue[0][1], was = Math.floor(shown); since += dt;
+  if (!typing) return; const text = queue[0][1], was = Math.floor(shown);
   const pause = /[.,?!…]/.test(text[was - 1] || '') && text[was] === ' ' ? .22 : 1; shown = Math.min(text.length, shown + dt * pace * pause); const now = Math.floor(shown); if (now === was) return;
-  for (let k = was; k < now; k++) { const c = text[k].toLowerCase(); if (/[aeiouy]/.test(c) && !/[aeiouy]/i.test(text[k - 1] || '') && since > .062) { since = 0; cue('typed', { who: queue[0][0], letter: c, through: k / text.length, mood }); } }
   if (!calm.matches) letters(now); if (now >= text.length) typing = false;
 }
 // lines: [[speaker, text, extra?], ...]. With { auto: true } they pass by themselves and the player keeps moving
@@ -53,9 +52,9 @@ export function advance() {
 export function hush() { typing = false; closeup(null); if (queue) cue('voice-stop'); queue = null; done = null; ui.box.hidden = true; }
 export function tickDialogue(dt) { type(dt); if (queue && auto && (clock -= dt) <= 0) { openedAt = 0; advance(); } }
 // small original icons, one letter per colour
-const INK = { k: '#3b2430', w: '#fffaec', s: '#d8cbb4', b: '#2f7f8c', c: '#8fd0c8', r: '#c0503a', o: '#e0a24a', g: '#8b7f78', y: '#ffd56a' };
-const ICONS = {
-  boat: ['......k......', '.....kwk.....', '....kwwsk....', '....kwwsk....', '...kwwwssk...', '...kwwwssk...', 'kkkkkkkkkkkkk', 'kwwwwwwwwwssk', '.kwwwwwwwssk.', '..kkkkkkkkk..', 'bbcbbbcbbbcbb', '.bbbcbbbcbbb.'],
+const INK = { k: '#3b2430', w: '#fffaec', s: '#d8cbb4', b: '#2f7f8c', c: '#8fd0c8', r: '#c0503a', o: '#e0a24a', g: '#8b7f78', y: '#ffd56a', l: '#7fae48' };
+export const ICONS = {
+  boat: ['.............', '.............', '..kk.kkk.kk..', '.kllklllkllk.', 'kwlllwlllwllk', 'krlrlrlrlrlrk', '.kllllrllllk.', '.klllllllllk.', '..klllllllk..', 'bbckkkkkkkcbb', '.bbbcbbbcbbb.'],
   drop: ['......k......', '.....kck.....', '.....kck.....', '....kcbbk....', '...kccbbbk...', '...kcbbbbk...', '..kccbbbbbk..', '..kcbbbbbbk..', '..kcbbbbbbk..', '..kwcbbbbbk..', '...kwcbbbk...', '....kkkkk....'],
   stone: ['..kkkkkkkkk..', '.ksssssssssk.', 'kssskssksskgk', 'kssskssksskgk', 'ksskssksskgk.', 'ksskssksskgk.', 'kskssksskggk.', 'kskssksskggk.', 'ksssssssgggk.', '.kggggggggk..', '..kkkkkkkk...', '.............'],
   person: ['....kkkkk....', '...kggggggk..', '..kggwwwggk..', '..kgooooogk..', '..kgokokogk..', '...kooooook..', '....kooook...', '...krrwwrrk..', '..krrwwrrrrk.', '.krrwwrrrrrk.', '.krwwrrrrrrk.', '.kkkkkkkkkkk.'],
@@ -68,7 +67,7 @@ const ICONS = {
   lotus: ['......k......', '.....kwk.....', '..k.kwwwk.k..', '.kwkkwwwkkwk.', '.kwwkwwwkwwk.', 'kwwwkwwwkwwwk', 'kwwwwkwkwwwwk', '.kwwwwwwwwwk.', '..kkwwwwwkk..', '....kkkkk....', '..ccccccccc..', '.............'],
   well: ['..kkkkkkkkk..', '..kgkkkkkgk..', '..kg..r..gk..', '..kg..r..gk..', '..kg..r..gk..', '.kkkkkkkkkkk.', '.kbbbbbbbbbk.', '.kkkkkkkkkkk.', '.ksssksssksk.', '.kskssskssgk.', '.kkkkkkkkkkk.', '.............'],
 };
-function drawIcon(c, rows) {
+export function drawIcon(c, rows) {
   const g = c.getContext('2d'); c.width = 13; c.height = 12;
   rows.forEach((row, y) => [...row].forEach((k, x) => { if (k !== '.') { g.fillStyle = INK[k]; g.fillRect(x, y, 1, 1); } }));
 }
@@ -102,15 +101,15 @@ export function subtitle(c) { // a line from data/opening.js, or null
   if (!c) return cue('voice-stop');
   if (note) { cue('subtitle', c.id); $('letter-who').textContent = c.voice; $('letter-text').textContent = c.text; return; }
   const told = c.voice.includes('narration'); $('sub-who').textContent = told ? '' : c.voice; $('sub-text').textContent = c.text;
-  cue('subtitle', c.id);
+  if (!c.quiet) cue('subtitle', c.id);
 }
 export function chapterCard(c) { chapterLeft = c ? c.seconds : 0; chapter.hidden = !c; if (c) { $('chapter-over').textContent = c.over; $('chapter-title').textContent = c.title; } }
 chapterCard.tick = dt => { if (chapterLeft > 0 && (chapterLeft -= dt) <= 0) chapter.hidden = true; };
-export function travelCard(name, t = 0) { // a boat on its way, shown only while the next place is being built
+export function travelCard(name, t = 0) { // a leaf cup on its way, shown only while the next place is being built
   way.hidden = !name; if (!name) return;
   $('travel-name').textContent = name; const c = $('travel-art'), g = c.getContext('2d'); c.width = 48; c.height = 16;
   g.fillStyle = '#2f7f8c'; for (let x = 0; x < 48; x++) g.fillRect(x, 12 + Math.round(Math.sin(x * .5 + t * 6)), 1, 1);
-  const x = 4 + (t * 14 % 30 | 0); g.fillStyle = '#fffaec'; [[5, 0, 1], [4, 2, 3], [3, 4, 5], [0, 6, 11], [1, 7, 9], [2, 8, 7]].forEach(([a, b, w]) => g.fillRect(x + a, b + 2, w, 2));
+  const x = 4 + (t * 14 % 30 | 0); for (const [c, a, b, w] of [['#9cc655', 0, 3, 13], ['#6b9c3e', 1, 5, 11], ['#4f7d34', 2, 7, 9], ['#4f7d34', 3, 9, 7]]) { g.fillStyle = c; g.fillRect(x + a, b, w, 2); } g.fillStyle = '#c23a34'; for (let k = 0; k < 4; k++) g.fillRect(x + 2 + k * 3, 6, 1, 1);
 }
 export function hideHud(on) { document.body.classList.toggle('no-hud', on); }
 // a yes or no question. Resolves to true or false

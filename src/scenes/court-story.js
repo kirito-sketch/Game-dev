@@ -1,4 +1,4 @@
-// What happens in the court: three signs in the right order, a lever, and who it is that has been mending the boats.
+// What happens in the court: three signs in the right order, a lever, and who it is that has been mending the cups.
 import * as place from './court.js';
 import { net, TURN, RUN, DRAINS, LEVER, FACES, RELIEF, SHRINE, TANK, SIT, WAY, HERS, HERS_POSE } from './court.js';
 import * as words from '../data/court-dialogue.js';

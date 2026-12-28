@@ -303,6 +303,7 @@ function placeCountry() {
 
 /* ---------- the place itself ---------- */
 const busses = {}; // [doors open, doors shut], in each look
+export const readyBus = () => { busses[LOOK.id] = busses[LOOK.id] || [P.busSprite(true), P.busSprite(false)]; };
 export function open(era = 'now') {
   const me = { era, water: [], cap: [], slab: [], trail: [] }, withMe = fn => (...a) => { const was = now; now = me; fn(...a); now = was; };
   me.stage = makeStage({
@@ -314,7 +315,7 @@ export function open(era = 'now') {
     clear: (x, y) => Math.abs(x) < 5 && y < -1 && trailDistance(x, y).d < .7, // keep the lane readable
   });
   me.drawAmbient = withMe((state, t, heroes) => inSeason(me.stage.season, () => drawAmbient(state, t, heroes)));
-  if (era === 'now') busses[LOOK.id] = busses[LOOK.id] || [P.busSprite(true), P.busSprite(false)];
+  if (era === 'now') readyBus();
   return me;
 }
 const GREEN_RECT = { x: -130, y: -90, w: 640, h: 480 };

@@ -1,5 +1,5 @@
 // Menus, hints and credits. Edit freely: nothing here is code.
-export const PLACES = { velaneri: 'Velaneri', house: 'Grandfather’s house', field: 'Suri’s field', fork: 'The hill', valley: 'Behind the roots', cave: 'Under the lotus door', passage: 'The dry passage' }; // shown only if a place needs a moment to load
+export const PLACES = { busstop: 'Velaneri', lane: 'The lane', courtyard: 'Home', channel: 'Behind the house', velaneri: 'Velaneri', house: 'Grandfather’s house', field: 'Suri’s field', fork: 'The hill', valley: 'Behind the roots', cave: 'Under the lotus door', passage: 'The dry passage' }; // shown only if a place needs a moment to load
 
 // First-time hints. Each goes away for good once it has been done. [keyboard and mouse, touch]
 export const HINTS = {
@@ -19,10 +19,12 @@ export const UNFETCHED = 'The next place didn’t load. Check your connection an
 export const CREDITS = [
   ['Created and directed by', 'Arun'],
   ['Story and game direction', 'Arun with ChatGPT'],
+  ['Painted places and people', 'ChatGPT, for this game'],
   ['Programming and pixel art', 'Claude'],
   ['Lettering', 'Koneru Pixel, drawn for this game. Telugu title traced from Ramaraja (OFL)'],
   ['Renderer', 'Adapted from Pixel Plays, copyright 2026 Amir Mushich, MIT License'],
   ['Water, flame and firefly effects', 'Adapted from PixelFX, copyright 2026 Patch and Hugo Duprez, MIT License'],
   ['Music and sound', 'Made in code for this game. Sound maker adapted from ZzFX, copyright 2019 Frank Force, MIT License'],
+  ['Village morning tune', 'Made for this game with ChatGPT'],
   ['Spoken voices', 'Computer voices made with Kokoro-82M, Apache License 2.0'],
 ];

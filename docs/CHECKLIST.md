@@ -1,5 +1,47 @@
 # KONERU checklist
 
+## Checkpoint 24 · Chapter I rebuilt (waits for Arun's approval to release, 28 December 2026)
+
+[What is played, how it is made, what is open](CHAPTER-ONE.md).
+
+- [x] Film, landing, bus stop, lane, courtyard, quiet channel, evening, and the way into Chapter II.
+- [x] Masks, foreground and walls of the bus stop and the lane, cut from the supplied paintings.
+- [x] The leaf cup in place of the paper boat, in every chapter.
+- [x] Old journeys: begun again with a copy kept, or left alone if they were further on.
+- [x] Keyboard, mouse, both editions, reduced motion, a reload at every step, places that do not load.
+- [ ] **Arun: a clean, licensed opening film**, or a release without it.
+- [ ] Arun: play it through, and listen to the tune.
+- [ ] Arun and ChatGPT: how the later chapters meet the new look.
+
+## Checkpoint 23 · Moving the campaign to Upstream 02 (plan waits for Arun, 26 December 2026)
+
+Nothing is rebuilt yet. [The migration plan](MIGRATION.md).
+
+- [x] Audit all six chapters and eighteen places against the new story.
+- [x] Mark what stays, changes, is replaced or goes, chapter by chapter.
+- [x] List what contradicts what, in the game and inside the new documents.
+- [x] [Every further picture needed, by chapter](illustrated/ART-UPSTREAM-02.md). Sizes are proposals until a layout is tested.
+- [x] [Review art pack 02](illustrated/art-pack-02/REVIEW.md). Props fit. The basin is too shallow for eleven steps.
+- [ ] **Arun: approve the plan, and its nine decisions.** 1 to 4 come first.
+- [ ] Arun and ChatGPT: settle the twelve points inside the new documents.
+- [ ] Stage 1: block-out of the opening in `#upstream`, tried by new players.
+- [ ] Stage 2: the river's shared record, and the sharing puzzle.
+- [ ] Stage 3: Chapter I in both editions.
+- [ ] Stage 4: Chapter II.
+- [ ] Stage 5: Chapters III and IV.
+- [ ] Stage 6: Chapter V.
+- [ ] Stage 7: Chapter VI and the walk home.
+- [ ] Stage 8: old saves, films, sound, devices, title to credits, then the switch-over.
+- [ ] Stage 9: release, only when Arun asks.
+
+## Checkpoint 22 · Upstream 02 · Design handoff
+
+- [x] Record the [six chapters](STORY.md), [revision history](STORY-CHANGES.md), [opening](OPENING.md), [world and puzzles](UPSTREAM.md), and [production direction](PRODUCTION.md).
+- [ ] Playtest the stepwell opening and final distribution prototype.
+- [ ] Build and connect revised I–VI, including evidence timing, companion recovery and ending.
+- [ ] Review Illustrated art, audio, onboarding and accessibility. Test both editions and old saves.
+- [ ] Obtain release approval. Earlier checkpoints below describe prior builds.
+
 ## Checkpoint 21 · Illustrated becomes the main look
 
 Decided by Arun on 26 December 2026. See [ART-DIRECTION.md](ART-DIRECTION.md). In this order:

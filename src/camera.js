@@ -5,9 +5,9 @@ import * as R from './renderer.js';
 import { WORLD, clamp } from './renderer.js';
 
 // how many game pixels fit the window, and how big one is. A game pixel is always a whole number of device pixels
-export function viewFor(width, height, dpr, close = 1) {
+export function viewFor(width, height, dpr, close = 1, most = VIEW.max) {
   const [phone, tablet] = VIEW.short, short = phone + (tablet - phone) * clamp((width - 430) / 390, 0, 1);
-  const want = Math.min(height / VIEW.tall, width / short), least = Math.max(width / VIEW.max.w, height / VIEW.max.h);
+  const want = Math.min(height / VIEW.tall, width / short), least = Math.max(width / most.w, height / most.h);
   const k = Math.max(1, Math.round(want * close * dpr), Math.ceil(least * dpr - 1e-6)), unit = k / dpr;
   const w = Math.ceil(width / unit - 1e-6), h = Math.ceil(height / unit - 1e-6);
   return { w, h, unit, left: -Math.floor((w * unit - width) / 2 * dpr) / dpr };
@@ -19,7 +19,7 @@ export function makeCamera(calm) {
   // everything here is in game pixels, however finely the picture is drawn, so that every edition is framed the same
   const view = { get w() { return R.view.w / R.FINE; }, get h() { return R.view.h / R.FINE; } }, project = (x, y, z) => { const q = R.project(x, y, z); return { sx: q.sx / R.FINE, sy: q.sy / R.FINE }; };
   const rim = () => { const f = R.FINE; return { x: WORLD.x / f, y: WORLD.y / f, w: WORLD.w / f, h: WORLD.h / f }; };
-  const at = p => { const q = project(p.x, p.y, K.head); px = q.sx; py = q.sy; };
+  const at = p => { const q = project(p.x, p.y, K.head + (p.low || 0)); px = q.sx; py = q.sy; };
   const zone = (c, p, z) => clamp(c, p - z, p + z);
   const bound = () => {
     const w = rim(); x = clamp(x, w.x + RIM + view.w / 2, w.x + w.w - RIM - view.w / 2);

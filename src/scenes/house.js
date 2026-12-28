@@ -114,7 +114,7 @@ function outside(a, z, era) {
   if (v > .44) return rgb(...(v > .72 ? [178, 216, 224] : [236, 226, 196]));
   return shade(green ? C.leafLight : [232, 176, 120], v > .38 ? 4 : 3);
 }
-export function open(era = 'now') {
+export function open(era = 'now', season = era === 'then' ? 'green' : 'dry') {
   const me = { era };
   me.stage = makeStage({
     rect: RECT,
@@ -124,7 +124,7 @@ export function open(era = 'now') {
         R.putGround(ix, iy, (g.x + g.y) / R.R2 * (Math.sqrt(3) / 2), groundTone(stage, g.x, g.y, ix, iy, era));
       }
     },
-    shade: SHADE, season: era === 'then' ? 'green' : 'dry', place(stage) { yard(stage); furnish(stage, era); },
+    shade: SHADE, season, place(stage) { yard(stage); furnish(stage, era); },
   });
   me.drawAmbient = (state, t) => {
     R.beginAmbient(); me.stage.drawGrass(t); me.stage.drawTrees(t);

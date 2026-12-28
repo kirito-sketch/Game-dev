@@ -18,7 +18,7 @@ export function slate(rows) { // the turns, in chalk, where anybody can read the
 const animals = (S, t) => { if (S.share.at.basin > .5) { L.goat(-3.1, 7.9, t, 1, C.goatBrown); L.goat(-1.6, 8.7, t, 2, C.goatPale, -1); } L.hen(-4, 5.4, t, 3, C.goatPale); if (S.share.at.main > .8) L.hen(8.7, 5.2, t, 2, C.egret); };
 function common(S, t, calm) {
   V.drawBoard(S.angle * Math.PI / 2); V.drawReed(t); slate(S.rows); animals(S, t);
-  const b = S.boat; if (b.seen) P.paperBoat(b.x, b.y, -.17 + (calm ? 0 : Math.sin(t * 3)) * .025, b.yaw, calm ? 0 : Math.sin(t * 3) * .1, b.kind !== 'his'); for (const [x, y, c] of S.full || []) { P.pot(x, y, 0, .26, c); R.drum(x, y, .13, .42, .44, C.water[3]); }
+  const b = S.boat; if (b.seen) P.leafCup(b.x, b.y, -.17 + (calm ? 0 : Math.sin(t * 3)) * .025, b.yaw, calm ? 0 : Math.sin(t * 3) * .1, b.kind !== 'his'); for (const [x, y, c] of S.full || []) { P.pot(x, y, 0, .26, c); R.drum(x, y, .13, .42, .44, C.water[3]); }
 }
 const over = (S, t) => { const b = S.boat, on = V.wet; if (b.seen) FX.rings(b.x, b.y, -.18, t, b.trip ? .4 : .8, { on, reach: .6 }); if (S.share.at.basin > .9) FX.rings(CH.basin.x, CH.basin.y, -.18, t, 1.7, { on, reach: .9 }); FX.splash(CH.fork, 5.3, -.16, S.t - (S.burst ?? 99), .8, { on }); };
 const own = { ...V, HERS: undefined, over, light(S, t) { R.grade([1.02, .97, .9], []); if (S.rain) S.rain(t); }, inBounds: V.inBounds, GRID: V.GRID };

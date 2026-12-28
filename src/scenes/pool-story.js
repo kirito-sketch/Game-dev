@@ -1,4 +1,4 @@
-// What happens at the memory pool: the diary, her boat, his handwriting, the right way for the water, and two things it kept.
+// What happens at the memory pool: the diary, her leaf cup, his handwriting, the right way for the water, and two things it kept.
 import * as place from './pool.js';
 import { net, GATES, SLIP, RIM, SCENE, RUNGS, HERS } from './pool.js';
 import * as words from '../data/pool-dialogue.js';

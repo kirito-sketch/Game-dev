@@ -93,7 +93,7 @@ export function drawActors(S, t) {
   for (const [a, b, z] of [[-3.42, .74, .3], [-3.36, .74, .36], [-3.42, .74, .42], [-3.36, .74, .48], [-3.46, .74, .38]]) R.plot(a, b, z, shade(C.rope, 4)); // the knot, at the leg
   if (S.bundle) { const { x, y } = NICHE; R.capsule([x - .22, y - .12, .66], [x + .2, y - .12, .66], .15, .14, [88, 96, 74], 'solid'); for (const q of [-.12, .08]) for (let z = .5; z < .84; z += .045) R.plot(x + q, y + .05, z, shade(C.rope, 4)); }
   if (S.paper) for (let q = 0; q < .5; q += .045) for (let w = 0; w < .42; w += .045) { R.plot(-2.6 + q, .16 + w, TABLE.z + .03, shade([232, 218, 184], 3)); R.plot(-2.02 + q * .9, .16 + w, TABLE.z + .04, shade([214, 196, 158], 3)); }
-  if (S.boat) { const p = S.boat, [a, b] = p.hands; P.paperBoat((a[0] + b[0]) / 2 + .06, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 - .02, p.yaw + 1.2 + (S.turnBoat || 0), 0, true, .62); }
+  if (S.boat) { const p = S.boat, [a, b] = p.hands; P.leafCup((a[0] + b[0]) / 2 + .06, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 - .02, p.yaw + 1.2 + (S.turnBoat || 0), 0, true, .55); }
 }
 export function over(S, t) {
   if (LOOK.art && LOOK.art.beyond) { if (!lip) for (lip = 6; lip < 9 && inside(mid(lip), lip); lip += .05); for (let n = 0; n < 24; n++) for (let h = LOW; h < 2.9; h += .07) { const x = mid(lip) - .8 + n * .07, v = noise((n >> 1) * .8, h * 2.4 - t * 3.2) + (n < 2 || n > 21 ? -.12 : 0); if (v > .24 + h * .07) FX.mote(x + h * R.SINK, lip + h * R.SINK + .02, .05, TONES[v > .74 ? 3 : v > .5 ? 2 : 1], .9); } } // where the painted floor ends, the stream goes over it

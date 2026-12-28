@@ -15,11 +15,11 @@ export const LINES = {
   edge: [['Vinay', 'That edge…'], ['Vinay', 'I’ve seen it before.']],
   putAway: [['Vinay', 'I’ll leave it on the table for now.']],
   compared: [['Vinay', 'That’s the old well.', 'torn'], ['Vinay', 'And this is where I’m standing.', 'torn'], ['Vinay', 'But there’s a channel between them.', 'torn'], ['Vinay', 'Why isn’t it on the survey?', 'survey']],
-  boat: [['Vinay', 'That’s Kavya’s boat.', '', 'surprised']],
-  recall: [['Vinay', 'Blue receipt. Her star in the corner. And that fold’s mine.', 'blueboat']], // only for journeys that began before he folded it on screen
-  stranger: [['Stranger', 'You folded it badly.', '', 'happy']],
+  boat: [['Vinay', 'That’s my leaf cup.', '', 'surprised']],
+  recall: [['Vinay', 'Red thread. And that crooked stitch is mine.', 'blueboat']], // only for journeys that began before he stitched it on screen
+  stranger: [['Stranger', 'You stitched it badly.', '', 'happy']],
   // the conversation that opens Chapter III, in the pieces it is played in
-  again: [['Stranger', 'Oh, you’re back. It’s still badly folded.', '', 'happy']], // only for whoever comes back to her after closing the game
+  again: [['Stranger', 'Oh, you’re back. It’s still badly stitched.', '', 'happy']], // only for whoever comes back to her after closing the game
   named: [['Nerali', 'There you are.', '', 'happy']], // the same, if he already has her name
   taught: [['Vinay', 'My grandfather taught me.'], ['Stranger', 'I told him too.', '', 'happy'], ['Vinay', 'You know my grandfather?', '', 'surprised'], ['Stranger', 'Does he still carry that ridiculous little compass?', '', 'happy'], ['Vinay', 'Where is he?']],
   found: [['Stranger', 'Where did you find that?', '', 'surprised'], ['Vinay', 'Under the door.'], ['Stranger', 'He could have used a stone.'], ['Vinay', 'That’s what I used.']],
@@ -31,7 +31,7 @@ export const LINES = {
 // the diary, laid open on the table
 export const PAGES = {
   page: 'Drag the page, or move it with the arrow keys. Turn it with the buttons, the mouse wheel, or Q and E.',
-  map: 'Now the survey from the puzzle box. Two drawings of the same place. What changed? Line up the well, the fork, the three cuts.',
+  map: 'Now the survey from Thatha’s box. Two drawings of the same place. What changed? Line up the well, the fork, the three cuts.',
   marks: ['', 'One mark meets.', 'Two marks meet.', 'All three meet.'],
   joined: 'It fits. The pencil goes straight across the tear.',
   same: 'The survey says solid rock. Thatha drew a channel straight through it.',

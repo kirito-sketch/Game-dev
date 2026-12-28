@@ -4,6 +4,10 @@ A small isometric pixel-art adventure for the browser. The visual benchmark is [
 
 Arun owns creative approval. ChatGPT works as game director, writer and story collaborator. Claude builds and tests.
 
+## Current narrative · Upstream 02
+
+Read docs/STORY.md, docs/OPENING.md, docs/UPSTREAM.md, docs/PRODUCTION.md and checkpoint 22 before story or layout work. These govern new design. Older reviews, recorded scripts, code maps and tests describe the prior build. Preserve release safeguards, existing work and edition rules. The design handoff does not authorise deployment. `docs/MIGRATION.md` is the plan for getting there. Chapter I is rebuilt on `development` (`docs/CHAPTER-ONE.md`) and waits for Arun's approval to release; the later chapters are as they were, with the leaf cup in place of the paper boat. The rules below still describe the campaign as built. Where they differ from Upstream 02 (the dry country, for one), the plan says what changes.
+
 ## Direction, approved December 2026
 
 The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-threejs-brief.md`, `docs/RENDERING.md`, `docs/CLAUDE-START.md`, the `koneru-rendering` skill and `assets/crossing/` are kept for history only. Do not build from them, and do not return to Three.js, GLB models, rigs, shaders or a free camera without Arun's explicit approval.
@@ -16,8 +20,8 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Desktop only for now. Keep what exists for phones and tablets working, but do not extend it.
 - Illustrated is the look of the game, and what a new player gets, since Arun asked for it on the live site on 26 December 2026 (`FIRST` in `src/presentation/art-style.js`). Classic is one key or one menu choice away and stays exactly as it is: do not begin redesigning its characters until Arun asks. Read `docs/ART-DIRECTION.md`.
 - There are two editions of one game. **Classic** is drawn wholly in code and stays as it is. **Illustrated** is painted, and only it may use pictures, all of them in `assets/illustrated/`. Both come from the same renderer, with one world, one save, one set of colliders and puzzles. An edition never has rules of its own. No pixel filter over 3D. Read `docs/illustrated/ARCHITECTURE.md` before touching either.
-- Never pass Classic off as Illustrated: a place whose pictures did not come says so. All eighteen are painted and live. The title and the films are still drawn as in Classic. Do not invent missing final artwork; add it to `tools/inventory.mjs`. A Classic player downloads nothing of the other edition.
-- In the Illustrated Edition Vinay is the approved picture itself, pixel for pixel and at its own height (25 x 64). Never recolour, rescale or outline him. He walks in painted frames, with the head of that picture; all his other movement takes the picture apart.
+- Never pass Classic off as Illustrated: a place whose pictures did not come says so. Every place is painted. Chapter I's four painted places have no Classic drawing: a Classic player sees them painted, and is told so once each visit. The title and the films are still drawn as in Classic. Do not invent missing final artwork; add it to `tools/inventory.mjs`. A Classic player downloads nothing of the other edition.
+- In the Illustrated Edition Vinay is the approved picture itself, pixel for pixel and at its own height (25 x 64). Never recolour, rescale or outline him. The new painted places are the one exception, approved on 28 December 2026: there he is ChatGPT's own painting of him at 94 pixels (`docs/illustrated/waterfall-pack/people/`), accepted as it is. He walks in painted frames, with the head of that picture; all his other movement takes the picture apart.
 - The camera angle is fixed. It follows Vinay with a wide dead zone, and does nothing while he moves inside it. With Reduced Motion on it never scrolls: it keeps still, and one framing melts into the next. No rotation, no zoom. The world is drawn on whole pixels and the finished picture is slid by the rest, so it glides. Vinay and the bus are drawn on surfaces of their own (`R.ride`) and laid over at their exact place, so nothing trembles. The opening film alone is framed closer, with one size of pixel throughout.
 - Play and the title are drawn in the look Arun approved on 26 December 2026: broad colour areas, detail in few places, no dither, light that leads to what matters, Vinay clearest of all. The films keep the older look, to the pixel. Never let one leak into the other: a place is built in the look it belongs to (`R.wearing`), and anything kept between frames must depend on the look.
 - What is seen first, in this order: Vinay, things he can use, whoever is speaking or going with him, water that matters, the way, buildings, plants, distance. A new place is checked in grayscale and beside its neighbours. Never reach it with a dark sheet over everything.
@@ -34,12 +38,12 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 - Help goes from the place, to what is seen, to what to try, to a mark, one step at a time. Never time a puzzle out. Show Hints off means none of it, anywhere.
 - Dev is liked and trusted. No music, expression or label that gives him away.
 - Interface: title menu, objective, contextual prompt, one small hint at a time, dialogue, journal once the diary is found, pause, settings. Every visible control works.
-- Sound is made in code, from sources that are CC0, MIT, Apache 2.0 or Unlicense only. Every third-party thing goes in `CREDITS.md`. Never use Arun's local sound package or Pixel Plays' music. Spoken lines only for the films and Raghava's remembered words.
+- Sound is made in code, from sources that are CC0, MIT, Apache 2.0 or Unlicense only. Every third-party thing goes in `CREDITS.md`. The one music file is the village morning tune, made for the game. Never use Arun's local sound package or Pixel Plays' music. Spoken lines only for the films and Raghava's remembered words.
 - Stop for Arun's review at the end of each milestone. Tests never count as visual approval.
 
 ## Story
 
-`docs/STORY.md` is the full draft with ending spoilers, `docs/OPENING.md` the opening beats. Raghava's death is learned only in the final confrontation. Never hint at it in dialogue, saves, comments shipped to the browser, menus or file names in the runtime. Living characters speak of him in the present tense.
+`docs/STORY.md` is the current story with ending spoilers, `docs/OPENING.md` the opening beats. Raghava's death is learned only in the final confrontation. Never hint at it in dialogue, saves, comments shipped to the browser, menus or file names in the runtime. Living characters speak of him in the present tense.
 
 ## Map of the code
 
@@ -47,8 +51,8 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 |---|---|
 | `src/main.js` | Title, opening and play; the list of scenes; going between them; walking and interacting; menus |
 | `src/stage.js` | A place: baked sections, sorted objects, trees, grass. Every place is made with it |
-| `src/scenes/velaneri.js`, `velaneri-story.js` | The village, and what happens there |
-| `src/scenes/house.js`, `house-story.js` | Grandfather's House, and what happens there |
+| `src/scenes/velaneri.js`, `velaneri-story.js` | The village of the released Chapter I. Chapter VI still stands in it |
+| `src/scenes/house.js`, `house-story.js` | Grandfather's House, and what happened there in the released Chapter I |
 | `src/scenes/arrival.js` | The bus and the birds |
 | `src/title.js` | The stepped tank at sunset |
 | `src/scenes/field.js`, `fork.js`, `valley.js`, each with a `-story.js` | Chapter II: Suri's field at night, the fork in the hill, the hidden river |
@@ -85,6 +89,12 @@ The earlier Three.js forest benchmark is discontinued. `docs/archive/CLAUDE-thre
 | `src/look/index.js` | Which look the title, play and the films wear, by day and by night; the melt used for Reduced Motion |
 | `src/look/paint.js`, `light.js`, `people.js` | How trees, rock, tiles, water and ground are painted; the light each place stands in; clearer people |
 | `src/look/cameras.js`, `mixes.js` | How the view follows; how often music is heard and how much room sounds leave each other |
+| `src/rooms/` | Chapter I's painted places: `room.js` (a picture he walks in, with its masks), `places.js` (the four), `stories.js` (what happens), `tale.js`, `water.js`, `cup.js`. Pictures in `assets/illustrated/chapter-one/`, cut by `tools/rooms.py`. See `docs/CHAPTER-ONE.md` |
+| `src/data/chapter-one.js`, `evening-dialogue.js` | Every word of Chapter I |
+| `src/film/homecoming.js`, `src/scenes/landing.js` | The opening film, and the approved landing |
+| `src/scenes/evening-story.js` | The evening in Grandfather's House, up to Suri |
+| `src/released.js` | Chapter I as released in December 2026: `/?released&test`, and `#visualreview`. Most older tests play it |
+| `tools/art-test/` | The first painted place on trial, on its own page and apart from the game: serve, then open `/tools/art-test/`. What it found is in `docs/illustrated/waterfall-pack/REVIEW.md` |
 | `src/review/`, `src/data/review.js` | `#visualreview`: Velaneri and the Hidden Valley, every change on its own switch, beside how it was released. Fetched only when asked for, own save. See `docs/VISUAL-REVIEW.md` |
 | `src/save.js` | The journey, settings, and carrying over first-build saves |
 | `src/renderer.js` | Projection, depth, ramps, dither, shadows, outlines, cached layers, lamplight, dissolves |
@@ -120,6 +130,7 @@ A film's words and times live only in `src/data/opening.js`, `story.js` and `end
 ```bash
 node tools/serve.mjs
 node tests/run.mjs            # or a word from a test's name; PART=1/3 PORT=5301 runs a third
+node tests/run.mjs "chapter one"   # the present Chapter I; "new film" for its film and landing
 node tests/run.mjs player     # only the pretend players, in tests/player.mjs; tests/walk.mjs plays the whole game
 node tests/perf.mjs
 node tools/bundle.mjs           # with --review: #visualreview in one file
@@ -128,6 +139,7 @@ node tools/cues.mjs
 node tools/thumbnails.mjs     # the two pictures in the art style choice, after either valley changes
 python3 tools/steps.py assets/illustrated/incoming/<strip>.png vinay-se   # cuts a painted walk for #steps, and measures it
 python3 -B tools/art.py             # cuts the packs from the paintings in docs/illustrated/art-pack-01 (or name one pack)
+python3 -B tools/rooms.py            # cuts Chapter I's places from the paintings in docs/illustrated
 python3 -B tools/art-report.py      # what is used, what is not and why, what is missing
 node tools/inventory.mjs      # the list of pictures still to be painted
 python3 tools/font.py

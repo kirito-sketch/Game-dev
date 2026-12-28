@@ -76,7 +76,7 @@ export function makeStage({ lit = null, clumped = false, rect, ground, place, cl
   R.into(surface); inSeason(season, () => { place(stage); if (LOOK.art && LOOK.art.dress) LOOK.art.dress(stage); });
   return stage;
 }
-export const heroAt = p => { const q = R.project(p.x, p.y, 1.3); return { sx: q.sx, sy: q.sy, d: q.d + .3 }; };
+export const heroAt = p => { const q = R.project(p.x, p.y, 1.3 + (p.low || 0)); return { sx: q.sx, sy: q.sy, d: q.d + .3 }; };
 export const visible = (x, y, up = 30, wide = 26) => { const p = R.project(x, y, 0); return R.inView(p.sx - wide * R.FINE, p.sy - up * R.FINE, p.sx + wide * R.FINE, p.sy + 14 * R.FINE); };
 // leaves in front of someone who matters part in a dithered window round them. heroes: [{ sx, sy, d }]
 function drawFoliage(q, t, heroes) {

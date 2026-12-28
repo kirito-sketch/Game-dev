@@ -10,7 +10,7 @@ How KONERU sounds, scene by scene, and how it is made. Status words: **built** i
 
 ## Voices
 
-Everyone talks in small notes, one for each syllable. Same letter, same pitch, so a person is recognisable. Settings: `src/sound/voices.js`. **Built.**
+Until 28 December 2026 everyone talked in small notes, one for each syllable. Arun asked for them to go, so words now appear in silence, at each person's own pace (`src/sound/voices.js`). The spoken lines are unchanged.
 
 | Who | Note | Letters a second | Wander, semitones |
 |---|---|---|---|

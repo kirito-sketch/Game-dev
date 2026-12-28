@@ -113,6 +113,7 @@ export const EFFECTS = {
 };
 // what each announced moment sounds like. A function may choose by its detail; an array plays together
 export const CUES = {
+  put: 'pots', gush: 'gush', boat: 'boat', scrape: 'scrape', 'stone-tap': 'stone-tap',
   'drip': 'drip',
   footstep: d => 'step-' + (d.surface || 'earth'), interact: 'interact',
   'ui-move': 'ui-move', 'ui-press': 'ui-press', 'ui-back': 'ui-back', 'ui-toggle': on => on ? 'ui-on' : 'ui-off', next: 'ui-next', pause: 'ui-pause', journal: 'page', goal: 'goal', start: 'start',
@@ -129,4 +130,4 @@ export const CUES = {
 // moments that are a phrase of music rather than a noise
 export const PHRASES = { clue: 'found', 'box-open': 'opened', chapter: 'chapter', end: 'arrived' };
 // moments with nothing of their own to hear: words have voices, and a new shot changes the place around it instead
-export const SILENT = ['line', 'typed', 'subtitle', 'shot', 'talk', 'bus-gone', 'voice-stop'];
+export const SILENT = ['line', 'subtitle', 'shot', 'talk', 'bus-gone', 'voice-stop'];

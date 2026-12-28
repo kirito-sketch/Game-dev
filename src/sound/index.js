@@ -4,13 +4,13 @@ import { LOOK } from '../look.js';
 import { settings, saveSettings } from '../save.js';
 import { EFFECTS, CUES, PHRASES, SILENT } from './effects.js';
 import { PLACES, SHOTS, FILM_CUES } from './places.js';
-import { VOICES, PLAIN, MOODS, SPOKEN } from './voices.js';
+import { SPOKEN } from './voices.js';
 import { KNOCKS, ASKING } from '../data/opening.js';
 import * as E from './engine.js';
 
-const FILMS = { opening: [...FILM_CUES.opening, ...KNOCKS.map((t, k) => [t, k < 3 ? 'pipe' : 'pipe-far']), ...ASKING.map(t => [t, 'stone-knock'])], folklore: FILM_CUES.folklore, ending: FILM_CUES.ending };
-const NEXT = { title: 'childhood', velaneri: 'house', dusk: 'night', house: 'village', evening: 'night', field: 'hill', fork: 'river', valley: null };
-const ear = { x: 0, y: 0 }; let spokenLine = false, here = null, lifeAt = {}, filmAt = 0, filmWas = null, clock = 0;
+const FILMS = { waterfall: [], opening: [...FILM_CUES.opening, ...KNOCKS.map((t, k) => [t, k < 3 ? 'pipe' : 'pipe-far']), ...ASKING.map(t => [t, 'stone-knock'])], folklore: FILM_CUES.folklore, ending: FILM_CUES.ending };
+const NEXT = { title: 'morning', courtyard: 'house', channel: 'morning', velaneri: 'house', dusk: 'night', house: 'village', evening: 'night', field: 'hill', fork: 'river', valley: null };
+const ear = { x: 0, y: 0 }; let here = null, lifeAt = {}, filmAt = 0, filmWas = null, clock = 0;
 export const sound = { ...E, FILMS, get on() { return !!E.state.ctx; } };
 
 /* ---------- what happens ---------- */
@@ -19,8 +19,7 @@ function placed(d) { if (!d || !Array.isArray(d.at)) return {}; const dx = d.at[
 function heard(name, d) {
   if (name === 'subtitle') return E.speak(d);
   if (name === 'voice-stop') return E.hushVoice();
-  if (name === 'line') { const id = d.extra === 'memory' && SPOKEN[d.text]; spokenLine = !!id; return id ? E.speak(id) : E.hushVoice(); }
-  if (name === 'typed') return syllable(d);
+  if (name === 'line') { const id = d.extra === 'memory' && SPOKEN[d.text]; return id ? E.speak(id) : E.hushVoice(); }
   if (PHRASES[name]) return E.phrase(PHRASES[name]);
   if (SILENT.includes(name)) return;
   const c = CUES[name]; if (!c) { E.state.failed.push(name); return; }
@@ -30,19 +29,12 @@ function heard(name, d) {
   E.play(to, how);
 }
 onCue(heard);
-// one small note for each syllable. The same letter always has the same pitch, and the end of the line rises or falls with its mood
-const TUNE = { a: 0, e: 2, i: 4, o: -2, u: -3, y: 3 };
-function syllable({ who, letter, through, mood }) {
-  if (spokenLine || LOOK.mix && LOOK.mix.skip(through)) return; const v = VOICES[who] || PLAIN, m = MOODS[mood] || MOODS.plain, turn = through > .72 ? (through - .72) / .28 : 0;
-  E.blip(VOICES[who] ? who : '', m.up + (TUNE[letter] || 0) / 4 * v.wander * m.wander + turn * m.end * .7 + (Math.random() - .5) * .5, m.loud * (LOOK.mix ? LOOK.mix.blips : 1));
-}
-
 /* ---------- where we are ---------- */
 const near = (d, r) => 1 / (1 + (d / r) ** 2);
 function where(g) {
   if (g.mode === 'title') return { key: 'title', ...PLACES.title };
   if (g.mode === 'film') { const old = g.film.reel.name === 'folklore', id = g.film.shot; return { key: 'film', film: true, ...(SHOTS[old && id === 'rise' ? 'rise-old' : id] || SHOTS.lane) }; }
-  const S = g.S, key = g.scene === 'velaneri' && S.dusk > .5 ? 'dusk' : g.scene === 'house' && S.evening ? 'evening' : g.scene, p = PLACES[key], beds = { ...p.beds }; let layer = 0;
+  const S = g.S, key = g.scene === 'velaneri' && S.dusk > .5 ? 'dusk' : g.scene === 'house' && S.evening ? 'evening' : g.scene === 'channel' && S.tune ? 'channel-runs' : g.scene, p = PLACES[key], beds = { ...p.beds }; let layer = 0;
   if (g.scene === 'velaneri') {
     const wet = S.step === 'under' && S.view.water.main.flow === 0 ? 0 : 1, dx = Math.max(0, 1 - ear.x, ear.x - 10); beds.stream = wet * near(Math.hypot(dx, ear.y - 6.2), 3) * .9;
     layer = S.step !== 'boat' && S.step !== 'under' ? 1 : 0;

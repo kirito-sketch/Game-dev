@@ -7,11 +7,13 @@ export const ART_STYLE = {
   key: 'Press G to switch while you play.',
   partly: 'Every place you walk through is painted. The title and the short films stay Classic.',
   here: 'This place isn’t painted yet, so it’s shown in Classic for now.',
+  only: 'Chapter I outdoors is painted, and has no Classic version yet.',
   loading: 'Getting the paintings ready…',
   failed: 'The paintings didn’t load, so this is Classic for now. Choose Illustrated to try again.',
 };
 // shown for a moment at the top of the screen
 export const NOTICES = {
+  only: 'This place is painted in both editions.',
   classic: 'Classic Edition', illustrated: 'Illustrated Edition', loading: 'Illustrated Edition is loading',
   elsewhere: 'Classic Edition for now. This place isn’t painted yet.',
   failed: 'Classic Edition for now. The paintings didn’t load.',
