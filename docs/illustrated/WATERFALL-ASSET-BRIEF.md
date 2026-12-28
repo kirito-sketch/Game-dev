@@ -1,5 +1,7 @@
 # Art brief · walking inside the painted places
 
+> **Figure size under review, 28 December 2026.** 64 px is too small beside a door of 100. See the first section of `waterfall-pack/REVIEW.md`, which proposes 86. Paint no more people at 64 for these places until Arun decides.
+
 For ChatGPT, 28 December 2026. **Specification only. Nothing here is built.** Contains story spoilers.
 
 Arun decided: Vinay walks inside the painted environments. The film and `docs/illustrated/koneru-opening/` set the look, not the older village. The quiet waterfall story is approved. Building waits for this art and for Arun.

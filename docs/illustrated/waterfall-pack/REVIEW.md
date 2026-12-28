@@ -2,6 +2,19 @@
 
 28 December 2026. Tried in `tools/art-test/` with every supplied picture exactly as it came. Coordinates are in the 1280 x 720 picture, from the top left.
 
+## First: Vinay is too small for the house
+
+Arun saw it on 28 December 2026, and it is so. The fault is in our brief, which asked for doors 100 px high beside a figure of 64. The door opening is about 97 px, so at 64 his chin is level with the knob and each step is as high as his shin. Everything in the painting agrees with a man of **86 px**. The house needs no repainting.
+
+Proposed, and waiting for Arun: paint Vinay again for these places, the same person at 86 px, from the approved picture.
+
+- Cell 88 x 120, feet at (44,110), standing height 86 to the top of his hair.
+- 56 px of travel to a cycle, 7 to a frame.
+- Other adults 80 to 92 px. Doors, steps and seats stay as painted.
+- Hard pixels of the same size as the background's. Not the 64 px picture enlarged.
+
+The test now shows him at 86 by enlarging the supplied picture. It is a stand-in for judging size only, and his pixels are uneven. A button puts him back to 64.
+
 ## Must fix
 
 1. **Six base lines are too low.** Vinay stands in front and is drawn behind. Change them in `layers.json`; no repainting. Tried at the spots that failed, and all are cured except the banana's cut (2).
@@ -25,8 +38,8 @@
 ## Vinay
 
 8. **His trousers and boots change colour when he stops.** Walking they average (44,32,37) and standing (53,36,36), and the loose folds become smooth narrow legs. Use the standing colours and shape in the eight walking frames.
-9. **The arms open too wide** in frames 1 and 2, straight out on both sides. Bend the elbows and bring the hands in by 4 to 6 px.
-10. **Two walks are missing:** towards us and away from us, 8 frames each and one standing, same cell. The steps and the upper path need them. For now the test uses the older south-east and north-west walks.
+9. **The arms open too wide** in frames 1 and 2, straight out on both sides. Bend the elbows and bring the hands in.
+10. **Two walks are missing:** towards us and away from us, 8 frames each and one standing, same cell as the new walk. The steps and the upper path need them. For now the test uses the older south-east and north-west walks.
 
 ## Needs an eye
 
@@ -36,7 +49,7 @@
 ## Passed
 
 - Sizes, cells, hard edges and mask colours are as the brief asked. All walkable ground is joined, and all six points in the README are on it.
-- The standing figure is the approved picture, pixel for pixel, and so is the head in all eight frames. He is the right size beside the door, the steps and the pillars.
-- The planted foot does not slide at 40 px a cycle, in either direction. Mirroring works, satchel included.
+- The standing figure is the approved picture, pixel for pixel, and so is the head in all eight frames.
+- The planted foot does not slide at 40 px a cycle, at 64 px high, in either direction. Mirroring works, satchel included.
 - The four heights on the steps match the painting. He goes up, along the verandah, behind the pillars and down again.
 - 18 clicked routes all arrive. 400 random moves with the keys never left the ground or trapped him.
