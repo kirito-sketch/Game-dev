@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KONERU courtyard art test</title>
+<meta name="claude:search" content="A walkable test of one painted courtyard for a pixel-art game: a tiled house with a verandah and steps, a dry stone pool and a forest path. The player walks with the keyboard or by clicking, and can show the walking mask and the depth lines.">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #091a1c; color: #f6ead0; font: 15px/1.4 system-ui, sans-serif; }
+canvas { position: absolute; top: 0; image-rendering: pixelated; outline: none; cursor: pointer; }
+#bar { position: fixed; left: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+#bar button { font: inherit; color: inherit; background: rgba(20, 16, 26, .82); border: 1px solid #6b5a4a; border-radius: 4px; min-height: 36px; padding: 4px 12px; cursor: pointer; }
+#bar button[aria-pressed="true"] { background: #f0c454; color: #241a26; } #bar button:focus-visible { outline: 2px solid #fff; }
+#note { position: fixed; left: 12px; bottom: 12px; margin: 0; padding: 6px 12px; background: rgba(20, 16, 26, .82); border-radius: 4px; }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="The courtyard. Walk with W A S D or the arrow keys, or click where to go."></canvas>
+<div id="bar"></div>
+<p id="note">Loading the pictures</p>
+<script type="module" src="room.js"></script>
+</body>
+</html>

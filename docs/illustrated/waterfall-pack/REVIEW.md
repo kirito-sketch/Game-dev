@@ -1,0 +1,42 @@
+# Art check 01 in play: corrections for ChatGPT
+
+28 December 2026. Tried in `tools/art-test/` with every supplied picture exactly as it came. Coordinates are in the 1280 x 720 picture, from the top left.
+
+## Must fix
+
+1. **Six base lines are too low.** Vinay stands in front and is drawn behind. Change them in `layers.json`; no repainting. Tried at the spots that failed, and all are cured except the banana's cut (2).
+
+   | Layer | Now | Should be | What happens now |
+   |---|---|---|---|
+   | rim-front-1 | 553 | 543 | The pool rim covers him to the chest |
+   | rim-front-2 | 578 | 565 | Only his head and boots show |
+   | rim-front-3 | 599 | 589 | The rim cuts into his legs |
+   | verandah-east-1 | 406 | 390 | The wall cuts him in half |
+   | verandah-east-2 | 383 | 358 | The same at the corner by the path |
+   | banana-2 | 334 | 267 | Flowers and shrubs hide his head on the path |
+
+2. **banana-2 is cut as a block.** It takes the shrubs and flowers behind the plant with it. Cut only the leaves and stem.
+3. **The pillar tops sit on top of the roof tiles.** They should go up under the eave. Trim post-244, post-455 and post-600 to the roof line, or send the roof edge as one more layer above them.
+4. **Pale grey-green specks** are left between the leaves in branch, leaves-left and leaves-right, from the old backdrop. Clear them.
+5. **The way out at the top is too high.** With his feet at (1005,14) his head and body are outside the picture. Bring the green down to about y 80.
+6. **The path at the lower right stops at nothing.** The mask ends at x 955 and the painted earth goes on to about x 1060. Close the path with a root, stones or plants, or tell us it leads somewhere.
+7. **The upper path mask lies over plants** on its left side, about 10 to 20 px, from y 20 to 170. Bring it in to the edge of the earth.
+
+## Vinay
+
+8. **His trousers and boots change colour when he stops.** Walking they average (44,32,37) and standing (53,36,36), and the loose folds become smooth narrow legs. Use the standing colours and shape in the eight walking frames.
+9. **The arms open too wide** in frames 1 and 2, straight out on both sides. Bend the elbows and bring the hands in by 4 to 6 px.
+10. **Two walks are missing:** towards us and away from us, 8 frames each and one standing, same cell. The steps and the upper path need them. For now the test uses the older south-east and north-west walks.
+
+## Needs an eye
+
+11. The shadow colour suggested for sun turns khaki on the yellow patches. A warmer brown may sit better.
+12. His shirt is close to the colour of the sunlit earth. Do not change him. Quieter light patches along the main route would help him stand out.
+
+## Passed
+
+- Sizes, cells, hard edges and mask colours are as the brief asked. All walkable ground is joined, and all six points in the README are on it.
+- The standing figure is the approved picture, pixel for pixel, and so is the head in all eight frames. He is the right size beside the door, the steps and the pillars.
+- The planted foot does not slide at 40 px a cycle, in either direction. Mirroring works, satchel included.
+- The four heights on the steps match the painting. He goes up, along the verandah, behind the pillars and down again.
+- 18 clicked routes all arrive. 400 random moves with the keys never left the ground or trapped him.
