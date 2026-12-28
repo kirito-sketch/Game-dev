@@ -141,23 +141,27 @@ Bus stop  --right-->  Village lane  --right-->  House and waterfall  --up, behin
 
 Where Vinay lands, on the big canvas: feet at (650, 481).
 
-## 10. What the boat was holding up
+## 10. What takes the place of the boat
 
-Kavya's blue receipt boat leaves the opening. Nothing in the campaign on the live site changes yet. When the new opening joins the rest, these need an answer:
+**Arun decided on 28 December 2026: the paper boat is replaced, all through the story.** The campaign on the live site keeps it until the new opening joins the rest.
 
-| Where | What depends on it |
-|---|---|
-| I, house | The diary page draws a boat. "First the boat. Then the fork. Then check my work." One of three box discs is a boat (the discs already go in `MIGRATION.md`) |
-| I, journal and saves | Clue `boat`, step `boat`. Older saves must still open |
-| II, field | Kavya: "Our boat turned up in the drain again." Vinay quotes the diary line |
-| II, cave | Meeting the stranger: the boat in her hands, Kavya's star, his crooked fold. **The heaviest one** |
-| III, pool | A boat shows which way the water goes. She stays with it |
-| V, court | The carved woman is mending a boat. **This is how he recognises her** |
-| VI | Her goodbye ("Bring a boat"), the boat freed in the meadow, boats on the village channel, the last pictures |
+The new thing must be: made by Vinay with a fault only he makes, able to float, small enough for one hand, and something a person could have made four hundred years ago, because it is also carved in stone.
 
-Together they need one small thing that Vinay made, that floats, that proves the water is joined, and that she can hold in Chapter II and mend in stone in Chapter V.
+**Proposed, for Arun and ChatGPT to settle: a stitched leaf cup.** Leaves pinned into a bowl with slivers of stick, as people make for food. Thatha taught him, and Vinay's last stitch is always crooked. It comes out of the same leaves he clears from the channel, it needs no paper or receipt, and it belongs beside old water better than paper does. It is an everyday thing, not a sacred one.
 
-**Suggestion:** take the boat out of the puzzle, not out of the story. Late in Chapter I, away from the waterfall, Kavya and Vinay fold one and lose it in the living stream. Everything after that stands, and only the diary line needs new words. The other way is a new object in all seven places.
+| Where | With the boat, as built | With the leaf cup, proposed |
+|---|---|---|
+| I, opening | Folded from a receipt, floated on the trickle | Pinned from the cleared leaves, set on the trickle, carried off before the water dies |
+| I, house | Diary: "First the boat. Then the fork. Then check my work." | The page draws a leaf cup. The line needs new words. The disc is already going |
+| II, field | "Our boat turned up in the drain again." Vinay quotes the diary | Kavya saw the cup in the drain. The quote follows the new line |
+| II, cave | The stranger holds it: Kavya's star, his crooked fold | She holds the cup. Its crooked stitch, and a twist of Kavya's red thread, tell him whose it is |
+| III, pool | It shows which way the water goes. She stays with it | The same |
+| V, court | The carved woman mends a boat. He recognises her | She mends a leaf cup, one foot over the other |
+| VI | "Bring a boat", the boat freed in the meadow, boats on the channel, the last pictures | "Bring a cup. Stitch it better than he does." The rest the same |
+
+For the code, later: older saves hold a clue and a step called `boat`. Those names stay inside, so that every journey still opens.
+
+**Art, only once the thing is agreed:** floating, 20 x 14, seen from above at the scene's angle, whole and torn. Held in one hand, 12 x 10. Close up in his hands, 320 x 180. The journal drawing, 56 x 36. The carved woman in Chapter V, repainted at her present 62 x 63.
 
 ## To deliver
 
@@ -168,4 +172,4 @@ Folders `bus-stop/`, `lane/`, `house/`, `channel/`, `people/`, `things/`, with f
 ## Two answers needed
 
 1. **Arun:** may the walk to the right be mirrored for the left? His bag would change sides, as in the mirrors already approved.
-2. **Arun and ChatGPT:** does the boat move to later in Chapter I, or does something else take its place?
+2. **Arun and ChatGPT:** is the leaf cup the right thing to take the boat's place?
