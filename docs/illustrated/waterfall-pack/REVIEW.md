@@ -1,6 +1,8 @@
 # Art check 02 in play
 
-28 December 2026, commit `7a2f5f7`. Tried in `tools/art-test/` with every picture and every number as supplied: no enlargement and no depth corrections of our own. Waiting for Arun.
+28 December 2026, commit `7a2f5f7`. Tried in `tools/art-test/` with every picture and every number as supplied: no enlargement and no depth corrections of our own.
+
+**Arun accepted the courtyard and Vinay as they are on 28 December 2026.** The notes on Vinay below are kept for the record. They ask for nothing, unless he raises them again.
 
 ## The courtyard: ready
 
@@ -9,7 +11,7 @@
 - Both ways out work. At the channel his whole figure stays in the picture. He comes back in at (72,552) and (995,131).
 - 18 clicked routes arrive, and 300 random moves never left the ground.
 
-## Vinay: not ready
+## Vinay: accepted, with these known
 
 1. **Side walk, the satchel.** In frames 1, 2, 4, 5, 6 and 8 it turns into a flat brown block with no flap or buckle. The standing picture has it right.
 2. **Side walk, the far arm.** In frames 1, 2 and 8 it is a dark spike without a hand.
