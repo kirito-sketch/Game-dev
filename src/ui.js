@@ -22,16 +22,15 @@ function show() {
   if (!ui.picture.hidden && !lookingClose()) drawPicture(ui.picture, extra); else ui.picture.hidden = true;
   clock = 1.5 + text.length * .045;
   cue('line', { who, text, extra });
-  mood = moodOf(text, said); const v = VOICES[who] || PLAIN; pace = v.pace * MOODS[mood].pace * (extra === 'memory' && SPOKEN[text] ? .5 : 1); shown = 0; typing = true; since = 9; letters(calm.matches ? text.length : 0);
+  mood = moodOf(text, said); const v = VOICES[who] || PLAIN; pace = v.pace * MOODS[mood].pace * (extra === 'memory' && SPOKEN[text] ? .5 : 1); shown = 0; typing = true; letters(calm.matches ? text.length : 0);
 }
 // the words arrive at the speaker's own pace. All of them are in the page from the start, so nothing moves and nothing is read out in pieces
-let mood = 'plain', pace = 44, shown = 0, typing = false, since = 0;
+let mood = 'plain', pace = 44, shown = 0, typing = false;
 const said = document.createElement('span'), rest = document.createElement('span'); rest.className = 'rest'; ui.line.append(said, rest);
 function letters(n) { const text = queue[0][1]; said.textContent = text.slice(0, n); rest.textContent = text.slice(n); ui.next.hidden = auto || n < text.length; }
 function type(dt) {
-  if (!typing) return; const text = queue[0][1], was = Math.floor(shown); since += dt;
+  if (!typing) return; const text = queue[0][1], was = Math.floor(shown);
   const pause = /[.,?!…]/.test(text[was - 1] || '') && text[was] === ' ' ? .22 : 1; shown = Math.min(text.length, shown + dt * pace * pause); const now = Math.floor(shown); if (now === was) return;
-  for (let k = was; k < now; k++) { const c = text[k].toLowerCase(); if (/[aeiouy]/.test(c) && !/[aeiouy]/i.test(text[k - 1] || '') && since > .062) { since = 0; cue('typed', { who: queue[0][0], letter: c, through: k / text.length, mood }); } }
   if (!calm.matches) letters(now); if (now >= text.length) typing = false;
 }
 // lines: [[speaker, text, extra?], ...]. With { auto: true } they pass by themselves and the player keeps moving

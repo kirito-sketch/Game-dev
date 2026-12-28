@@ -72,7 +72,7 @@ export function makeRoom(d) {
   function shadow(g, x, y, sun, wide = 1) { const ink = [19 + 53 * sun, 26 + 10 * sun, 40 - 10 * sun].map(Math.round), a = .22 + .11 * sun; for (const [rx, ry, v] of [[22 * wide, 7, .5], [17 * wide, 5, .6]]) { g.fillStyle = `rgba(${ink},${a * v})`; for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - (j / (ry + .5)) ** 2)); g.fillRect(x - w, y - 1 + j, w * 2, 1); } } }
   function drawHim(g, p) {
     const [px, py] = spot(p.x, p.y), x = Math.round(px), y = Math.round(py); pose.sun += (bright(x, y) - pose.sun) * .12; shadow(g, x, y, pose.sun);
-    const k = pose.dir === 'side' ? 0 : pose.dir === 'down' ? 2 : 4, act = pose.act >= 0, pic = act ? him[6] : him[k + (pose.moving ? 0 : 1)], n = act ? pose.act : pose.moving ? Math.floor(pose.gone / CYCLE * 8) % 8 : 0, flip = !act && pose.dir === 'side' && pose.left;
+    const k = pose.dir === 'side' ? 0 : pose.dir === 'down' ? 2 : 4, act = pose.act >= 0, pic = act ? him[6] : him[k + (pose.moving ? 0 : 1)], n = act ? pose.act : pose.moving ? Math.floor(pose.gone / CYCLE * 8) % 8 : 0, flip = pose.dir === 'side' && pose.left;
     g.save(); g.translate(flip ? x + 1 : x, y); if (flip) g.scale(-1, 1); g.drawImage(pic, n * CELL[0], 0, ...CELL, -FOOT[0], -FOOT[1], ...CELL); g.restore(); // turned about his foot
   }
   function draw(g, S, t, player, people) {

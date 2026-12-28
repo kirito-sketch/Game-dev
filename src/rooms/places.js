@@ -9,6 +9,7 @@ import { calm } from '../calm.js';
 
 const beat = (t, n, fps = 9) => calm.matches ? 0 : Math.floor(t * fps) % n;
 const place = d => { const r = makeRoom(d); r.people = () => Object.fromEntries(Object.entries(d.people).map(([id, [look, x, y]]) => [id, newPerson(PEOPLE[look], ...pin(x, y), 0)])); return r; };
+const mirror = (g, img, x, y) => { g.save(); g.translate(x + img.width, y); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); };
 const put = (g, img, x, y, k = 1) => { if (k <= 0) return; g.globalAlpha = Math.min(1, k); g.drawImage(img, Math.round(x), Math.round(y)); g.globalAlpha = 1; };
 
 export const busstop = place({
@@ -36,15 +37,20 @@ export const along = (x, y) => Math.max(0, Math.min(1, ((1075 - Math.max(0, x)) 
 // where a cup goes: down the middle of the channel, from where he sets it
 const middle = new Map();
 export const course = x => { const img = channel.art.more['water-full'], s = sheet(img), k = Math.round(x / 8) * 8; if (!middle.has(k)) { let a = null, b = 0; for (let y = 160; y < 700; y += 2) if (s.at(Math.max(1, k), y)) { if (a === null) a = y; b = y; } middle.set(k, a === null ? null : (a + b) / 2); } return middle.get(k); };
+const DAM = .575; // how far down the leaves are
 export const channel = place({
   id: 'channel', entries: { house: [70, 694, 'right'] }, people: {}, ways: [{ on: x => x < 42, to: 'courtyard', entry: 'channel', mark: [34, 698] }],
-  more: ['water-low', 'water-full', 'wet-line', 'things/leaves-packed', 'things/leaves-half', 'things/leaves-bank', 'things/leaf-cup'], stone: () => false, turnBack: (x, y) => x > 960 ? 'bank' : null,
-  // S.reach: how far down the water has come. S.top: how far from the top it has gone again. S.block: 2 packed, 1 half, 0 clear
+  more: ['water-low', 'water-full', 'water-held', 'water-run', 'wet-line', 'things/leaves-packed', 'things/leaves-half', 'things/leaves-bank', 'things/leaf-cup'], stone: () => false, turnBack: (x, y) => x > 960 ? 'bank' : null,
+  // S.reach: how far down from the leaves the water has come. S.top: how far from the top it has sunk again. S.thin: what is left on the stone.
+  // S.block: 2 packed, 1 half, 0 clear. The leaves lie across the bed, in the slot by the path, and hold the water above them
   paint(g, S, t, m) {
-    g.drawImage(m['wet-line'], 0, 0); const full = m['water-full'], low = m['water-low'];
-    if (S.top <= 0) { g.drawImage(low, 0, 0); if (S.reach <= 0) glints(g, low, t, [-4, 2]); }
-    if (S.reach > 0) { flow(g, full, along, S.top, S.reach); glints(g, full, t, (x, y) => x > 720 && y > 368 ? [-3, 1] : [-26, 12], (x, y) => { const s = along(x, y); return s < S.reach - .03 && s > S.top + .04 ? 1 : 0; }); }
+    g.drawImage(m['wet-line'], 0, 0); if (S.thin > 0) { g.globalAlpha = S.thin; g.drawImage(m['water-low'], 0, 0); g.globalAlpha = 1; }
+    if (S.top < 1) {
+      if (S.top > 0) flow(g, m['water-full'], along, S.top * 1.6 - .6, 9, .6); else { g.drawImage(m['water-held'], 0, 0); if (S.reach > 0) flow(g, m['water-run'], along, 0, DAM - .04 + S.reach * (1.1 - DAM + .04)); }
+      const open = !S.block; glints(g, m['water-full'], t, (x, y) => x > 750 && y > 380 ? [-3, 1] : open ? [-26, 12] : [-4, 2], (x, y) => { const s = along(x, y); return (s < DAM || S.reach >= 1 || s < DAM + S.reach * .4) ? 1 - S.top : 0; });
+    }
     if (S.cup) { const bob = calm.matches ? 0 : Math.round(Math.sin(t * 3.1)); put(g, m['leaf-cup'], S.cup[0] - 10, S.cup[1] - 9 + bob); g.fillStyle = 'rgba(206,240,222,.45)'; g.fillRect(Math.round(S.cup[0]) - 9, Math.round(S.cup[1]) + 5, 18, 1); }
   },
-  things: (g, S, t, m) => [...(S.block === 2 ? [[490.5, () => put(g, m['leaves-packed'], 698, 448)]] : S.block === 1 ? [[490.5, () => put(g, m['leaves-half'], 708, 462)]] : []), ...(S.heap ? [[520, () => put(g, m['leaves-bank'], 732, 504)]] : [])],
+  things: (g, S, t, m) => [...(S.block ? [[516, () => { const p = m['leaves-packed'], h = m['leaves-half'];
+    put(g, p, 420, 434); if (S.block === 2) { mirror(g, p, 456, 450); put(g, h, 446, 466); put(g, p, 488, 464); mirror(g, h, 516, 488); } else mirror(g, h, 474, 460); }]] : []), ...(S.heap ? [[510, () => put(g, m['leaves-bank'], 686, 496)]] : [])],
 });

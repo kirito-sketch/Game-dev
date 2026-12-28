@@ -1,28 +1,28 @@
-// How each person's words sound when they are not spoken aloud: a small wooden or reedy note for each syllable.
-//   f pitch, shape 0 sine 1 triangle 2 saw 5 square, curve, r length, pace letters a second, wander how far the pitch moves, cut takes the edge off
+// How fast each person's words come. Nobody makes a sound for it: Arun asked for the small notes to go on 28 December 2026.
+//   pace: letters a second
 export const VOICES = {
-  'Vinay': { f: 196, shape: 1, curve: .8, r: .07, pace: 44, wander: 3 },
-  'Kavya': { f: 392, shape: 5, curve: .5, r: .05, pace: 54, wander: 5, cut: -1300 },
-  'Lakshmi Amma': { f: 262, shape: 1, curve: 1.2, r: .1, pace: 34, wander: 2.5 },
-  'Dev': { f: 165, shape: 0, curve: .8, r: .08, pace: 42, wander: 3.5 },
-  'Suri': { f: 131, shape: 2, curve: .8, r: .07, pace: 40, wander: 2, cut: -600 },
-  'Tea seller': { f: 220, shape: 5, curve: .7, r: .05, pace: 50, wander: 4, cut: -800 },
-  'Lali': { f: 494, shape: 1, curve: .7, r: .045, pace: 56, wander: 6 },
-  'Chinna': { f: 587, shape: 0, curve: .7, r: .045, pace: 60, wander: 7 },
-  'Thatha': { f: 123, shape: 1, curve: 1, r: .11, pace: 32, wander: 2 },
-  'Stranger': { f: 330, shape: 1, curve: .9, r: .08, pace: 38, wander: 3 }, 'Nerali': { f: 330, shape: 1, curve: .9, r: .08, pace: 38, wander: 3 }, // one person
-  'Workman': { f: 147, shape: 5, curve: .7, r: .06, pace: 46, wander: 2.5, cut: -700 },
-  'Basha': { f: 118, shape: 4, curve: .8, r: .07, pace: 50, wander: 3, cut: -500 },
-  'Watchman': { f: 104, shape: 5, curve: .6, r: .07, pace: 58, wander: 2, cut: -900 },
-  'Radio': { f: 128, shape: 2, curve: 1.2, r: .04, pace: 44, wander: 1.2, cut: -200 },
-  'Vinay, age eight': { f: 440, shape: 1, curve: .8, r: .05, pace: 50, wander: 5 },
+  'Vinay': { pace: 44 },
+  'Kavya': { pace: 54 },
+  'Lakshmi Amma': { pace: 34 },
+  'Dev': { pace: 42 },
+  'Suri': { pace: 40 },
+  'Tea seller': { pace: 50 },
+  'Lali': { pace: 56 },
+  'Chinna': { pace: 60 },
+  'Thatha': { pace: 32 },
+  'Stranger': { pace: 38 }, 'Nerali': { pace: 38 }, // one person
+  'Workman': { pace: 46 },
+  'Basha': { pace: 50 },
+  'Watchman': { pace: 58 },
+  'Radio': { pace: 44 },
+  'Vinay, age eight': { pace: 50 },
 };
-export const PLAIN = { f: 240, shape: 1, curve: 1, r: .06, pace: 46, wander: 3 };
-// a feeling changes how the same voice sounds: pitch in semitones, pace, loudness, and how far it wanders
+export const PLAIN = { pace: 46 };
+// a feeling changes how fast they come
 export const MOODS = {
-  plain: { up: 0, pace: 1, loud: 1, wander: 1, end: -2 }, asks: { up: 1, pace: 1, loud: 1, wander: 1.1, end: 5 },
-  happy: { up: 2, pace: 1.15, loud: 1.05, wander: 1.5, end: 3 }, sad: { up: -2, pace: .72, loud: .75, wander: .5, end: -4 },
-  surprised: { up: 4, pace: 1.25, loud: 1.15, wander: 1.7, end: 6 }, angry: { up: -1, pace: 1.1, loud: 1.3, wander: .6, end: -3 },
+  plain: { pace: 1 }, asks: { pace: 1 },
+  happy: { pace: 1.15 }, sad: { pace: .72 },
+  surprised: { pace: 1.25 }, angry: { pace: 1.1 },
 };
 // a line may name its mood in its fourth place; otherwise it is read from how the line ends
 export const moodOf = (text, said) => MOODS[said] ? said : /!["”’]?$/.test(text) ? 'surprised' : /\?["”’]?$/.test(text) ? 'asks' : /(…|\.\.\.)["”’]?$/.test(text) ? 'sad' : 'plain';

@@ -563,14 +563,14 @@ const tests = [
     const fs = require('node:fs'), root = new URL('../src/', import.meta.url).pathname, used = new Set();
     for (const f of fs.readdirSync(root, { recursive: true })) if (f.endsWith('.js')) for (const m of fs.readFileSync(root + f, 'utf8').matchAll(/cue\(([^,)]*)/g)) for (const q of m[1].matchAll(/'([a-z-]+)'/g)) used.add(q[1]);
     const p = await open(), r = await p.evaluate(async used => {
-      const { EFFECTS, CUES, PHRASES, SILENT } = await import('/src/sound/effects.js'), { PLACES, SHOTS, FILM_CUES, BEDS } = await import('/src/sound/places.js'), { SONGS: MADE, TUNES } = await import('/src/sound/music.js'), SONGS = { ...MADE, ...TUNES }, { VOICES } = await import('/src/sound/voices.js'), { SPEAKERS } = await import('/src/data/velaneri-dialogue.js'), O = await import('/src/film/opening.js'), F = await import('/src/film/folklore.js'), bad = [], own = ['subtitle', 'voice-stop', 'line', 'typed'];
+      const { EFFECTS, CUES, PHRASES, SILENT } = await import('/src/sound/effects.js'), { PLACES, SHOTS, FILM_CUES, BEDS } = await import('/src/sound/places.js'), { SONGS: MADE, TUNES } = await import('/src/sound/music.js'), SONGS = { ...MADE, ...TUNES }, { VOICES } = await import('/src/sound/voices.js'), { SPEAKERS } = await import('/src/data/velaneri-dialogue.js'), O = await import('/src/film/opening.js'), F = await import('/src/film/folklore.js'), bad = [], own = ['subtitle', 'voice-stop', 'line'];
       for (const c of used) if (!CUES[c] && !PHRASES[c] && !SILENT.includes(c) && !own.includes(c)) bad.push('silent cue ' + c);
       for (const [k, v] of Object.entries(CUES)) if (typeof v === 'string' && !EFFECTS[v]) bad.push(`${k} asks for ${v}`);
       for (const k in FILM_CUES) for (const [, n] of FILM_CUES[k]) if (!EFFECTS[n]) bad.push(`film asks for ${n}`);
       for (const [k, v] of [...Object.entries(PLACES), ...Object.entries(SHOTS)]) { if (v.song && !SONGS[v.song]) bad.push(`${k}: no song ${v.song}`); for (const b in v.beds || {}) if (!BEDS[b]) bad.push(`${k}: no bed ${b}`); }
       for (const k of ['title', 'velaneri', 'dusk', 'house', 'evening', 'field', 'fork', 'valley', 'cave', 'passage']) if (!PLACES[k] || !PLACES[k].song || !Object.keys(PLACES[k].beds).length) bad.push('silent place ' + k);
       for (const reel of [O.OPENING, F.FOLKLORE]) for (const s of reel.shots) if (!SHOTS[s.id]) bad.push('shot without sound ' + s.id);
-      for (const n of Object.values(SPEAKERS)) if (!VOICES[n]) bad.push('no voice for ' + n); const kinds = Object.entries(VOICES).filter(([n]) => n !== 'Nerali').map(([, v]) => `${v.f}/${v.shape}/${v.pace}`); if (new Set(kinds).size !== kinds.length) bad.push('two people sound the same');
+      for (const n of Object.values(SPEAKERS)) if (!VOICES[n]) bad.push('no voice for ' + n);
       return bad;
     }, [...used]); ok(!r.length && used.size > 25, r.join('; ')); p.note = `${used.size} cues`; return p;
   }),
@@ -586,7 +586,7 @@ const tests = [
     const p = await open(); ok(await p.evaluate(() => !__koneru.sound.state.ctx), 'opened before anybody touched anything');
     await p.keyboard.press('Shift'); await p.waitForFunction(() => __koneru.sound.state.ctx && __koneru.sound.state.ctx.state === 'running'); await step(p, .3);
     await p.waitForFunction(() => { __koneru.step(.02); __koneru.listen(.02); const s = __koneru.sound.state; return s.song.live && s.buffers.size > 60; }, null, { timeout: 30000 });
-    await p.evaluate(() => __koneru.use('kavya')); await step(p, .5); await p.evaluate(() => __koneru.listen(.02)); let s = await p.evaluate(() => { const s = __koneru.sound.state; return { duck: s.duck, blips: s.count.blip || 0, bad: s.failed, song: s.song.id }; }); ok(s.duck < .7 && s.blips > 0 && s.song === 'village' && !s.bad.length, JSON.stringify(s));
+    await p.evaluate(() => __koneru.use('kavya')); await step(p, .5); await p.evaluate(() => __koneru.listen(.02)); let s = await p.evaluate(() => { const s = __koneru.sound.state; return { duck: s.duck, blips: s.count.blip || 0, bad: s.failed, song: s.song.id }; }); ok(s.duck < .7 && s.blips === 0 && s.song === 'village' && !s.bad.length, JSON.stringify(s));
     await talk(p); ok(await p.evaluate(() => { __koneru.listen(.02); return __koneru.sound.state.duck; }) === 1, 'music should come back');
     await p.keyboard.press('m'); await p.waitForTimeout(500); ok(await p.evaluate(() => __koneru.sound.state.bus.all.gain.value) < .01, 'M should mute');
     await p.keyboard.press('Escape'); await p.click('#pause-settings'); ok(!await p.locator('#set-sound').isChecked(), 'the switch follows M'); for (const f of ['music', 'effects', 'voices']) { const b = await p.locator('#set-' + f).boundingBox(), seen = await p.locator('#set-' + f).evaluate(e => getComputedStyle(e).opacity); ok(b.width > 100 && seen === '1', f + ' fader cannot be seen'); } await p.locator('#set-music').focus(); await p.keyboard.press('Home'); await p.keyboard.press('ArrowRight'); await p.locator('#set-voices').focus(); await p.keyboard.press('End');

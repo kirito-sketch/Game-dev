@@ -60,31 +60,31 @@ function yardStory(ctx) {
 }
 const CLEAR = [.16, .16, .36, .42, .16, .3]; // how long each picture of the pull stays
 function channelStory(ctx) {
-  const order = ['look', 'packed', 'half', 'leaves', 'cup', 'home', 'dry'], tale = roomTale(ctx, { scene: 'channel', room: at.channel, words: CHANNEL, order }), { S, px, jobs } = tale, T = CHANNEL.LINES, { pose } = at.channel, WORK = [691, 508], SET = [548, 548];
-  const lay = () => { S.block = tale.after('leaves') ? 0 : S.step === 'half' ? 1 : 2; S.heap = tale.after('half'); S.reach = tale.after('leaves') ? 1 : 0; S.top = S.step === 'home' ? .5 : S.step === 'dry' ? 1.1 : 0; S.cup = null; pose.act = -1; }; lay();
+  const order = ['look', 'packed', 'half', 'leaves', 'cup', 'home', 'dry'], tale = roomTale(ctx, { scene: 'channel', room: at.channel, words: CHANNEL, order }), { S, px, jobs } = tale, T = CHANNEL.LINES, { pose } = at.channel, WORK = [564, 530], SET = [548, 548];
+  const SEEP = .2, lay = () => { S.block = tale.after('leaves') ? 0 : S.step === 'half' ? 1 : 2; S.heap = tale.after('half'); S.reach = tale.after('leaves') ? 1 : S.step === 'half' ? SEEP : 0; S.top = S.step === 'home' || S.step === 'dry' ? 1 : 0; S.thin = S.step === 'home' ? 1 : 0; S.cup = null; pose.act = -1; }; lay();
   // the six painted pictures of the pull. The leaves on the wall go when they are in his hands
   const pull = done => next => { let k = 0; const show = () => { if (k === CLEAR.length) { pose.act = -1; return next(); } pose.act = k; if (k === 2) cue('leaves'); if (k === 3) { done(); cue('brush'); } jobs.add(CLEAR[k++], null, show); }; show(); };
   function block() {
     if (S.step === 'look') return say(T.block, () => tale.go('packed'));
-    if (S.step === 'packed') return tale.play([tale.stepTo(WORK, 'right'), pull(() => { S.block = 1; }), () => { S.heap = true; tale.go('half'); }, T.first]);
-    tale.play([tale.stepTo(WORK, 'right'), pull(() => { S.block = 0; }), T.clear, () => { tale.go('leaves'); cue('water', 1); }, tale.over(calm.matches ? .5 : 3.6, (_, u) => { S.reach = u * 1.1; }), T.runs], () => { S.reach = 1; });
+    if (S.step === 'packed') return tale.play([tale.stepTo(WORK, 'left'), pull(() => { S.block = 1; }), () => { S.heap = true; tale.go('half'); }, tale.over(calm.matches ? .3 : 1.2, (_, u) => { S.reach = SEEP * u; }), T.first]);
+    tale.play([tale.stepTo(WORK, 'left'), pull(() => { S.block = 0; }), T.clear, () => { tale.go('leaves'); cue('water', 1); }, tale.over(calm.matches ? .5 : 3.6, (_, u) => { S.reach = SEEP + (1 - SEEP) * u; }), T.runs], () => { S.reach = 1; });
   }
   function stitch() { tale.play([T.leaves, next => { cue('brush'); showLeafCup(); next(); }, T.stitch], () => { showLeafCup(false); S.met.cup = 1; ctx.tell('velaneri', { met: { fold: 1 } }); tale.go('cup'); }); }
   // it goes round the bend by itself, and then the channel begins to empty, from the top
   function launch() {
     const from = SET[0] - 34, secs = calm.matches ? 2.4 : 7;
-    tale.play([tale.stepTo(SET, 'left'), () => { cue('boat'); S.cup = [from, at.course(from)]; }, .7, next => { say(T.away, null, { auto: true }); next(); }, tale.over(secs, (_, u) => { const x = from - u * u * (from + 30) * .45 - u * (from + 30) * .55; S.cup = [x, at.course(Math.max(8, x)) ?? S.cup[1]]; }), () => { S.cup = null; ctx.learn('boat'); tale.go('home'); S.top = 0; }, .8,
-      tale.over(calm.matches ? .6 : 4, (_, u) => { S.top = .5 * u; }), T.falling]);
+    tale.play([tale.stepTo(SET, 'left'), () => { cue('boat'); S.cup = [from, 486]; }, .7, next => { say(T.away, null, { auto: true }); next(); }, tale.over(secs, (_, u) => { const x = from - u * u * (from + 30) * .45 - u * (from + 30) * .55; const out = Math.min(1, u * 5); S.cup = [x, 486 + ((at.course(Math.max(8, x)) ?? S.cup[1]) - 486) * out]; }), () => { S.cup = null; ctx.learn('boat'); tale.go('home'); S.top = 0; S.thin = 0; }, .8,
+      tale.over(calm.matches ? .6 : 4, (_, u) => { S.top = u; S.thin = 1; }), T.falling]);
   }
   const things = [
     px('damp', 'look', [418, 560], [440, 592], 60, 16, { act() { const n = S.met.damp || 0; tale.mark('damp', n + 1); say(tale.after('leaves') ? S.step === 'home' || S.step === 'dry' ? T.dry : T.full : n ? T.dampAgain : T.damp); }, label: () => tale.after('leaves') ? CHANNEL.PROMPTS.water : CHANNEL.PROMPTS.damp }),
     px('marks', 'look', [600, 482], [606, 524], 34, 14, { act() { say(T.marks, () => { tale.mark('marks'); ctx.learn('cuts'); }); }, when: () => S.step !== 'cup' }),
-    px('block', 'use', [728, 470], WORK, 66, 34, { when: () => !tale.after('leaves'), kind: 'use', label: () => CHANNEL.PROMPTS[S.step === 'look' ? 'block' : S.step === 'packed' ? 'clear' : 'more'], act: block }),
-    px('leaves', 'use', [748, 514], [716, 522], 58, 18, { when: () => S.step === 'leaves', act: stitch }),
+    px('block', 'use', [510, 470], WORK, 66, 30, { when: () => !tale.after('leaves'), kind: 'use', label: () => CHANNEL.PROMPTS[S.step === 'look' ? 'block' : S.step === 'packed' ? 'clear' : 'more'], act: block }),
+    px('leaves', 'use', [702, 508], [672, 534], 58, 18, { when: () => S.step === 'leaves', act: stitch }),
     px('cup', 'use', [524, 520], SET, 72, 14, { when: () => S.step === 'cup', act: launch }),
   ];
   return tale.story({ things, restore(d) { tale.back(d); lay(); if (S.step === 'home' && ['still', 'in'].includes(ctx.knows('courtyard').step)) { S.step = 'dry'; lay(); } }, clue: () => S.scene || S.step === 'dry' && ctx.knows('courtyard').step === 'in' ? null : S.step, ahead: () => ['courtyard'],
-    update(dt) { tale.update(dt); const [x, y] = tale.where(), wet = Math.max(0, Math.min(1, S.reach) - Math.max(0, S.top)); S.beds.stream = S.reach > 0 ? (.25 + .6 / (1 + ((x - 560) / 380) ** 2)) * wet : .05 + .14 / (1 + Math.hypot((x - 760) / 240, (y - 420) / 160) ** 2); S.tune = tale.after('leaves') && S.step !== 'dry'; } });
+    update(dt) { tale.update(dt); const [x, y] = tale.where(), wet = 1 - .7 * S.top; S.beds.stream = S.reach > 0 && S.step !== 'dry' ? (.25 + .6 / (1 + ((x - 560) / 380) ** 2)) * wet : .05 + .14 / (1 + Math.hypot((x - 500) / 240, (y - 480) / 160) ** 2); S.tune = tale.after('leaves') && S.step !== 'dry'; } });
 }
 export const SCENES = {
   busstop: { place: at.busstop, story: stopStory, beside: ['lane'] }, lane: { place: at.lane, story: laneStory, beside: ['busstop', 'courtyard'] },

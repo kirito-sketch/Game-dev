@@ -5,10 +5,10 @@ const BUSY = { footstep: .55, interact: .5, 'ui-move': .4, 'ui-press': .6, 'ui-t
 const LENGTH = 46, REST = [150, 240], FIRST = 14, APART = 50; // seconds: how long the music stays, how long it is away, how long a new place is left to itself, and how soon a turn in the story may bring it back
 const GREAT = { velaneri: ['amma', 'done'], valley: ['open', 'in'] }; // when even the barest mix brings it in
 
-function mix({ music, loud, life, beds, blips, every }) {
-  let clock = 0, key = null, step = null, song = null, from = -1, until = -1, next = 0, syllables = 0; const last = {}; // last: when each piece was last heard
+function mix({ music, loud, life, beds }) {
+  let clock = 0, key = null, step = null, song = null, from = -1, until = -1, next = 0; const last = {}; // last: when each piece was last heard
   return {
-    blips, skip: through => { if (!through) syllables = 0; return syllables++ % every !== 0; }, effect: (name, to) => BUSY[name] || BUSY[to] || 1,
+    effect: (name, to) => BUSY[name] || BUSY[to] || 1,
     get playing() { return clock >= from && clock < until; }, get wait() { return Math.max(0, next - clock); },
     choose(w, dt, g) {
       if (g.paused) dt = 0; clock += dt; const now = g.S && g.S.step;
@@ -22,5 +22,5 @@ function mix({ music, loud, life, beds, blips, every }) {
     },
   };
 }
-export const ambience = () => mix({ music: true, loud: .62, life: 1.7, beds: 1.05, blips: .5, every: 2 });
-export const minimal = () => mix({ music: false, loud: .55, life: 2.1, beds: 1, blips: .38, every: 3 });
+export const ambience = () => mix({ music: true, loud: .62, life: 1.7, beds: 1.05 });
+export const minimal = () => mix({ music: false, loud: .55, life: 2.1, beds: 1 });

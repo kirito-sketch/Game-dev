@@ -4,7 +4,6 @@ import { make, RATE } from './synth.js';
 import { EFFECTS } from './effects.js';
 import { SONGS, TUNES } from './music.js';
 import { BEDS } from './places.js';
-import { VOICES, PLAIN, MOODS } from './voices.js';
 import { settings } from '../save.js';
 
 let ctx = null, bus = null, send = null; const LEVEL = { music: .62, beds: .8, effects: 1.05, voice: 1 };
@@ -22,7 +21,6 @@ export function warmUp() { // made while the title is on the screen, in the orde
   if (ready) return; ready = true; if (typeof AudioBuffer === 'undefined') return;
   const names = Object.keys(EFFECTS); names.sort((a, b) => b.startsWith('ui') - a.startsWith('ui') || (b === 'start') - (a === 'start'));
   for (const n of names) takes(n).forEach((key, k) => want(key, { kind: 'sound', spec: EFFECTS[n].parts, seed: k * 17 + n.length * 3 + 1 }));
-  for (const [who, v] of [...Object.entries(VOICES), ['', PLAIN]]) want('blip/' + who, { kind: 'sound', seed: 1, spec: [{ stray: 0, z: { f: v.f, a: .006, s: v.r * .4, r: v.r, shape: v.shape, curve: v.curve, cut: v.cut || 0, slide: -v.f / 2600 } }] });
 }
 export function wake() {
   if (!ctx) {
@@ -31,7 +29,7 @@ export function wake() {
     const lid = ctx.createDynamicsCompressor(); lid.threshold.value = -9; lid.ratio.value = 8; lid.knee.value = 8; lid.attack.value = .004; lid.release.value = .18;
     bus = { all: ctx.createGain() }; bus.all.gain.value = 0; bus.all.connect(lid).connect(ctx.destination);
     for (const k in LEVEL) { bus[k] = ctx.createGain(); bus[k + 'Room'] = ctx.createGain(); bus[k + 'Room'].connect(bus[k]).connect(bus.all); }
-    // the walls: a short tail for effects and blips, more of it on the hill and by the river
+    // the walls: a short tail for effects, more of it on the hill and by the river
     const n = Math.floor(ctx.sampleRate * 1.3), ir = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { l += (Math.random() * 2 - 1 - l) * .35; d[i] = l * Math.exp(-i / n * 6.5) * (i < 400 ? i / 400 : 1); } }
     const walls = ctx.createConvolver(); walls.buffer = ir; send = ctx.createGain(); send.gain.value = 0; bus.effectsRoom.connect(send); bus.voiceRoom.connect(send); send.connect(walls).connect(bus.effects);
     levels(); warmUp();
@@ -61,11 +59,6 @@ function shot(b, to, gain, rate, pan, late = 0) {
   if (pan) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, pan)); g.connect(p).connect(to); } else g.connect(to);
   playing.add(s); s.onended = () => { playing.delete(s); g.disconnect(); }; s.start(ctx.currentTime + late); return s;
 }
-export function blip(who, semis, loud) {
-  if (!ctx || ctx.state !== 'running') return; const b = buffers.get('blip/' + who) || buffers.get('blip/'); if (!b) return;
-  count.blip = (count.blip || 0) + 1; shot(b, bus.voiceRoom, .3 * loud, 2 ** (semis / 12), 0);
-}
-export const moods = MOODS;
 
 /* ---------- loops: music and places ---------- */
 const recent = [], LAP = 1.5; // the end of a recorded tune is laid under its own beginning, for so many seconds, so that it goes round without a gap

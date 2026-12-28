@@ -130,4 +130,4 @@ export const CUES = {
 // moments that are a phrase of music rather than a noise
 export const PHRASES = { clue: 'found', 'box-open': 'opened', chapter: 'chapter', end: 'arrived' };
 // moments with nothing of their own to hear: words have voices, and a new shot changes the place around it instead
-export const SILENT = ['line', 'typed', 'subtitle', 'shot', 'talk', 'bus-gone', 'voice-stop'];
+export const SILENT = ['line', 'subtitle', 'shot', 'talk', 'bus-gone', 'voice-stop'];
