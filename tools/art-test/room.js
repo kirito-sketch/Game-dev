@@ -26,9 +26,9 @@ const art = {
   side: { walk: walkRight, row: 0, stand: standRight, foot: FOOT, cycle: 40 },
   down: { walk: oldWalk, row: 0, stand: valley[0], foot: [12, 60], cycle: 31 }, up: { walk: oldWalk, row: 88, stand: valley[1], foot: [12, 60], cycle: 31, turned: true }, // drawn facing left
 };
-// how tall he is against the house. 1 is the picture as supplied, 64 high. TALL is the size the door and the steps ask for, 86. It is only the supplied
+// how tall he is against the house. 1 is the picture as supplied, 64 high. TALL is the size Arun asked for, 94: just under the head of the door. It is only the supplied
 // picture enlarged, uneven pixels and all, to judge the proportion by: at that size he has to be painted
-const TALL = 86 / 64; let size = TALL; const sized = f => { const c = sheet(Math.round(f.w * size), Math.round(f.h * size)), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(f.pic, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height); return c; };
+const TALL = 94 / 64; let size = TALL; const sized = f => { const c = sheet(Math.round(f.w * size), Math.round(f.h * size)), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(f.pic, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height); return c; };
 const keys = new Set(); let way = null, watch = { slipped: 0 };
 function face(dx, dy) { // dx, dy: along the ground
   const slant = Math.abs(dy) / (Math.abs(dx) + 1e-6), was = him.dir; him.dir = slant < (was === 'side' ? .75 : .55) ? 'side' : dy > 0 ? 'down' : 'up'; if (Math.abs(dx) > .15) him.left = dx < 0; if (him.dir !== was) him.gone %= 40;
@@ -87,7 +87,7 @@ const say = () => { const u = under(him.x, him.y), h = heightAt(him.x, him.y); $
 for (const [key, label] of [['whole', 'Whole picture'], ['mask', 'Where he can walk'], ['lines', 'Depth lines']]) { const b = document.createElement('button'); b.textContent = label; b.type = 'button'; b.id = key; b.setAttribute('aria-pressed', false); b.onclick = () => { show[key] = !show[key]; b.setAttribute('aria-pressed', show[key]); fit(); canvas.focus(); }; $('bar').append(b); }
 addEventListener('keydown', e => { if (/^(Arrow|Key[WASD]$)/.test(e.code) && !e.metaKey && !e.ctrlKey) { keys.add(e.code); e.preventDefault(); } }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear()); addEventListener('resize', fit);
 canvas.addEventListener('pointerdown', e => { const r = canvas.getBoundingClientRect(), l = show.whole ? 0 : Math.floor(Math.round((cam[0] * 2 - vw / 2) * unit) / unit), t = show.whole ? 0 : Math.floor(Math.round((cam[1] * 2 - vh / 2) * unit) / unit); way = route(clamp((e.clientX - r.left) / unit + l, 0, W - 1), clamp((e.clientY - r.top) / unit + t, 0, H - 1)); });
-{ const b = document.createElement('button'), tell = () => { b.textContent = size === 1 ? 'Vinay as supplied, 64' : 'Vinay at 86'; }; b.type = 'button'; b.id = 'size'; tell(); b.onclick = () => { size = size === 1 ? TALL : 1; tell(); fit(); canvas.focus(); }; $('bar').prepend(b); }
+{ const b = document.createElement('button'), tell = () => { b.textContent = size === 1 ? 'Vinay as supplied, 64' : 'Vinay at 94'; }; b.type = 'button'; b.id = 'size'; tell(); b.onclick = () => { size = size === 1 ? TALL : 1; tell(); fit(); canvas.focus(); }; $('bar').prepend(b); }
 fit(); canvas.focus();
 const times = []; let held = false; requestAnimationFrame(function go(now) { requestAnimationFrame(go); const dt = Math.min(.05, (now - last) / 1000); times.push(now - last); last = now; if (held) return; tick(dt); draw(); say(); });
 window.room = { him, layers, free, heightAt, frame, times, hold: v => { held = v; }, put(x, y, dir = 'side', left = false, moving = false, gone = 0) { Object.assign(him, { x, y, dir, left, moving, gone }); way = null; fit(); for (let i = 0; i < 60; i++) draw(); }, tick, draw, to: (x, y) => { way = route(x, y); return !!way; }, get way() { return way; }, get view() { return { cam, unit, vw, vh }; } };

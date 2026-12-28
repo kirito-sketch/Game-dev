@@ -4,16 +4,16 @@
 
 ## First: Vinay is too small for the house
 
-Arun saw it on 28 December 2026, and it is so. The fault is in our brief, which asked for doors 100 px high beside a figure of 64. The door opening is about 97 px, so at 64 his chin is level with the knob and each step is as high as his shin. Everything in the painting agrees with a man of **86 px**. The house needs no repainting.
+Arun saw it on 28 December 2026, and it is so. The fault is in our brief, which asked for doors 100 px high beside a figure of 64. The door opening is about 97 px, so at 64 his chin is level with the knob and each step is as high as his shin. The painting agrees with a man of 86 px. Arun saw that too and asked for slightly bigger, so the size on trial is **94 px**, which still passes under the door. The house needs no repainting.
 
-Proposed, and waiting for Arun: paint Vinay again for these places, the same person at 86 px, from the approved picture.
+Proposed, and waiting for Arun: paint Vinay again for these places, the same person at 94 px, from the approved picture.
 
-- Cell 88 x 120, feet at (44,110), standing height 86 to the top of his hair.
+- Cell 96 x 128, feet at (48,116), standing height 94 to the top of his hair.
 - 56 px of travel to a cycle, 7 to a frame.
-- Other adults 80 to 92 px. Doors, steps and seats stay as painted.
+- Other adults 88 to 98 px. Doors, steps and seats stay as painted.
 - Hard pixels of the same size as the background's. Not the 64 px picture enlarged.
 
-The test now shows him at 86 by enlarging the supplied picture. It is a stand-in for judging size only, and his pixels are uneven. A button puts him back to 64.
+The test now shows him at 94 by enlarging the supplied picture. It is a stand-in for judging size only, and his pixels are uneven. A button puts him back to 64.
 
 ## Must fix
 
